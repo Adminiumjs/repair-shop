@@ -1,129 +1,81 @@
 {
   "key": "bike",
-  "name": {
-    "en-US": "Bikes",
-    "de-DE": "Fahrräder"
-  },
-  "item_word": {
-    "en-US": "Bike",
-    "de-DE": "Fahrrad"
-  },
-  "plural": {
-    "en-US": "Bikes",
-    "de-DE": "Fahrräder"
-  },
+  "name": { "en-US": "Bikes", "de-DE": "Fahrräder", "fr-FR": "Vélos", "da-DK": "Cykler", "cs-CZ": "Kola", "ar-EG": "دراجات", "zh-CN": "自行车", "zh-TW": "自行車" },
+  "item_word": { "en-US": "Bike", "de-DE": "Fahrrad", "fr-FR": "Vélo", "da-DK": "Cykel", "cs-CZ": "Kolo", "ar-EG": "دراجة", "zh-CN": "自行车", "zh-TW": "自行車" },
+  "plural": { "en-US": "Bikes", "de-DE": "Fahrräder", "fr-FR": "Vélos", "da-DK": "Cykler", "cs-CZ": "Kola", "ar-EG": "دراجات", "zh-CN": "自行车", "zh-TW": "自行車" },
   "icon": "bike",
   "flags": {},
   "fields": [
     {
       "key": "frame_number",
-      "label": {
-        "en-US": "Frame number",
-        "de-DE": "Rahmennummer"
-      },
+      "label": { "en-US": "Frame number", "de-DE": "Rahmennummer", "fr-FR": "Numéro de cadre", "da-DK": "Stelnummer", "cs-CZ": "Číslo rámu", "ar-EG": "رقم الهيكل", "zh-CN": "车架号", "zh-TW": "車架號碼" },
       "type": "text",
       "on": "item"
     },
     {
       "key": "frame_size",
-      "label": {
-        "en-US": "Frame size",
-        "de-DE": "Rahmengröße"
-      },
+      "label": { "en-US": "Frame size", "de-DE": "Rahmengröße", "fr-FR": "Taille du cadre", "da-DK": "Stelstørrelse", "cs-CZ": "Velikost rámu", "ar-EG": "مقاس الهيكل", "zh-CN": "车架尺寸", "zh-TW": "車架尺寸" },
       "type": "text",
       "on": "item"
     },
     {
       "key": "wheel_size",
-      "label": {
-        "en-US": "Wheel size",
-        "de-DE": "Laufradgröße"
-      },
+      "label": { "en-US": "Wheel size", "de-DE": "Laufradgröße", "fr-FR": "Taille des roues", "da-DK": "Hjulstørrelse", "cs-CZ": "Velikost kol", "ar-EG": "مقاس العجلات", "zh-CN": "轮径", "zh-TW": "輪徑" },
       "type": "choice",
       "on": "item",
       "choices": [
         {
           "key": "28",
-          "label": {
-            "en-US": "28\"",
-            "de-DE": "28 Zoll"
-          }
+          "label": { "en-US": "28\"", "de-DE": "28 Zoll", "fr-FR": "28 pouces", "da-DK": "28 tommer", "cs-CZ": "28 palců", "ar-EG": "28 بوصة", "zh-CN": "28 英寸", "zh-TW": "28 吋" }
         },
         {
           "key": "26",
-          "label": {
-            "en-US": "26\"",
-            "de-DE": "26 Zoll"
-          }
+          "label": { "en-US": "26\"", "de-DE": "26 Zoll", "fr-FR": "26 pouces", "da-DK": "26 tommer", "cs-CZ": "26 palců", "ar-EG": "26 بوصة", "zh-CN": "26 英寸", "zh-TW": "26 吋" }
         },
         {
           "key": "24",
-          "label": {
-            "en-US": "24\"",
-            "de-DE": "24 Zoll"
-          }
+          "label": { "en-US": "24\"", "de-DE": "24 Zoll", "fr-FR": "24 pouces", "da-DK": "24 tommer", "cs-CZ": "24 palců", "ar-EG": "24 بوصة", "zh-CN": "24 英寸", "zh-TW": "24 吋" }
         },
         {
           "key": "20",
-          "label": {
-            "en-US": "20\"",
-            "de-DE": "20 Zoll"
-          }
+          "label": { "en-US": "20\"", "de-DE": "20 Zoll", "fr-FR": "20 pouces", "da-DK": "20 tommer", "cs-CZ": "20 palců", "ar-EG": "20 بوصة", "zh-CN": "20 英寸", "zh-TW": "20 吋" }
         }
       ]
     },
     {
       "key": "motor",
-      "label": {
-        "en-US": "Motor system",
-        "de-DE": "Antrieb"
-      },
+      "label": { "en-US": "Motor system", "de-DE": "Antrieb", "fr-FR": "Motorisation", "da-DK": "Motorsystem", "cs-CZ": "Pohon", "ar-EG": "نظام المحرك", "zh-CN": "电机系统", "zh-TW": "馬達系統" },
       "type": "text",
       "on": "item"
     },
     {
       "key": "battery_number",
-      "label": {
-        "en-US": "Battery number",
-        "de-DE": "Akkunummer"
-      },
+      "label": { "en-US": "Battery number", "de-DE": "Akkunummer", "fr-FR": "Numéro de batterie", "da-DK": "Batterinummer", "cs-CZ": "Číslo baterie", "ar-EG": "رقم البطارية", "zh-CN": "电池编号", "zh-TW": "電池編號" },
       "type": "text",
       "on": "item"
     },
     {
       "key": "lease",
-      "label": {
-        "en-US": "Lease company",
-        "de-DE": "Leasinggesellschaft"
-      },
+      "label": { "en-US": "Lease company", "de-DE": "Leasinggesellschaft", "fr-FR": "Société de leasing", "da-DK": "Leasingselskab", "cs-CZ": "Leasingová společnost", "ar-EG": "شركة التأجير", "zh-CN": "租赁公司", "zh-TW": "租賃公司" },
       "type": "text",
       "on": "item"
     },
     {
       "key": "mileage",
-      "label": {
-        "en-US": "Mileage",
-        "de-DE": "Kilometerstand"
-      },
+      "label": { "en-US": "Mileage", "de-DE": "Kilometerstand", "fr-FR": "Kilométrage", "da-DK": "Kilometerstand", "cs-CZ": "Stav kilometrů", "ar-EG": "عداد الكيلومترات", "zh-CN": "里程", "zh-TW": "里程" },
       "type": "number",
       "on": "job"
     },
     {
       "key": "battery_here",
-      "label": {
-        "en-US": "Battery left here",
-        "de-DE": "Akku hiergelassen"
-      },
+      "label": { "en-US": "Battery left here", "de-DE": "Akku hiergelassen", "fr-FR": "Batterie laissée ici", "da-DK": "Batteri efterladt her", "cs-CZ": "Baterie zůstala zde", "ar-EG": "البطارية متروكة هنا", "zh-CN": "电池留在店里", "zh-TW": "電池留在店內" },
       "type": "yes_no",
       "on": "job",
       "on_slip": true
     },
     {
       "key": "key_here",
-      "label": {
-        "en-US": "Key left here",
-        "de-DE": "Schlüssel hiergelassen"
-      },
+      "label": { "en-US": "Key left here", "de-DE": "Schlüssel hiergelassen", "fr-FR": "Clé laissée ici", "da-DK": "Nøgle efterladt her", "cs-CZ": "Klíč zůstal zde", "ar-EG": "المفتاح متروك هنا", "zh-CN": "钥匙留在店里", "zh-TW": "鑰匙留在店內" },
       "type": "yes_no",
       "on": "job",
       "on_slip": true
@@ -132,167 +84,104 @@
   "questions": [
     {
       "key": "usual",
-      "text": {
-        "en-US": "What is wrong?",
-        "de-DE": "Was ist los?"
-      },
+      "text": { "en-US": "What is wrong?", "de-DE": "Was ist los?", "fr-FR": "Qu’est-ce qui ne va pas ?", "da-DK": "Hvad er der galt?", "cs-CZ": "Co je špatně?", "ar-EG": "ما العطل؟", "zh-CN": "哪里坏了？", "zh-TW": "哪裡壞了？" },
       "answer": "choice",
       "online": true,
       "choices": [
         {
           "key": "flat_tyre",
-          "label": {
-            "en-US": "Flat tyre",
-            "de-DE": "Platten"
-          }
+          "label": { "en-US": "Flat tyre", "de-DE": "Platten", "fr-FR": "Pneu crevé", "da-DK": "Punktering", "cs-CZ": "Defekt pneumatiky", "ar-EG": "إطار مثقوب", "zh-CN": "轮胎漏气", "zh-TW": "輪胎漏氣" }
         },
         {
           "key": "brakes_squeak",
-          "label": {
-            "en-US": "Brakes squeak",
-            "de-DE": "Bremsen quietschen"
-          }
+          "label": { "en-US": "Brakes squeak", "de-DE": "Bremsen quietschen", "fr-FR": "Les freins grincent", "da-DK": "Bremserne hviner", "cs-CZ": "Brzdy pískají", "ar-EG": "الفرامل تصدر صريرًا", "zh-CN": "刹车有异响", "zh-TW": "煞車有異音" }
         },
         {
           "key": "gears_jump",
-          "label": {
-            "en-US": "Gears jump",
-            "de-DE": "Schaltung springt"
-          }
+          "label": { "en-US": "Gears jump", "de-DE": "Schaltung springt", "fr-FR": "Les vitesses sautent", "da-DK": "Gearene springer", "cs-CZ": "Převody přeskakují", "ar-EG": "التروس تقفز", "zh-CN": "变速跳挡", "zh-TW": "變速跳檔" }
         },
         {
           "key": "makes_a_noise",
-          "label": {
-            "en-US": "Makes a noise",
-            "de-DE": "Macht Geräusche"
-          }
+          "label": { "en-US": "Makes a noise", "de-DE": "Macht Geräusche", "fr-FR": "Fait du bruit", "da-DK": "Larmer", "cs-CZ": "Vydává zvuky", "ar-EG": "تصدر صوتًا", "zh-CN": "有异响", "zh-TW": "有異音" }
         },
         {
           "key": "light_is_out",
-          "label": {
-            "en-US": "Light is out",
-            "de-DE": "Licht geht nicht"
-          }
+          "label": { "en-US": "Light is out", "de-DE": "Licht geht nicht", "fr-FR": "L’éclairage ne marche pas", "da-DK": "Lyset virker ikke", "cs-CZ": "Nesvítí světlo", "ar-EG": "الضوء لا يعمل", "zh-CN": "车灯不亮", "zh-TW": "車燈不亮" }
         }
       ]
     },
     {
       "key": "ebike",
-      "text": {
-        "en-US": "E-bike?",
-        "de-DE": "E-Bike?"
-      },
+      "text": { "en-US": "E-bike?", "de-DE": "E-Bike?", "fr-FR": "Vélo électrique ?", "da-DK": "Elcykel?", "cs-CZ": "Elektrokolo?", "ar-EG": "دراجة كهربائية؟", "zh-CN": "是电动自行车吗？", "zh-TW": "是電動自行車嗎？" },
       "answer": "yes_no",
       "online": true
     },
     {
       "key": "battery_key",
-      "text": {
-        "en-US": "Battery and key here?",
-        "de-DE": "Akku und Schlüssel da?"
-      },
+      "text": { "en-US": "Battery and key here?", "de-DE": "Akku und Schlüssel da?", "fr-FR": "Batterie et clé présentes ?", "da-DK": "Er batteri og nøgle her?", "cs-CZ": "Jsou zde baterie a klíč?", "ar-EG": "هل البطارية والمفتاح هنا؟", "zh-CN": "电池和钥匙都在吗？", "zh-TW": "電池和鑰匙都在嗎？" },
       "answer": "yes_no"
     },
     {
       "key": "faster",
-      "text": {
-        "en-US": "Changed to go faster?",
-        "de-DE": "Schneller gemacht?"
-      },
+      "text": { "en-US": "Changed to go faster?", "de-DE": "Schneller gemacht?", "fr-FR": "Modifié pour aller plus vite ?", "da-DK": "Ændret til at køre hurtigere?", "cs-CZ": "Upraveno na vyšší rychlost?", "ar-EG": "هل عُدّلت لتسير أسرع؟", "zh-CN": "改装提速过吗？", "zh-TW": "改裝提速過嗎？" },
       "answer": "yes_no",
       "warn_on": "yes",
-      "warning": {
-        "en-US": "Tell the technician. We may have to refuse the work.",
-        "de-DE": "Sag es der Werkstatt. Wir müssen die Arbeit vielleicht ablehnen."
-      }
+      "warning": { "en-US": "Tell the technician. We may have to refuse the work.", "de-DE": "Sagen Sie es der Werkstatt. Wir müssen die Arbeit vielleicht ablehnen.", "fr-FR": "Prévenez l’atelier. Nous devrons peut-être refuser le travail.", "da-DK": "Sig det til værkstedet. Vi må måske afvise arbejdet.", "cs-CZ": "Řekněte to dílně. Možná budeme muset práci odmítnout.", "ar-EG": "أخبر الورشة. قد نضطر إلى رفض العمل.", "zh-CN": "请告诉技师。我们可能不得不拒绝维修。", "zh-TW": "請告訴技師。我們可能必須拒絕維修。" }
     }
   ],
   "checklists": [
     {
       "key": "before",
-      "name": {
-        "en-US": "Before the work",
-        "de-DE": "Vor der Arbeit"
-      },
+      "name": { "en-US": "Before the work", "de-DE": "Vor der Arbeit", "fr-FR": "Avant le travail", "da-DK": "Før arbejdet", "cs-CZ": "Před prací", "ar-EG": "قبل العمل", "zh-CN": "维修前", "zh-TW": "維修前" },
       "when": "before",
       "items": [
         {
           "key": "frame",
-          "text": {
-            "en-US": "Frame and fork",
-            "de-DE": "Rahmen und Gabel"
-          },
+          "text": { "en-US": "Frame and fork", "de-DE": "Rahmen und Gabel", "fr-FR": "Cadre et fourche", "da-DK": "Stel og forgaffel", "cs-CZ": "Rám a vidlice", "ar-EG": "الهيكل والشوكة", "zh-CN": "车架和前叉", "zh-TW": "車架和前叉" },
           "safety": true
         },
         {
           "key": "brakes_in",
-          "text": {
-            "en-US": "Brakes on arrival",
-            "de-DE": "Bremsen bei Annahme"
-          },
+          "text": { "en-US": "Brakes on arrival", "de-DE": "Bremsen bei Annahme", "fr-FR": "Freins à l’arrivée", "da-DK": "Bremser ved modtagelsen", "cs-CZ": "Brzdy při příjmu", "ar-EG": "الفرامل عند الاستلام", "zh-CN": "接收时的刹车", "zh-TW": "收件時的煞車" },
           "safety": true
         },
         {
           "key": "lights_in",
-          "text": {
-            "en-US": "Lights on arrival",
-            "de-DE": "Licht bei Annahme"
-          }
+          "text": { "en-US": "Lights on arrival", "de-DE": "Licht bei Annahme", "fr-FR": "Éclairage à l’arrivée", "da-DK": "Lys ved modtagelsen", "cs-CZ": "Světla při příjmu", "ar-EG": "الأضواء عند الاستلام", "zh-CN": "接收时的车灯", "zh-TW": "收件時的車燈" }
         }
       ]
     },
     {
       "key": "after",
-      "name": {
-        "en-US": "After the work",
-        "de-DE": "Nach der Arbeit"
-      },
+      "name": { "en-US": "After the work", "de-DE": "Nach der Arbeit", "fr-FR": "Après le travail", "da-DK": "Efter arbejdet", "cs-CZ": "Po práci", "ar-EG": "بعد العمل", "zh-CN": "维修后", "zh-TW": "維修後" },
       "when": "after",
       "items": [
         {
           "key": "torque",
-          "text": {
-            "en-US": "Bolts to torque",
-            "de-DE": "Schrauben mit Drehmoment"
-          },
+          "text": { "en-US": "Bolts to torque", "de-DE": "Schrauben mit Drehmoment", "fr-FR": "Vis serrées au couple", "da-DK": "Bolte spændt med moment", "cs-CZ": "Šrouby dotažené momentem", "ar-EG": "شد البراغي بالعزم المطلوب", "zh-CN": "螺栓按扭矩拧紧", "zh-TW": "螺栓按扭力鎖緊" },
           "safety": true
         },
         {
           "key": "gears",
-          "text": {
-            "en-US": "Gears",
-            "de-DE": "Schaltung"
-          }
+          "text": { "en-US": "Gears", "de-DE": "Schaltung", "fr-FR": "Vitesses", "da-DK": "Gear", "cs-CZ": "Převody", "ar-EG": "التروس", "zh-CN": "变速", "zh-TW": "變速" }
         },
         {
           "key": "lights",
-          "text": {
-            "en-US": "Lights",
-            "de-DE": "Licht"
-          }
+          "text": { "en-US": "Lights", "de-DE": "Licht", "fr-FR": "Éclairage", "da-DK": "Lys", "cs-CZ": "Světla", "ar-EG": "الأضواء", "zh-CN": "车灯", "zh-TW": "車燈" }
         },
         {
           "key": "brake_test",
-          "text": {
-            "en-US": "Brake test",
-            "de-DE": "Bremsprobe"
-          },
+          "text": { "en-US": "Brake test", "de-DE": "Bremsprobe", "fr-FR": "Essai des freins", "da-DK": "Bremseprøve", "cs-CZ": "Zkouška brzd", "ar-EG": "اختبار الفرامل", "zh-CN": "刹车测试", "zh-TW": "煞車測試" },
           "safety": true
         },
         {
           "key": "test_ride",
-          "text": {
-            "en-US": "Test ride",
-            "de-DE": "Probefahrt"
-          },
+          "text": { "en-US": "Test ride", "de-DE": "Probefahrt", "fr-FR": "Essai sur route", "da-DK": "Prøvetur", "cs-CZ": "Zkušební jízda", "ar-EG": "جولة تجريبية", "zh-CN": "试骑", "zh-TW": "試騎" },
           "safety": true
         },
         {
           "key": "battery",
-          "text": {
-            "en-US": "Battery fitted and locked",
-            "de-DE": "Akku eingesetzt und verriegelt"
-          }
+          "text": { "en-US": "Battery fitted and locked", "de-DE": "Akku eingesetzt und verriegelt", "fr-FR": "Batterie en place et verrouillée", "da-DK": "Batteri monteret og låst", "cs-CZ": "Baterie nasazená a zajištěná", "ar-EG": "البطارية مركّبة ومقفلة", "zh-CN": "电池已装好并锁定", "zh-TW": "電池已裝好並鎖定" }
         }
       ]
     }
@@ -300,45 +189,28 @@
   "packages": [
     {
       "key": "flat",
-      "name": {
-        "en-US": "Flat tyre",
-        "de-DE": "Reifenpanne"
-      },
+      "name": { "en-US": "Flat tyre", "de-DE": "Reifenpanne", "fr-FR": "Pneu crevé", "da-DK": "Punktering", "cs-CZ": "Defekt pneumatiky", "ar-EG": "إطار مثقوب", "zh-CN": "轮胎漏气", "zh-TW": "輪胎漏氣" },
       "minutes": 15,
-      "quick": true,
-      "warranty_months": 12
+      "quick": true
     },
     {
       "key": "small",
-      "name": {
-        "en-US": "Small service",
-        "de-DE": "Kleine Inspektion"
-      },
-      "minutes": 40,
-      "warranty_months": 12
+      "name": { "en-US": "Small service", "de-DE": "Kleine Inspektion", "fr-FR": "Petite révision", "da-DK": "Lille eftersyn", "cs-CZ": "Malý servis", "ar-EG": "صيانة صغيرة", "zh-CN": "小保养", "zh-TW": "小保養" },
+      "minutes": 40
     },
     {
       "key": "city",
-      "name": {
-        "en-US": "City bike service",
-        "de-DE": "Stadtrad-Inspektion"
-      },
+      "name": { "en-US": "City bike service", "de-DE": "Stadtrad-Inspektion", "fr-FR": "Révision vélo de ville", "da-DK": "Eftersyn af bycykel", "cs-CZ": "Servis městského kola", "ar-EG": "صيانة دراجة المدينة", "zh-CN": "城市自行车保养", "zh-TW": "城市自行車保養" },
       "minutes": 50
     },
     {
       "key": "large",
-      "name": {
-        "en-US": "Large service",
-        "de-DE": "Große Inspektion"
-      },
+      "name": { "en-US": "Large service", "de-DE": "Große Inspektion", "fr-FR": "Grande révision", "da-DK": "Stort eftersyn", "cs-CZ": "Velký servis", "ar-EG": "صيانة كبيرة", "zh-CN": "大保养", "zh-TW": "大保養" },
       "minutes": 90
     },
     {
       "key": "ebike",
-      "name": {
-        "en-US": "E-bike service",
-        "de-DE": "E-Bike-Inspektion"
-      },
+      "name": { "en-US": "E-bike service", "de-DE": "E-Bike-Inspektion", "fr-FR": "Révision vélo électrique", "da-DK": "Eftersyn af elcykel", "cs-CZ": "Servis elektrokola", "ar-EG": "صيانة دراجة كهربائية", "zh-CN": "电动自行车保养", "zh-TW": "電動自行車保養" },
       "minutes": 110
     }
   ],

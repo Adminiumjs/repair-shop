@@ -1,17 +1,8 @@
 {
   "key": "phone",
-  "name": {
-    "en-US": "Phones and electronics",
-    "de-DE": "Telefone und Elektronik"
-  },
-  "item_word": {
-    "en-US": "Phone",
-    "de-DE": "Telefon"
-  },
-  "plural": {
-    "en-US": "Phones",
-    "de-DE": "Telefone"
-  },
+  "name": { "en-US": "Phones and electronics", "de-DE": "Telefone und Elektronik", "fr-FR": "Téléphones et électronique", "da-DK": "Telefoner og elektronik", "cs-CZ": "Telefony a elektronika", "ar-EG": "هواتف وإلكترونيات", "zh-CN": "手机和电子产品", "zh-TW": "手機與電子產品" },
+  "item_word": { "en-US": "Phone", "de-DE": "Telefon", "fr-FR": "Téléphone", "da-DK": "Telefon", "cs-CZ": "Telefon", "ar-EG": "هاتف", "zh-CN": "手机", "zh-TW": "手機" },
+  "plural": { "en-US": "Phones", "de-DE": "Telefone", "fr-FR": "Téléphones", "da-DK": "Telefoner", "cs-CZ": "Telefony", "ar-EG": "هواتف", "zh-CN": "手机", "zh-TW": "手機" },
   "icon": "smartphone",
   "flags": {
     "clock_on": false,
@@ -21,57 +12,39 @@
   "fields": [
     {
       "key": "imei",
-      "label": {
-        "en-US": "IMEI or serial number",
-        "de-DE": "IMEI oder Seriennummer"
-      },
+      "label": { "en-US": "IMEI or serial number", "de-DE": "IMEI oder Seriennummer", "fr-FR": "IMEI ou numéro de série", "da-DK": "IMEI eller serienummer", "cs-CZ": "IMEI nebo sériové číslo", "ar-EG": "رقم IMEI أو الرقم التسلسلي", "zh-CN": "IMEI 或序列号", "zh-TW": "IMEI 或序號" },
       "type": "text",
       "on": "item"
     },
     {
       "key": "storage",
-      "label": {
-        "en-US": "Storage",
-        "de-DE": "Speicher"
-      },
+      "label": { "en-US": "Storage", "de-DE": "Speicher", "fr-FR": "Stockage", "da-DK": "Lagerplads", "cs-CZ": "Úložiště", "ar-EG": "سعة التخزين", "zh-CN": "存储容量", "zh-TW": "儲存容量" },
       "type": "text",
       "on": "item"
     },
     {
       "key": "colour",
-      "label": {
-        "en-US": "Colour",
-        "de-DE": "Farbe"
-      },
+      "label": { "en-US": "Colour", "de-DE": "Farbe", "fr-FR": "Couleur", "da-DK": "Farve", "cs-CZ": "Barva", "ar-EG": "اللون", "zh-CN": "颜色", "zh-TW": "顏色" },
       "type": "text",
       "on": "item"
     },
     {
       "key": "sim_out",
-      "label": {
-        "en-US": "SIM taken out",
-        "de-DE": "SIM entnommen"
-      },
+      "label": { "en-US": "SIM taken out", "de-DE": "SIM entnommen", "fr-FR": "SIM retirée", "da-DK": "SIM taget ud", "cs-CZ": "SIM vyjmuta", "ar-EG": "أُخرجت شريحة SIM", "zh-CN": "已取出 SIM 卡", "zh-TW": "已取出 SIM 卡" },
       "type": "yes_no",
       "on": "job",
       "on_slip": true
     },
     {
       "key": "case_off",
-      "label": {
-        "en-US": "Case taken off",
-        "de-DE": "Hülle abgenommen"
-      },
+      "label": { "en-US": "Case taken off", "de-DE": "Hülle abgenommen", "fr-FR": "Coque retirée", "da-DK": "Cover taget af", "cs-CZ": "Obal sundán", "ar-EG": "نُزع الغطاء", "zh-CN": "已取下保护壳", "zh-TW": "已取下保護殼" },
       "type": "yes_no",
       "on": "job",
       "on_slip": true
     },
     {
       "key": "glass",
-      "label": {
-        "en-US": "Glass on arrival",
-        "de-DE": "Glas bei Annahme"
-      },
+      "label": { "en-US": "Glass on arrival", "de-DE": "Glas bei Annahme", "fr-FR": "Vitre à l’arrivée", "da-DK": "Glas ved modtagelsen", "cs-CZ": "Sklo při příjmu", "ar-EG": "الزجاج عند الاستلام", "zh-CN": "接收时的玻璃状况", "zh-TW": "收件時的玻璃狀況" },
       "type": "text",
       "on": "job"
     }
@@ -79,187 +52,119 @@
   "questions": [
     {
       "key": "usual",
-      "text": {
-        "en-US": "What is wrong?",
-        "de-DE": "Was ist los?"
-      },
+      "text": { "en-US": "What is wrong?", "de-DE": "Was ist los?", "fr-FR": "Qu’est-ce qui ne va pas ?", "da-DK": "Hvad er der galt?", "cs-CZ": "Co je špatně?", "ar-EG": "ما العطل؟", "zh-CN": "哪里坏了？", "zh-TW": "哪裡壞了？" },
       "answer": "choice",
       "online": true,
       "choices": [
         {
           "key": "display_is_broken",
-          "label": {
-            "en-US": "Display is broken",
-            "de-DE": "Display kaputt"
-          }
+          "label": { "en-US": "Display is broken", "de-DE": "Display kaputt", "fr-FR": "L’écran est cassé", "da-DK": "Skærmen er i stykker", "cs-CZ": "Displej je rozbitý", "ar-EG": "الشاشة مكسورة", "zh-CN": "屏幕碎了", "zh-TW": "螢幕破了" }
         },
         {
           "key": "battery_empties_fast",
-          "label": {
-            "en-US": "Battery empties fast",
-            "de-DE": "Akku schnell leer"
-          }
+          "label": { "en-US": "Battery empties fast", "de-DE": "Akku schnell leer", "fr-FR": "La batterie se vide vite", "da-DK": "Batteriet aflades hurtigt", "cs-CZ": "Baterie se rychle vybíjí", "ar-EG": "البطارية تفرغ بسرعة", "zh-CN": "电池耗电快", "zh-TW": "電池耗電快" }
         },
         {
           "key": "does_not_charge",
-          "label": {
-            "en-US": "Does not charge",
-            "de-DE": "Lädt nicht"
-          }
+          "label": { "en-US": "Does not charge", "de-DE": "Lädt nicht", "fr-FR": "Ne charge pas", "da-DK": "Lader ikke", "cs-CZ": "Nenabíjí se", "ar-EG": "لا يشحن", "zh-CN": "充不上电", "zh-TW": "無法充電" }
         },
         {
           "key": "fell_into_water",
-          "label": {
-            "en-US": "Fell into water",
-            "de-DE": "Ins Wasser gefallen"
-          }
+          "label": { "en-US": "Fell into water", "de-DE": "Ins Wasser gefallen", "fr-FR": "Tombé dans l’eau", "da-DK": "Faldet i vand", "cs-CZ": "Spadl do vody", "ar-EG": "سقط في الماء", "zh-CN": "掉进水里", "zh-TW": "掉進水裡" }
         },
         {
           "key": "no_sound",
-          "label": {
-            "en-US": "No sound",
-            "de-DE": "Kein Ton"
-          }
+          "label": { "en-US": "No sound", "de-DE": "Kein Ton", "fr-FR": "Pas de son", "da-DK": "Ingen lyd", "cs-CZ": "Nejde zvuk", "ar-EG": "لا يوجد صوت", "zh-CN": "没有声音", "zh-TW": "沒有聲音" }
         }
       ]
     },
     {
       "key": "repair_mode",
-      "text": {
-        "en-US": "Repair mode on?",
-        "de-DE": "Reparaturmodus an?"
-      },
+      "text": { "en-US": "Repair mode on?", "de-DE": "Reparaturmodus an?", "fr-FR": "Mode réparation activé ?", "da-DK": "Er reparationstilstand slået til?", "cs-CZ": "Je zapnutý režim opravy?", "ar-EG": "هل وضع الإصلاح مفعّل؟", "zh-CN": "维修模式开了吗？", "zh-TW": "維修模式開了嗎？" },
       "answer": "yes_no",
       "online": true
     },
     {
       "key": "backup",
-      "text": {
-        "en-US": "Backup made?",
-        "de-DE": "Backup gemacht?"
-      },
+      "text": { "en-US": "Backup made?", "de-DE": "Backup gemacht?", "fr-FR": "Sauvegarde faite ?", "da-DK": "Er der taget backup?", "cs-CZ": "Je hotová záloha?", "ar-EG": "هل أُجريت نسخة احتياطية؟", "zh-CN": "备份了吗？", "zh-TW": "備份了嗎？" },
       "answer": "yes_no",
       "online": true
     },
     {
       "key": "water",
-      "text": {
-        "en-US": "Water?",
-        "de-DE": "Wasser?"
-      },
+      "text": { "en-US": "Water?", "de-DE": "Wasser?", "fr-FR": "De l’eau ?", "da-DK": "Vand?", "cs-CZ": "Voda?", "ar-EG": "هل دخله ماء؟", "zh-CN": "进水了吗？", "zh-TW": "進水了嗎？" },
       "answer": "yes_no"
     },
     {
       "key": "test_ok",
-      "text": {
-        "en-US": "May we test functions?",
-        "de-DE": "Dürfen wir Funktionen testen?"
-      },
+      "text": { "en-US": "May we test functions?", "de-DE": "Dürfen wir Funktionen testen?", "fr-FR": "Pouvons-nous tester les fonctions ?", "da-DK": "Må vi teste funktionerne?", "cs-CZ": "Smíme vyzkoušet funkce?", "ar-EG": "هل يمكننا اختبار الوظائف؟", "zh-CN": "我们可以测试功能吗？", "zh-TW": "我們可以測試功能嗎？" },
       "answer": "yes_no"
     }
   ],
   "checklists": [
     {
       "key": "before",
-      "name": {
-        "en-US": "Before the repair",
-        "de-DE": "Vor der Reparatur"
-      },
+      "name": { "en-US": "Before the repair", "de-DE": "Vor der Reparatur", "fr-FR": "Avant la réparation", "da-DK": "Før reparationen", "cs-CZ": "Před opravou", "ar-EG": "قبل الإصلاح", "zh-CN": "维修前", "zh-TW": "維修前" },
       "when": "before",
       "items": [
         {
           "key": "screen",
-          "text": {
-            "en-US": "Screen",
-            "de-DE": "Display"
-          }
+          "text": { "en-US": "Screen", "de-DE": "Display", "fr-FR": "Écran", "da-DK": "Skærm", "cs-CZ": "Displej", "ar-EG": "الشاشة", "zh-CN": "屏幕", "zh-TW": "螢幕" }
         },
         {
           "key": "touch",
-          "text": {
-            "en-US": "Touch",
-            "de-DE": "Touch"
-          }
+          "text": { "en-US": "Touch", "de-DE": "Touch", "fr-FR": "Tactile", "da-DK": "Touch", "cs-CZ": "Dotyk", "ar-EG": "اللمس", "zh-CN": "触控", "zh-TW": "觸控" }
         },
         {
           "key": "cameras",
-          "text": {
-            "en-US": "Cameras",
-            "de-DE": "Kameras"
-          }
+          "text": { "en-US": "Cameras", "de-DE": "Kameras", "fr-FR": "Caméras", "da-DK": "Kameraer", "cs-CZ": "Fotoaparáty", "ar-EG": "الكاميرات", "zh-CN": "摄像头", "zh-TW": "相機" }
         },
         {
           "key": "charging",
-          "text": {
-            "en-US": "Charging",
-            "de-DE": "Laden"
-          }
+          "text": { "en-US": "Charging", "de-DE": "Laden", "fr-FR": "Charge", "da-DK": "Opladning", "cs-CZ": "Nabíjení", "ar-EG": "الشحن", "zh-CN": "充电", "zh-TW": "充電" }
         },
         {
           "key": "buttons",
-          "text": {
-            "en-US": "Buttons",
-            "de-DE": "Tasten"
-          }
+          "text": { "en-US": "Buttons", "de-DE": "Tasten", "fr-FR": "Boutons", "da-DK": "Knapper", "cs-CZ": "Tlačítka", "ar-EG": "الأزرار", "zh-CN": "按键", "zh-TW": "按鍵" }
         },
         {
           "key": "sound",
-          "text": {
-            "en-US": "Sound",
-            "de-DE": "Ton"
-          }
+          "text": { "en-US": "Sound", "de-DE": "Ton", "fr-FR": "Son", "da-DK": "Lyd", "cs-CZ": "Zvuk", "ar-EG": "الصوت", "zh-CN": "声音", "zh-TW": "聲音" }
         }
       ]
     },
     {
       "key": "after",
-      "name": {
-        "en-US": "After the work",
-        "de-DE": "Nach der Arbeit"
-      },
+      "name": { "en-US": "After the work", "de-DE": "Nach der Arbeit", "fr-FR": "Après le travail", "da-DK": "Efter arbejdet", "cs-CZ": "Po práci", "ar-EG": "بعد العمل", "zh-CN": "维修后", "zh-TW": "維修後" },
       "when": "after",
       "items": [
         {
           "key": "screen",
-          "text": {
-            "en-US": "Screen",
-            "de-DE": "Display"
-          }
+          "text": { "en-US": "Screen", "de-DE": "Display", "fr-FR": "Écran", "da-DK": "Skærm", "cs-CZ": "Displej", "ar-EG": "الشاشة", "zh-CN": "屏幕", "zh-TW": "螢幕" }
         },
         {
           "key": "touch",
-          "text": {
-            "en-US": "Touch",
-            "de-DE": "Touch"
-          }
+          "text": { "en-US": "Touch", "de-DE": "Touch", "fr-FR": "Tactile", "da-DK": "Touch", "cs-CZ": "Dotyk", "ar-EG": "اللمس", "zh-CN": "触控", "zh-TW": "觸控" }
         },
         {
           "key": "cameras",
-          "text": {
-            "en-US": "Cameras",
-            "de-DE": "Kameras"
-          }
+          "text": { "en-US": "Cameras", "de-DE": "Kameras", "fr-FR": "Caméras", "da-DK": "Kameraer", "cs-CZ": "Fotoaparáty", "ar-EG": "الكاميرات", "zh-CN": "摄像头", "zh-TW": "相機" }
         },
         {
           "key": "charging",
-          "text": {
-            "en-US": "Charging",
-            "de-DE": "Laden"
-          }
+          "text": { "en-US": "Charging", "de-DE": "Laden", "fr-FR": "Charge", "da-DK": "Opladning", "cs-CZ": "Nabíjení", "ar-EG": "الشحن", "zh-CN": "充电", "zh-TW": "充電" }
         },
         {
           "key": "buttons",
-          "text": {
-            "en-US": "Buttons",
-            "de-DE": "Tasten"
-          }
+          "text": { "en-US": "Buttons", "de-DE": "Tasten", "fr-FR": "Boutons", "da-DK": "Knapper", "cs-CZ": "Tlačítka", "ar-EG": "الأزرار", "zh-CN": "按键", "zh-TW": "按鍵" }
         },
         {
           "key": "sound",
-          "text": {
-            "en-US": "Sound",
-            "de-DE": "Ton"
-          }
+          "text": { "en-US": "Sound", "de-DE": "Ton", "fr-FR": "Son", "da-DK": "Lyd", "cs-CZ": "Zvuk", "ar-EG": "الصوت", "zh-CN": "声音", "zh-TW": "聲音" }
+        },
+        {
+          "key": "seals",
+          "text": { "en-US": "Seals", "de-DE": "Dichtungen", "fr-FR": "Joints d’étanchéité", "da-DK": "Pakninger", "cs-CZ": "Těsnění", "ar-EG": "موانع التسرب", "zh-CN": "密封", "zh-TW": "密封" }
         }
       ]
     }
@@ -267,39 +172,25 @@
   "packages": [
     {
       "key": "protector",
-      "name": {
-        "en-US": "Screen protector",
-        "de-DE": "Schutzfolie"
-      },
+      "name": { "en-US": "Screen protector", "de-DE": "Schutzfolie", "fr-FR": "Film de protection", "da-DK": "Skærmbeskyttelse", "cs-CZ": "Ochranná fólie", "ar-EG": "واقي الشاشة", "zh-CN": "屏幕保护膜", "zh-TW": "螢幕保護貼" },
       "minutes": 5,
-      "quick": true,
-      "warranty_months": 0
+      "quick": true
     },
     {
       "key": "battery",
-      "name": {
-        "en-US": "Battery",
-        "de-DE": "Akku"
-      },
+      "name": { "en-US": "Battery", "de-DE": "Akku", "fr-FR": "Batterie", "da-DK": "Batteri", "cs-CZ": "Baterie", "ar-EG": "البطارية", "zh-CN": "电池", "zh-TW": "電池" },
       "minutes": 30
     },
     {
       "key": "display",
-      "name": {
-        "en-US": "Display",
-        "de-DE": "Display"
-      },
+      "name": { "en-US": "Display", "de-DE": "Display", "fr-FR": "Écran", "da-DK": "Skærm", "cs-CZ": "Displej", "ar-EG": "الشاشة", "zh-CN": "屏幕", "zh-TW": "螢幕" },
       "minutes": 45,
       "price_from": true
     },
     {
       "key": "water",
-      "name": {
-        "en-US": "Water check",
-        "de-DE": "Wasserschaden-Prüfung"
-      },
-      "minutes": 30,
-      "warranty_months": 0
+      "name": { "en-US": "Water check", "de-DE": "Wasserschaden-Prüfung", "fr-FR": "Contrôle après contact avec l’eau", "da-DK": "Tjek for vandskade", "cs-CZ": "Kontrola po zatečení", "ar-EG": "فحص أضرار الماء", "zh-CN": "进水检查", "zh-TW": "進水檢查" },
+      "minutes": 30
     }
   ],
   "position": 2
