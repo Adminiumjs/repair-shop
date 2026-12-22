@@ -347,6 +347,8 @@ export class World {
           const before = { ...one };
           const move = this.move(adminium, t.ref, states, before, action.values!);
           Object.assign(one, action.values);
+          // Adminium judges the row as it will be, its formulas worked out again.
+          this.settle();
           if (move !== null) this.allows(t.ref, states, String(before[states.column]), move, one);
           this.stamp(adminium, t, one, before);
           made = true;

@@ -221,6 +221,8 @@ describe("a handover", () => {
     expect(num(after.invoices[0]!["balance"])).toBe(0);
     expect(await receiptUsed(port, " 0901 ")).toBe(after.invoices[0]!["number"]);
     expect([...after.stays.values()].flat().every((a) => a["given_back_at"] !== null)).toBe(true);
+    // It was the last job of its drop-off, which closes with it.
+    expect(after.drop!["state"]).toBe("closed");
   });
   it.each([["invoices", "lost"], ["payments", "lost"], ["handovers", "never"], ["handovers", "lost"]] as const)("goes on where the line broke: %s %s", async (table, how) => {
     const { port } = at("jonas");
