@@ -45,8 +45,8 @@ export interface Editor {
   put: (line: Omit<NewLine, "position">) => void;
   remove: (line: Line) => void;
   move: (key: string, to: number) => void;
-  /** What the estimate is begun with, for a choice made before its first line. */
-  with_: (patch: Row) => void;
+  /** A choice for the whole estimate, kept for its beginning when it has no line yet; `job`: what it says of the job too. */
+  with_: (patch: Row, job?: Row) => void;
   chosen: Row;
   /** Everything typed is with Adminium, or it says why not. */
   flush: () => Promise<void>;
@@ -196,7 +196,8 @@ export function useEditor(port: StaffPort, read: EstimateRead, draft: Row | null
         }
       }).catch(() => undefined);
     },
-    with_: (patch) => {
+    with_: (patch, job) => {
+      if (job !== undefined) void run(async () => void (await port.update("jobs", String(now.current.job["id"]), job))).catch(() => undefined);
       if (s.estimateId === null) {
         s.more = { ...s.more, ...patch };
         redraw();

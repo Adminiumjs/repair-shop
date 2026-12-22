@@ -224,11 +224,13 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
   const maxPrice = num(estimate["max_price"]);
   const reach = reachOf(read);
   const empty = editor.lines.length === 0;
-  const lacks = priced.length === 0 ? "lines" : nameless.length > 0 ? "title" : wrong ? "number" : unpriced.length > 0 ? "price" : free && !yes(estimate["is_warranty"]) ? "free" : eu && (maxPrice ?? 0) < sum!.total ? "max" : null;
+  const lacks = priced.length === 0 ? "lines" : nameless.length > 0 ? "title" : wrong ? (editor.lines.some((l) => /^\s*[-−–]/.test(editor.text(l, "price"))) ? "minus" : "number") : unpriced.length > 0 ? "price" : free && !yes(estimate["is_warranty"]) ? "free" : eu && (maxPrice ?? 0) < sum!.total ? "max" : null;
   const tight = editor.lines.length >= MANY;
 
   const setKind = (price_type: string) => {
-    if (price_type !== kind) editor.with_({ price_type, ...(price_type === "eu_form" && maxPrice === null ? { max_price: sum?.total ?? 0 } : {}) });
+    // While nothing went out yet, the job is priced the way its first estimate is.
+    const alone = sends && read.estimates.every((e) => e["state"] === "draft") && before === 0;
+    if (price_type !== kind) editor.with_({ price_type, ...(price_type === "eu_form" && maxPrice === null ? { max_price: sum?.total ?? 0 } : {}) }, alone ? { price_type } : undefined);
   };
   const send = () => {
     setTried(true);

@@ -120,6 +120,7 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
   const open = asked.filter((l) => !chosen.has(String(l["id"])));
   const answered = open.length === 0;
   const limit = how === "phone" || how === "message" ? limitOf(team, [signedIn, who]) : null;
+  // What the shop set for a call is a word of advice: Adminium holds nobody to it.
   const above = limit !== null && sum.total > limit;
   const plain = how === "message" && isPlainYes(message, asked.length);
   const boss = above ? whoMay(team, sum.total) : null;
@@ -131,7 +132,7 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
 
   const save = () => {
     setTried(true);
-    if (lacks !== null || above || plain) return;
+    if (lacks !== null || plain) return;
     void saving.run(async () => {
       let ref: string | null = null;
       if (how === "counter" && signed) {
@@ -188,7 +189,7 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
   ) : back ? (
     <Say tone="n" icon="phone" title={t("estimates.answer.back")} act={<Btn onClick={() => setBack(false)}>{t("estimates.answer.backAfterAll")}</Btn>}>{t("estimates.answer.backSub")}</Say>
   ) : above ? (
-    <Say tone="danger" icon="circle-x" title={t("estimates.answer.above")} act={<Btn busy={saving.busy} disabled={!answered} onClick={hand}>{boss === null ? t("estimates.answer.handOver") : t("estimates.answer.handTo", { who: firstOf(String(boss["name"])) })}</Btn>}>
+    <Say tone="warn" icon="circle-alert" title={t("estimates.answer.above")} act={<Btn busy={saving.busy} disabled={!answered} onClick={hand}>{boss === null ? t("estimates.answer.handOver") : t("estimates.answer.handTo", { who: firstOf(String(boss["name"])) })}</Btn>}>
       {boss === null ? rich("estimates.answer.aboveSub", { sum: <Money of={limit} /> }) : rich("estimates.answer.aboveWho", { sum: <Money of={limit} />, who: <bdi>{String(boss["name"])}</bdi> })}
     </Say>
   ) : plain ? (
@@ -213,14 +214,14 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
       ) : (
         <>
           <span className="grow es-agree" aria-live="polite">
-            {lacks !== null ? (tried ? <span className="err" role="alert"><Icon name="circle-alert" />{sayWhat(lacks)}</span> : null) : above || plain ? null : (
+            {lacks !== null ? (tried ? <span className="err" role="alert"><Icon name="circle-alert" />{sayWhat(lacks)}</span> : null) : plain ? null : (
               <>
                 {wanted.length === 0 ? rich("estimates.answer.agreeNo", { who: <bdi>{firstOf(name)}</bdi> }) : rich("estimates.answer.agree", { who: <bdi>{firstOf(name)}</bdi>, sum: <b><Money of={sum.total} /></b> })}{" "}
                 {mail === null ? t("estimates.answer.printed") : rich("estimates.answer.receipt", { who: <bdi>{firstOf(customer)}</bdi> })}
               </>
             )}
           </span>
-          <Btn kind="main" size="big" icon="check" className="es-act" busy={saving.busy} disabled={above || plain} onClick={save}>{t(mail === null ? "estimates.answer.savePrint" : "estimates.answer.save")}</Btn>
+          <Btn kind="main" size="big" icon="check" className="es-act" busy={saving.busy} disabled={plain} onClick={save}>{t(mail === null ? "estimates.answer.savePrint" : "estimates.answer.save")}</Btn>
         </>
       )}
     >
@@ -287,11 +288,15 @@ function Given({ port, read, trouble, estimate, print, onPrinted }: { port: Staf
   const lines = linesOf(read, estimate);
   const { job } = read;
   const id = String(job["id"]);
+  const printed = useRef(false);
   useEffect(() => {
-    if (!print || said === null) return;
-    onPrinted();
-    const at = setTimeout(() => window.print?.(), 60);
-    return () => clearTimeout(at);
+    if (!print || said === null || printed.current) return;
+    printed.current = true;
+    // Once the page has drawn it.
+    setTimeout(() => {
+      window.print?.();
+      onPrinted();
+    }, 60);
   }, [print, said, onPrinted]);
   if (said === null) {
     const day = str(estimate["valid_until"])?.slice(0, 10) ?? null;
