@@ -1,0 +1,210 @@
+/** What the customer owes and pays: always to the shop's own account. */
+import {
+  at, bool, choice, copied, count, createdAt, date, eq, fk, id, int, KEPT_FOR_TAX, longText, money, opt, personal, personVia, setting, stampNow, sum, table, text, worked, zero, type Column, type Table,
+} from "../columns.ts";
+import { LINE_MONEY, quantity, taxRate } from "./estimates.ts";
+import { always, by, CHANNELS, clientKey, PART_STATES } from "./shared.ts";
+
+const SENT = "sent";
+
+export const INVOICES: Table = table(
+  "invoices",
+  "Invoice",
+  "Invoices",
+  [
+    id,
+    createdAt,
+    clientKey,
+    // Taken as the row is made, inside its save: none twice, none skipped.
+    int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, startSetting: setting("invoice_first_number") } } }),
+    text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefixSetting: setting("invoice_prefix"), pad: 4 } } }),
+    // Empty only for a quick job.
+    fk("drop_off_id", "drop_offs", "Drop-off", true),
+    // Empty when it is for the whole drop-off.
+    fk("job_id", "jobs", "Job", true),
+    fk("person_id", "people", "Customer", true),
+    choice("state", "State", { sent: "Sent", void: "Void" }, { default: SENT, tones: { sent: "info", void: "neutral" } }),
+    date("issued_on", "Date", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
+    int("due_days", "Due after (days)", { ...opt, rules: { default: { from: setting("invoice_due_days") } } }),
+    date("due_on", "Due", { ...opt, rules: { stamp: { set: { addDays: { date: "created_at", days: "due_days" } }, on: "create" } } }),
+    date("service_from", "Work from", opt),
+    date("service_to", "Work to", opt),
+    // The buyer as they stood on that day: the law keeps the invoice, not the customer's record.
+    text("buyer_name", 160, "Buyer", { ...opt, rules: personal }),
+    text("buyer_address", 400, "Buyer's address", { ...opt, rules: personal }),
+    text("buyer_tax_id", 40, "Buyer's VAT number", { ...opt, rules: { personal: false } }),
+    text("buyer_email", 254, "Buyer's e-mail", { ...opt, semantic: "email", rules: { ...personal, copy: { via: "person_id", from: "email", mode: "always" } } }),
+    bool("business", "Business customer", false),
+    text("currency", 3, "Currency", { ...opt, rules: { default: { from: "connection.currency" } } }),
+    choice("channel", "Wants to hear by", CHANNELS, { ...opt, rules: copied("drop_off_id", "channel") }),
+    count("lines_count", "Lines", "invoice_lines", "invoice_id"),
+    sum("net", "Net", "invoice_lines", "invoice_id", "net"),
+    sum("tax", "VAT", "invoice_lines", "invoice_id", "tax"),
+    sum("total", "Total", "invoice_lines", "invoice_id", "gross"),
+    sum("credited", "Credited", "credits", "invoice_id", "amount"),
+    sum("paid", "Paid", "payments", "invoice_id", "amount", { where: { column: "voided", eq: false } }),
+    sum("refunded", "Refunded", "payments", "invoice_id", "given_back", { where: { column: "voided", eq: false } }),
+    worked("balance", "Still to pay", { max: [0, { add: [{ sub: [zero("total"), zero("credited")] }, { sub: [zero("refunded"), zero("paid")] }] }] }),
+    worked("to_give_back", "To give back", { max: [0, { add: [{ sub: [zero("paid"), zero("refunded")] }, { sub: [zero("credited"), zero("total")] }] }] }),
+    // 0 open, 1 part paid, 2 paid, 3 money on its way back, 4 void: worked out, never a state somebody sets.
+    int("pay_state", "Payment", { default: 0, rules: { announce: true, formula: { if: [eq("state", "void"), 4, { if: [{ gt: ["to_give_back", 0] }, 3, { if: [{ lte: ["balance", 0] }, 2, { if: [{ gt: ["paid", 0] }, 1, 0] }] }] }] } } }),
+    int("pay_open", "Can be paid", { default: 0, rules: { formula: { if: [{ and: [eq("state", SENT), { gt: ["balance", 0] }] }, 1, 0] } } }),
+    // Above a fixed price or an EU form nothing is ever billed.
+    int("job_over", "Job over its price", { ...opt, rules: always("job_id", "over_fixed") }),
+    int("drop_off_over", "Drop-off over its price", { ...opt, rules: always("drop_off_id", "jobs_over_fixed") }),
+    int("may_be_made", "May be made", { default: 0, rules: { formula: { if: [{ gt: [{ coalesce: ["job_over", { coalesce: ["drop_off_over", 0] }] }, 0] }, 0, 1] } } }),
+    text("void_reason", 300, "Why it is void", { ...opt, rules: { requiredWhen: { column: "state", in: ["void"] } } }),
+    at("voided_at", "Void since", { ...opt, rules: stampNow("state", ["void"]) }),
+    by,
+  ],
+  { keyField: "number", keep: KEPT_FOR_TAX },
+);
+
+const ofInvoice = (...columns: Column[]): Column[] => [
+  id,
+  createdAt,
+  fk("invoice_id", "invoices", "Invoice"),
+  personVia("invoice_id"),
+  { ...date("issued_on", "Invoice date", opt), rules: always("invoice_id", "issued_on") },
+  ...columns,
+];
+
+export const INVOICE_LINES: Table = table(
+  "invoice_lines",
+  "Invoice line",
+  "Invoice lines",
+  ofInvoice(
+    int("position", "Position", { default: 0 }),
+    fk("job_line_id", "job_lines", "Job line", true, { unique: true }),
+    choice("kind", "Kind", { line: "Line", check_fee: "Check fee", credit: "Taken off" }, { default: "line" }),
+    text("title", 300, "Text", { ...opt, rules: copied("job_line_id", "title") }),
+    { ...quantity, ...opt, default: undefined as never, rules: { ...quantity.rules, ...copied("job_line_id", "quantity") } },
+    text("unit", 20, "Unit", { ...opt, rules: copied("job_line_id", "unit") }),
+    money("price", "Price", { ...opt, rules: { validation: { min: 0 }, ...copied("job_line_id", "price") } }),
+    { ...taxRate, rules: copied("job_line_id", "tax_rate") },
+    bool("with_tax", "Prices include VAT", true, { nullable: true, rules: copied("job_line_id", "with_tax") }),
+    choice("part_state", "New or used", PART_STATES, { ...opt, rules: copied("job_line_id", "part_state") }),
+    ...LINE_MONEY(eq("kind", "credit")),
+  ),
+  { keyField: "title", keep: KEPT_FOR_TAX },
+);
+
+/** What came in. The till's own receipt number is written down here; there is no drawer, no change and no closing of a day. */
+export const WAYS = { online: "Online", card: "Card terminal", bank_transfer: "Bank transfer", till_receipt: "The shop's own till" };
+export const PAYMENTS_TABLE: Table = table(
+  "payments",
+  "Payment",
+  "Payments",
+  ofInvoice(
+    clientKey,
+    int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
+    text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "P-", pad: 4 } } }),
+    money("amount", "Amount", { rules: { validation: { min: 0 } } }),
+    choice("way", "Paid by", WAYS, { default: "bank_transfer" }),
+    text("till_receipt_no", 40, "Till receipt number", { ...opt, unique: true, rules: { personal: false, requiredWhen: { column: "way", in: ["till_receipt"] } } }),
+    text("reference", 120, "Reference", { ...opt, unique: true, rules: { personal: false } }),
+    text("provider", 40, "Payment service", opt),
+    text("approval_code", 40, "Approval code", { ...opt, rules: { personal: false } }),
+    text("last4", 4, "Last four digits", { ...opt, rules: { personal: false } }),
+    text("currency", 3, "Currency", { ...opt, rules: { default: { from: "connection.currency" } } }),
+    at("paid_at", "Paid on"),
+    money("refunded", "Refunded", opt),
+    worked("given_back", "Given back", zero("refunded")),
+    bool("voided", "Void", false),
+    text("void_reason", 300, "Why it is void", { ...opt, rules: { requiredWhen: { column: "voided", in: [true] } } }),
+    by,
+  ),
+  { keyField: "number", keep: KEPT_FOR_TAX },
+);
+
+/** Something taken off an invoice that is out: numbered on its own, and never changed. */
+export const CREDITS: Table = table(
+  "credits",
+  "Credit note",
+  "Credit notes",
+  ofInvoice(
+    clientKey,
+    int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
+    text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "CN-", pad: 4 } } }),
+    money("amount", "Amount", { rules: { validation: { min: 0 } } }),
+    text("reason", 300, "Reason"),
+    fk("payment_id", "payments", "Money goes back on", true),
+    int("no_payment", "No money goes back", { default: 0, rules: { formula: { if: [{ isNull: "payment_id" }, 1, 0] } } }),
+    by,
+  ),
+  { keyField: "number", keep: KEPT_FOR_TAX },
+);
+
+/** A refund done or undone, a dispute opened, won or lost, dated when the money moved. Written by Adminium alone. */
+export const MONEY_EVENTS: Table = table(
+  "money_events",
+  "Money event",
+  "Money events",
+  [
+    id,
+    createdAt,
+    fk("payment_id", "payments", "Payment"),
+    { ...fk("invoice_id", "invoices", "Invoice", true), rules: always("payment_id", "invoice_id") },
+    personVia("payment_id"),
+    { ...date("issued_on", "Invoice date", opt), rules: always("payment_id", "issued_on") },
+    text("ref", 120, "Reference", { unique: true, rules: { personal: false } }),
+    choice("kind", "Event", { refund: "Refund", refund_undone: "Refund undone", dispute_opened: "Dispute opened", dispute_won: "Dispute won", dispute_lost: "Dispute lost" }, { tones: { refund: "neutral", refund_undone: "info", dispute_opened: "danger", dispute_won: "pos", dispute_lost: "danger" } }),
+    money("amount", "Amount"),
+    at("at", "When the money moved"),
+    text("currency", 3, "Currency", opt),
+    choice("source", "By", { staff: "Staff", member: "The customer", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
+  ],
+  { keep: KEPT_FOR_TAX },
+);
+
+// ── not collected ────────────────────────────────────────────────────────────
+export const LEFT_ITEMS: Table = table(
+  "left_items",
+  "Item not collected",
+  "Items not collected",
+  [
+    id,
+    createdAt,
+    fk("job_id", "jobs", "Job", false, { unique: true }),
+    personVia("job_id"),
+    { ...fk("drop_off_id", "drop_offs", "Drop-off", true), rules: always("job_id", "drop_off_id") },
+    at("opened_at", "Opened", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),
+    text("shelf", 80, "Shelf", opt),
+    money("value", "Value, roughly", { ...opt, rules: { validation: { min: 0 } } }),
+    choice("owner_is", "Whose item is it", { own: "Their own", leased: "Leased", someone_else: "Somebody else's" }, { ...opt, rules: copied("drop_off_id", "relation") }),
+    bool("has_data", "Holds personal data", false),
+    bool("disputed", "Disputed", false),
+    choice("closed_how", "How it ended", { collected: "Collected", given_to_owner: "Given to its owner", sold_by_auction: "Sold at an auction", disposed_agreed: "Disposed of, as agreed", other: "Other" }, opt),
+    text("closed_note", 500, "Note", opt),
+    int("is_closed", "Closed", { default: 0, rules: { formula: { if: [{ isNull: "closed_how" }, 0, 1] } } }),
+    at("closed_at", "Closed on", { ...opt, rules: { stamp: { set: "now", on: { column: "closed_how", filled: true } } } }),
+    by,
+  ],
+  { keep: { law: "contract" } },
+);
+export const LEFT_NOTICES: Table = table(
+  "left_notices",
+  "Notice about an item not collected",
+  "Notices about items not collected",
+  [
+    id,
+    createdAt,
+    fk("left_item_id", "left_items", "Item not collected"),
+    { ...fk("job_id", "jobs", "Job", true), rules: always("left_item_id", "job_id") },
+    personVia("left_item_id"),
+    choice("kind", "Kind", { reminder: "Reminder", deadline: "Deadline", warning_of_sale: "Warning of a sale" }, { default: "reminder", tones: { reminder: "neutral", deadline: "warn", warning_of_sale: "danger" } }),
+    choice("way", "Sent by", { mail: "E-mail", letter: "Letter", text: "Text" }, { default: "letter" }),
+    { ...longText("body", "Text"), nullable: undefined as never },
+    money("amount", "Amount owed", opt),
+    date("sent_on", "Sent on", opt),
+    // Counted for a warning alone: empty for a reminder and a deadline.
+    int("sale_days", "Days to wait", { ...opt, rules: { formula: { div: [31, { if: [eq("kind", "warning_of_sale"), 1, 0] }] } } }),
+    date("earliest_sale_on", "Earliest day of a sale", { ...opt, rules: { stamp: { set: { addDays: { date: "sent_on", days: "sale_days" } }, on: { columns: ["sent_on"] } } } }),
+    { ref: "proof", type: "text", maxLength: 64, nullable: true, label: text("x", 1, "Proof").label!, rules: { file: { accept: ["pdf", "jpeg", "png"], maxBytes: 10_485_760 } } },
+    choice("result", "Result", { delivered: "Delivered", returned: "Came back", unknown: "Not known" }, { default: "unknown", tones: { delivered: "pos", returned: "danger", unknown: "neutral" } }),
+    by,
+  ],
+  { keep: { law: "contract" } },
+);
+
+export const MONEY_TABLES: Table[] = [INVOICES, INVOICE_LINES, PAYMENTS_TABLE, CREDITS, MONEY_EVENTS, LEFT_ITEMS, LEFT_NOTICES];

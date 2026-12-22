@@ -1,0 +1,195 @@
+/**
+ * The shop's roles, kept by Adminium on every read and write; no screen decides what somebody may see.
+ *
+ *   counter             takes items in, sends estimates, notes answers, hands over, takes payments. No void, no money back.
+ *   technician          the bench: every job, its checks, findings, parts and time. A customer is "Lena K."; no contact, no price.
+ *   technician-prices   the same, and prices.
+ *   manager             everything of the shop, and the only one who voids, gives money back and closes an item left behind.
+ *   set-up              kinds, packages, settings, the team: for a partner who has no business with the shop's customers.
+ *   codes               beside another role: may show an unlock code.
+ *
+ * Who reaches customers' addresses and money signs in with a second factor.
+ */
+import type { Column } from "./columns.ts";
+import { PAGE_TABLES } from "./pages.ts";
+import { CODES, COUNTER, MANAGER, SET_UP, TECHNICIAN, TECHNICIAN_PRICES } from "./role-keys.ts";
+import { TABLES, tableOf } from "./tables.ts";
+
+type Limit = Record<string, unknown>;
+type Action = "read" | "create" | "update" | "delete" | "read_pii";
+
+const grant = (tables: string[], ...actions: Action[]) => tables.flatMap((table) => actions.map((action) => `table:@${table}:${action}`));
+const columnsOf = (table: string): Column[] => tableOf(table).columns;
+const known = (table: string, columns: string[]) => {
+  for (const c of columns) if (!columnsOf(table).some((column) => column.ref === c)) throw new Error(`${table} has no column "${c}"`);
+  return columns;
+};
+/** Every column of a table but some: a new column of money must be named here before a technician reads it. */
+const allBut = (table: string, hidden: string[]) => {
+  known(table, hidden);
+  return columnsOf(table).map((c) => c.ref).filter((c) => !hidden.includes(c));
+};
+const pagesFor = (tables: string[]) => Object.entries(PAGE_TABLES).filter(([, table]) => tables.includes(table)).map(([ref]) => `page:@${ref}:view`);
+
+/** What somebody sets up once: how the shop works. */
+const SHOP = ["settings", "staff", "closures", "opening_hours", "kinds", "kind_fields", "kind_questions", "checklists", "checklist_items", "packages", "package_lines"];
+/** What is written about an item at the counter and on the bench. */
+const WRITTEN_AT_WORK = ["item_values", "job_answers", "accessories", "marks", "job_checks", "findings", "job_notes"];
+const EVERYTHING = TABLES.map((t) => t.ref);
+/** Tables with personal columns: masked for a role that may not read them. */
+const PERSONAL = TABLES.filter((t) => t.columns.some((c) => c.rules?.["personal"] === true)).map((t) => t.ref);
+
+// ── what nobody types ────────────────────────────────────────────────────────
+const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "code", "linkBy", "band", "sequence", "format"]);
+/** A copy that only fills a gap may be typed over; one that always wins may not. */
+const workedOut = (c: Column) => Object.entries(c.rules ?? {}).some(([rule, says]) => WORKED_OUT.has(rule) && !(rule === "copy" && (says as { mode?: string }).mode === undefined));
+/** Written by Adminium with what an add-on or a payment service says. */
+const ANSWERED: Record<string, string[]> = {
+  job_parts: ["part_state", "part_got", "part_due", "hold_until"],
+  approvals: ["link_copied_at", "link_copied_by", "sent_to", "button_words", "legal_version"],
+  payments: ["provider", "approval_code", "last4", "refunded"],
+  job_lines: ["approval_line_id"],
+  sealed_codes: ["wiped_at"],
+};
+const typed = (table: string, but: string[] = []) =>
+  columnsOf(table)
+    .filter((c) => c.role === undefined && !workedOut(c) && !(ANSWERED[table] ?? []).includes(c.ref) && !known(table, but).includes(c.ref))
+    .map((c) => c.ref);
+
+const HAND_SOURCES = ["package", "within_limit", "warranty", "agreed"];
+/** Approved work is Adminium's to write: by hand only the other sources, each marked as such. */
+const LINES_BY_HAND: Limit = { creatable: typed("job_lines"), creatableValues: { source: HAND_SOURCES }, writable: typed("job_lines", ["job_id", "source", "package_line_id", "with_tax"]) };
+/** The answer a person gave is noted once, as an answer, and never by link: that is the customer's own. */
+const NOTED: Limit = { creatable: typed("approvals"), creatableValues: { kind: ["answered"], channel: ["counter", "phone", "message"] } };
+const NOTED_LINES: Limit = { creatable: ["approval_id", "estimate_line_id", "chosen"] };
+const PAID_BY_HAND: Limit = { creatable: typed("payments", ["void_reason", "voided"]), creatableValues: { way: ["card", "bank_transfer", "till_receipt"] } };
+/** An answer or an expiry is never typed. */
+const ESTIMATE_MOVES = { state: ["draft", "sent", "taken_back"] };
+
+// ── money a technician without prices never sees ─────────────────────────────
+const JOB_MONEY = ["price_type", "limit_amount", "check_fee_agreed", "check_fee_agreed_at", "approved_total", "limit_total", "work_total", "to_bill", "covered", "over", "over_pct", "over_fixed"];
+const LINE_MONEY = ["price", "tax_rate", "with_tax", "amount", "net", "tax", "gross"];
+const JOB_LINE_MONEY = [...LINE_MONEY, "approved_gross", "live_gross", "agreed_gross", "limit_gross", "open_gross"];
+const ESTIMATE_MONEY = ["price_type", "max_price", "loan_cost", "check_fee", "with_tax", "net", "tax", "total"];
+const APPROVAL_MONEY = ["approved_net", "approved_tax", "approved_total"];
+const HANDOVER_MONEY = ["owed_job", "owed_drop_off", "open_amount", "unpaid", "unpaid_reason"];
+const DROP_OFF_MONEY = ["billed", "credited", "paid", "refunded", "balance", "to_give_back"];
+const DROP_OFF_CONTACT = ["person_id", "new_name", "new_email", "new_phone", "reach_phone", "reach_email", "owner_name", "signed_name", "signature"];
+/** What a technician changes of a job. How it ended goes with Ready; void and left behind are the manager's. */
+const BENCH_JOB: Limit = {
+  writable: ["state", "technician_id", "planned_minutes", "outcome"],
+  writableValues: { state: ["checking", "waiting_approval", "waiting_parts", "to_do", "in_work", "ready"] },
+};
+const DRAFT = { creatableValues: { state: ["draft"] } };
+
+const BENCH_READS = ["settings", "staff", "closures", "opening_hours", "kinds", "kind_fields", "kind_questions", "checklists", "checklist_items", "packages", "package_lines", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "sealed_codes", "handovers", "estimates", "estimate_lines", "approvals", "approval_lines", "job_lines", "job_parts"];
+const BENCH_PERMISSIONS = [
+  "app:@:staff",
+  ...grant(BENCH_READS, "read"),
+  // A part is found by its VIN, and a phone by its IMEI: the item's own numbers, never its owner's.
+  ...grant(["items", "item_values"], "read_pii"),
+  ...grant(["jobs"], "update"),
+  ...grant(["accessories", "marks", "job_checks", "findings", "job_notes", "item_values"], "create", "update"),
+  ...grant(["times"], "create", "update"),
+  ...grant(["job_parts"], "create", "update"),
+  ...grant(["estimates", "estimate_lines"], "create", "update"),
+  ...pagesFor(["jobs", "job_parts"]),
+];
+/** An estimate begun on the bench: the counter prices and sends it. */
+const benchLimits = (prices: boolean): Record<string, Limit> => {
+  const hide = (table: string, hidden: string[]) => (prices ? {} : { readable: allBut(table, hidden) });
+  const estimate = typed("estimates", ["state", "replaces_id", "is_warranty", ...(prices ? [] : ["price_type", "max_price", "loan_cost", "check_fee", "with_tax"])]);
+  const line = typed("estimate_lines", prices ? ["with_tax"] : ["price", "tax_rate", "with_tax"]);
+  return {
+    drop_offs: { readable: allBut("drop_offs", [...DROP_OFF_CONTACT, ...DROP_OFF_MONEY]) },
+    jobs: { ...BENCH_JOB, ...hide("jobs", JOB_MONEY) },
+    packages: hide("packages", ["price", "price_from"]),
+    package_lines: hide("package_lines", ["price"]),
+    settings: { readable: allBut("settings", ["office_only_over", "check_fee", "invoice_prefix", "invoice_first_number"]) },
+    staff: { readable: allBut("staff", ["phone_answer_limit"]) },
+    estimates: { ...hide("estimates", ESTIMATE_MONEY), creatable: [...estimate, "state"], ...DRAFT, writable: estimate },
+    estimate_lines: { ...hide("estimate_lines", LINE_MONEY), creatable: line, writable: line },
+    approvals: { readable: allBut("approvals", ["customer_name", "signature", "sent_to", ...(prices ? [] : APPROVAL_MONEY)]) },
+    approval_lines: hide("approval_lines", ["net", "tax", "gross"]),
+    job_lines: hide("job_lines", JOB_LINE_MONEY),
+    job_parts: { ...hide("job_parts", ["deposit"]), creatable: typed("job_parts", ["deposit"]), writable: typed("job_parts", ["job_id", "job_line_id", "deposit"]) },
+    handovers: { readable: allBut("handovers", ["collected_by", "signature", ...(prices ? [] : HANDOVER_MONEY)]) },
+    sealed_codes: { readable: allBut("sealed_codes", ["reason_note"]) },
+    times: { writable: ["stopped_at"] },
+  };
+};
+const secrets = (limits: Record<string, Limit>) => Object.fromEntries(Object.entries(limits).filter(([, limit]) => Object.keys(limit).length > 0));
+
+// ── counter ──────────────────────────────────────────────────────────────────
+const COUNTER_PERMISSIONS = [
+  "app:@:staff",
+  ...grant(EVERYTHING, "read"),
+  ...grant(PERSONAL, "read_pii"),
+  ...grant(["people", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "estimates", "estimate_lines", "job_lines", "job_parts", "left_items", "left_notices"], "create", "update"),
+  ...grant(["accessories", "marks", "estimate_lines", "job_lines"], "delete"),
+  ...grant(["approvals", "approval_lines", "handovers", "invoices", "invoice_lines", "payments"], "create"),
+  "texts:@:read",
+  "texts:@:reply",
+  ...pagesFor(EVERYTHING.filter((t) => !SHOP.includes(t) && t !== "credits")),
+];
+const COUNTER_LIMITS: Record<string, Limit> = {
+  jobs: { writable: typed("jobs", ["drop_off_id", "quick", "void_reason"]), writableValues: { state: ["checking", "waiting_approval", "waiting_parts", "to_do", "in_work", "ready"] } },
+  estimates: { writable: typed("estimates", ["job_id"]), writableValues: ESTIMATE_MOVES },
+  approvals: NOTED,
+  approval_lines: NOTED_LINES,
+  job_lines: LINES_BY_HAND,
+  payments: PAID_BY_HAND,
+  times: { writable: ["stopped_at"] },
+  // A reminder is the counter's; how it ends is the manager's.
+  left_items: { creatable: ["job_id", "shelf", "value", "owner_is", "has_data"], writable: ["shelf", "value", "owner_is", "has_data", "disputed"] },
+  left_notices: { creatable: typed("left_notices"), creatableValues: { kind: ["reminder"] }, writable: ["sent_on", "result", "proof"] },
+};
+
+// ── manager ──────────────────────────────────────────────────────────────────
+const MANAGER_PERMISSIONS = [
+  "app:@:staff",
+  "privacy:@:people",
+  "legal:@:edit",
+  ...grant(EVERYTHING, "read"),
+  ...grant(PERSONAL, "read_pii"),
+  ...grant([...SHOP, "people", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "estimates", "estimate_lines", "job_lines", "job_parts", "left_items", "left_notices", "invoices", "payments"], "create", "update"),
+  ...grant([...SHOP.filter((t) => t !== "settings"), "accessories", "marks", "estimate_lines", "job_lines", "times"], "delete"),
+  ...grant(["approvals", "approval_lines", "handovers", "invoice_lines", "credits"], "create"),
+  // A void invoice's line lets go of its work.
+  ...grant(["invoice_lines"], "update"),
+  "texts:@:read",
+  "texts:@:reply",
+  ...pagesFor(EVERYTHING),
+];
+const MANAGER_LIMITS: Record<string, Limit> = {
+  estimates: { writable: typed("estimates", ["job_id"]), writableValues: ESTIMATE_MOVES },
+  approvals: NOTED,
+  approval_lines: NOTED_LINES,
+  job_lines: LINES_BY_HAND,
+  payments: { ...PAID_BY_HAND, writable: ["voided", "void_reason"] },
+  invoices: { writable: ["state", "void_reason"] },
+  invoice_lines: { writable: ["job_line_id"] },
+  times: { writable: ["started_at", "stopped_at", "corrected_by"] },
+};
+
+const WRITTEN: { key: string; name: string; names: Record<string, string>; secondFactor?: true; permissions: string[]; limits?: Record<string, Limit> }[] = [
+  { key: COUNTER, name: "Counter", names: { "de-DE": "Theke" }, secondFactor: true, permissions: COUNTER_PERMISSIONS, limits: COUNTER_LIMITS },
+  { key: TECHNICIAN, name: "Technician", names: { "de-DE": "Werkstatt" }, permissions: BENCH_PERMISSIONS, limits: secrets(benchLimits(false)) },
+  { key: TECHNICIAN_PRICES, name: "Technician with prices", names: { "de-DE": "Werkstatt mit Preisen" }, permissions: BENCH_PERMISSIONS, limits: secrets(benchLimits(true)) },
+  { key: MANAGER, name: "Shop manager", names: { "de-DE": "Leitung" }, secondFactor: true, permissions: MANAGER_PERMISSIONS, limits: MANAGER_LIMITS },
+  { key: SET_UP, name: "Set-up", names: { "de-DE": "Einrichtung" }, permissions: ["app:@:staff", "legal:@:edit", ...grant(SHOP, "read", "create", "update"), ...grant(SHOP.filter((t) => t !== "settings"), "delete"), ...pagesFor(SHOP)] },
+  // Beside another role. What it opens comes with sealed values; until then it opens the staff screens and no more.
+  { key: CODES, name: "May show codes", names: { "de-DE": "Darf Codes zeigen" }, secondFactor: true, permissions: ["app:@:staff", ...grant(["sealed_codes"], "read")] },
+];
+
+/** Whoever writes a table whole writes every column but those Adminium works out. */
+export const ROLES = WRITTEN.map((role) => {
+  const limits: Record<string, Limit> = { ...role.limits };
+  for (const { ref } of TABLES) {
+    for (const [action, list] of [["create", "creatable"], ["update", "writable"]] as const) {
+      if (!role.permissions.includes(`table:@${ref}:${action}`) || limits[ref]?.[list] !== undefined) continue;
+      limits[ref] = { ...limits[ref], [list]: typed(ref) };
+    }
+  }
+  return { ...role, ...(Object.keys(limits).length === 0 ? {} : { limits }) };
+});

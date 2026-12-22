@@ -1,0 +1,48 @@
+/**
+ * What this app needs that no released Adminium can run yet, each with the exact place where it goes in. A word Adminium does
+ * not know stays out of `manifest.json` until the release that carries it, so nothing here pretends to be kept.
+ */
+export interface Pending {
+  id: string;
+  /** What is missing, in one line. */
+  what: string;
+  /** Where it goes in, once a release carries it. */
+  where: string[];
+  /** What the app does until then. */
+  untilThen: string;
+}
+
+export const PENDING: Pending[] = [
+  {
+    id: "status-page",
+    what: "A private page for a job and for a drop-off, opened by its link, where an estimate is answered line by line and a drop-off is paid",
+    where: [
+      "a new module src/manifest/status-pages.ts, named in build.ts: pages `job` (on jobs) and `drop-off` (on drop_offs, with the pay button over invoices.balance)",
+      "states.ts, estimates: `moveOnCreate` of approvals goes, since the answer itself moves the estimate",
+      "roles.ts: counter and manager get the right to note an answer, and lose `create` on approvals and approval_lines",
+      "manifest-words/emails.ts: the button to the page in every mail that has a `page` in KINDS; manifest-words/texts.ts: the link at the end of each text",
+    ],
+    untilThen: "Staff note an answer at the counter, from a phone call or a message: a row of approvals with its lines, in one save, moves the estimate. Mails say to call or to come by.",
+  },
+  {
+    id: "sealed-code",
+    what: "A value kept encrypted, shown to one role for a minute with every look logged, and wiped by itself",
+    where: [
+      "tables/jobs.ts, SEALED_CODES: the column `code` with its rule `sealed` (reason, gate settings.code_kept, wiped at pickup, after a repair that did not happen, seven days after Ready, and after settings.code_days)",
+      "roles.ts: `create` on sealed_codes for counter and technicians; the role `codes` gets the right to show one",
+      "screens/setup: the switch `code_kept` may be turned on",
+    ],
+    untilThen: "No code can be kept: nobody may add a row of sealed_codes, and the switch stays off. A customer unlocks at the counter, or `code_refused` is ticked.",
+  },
+  {
+    id: "parts-from-stock",
+    what: "A part asks Inventory by itself, waits there, and Inventory answers with what it has and when it comes",
+    where: [
+      "tables/work.ts, JOB_PARTS: `postings` to Inventory's `hold-item` (reserve on wanted, post on fitted, reverse on given_back; item, quantity, place, batch, for = job_number, wait = yes, heldUntil = hold_until) with `hears` part_state, part_got, part_due",
+      "tables/work.ts: the formula column `ask` (typed, and an item of Inventory named)",
+      "automations.ts: the rule `ask`, state to `wanted`",
+      "roles.ts: the roles' reach into Inventory's stock (`tables`)",
+    ],
+    untilThen: "A part is a typed line that counts as here. Staff untick `here` for one that must be ordered and tick it when it came: the job waits and wakes by that.",
+  },
+];

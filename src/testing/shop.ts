@@ -1,0 +1,164 @@
+/**
+ * A SMALL SHOP ON A REAL SERVER, for the tests that stand at its counter and its bench as the people do: a counter, a
+ * technician who sees no prices, one who does, a manager, and somebody who only sets the shop up, each signed in with their
+ * own role. The owner's own session makes the shop, and proves nothing: what a role may do is tried as that role.
+ *
+ * On a Tuesday morning of the server's own clock. Each file has a shop of its own.
+ */
+import { afterAll, beforeAll, expect } from "vitest";
+
+import { KEY } from "../manifest/build.ts";
+import { addOnBundle, appBundle, boot, Caller, missing, missingAddOns, ok, until, type Bundle, type Engine, type Reply, type Server } from "./contract-harness.ts";
+
+/** Why it can't run here, or null. */
+export const why = missing();
+if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
+/** Each file takes its own ports from here, sixteen apart: `src/contract/README.md` says which. */
+export const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5141);
+const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
+export const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
+const PREFIX = `${KEY}_`;
+/** Tuesday 9 March 2027, 10:20 in Leipzig. */
+export const NOW = Date.parse("2027-03-09T09:20:00Z");
+export const [MINUTE, HOUR, DAY] = [60_000, 3_600_000, 86_400_000];
+export const ZONE = "Europe/Berlin";
+export type Row = Record<string, unknown>;
+export type StaffKey = "counter" | "bench" | "priced" | "manager" | "setup";
+const ROLE: Record<StaffKey, string> = { counter: "Counter", bench: "Technician", priced: "Technician with prices", manager: "Shop manager", setup: "Set-up" };
+const TWO_FACTORS: ReadonlySet<StaffKey> = new Set(["counter", "manager"]);
+
+export interface ShopOptions {
+  /** Add-ons installed beside the app, from `ADD_ONS_REPO`. */
+  addOns?: readonly string[];
+}
+
+/** Opens the shop before the file's tests and closes it after. Call it inside a `describe`. */
+export function shopOn(engine: Engine, name: string, port: number, options: ShopOptions = {}) {
+  const base = `http://127.0.0.1:${String(port)}`;
+  let booted: Server | null = null;
+  const up = (): Server => {
+    if (booted === null) throw new Error("the server is not up yet");
+    return booted;
+  };
+  const owner = new Caller(base, { origin: base });
+  let connectionId = "";
+  let ids: Record<string, string> = {};
+  let clock = NOW;
+  let setAt = Date.now();
+  /** The server's clock. */
+  const now = () => clock + (Date.now() - setAt);
+  const later = async (at: number) => {
+    await up().setClock(at);
+    [clock, setAt] = [at, Date.now()];
+  };
+
+  const url = (ref: string) => {
+    if (ids[ref] === undefined) throw new Error(`the app has no table "${ref}" here`);
+    return `/api/v1/data/${connectionId}/${encodeURIComponent(ids[ref])}`;
+  };
+  const rows = async (ref: string, caller: Caller = owner): Promise<Row[]> => {
+    const out: Row[] = [];
+    for (;;) {
+      const page = ok(await caller.get<{ data: Row[] }>(`${url(ref)}?limit=200&offset=${String(out.length)}`)).data;
+      out.push(...page);
+      if (page.length < 200) return out;
+    }
+  };
+  const row = async (ref: string, id: unknown, caller: Caller = owner): Promise<Row> => ok(await caller.get<{ data: Row }>(`${url(ref)}/${String(id)}`)).data;
+  const named = (children?: Record<string, readonly Child[]>): Record<string, unknown> | undefined =>
+    children === undefined ? undefined : Object.fromEntries(Object.entries(children).map(([ref, list]) => [ids[ref]!, list.map(({ children: below, ...values }) => ({ values, ...(below === undefined ? {} : { children: named(below as Record<string, readonly Child[]>) }) }))]));
+  /** One save: a row, with the rows under it when there are any. */
+  const save = (caller: Caller, ref: string, values: Row, children?: Record<string, readonly Child[]>, clientKey?: string): Promise<Reply<{ data: Row }>> =>
+    caller.post<{ data: Row }>(url(ref), { values, ...(children === undefined ? {} : { children: named(children) }), ...(clientKey === undefined ? {} : { clientKey }) });
+  const change = (caller: Caller, ref: string, id: unknown, values: Row, from?: Row): Promise<Reply<{ data: Row }>> => caller.patch<{ data: Row }>(`${url(ref)}/${String(id)}`, { values, ...(from === undefined ? {} : { from }) });
+  const make = async (ref: string, values: Row, children?: Record<string, readonly Child[]>, caller: Caller = owner): Promise<Row> => ok(await save(caller, ref, values, children), 201).data;
+  const set = async (ref: string, id: unknown, values: Row, caller: Caller = owner): Promise<Row> => ok(await change(caller, ref, id, values)).data;
+
+  // ── the shop ──
+  const at: Record<"settings" | "bike" | "phone", Row> = {} as never;
+  const staff: Record<StaffKey, { caller: Caller; id: string; row: Row }> = {} as never;
+  let made = 0;
+  const person = (caller: Caller = staff.counter.caller, more: Row = {}): Promise<Row> => {
+    made += 1;
+    return make("people", { name: `Customer ${String(made)}`, email: `customer.${String(made)}.${engine}@example.com`, phone: `0341 0000 ${String(100 + made)}`, language: "en-US", ...more }, undefined, caller);
+  };
+  /** A drop-off with its jobs, as the counter takes them in: one save. */
+  const dropOff = async (who: Row | null = null, jobs: readonly Child[] = [{}], caller: Caller = staff.counter.caller): Promise<{ dropOff: Row; person: Row; jobs: Row[] }> => {
+    const someone = who ?? (await person(caller));
+    const taken = await make("drop_offs", { person_id: someone["id"], state: "arrived", source: "counter" }, { jobs: jobs.map((job) => ({ kind_id: at.bike["id"], fault: "The brakes squeak.", public_title: "Grey bike", ...job })) }, caller);
+    return { dropOff: taken, person: someone, jobs: (await rows("jobs")).filter((job) => job["drop_off_id"] === taken["id"]) };
+  };
+  /** An estimate that is out, waiting for its answer. */
+  const estimate = async (job: Row, lines: readonly Child[], more: Row = {}, caller: Caller = staff.counter.caller): Promise<{ estimate: Row; lines: Row[] }> => {
+    const draft = await make("estimates", { job_id: job["id"], ...more }, { estimate_lines: lines.map((line, position) => ({ position, type: "work", title: `Line ${String(position + 1)}`, quantity: 1, ...line })) }, caller);
+    const sent = await set("estimates", draft["id"], { state: "sent" }, caller);
+    return { estimate: sent, lines: (await rows("estimate_lines")).filter((line) => line["estimate_id"] === sent["id"]).sort((a, b) => Number(a["position"]) - Number(b["position"])) };
+  };
+  /** The customer's answer as the counter notes it: which lines are a yes. */
+  const answer = (out: { estimate: Row; lines: Row[] }, yes: readonly boolean[], caller: Caller = staff.counter.caller, more: Row = {}): Promise<Reply<{ data: Row }>> =>
+    save(caller, "approvals", { estimate_id: out.estimate["id"], job_id: out.estimate["job_id"], kind: "answered", channel: "counter", ...more }, { approval_lines: out.lines.map((line, i) => ({ estimate_line_id: line["id"], chosen: yes[i] === true })) });
+
+  const hire = async (who: StaffKey) => {
+    const roles = ok(await owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles;
+    const role = roles.find((r) => r.name === ROLE[who]);
+    if (role === undefined) throw new Error(`no role "${ROLE[who]}" among ${roles.map((r) => r.name).join(", ")}`);
+    const email = `${who}.${engine}@example.com`;
+    const invited = ok(await owner.post<{ invite: { token: string }; user: { id: string } }>("/api/v1/users", { email, name: `${ROLE[who]} person`, roleIds: [role.id] }), 201);
+    const password = `${crypto.randomUUID()}Aa1!`;
+    ok(await new Caller(base, { origin: base }).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: password }));
+    const caller = new Caller(base, { origin: base });
+    await caller.signInToScreens(email, password, KEY);
+    if (TWO_FACTORS.has(who)) await caller.setUpSecondFactor(password, now());
+    staff[who] = { caller, id: invited.user.id, row: await make("staff", { name: `${ROLE[who]} person`, user_id: invited.user.id, active: true }) };
+  };
+
+  beforeAll(async () => {
+    booted = await boot(engine, port, `rep_${name}_${engine}${SUFFIX}`, { CONTRACT_NOW: String(NOW) });
+    [clock, setAt] = [NOW, Date.now()];
+    await owner.signIn(ADMIN.email, ADMIN.password);
+    await later(NOW);
+    connectionId = ok(await owner.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
+    ok(await owner.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: "EUR" }));
+    const upload = async (kind: "apps" | "add-ons", b: Bundle) => {
+      const reply = await owner.post(`/api/v1/${kind}/upload?expectedSha512=${encodeURIComponent(b.integrity)}`, b.buffer);
+      expect([200, 201], `${b.key}: ${JSON.stringify(reply.body).slice(0, 800)}`).toContain(reply.status);
+    };
+    const beside = (options.addOns ?? []).map(addOnBundle);
+    for (const b of beside) await upload("add-ons", b);
+    const app = appBundle();
+    await upload("apps", app);
+    const body = { key: app.key, version: app.version, connectionId };
+    const { plan } = ok(await owner.post<{ plan: { checksum: string; installable: boolean } }>("/api/v1/apps/plan", body));
+    expect(plan.installable, JSON.stringify({ ...plan, create: undefined, references: undefined }).slice(0, 3000)).toBe(true);
+    const installed = ok(await owner.post<{ rules: { skipped: unknown[] } }>("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: beside.map(({ key, version }) => ({ key, version })) }));
+    expect(JSON.stringify(installed.rules.skipped)).toBe("[]");
+    const schema = ok(await owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
+    ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX) || /^(inventory|invoices)_/.test(t.name)).map((t) => [t.name.startsWith(PREFIX) ? t.name.slice(PREFIX.length) : t.name.replace("_", "/"), t.id]));
+    ok(await owner.put("/api/v1/public-api", { enabled: true }));
+    ok(await owner.put("/api/v1/settings/email", { publicOrigin: base }));
+    ok(await owner.put("/api/v1/privacy/notice", { businessName: "Speiche & Platine", noticeUrl: "https://shop.example/privacy" }));
+
+    const shop = { shop_name: "Speiche & Platine", street: "Musterstraße 12", city: "04229 Leipzig", country: "DE", phone: "0341 0000 42", reply_to: "shop@example.com", tax_rate: 19, slots_a_day: 6, slots_online: true, invoice_prefix: "SP-2027-", invoice_first_number: 209 };
+    const [found] = await rows("settings");
+    at.settings = found === undefined ? await make("settings", shop) : await set("settings", found["id"], shop);
+    for (const weekday of [1, 2, 3, 4, 5, 6, 7]) {
+      const day = (await rows("opening_hours")).find((r) => String(r["weekday"]) === String(weekday));
+      const hours = { open: weekday !== 7, ...(weekday === 7 ? {} : { opens: weekday === 6 ? "10:00" : "09:00", closes: weekday === 6 ? "14:00" : "18:00" }) };
+      if (day === undefined) await make("opening_hours", { weekday, ...hours });
+      else await set("opening_hours", day["id"], hours);
+    }
+    const words = (en: string, de: string) => ({ "en-US": en, "de-DE": de });
+    at.bike = await make("kinds", { key: "bike", name: words("Bikes", "Fahrräder"), item_word: words("Bike", "Fahrrad"), plural: words("Bikes", "Fahrräder"), icon: "bike", clock_on: true });
+    at.phone = await make("kinds", { key: "phone", name: words("Phones", "Telefone"), item_word: words("Phone", "Telefon"), plural: words("Phones", "Telefone"), icon: "smartphone" });
+    for (const who of ["counter", "bench", "priced", "manager", "setup"] as const) await hire(who);
+  }, 600_000);
+  afterAll(async () => {
+    const odd = booted?.log().split("\n").filter((line) => /"level":(50|60)/.test(line)) ?? [];
+    if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
+    await booted?.stop();
+  });
+  return { base, server: up, owner, at, staff, now, later, url, rows, row, save, change, make, set, person, dropOff, estimate, answer, ids: () => ids, connection: () => connectionId, until };
+}
+export type Child = Row & { children?: Record<string, readonly (Row & { children?: never })[]> };
+export type Shop = ReturnType<typeof shopOn>;
+export { missingAddOns };
