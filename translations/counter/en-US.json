@@ -291,6 +291,7 @@
   "counter.slip.labelSub": "62 × 29 mm. It goes on the item, so it carries no name.",
   "counter.slip.noPaper": "No paper",
   "counter.slip.noPaperSub": "The slip goes out as a mail, with the same content and the link to the page.",
+  "counter.slip.noPaperText": "The slip goes out as a text, with the link to the page.",
   "counter.slip.labelStill": "The label is still printed.",
   "counter.slip.afterAll": "Print it after all",
   "counter.slip.byMail": "By mail or text only",

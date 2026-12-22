@@ -137,7 +137,7 @@ function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload
           {mail ? (
             <Card title={t("counter.slip.noPaper")}>
               <div className="col">
-                <p>{t("counter.slip.noPaperSub")}</p>
+                <p>{t(way === "mail" ? "counter.slip.noPaperSub" : "counter.slip.noPaperText")}</p>
                 <Choose list={[{ value: "mail", label: t("counter.mail"), icon: "mail" }, { value: "text", label: t("counter.text"), icon: "message-square" }]} value={way} onPick={(v) => { setWay(v); setTo(v === "mail" ? email : phone); }} />
                 <TextField label={t(way === "mail" ? "counter.mailAddress" : "counter.phone")} value={to} error={tried && bad ? t(way === "mail" ? "counter.new.badMail" : "counter.new.short") : undefined} onChange={(e) => setTo(e.target.value)} />
                 {way === "text" ? <p className="sm mut">{t("counter.new.ask")}</p> : null}
