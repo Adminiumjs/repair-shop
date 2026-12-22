@@ -109,6 +109,10 @@
   outline: none;
   box-shadow: none;
 }
+/* What is said to the whole screen runs from edge to edge. */
+.rs.staff > .say {
+  border-radius: 0;
+}
 .rs .p-head {
   display: flex;
   flex-wrap: wrap;
@@ -149,7 +153,7 @@
     padding-top: 16px;
   }
   .rs .top .scan {
-    width: 200px;
+    width: 232px;
   }
   .rs .me > span:not(.ini) {
     display: none;
