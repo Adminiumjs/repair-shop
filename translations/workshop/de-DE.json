@@ -126,7 +126,6 @@
   "workshop.told.phone": "Am Telefon",
   "workshop.told.refused": "Der Kunde möchte es nicht reparieren lassen",
   "workshop.toldFirst": "Etwas ist nicht sicher. Hake ab, dass der Kunde es weiß, mit ein paar Worten: Sie bleiben beim Auftrag.",
-  "workshop.toldNote": "Der Kunde weiß, dass es so nicht sicher ist: „{check}“ ist nicht OK. {words}",
   "workshop.toldSafe": "„{check}“ ist nicht OK.",
   "workshop.toldWords": "Der Kunde weiß es: {words}",
   "workshop.by.link": "Per Link",

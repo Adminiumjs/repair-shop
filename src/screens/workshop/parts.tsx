@@ -174,7 +174,7 @@ export function OutcomeSheet({ port, job, busy, error, warn, only, onPick, onClo
   const saidOf = (c: Check) => said[String(c.item["id"])] ?? { on: false, words: "" };
   const put = (c: Check, patch: Partial<{ on: boolean; words: string }>) => setSaid((all) => ({ ...all, [String(c.item["id"])]: { ...(all[String(c.item["id"])] ?? { on: false, words: "" }), ...patch } }));
   const isSaid = (c: Check) => saidOf(c).on && saidOf(c).words.trim() !== "";
-  const told = asked.filter(isSaid).map((c) => ({ itemId: String(c.item["id"]), words: saidOf(c).words.trim(), note: t("workshop.toldNote", { check: textOfCheck(c, locale), words: saidOf(c).words.trim() }) }));
+  const told = asked.filter(isSaid).map((c) => ({ itemId: String(c.item["id"]), words: saidOf(c).words.trim() }));
   return (
     <Sheet title={<span className="row"><Tag no={str(job["number"]) ?? ""} /> {t("workshop.outcome")}</span>} onClose={onClose}>
       {warn}

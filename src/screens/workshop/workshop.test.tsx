@@ -214,8 +214,14 @@ describe("a job", () => {
       await press(outcome());
       expect(jobNo(world, "R-1042")["state"]).toBe("ready");
       expect(brake(world)["note"]).toBe("The customer does not want it repaired");
-      expect(world.rows.get("job_notes")!.filter((n) => String(n["body"]).startsWith("The customer is told that it is not safe: “Brake test” is not OK."))).toHaveLength(1);
+      expect([brake(world)["told"], brake(world)["told_by"]]).toEqual([true, "Timo Brandt"]);
       expect(textOf(page)).toContain("“Brake test” is not OK. The customer is told: The customer does not want it repaired");
+    });
+    it("asks again once the check has a new answer", async () => {
+      const { page, world } = await open("R-1042", "timo", { prepare: (w) => { unsafe(w); Object.assign(brake(w), { told: true, note: "By phone" }); } });
+      const row = () => page.querySelector<HTMLElement>('[role="group"][aria-label="Brake test"]')!;
+      await press(control(row(), "OK"));
+      expect([brake(world)["result"], brake(world)["told"], brake(world)["note"] ?? null]).toEqual(["ok", false, null]);
     });
     it("asks the same on the board", async () => {
       const { page, world } = await openStaff("board", { as: "timo", prepare: unsafe });

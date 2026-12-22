@@ -249,7 +249,10 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
         ) : null}
         {state === "ready" && str(job["ready_at"]) !== null ? <Say tone="pos" icon="circle-check">{rich("workshop.readySince", { since: <Since at={String(job["ready_at"])} now={now} /> })}</Say> : null}
         {checks.filter((c) => c.safety && toldOf(c) !== null).map((c) => (
-          <Say key={String(c.item["id"])} tone="danger" icon="shield-alert" title={t("workshop.toldSafe", { check: textOfCheck(c, locale) })}>{t("workshop.toldWords", { words: toldOf(c)! })}</Say>
+          <Say key={String(c.item["id"])} tone="danger" icon="shield-alert" title={t("workshop.toldSafe", { check: textOfCheck(c, locale) })}>
+            {t("workshop.toldWords", { words: toldOf(c)! })}
+            {str(c.row?.["told_at"]) !== null ? <span className="mut sm" style={{ display: "block" }}>{str(c.row!["told_by"]) ?? t("workshop.somebody")}, <Since at={String(c.row!["told_at"])} now={now} /></span> : null}
+          </Say>
         ))}
         {declinedSafe.map(({ line, approval }) => (
           <Say key={String(line["id"])} tone="danger" icon="shield-alert" title={t("workshop.declinedSafe", { line: str(line["title"]) ?? "" })}>

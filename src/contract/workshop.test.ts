@@ -179,13 +179,20 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           await setCheck(ports.bench, id, String(items[1]!["id"]), "after", "not_ok");
           expect(await status(makeReady(ports.bench, id, "repaired"))).toBe(409);
           expect((await shop.row("jobs", id))["state"]).toBe("in_work");
-          await makeReady(ports.bench, id, "repaired", [{ itemId: String(items[1]!["id"]), words: "By phone, new pads refused", note: "The customer is told: brake test. By phone, new pads refused" }]);
+          await makeReady(ports.bench, id, "repaired", [{ itemId: String(items[1]!["id"]), words: "By phone, new pads refused" }]);
           expect((await shop.row("jobs", id))["state"]).toBe("ready");
           // The counter hands it over and reads there what the customer knows, and who wrote it.
           const read = await open(ports.counter, id);
           expect(read.checks.map(toldOf).filter((words) => words !== null)).toEqual(["By phone, new pads refused"]);
-          expect(read.notes.map((n) => n["body"])).toEqual(["The customer is told: brake test. By phone, new pads refused"]);
-          expect(JSON.stringify(read.notes[0])).toContain("Technician person");
+          expect(read.checks.map((c) => c.row?.["told_by"] ?? null)).toContain("Technician person");
+          // Back on the bench and looked at again: what was said was about the answer before.
+          await moveJob(ports.counter, read.job, "in_work");
+          await setCheck(ports.bench, id, String(items[1]!["id"]), "after", "ok");
+          await setCheck(ports.bench, id, String(items[1]!["id"]), "after", "not_ok");
+          expect(await status(makeReady(ports.bench, id, "repaired"))).toBe(409);
+          expect((await shop.change(as("bench"), "jobs", id, { state: "ready", outcome: "repaired" })).status).toBeGreaterThanOrEqual(400);
+          expect(await status(makeReady(ports.bench, id, "declined"))).toBe(409);
+          expect((await shop.row("jobs", id))["state"]).toBe("in_work");
         });
         it("needs no check for what cannot be repaired", async () => {
           const job = await workable();

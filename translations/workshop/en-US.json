@@ -126,7 +126,6 @@
   "workshop.told.phone": "By phone",
   "workshop.told.refused": "The customer does not want it repaired",
   "workshop.toldFirst": "Something is not safe. Tick that the customer knows, with a few words: they are kept with the job.",
-  "workshop.toldNote": "The customer is told that it is not safe: “{check}” is not OK. {words}",
   "workshop.toldSafe": "“{check}” is not OK.",
   "workshop.toldWords": "The customer is told: {words}",
   "workshop.by.link": "By link",

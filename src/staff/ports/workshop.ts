@@ -271,12 +271,8 @@ async function ready(port: StaffPort, jobId: string, outcome: Outcome, told: rea
   const said = (c: Check) => told.find((x) => x.itemId === String(c.item["id"]) && x.words.trim() !== "");
   const open = untold(checks, outcome);
   if (open.some((c) => said(c) === undefined)) throw new NotReady("customer_told");
-  for (const c of open) {
-    const { words, note } = said(c)!;
-    await addNote(port, jobId, note, isoNow(port));
-    // Only of a check that is still not OK.
-    await port.update("job_checks", String(c.row!["id"]), { note: words.trim() }, undefined, { result: "not_ok" });
-  }
+  // Only of a check that is still not OK.
+  for (const c of open) await port.update("job_checks", String(c.row!["id"]), { told: true, note: said(c)!.words.trim() }, undefined, { result: "not_ok" });
   await port.update("jobs", jobId, { state: "ready", outcome });
   const running = await port.rows("times", { where: [{ column: "job_id", op: "eq", value: jobId }, { column: "stopped_at", op: "is_null" }] });
   for (const time of running) await stopClock(port, String(time["id"]));
@@ -375,8 +371,8 @@ export const isDone = (check: Check): boolean => check.result !== null && (check
  * was not OK on arrival counts too.
  */
 export const unsafe = (checks: readonly Check[], outcome: Outcome): Check[] => checks.filter((c) => c.safety && c.result === "not_ok" && (outcome !== "repaired" || c.when === "after"));
-/** What the customer was told about a check that is not OK: it stands on the check itself, so the handover and the paper find it there. */
-export const toldOf = (check: Check): string | null => (check.result === "not_ok" ? str(check.row?.["note"]) : null);
+/** What the customer was told about a check that is not OK: it stands on the check itself, with who said so and when, and the handover finds it there. */
+export const toldOf = (check: Check): string | null => (check.result === "not_ok" && yes(check.row?.["told"]) ? (str(check.row?.["note"]) ?? "") : null);
 /** Of these the customer does not know yet: no Ready without it. */
 export const untold = (checks: readonly Check[], outcome: Outcome): Check[] => unsafe(checks, outcome).filter((c) => toldOf(c) === null);
 /** The customer is told that something is not safe. */
@@ -384,8 +380,6 @@ export interface Telling {
   itemId: string;
   /** What was said, and to whom. */
   words: string;
-  /** The same as a note on the job: it carries who wrote it, and when. */
-  note: string;
 }
 /** The checks that are due now: those before the work until something is agreed, and all of them from then on. */
 export function phaseOf(state: JobState, checks: readonly Check[]): { now: Check[]; later: Check[] } {
@@ -437,7 +431,7 @@ async function check(port: StaffPort, jobId: string, itemId: string, when: Check
   const now = row ?? (await find());
   if (now !== undefined && (str(now["result"]) ?? null) !== result)
     // What the customer was told was about the answer before.
-    await port.update("job_checks", String(now["id"]), { result, ...(str(now["note"]) === null ? {} : { note: null }) });
+    await port.update("job_checks", String(now["id"]), { result, told: false, note: null });
 }
 
 /** What was measured, on a check that asks for it. */
