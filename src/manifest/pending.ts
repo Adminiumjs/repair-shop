@@ -1,6 +1,7 @@
 /**
  * What this app needs that no released Adminium can run yet, each with the exact place where it goes in. A word Adminium does
  * not know stays out of `manifest.json` until the release that carries it, so nothing here pretends to be kept.
+ * Adminium 0.4.12 is the first that can carry these words: 0.4.10 and 0.4.11 do not know them.
  */
 export interface Pending {
   id: string;
