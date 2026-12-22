@@ -47,6 +47,10 @@ describe("my jobs", () => {
     expect(clocks(world, "timo").map((c) => c["job_id"])).toEqual([idNo(world, "R-1025")]);
     expect(textOf(page.querySelector(".ws-now"))).toContain("Silver city bike");
   });
+  it("counts whole minutes, whatever second a clock stopped at", async () => {
+    const { page } = await openStaff("myjobs", { as: "timo", now: SAMPLE_MOMENT + 41_300 });
+    expect(textOf(page.querySelector(".ws-now"))).toMatch(/1 h 10of/);
+  });
   it("starts once for a double tap", async () => {
     const { page, world } = await openStaff("myjobs", { as: "timo" });
     const start = control(page, "Start");
@@ -188,6 +192,39 @@ describe("a job", () => {
     await press(control(dialog(), "Repaired"));
     expect(jobNo(world, "R-1042")["state"]).toBe("ready");
     expect(clocks(world, "timo")).toHaveLength(0);
+  });
+  describe("with something that is not safe", () => {
+    const unsafe = (w: World) => {
+      for (const c of w.rows.get("job_checks")!.filter((r) => r["job_id"] === idNo(w, "R-1042"))) c["result"] = "ok";
+      brake(w)["result"] = "not_ok";
+      w.update({ id: "timo", name: "", roles: ["technician"] }, "jobs", idNo(w, "R-1042"), { planned_minutes: 90 });
+    };
+    const brake = (w: World) => {
+      const items = w.rows.get("checklist_items")!.filter((i) => i["key"] === "brake_test").map((i) => i["id"]);
+      return w.rows.get("job_checks")!.find((c) => c["job_id"] === idNo(w, "R-1042") && items.includes(c["checklist_item_id"]))!;
+    };
+    it("is ready only once the customer is told, and it is kept with the job", async () => {
+      const { page, world } = await open("R-1042", "timo", { prepare: unsafe });
+      await press(control(page, "Ready"));
+      const outcome = () => control(dialog(), "Repaired") as HTMLButtonElement;
+      expect(outcome().disabled).toBe(true);
+      await press(dialog().querySelector<HTMLElement>('input[type="checkbox"]')!);
+      expect(outcome().disabled).toBe(true);
+      await press(control(dialog(), "The customer does not want it repaired"));
+      await press(outcome());
+      expect(jobNo(world, "R-1042")["state"]).toBe("ready");
+      expect(brake(world)["note"]).toBe("The customer does not want it repaired");
+      expect(world.rows.get("job_notes")!.filter((n) => String(n["body"]).startsWith("The customer is told that it is not safe: “Brake test” is not OK."))).toHaveLength(1);
+      expect(textOf(page)).toContain("“Brake test” is not OK. The customer is told: The customer does not want it repaired");
+    });
+    it("asks the same on the board", async () => {
+      const { page, world } = await openStaff("board", { as: "timo", prepare: unsafe });
+      await press(control(card(page, "R-1042"), "Move R-1042 to …"));
+      await press(control(dialog(), "Ready"));
+      expect((control(dialog(), "Repaired") as HTMLButtonElement).disabled).toBe(true);
+      expect((control(dialog(), "Declined") as HTMLButtonElement).disabled).toBe(true);
+      expect(jobNo(world, "R-1042")["state"]).toBe("in_work");
+    });
   });
   it("shows a technician without prices none, and the manager what was agreed", async () => {
     const bench = await open("R-1042", "timo");

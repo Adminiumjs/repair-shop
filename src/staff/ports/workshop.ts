@@ -229,8 +229,16 @@ export async function takeJob(port: StaffPort, jobId: string, staffId: string): 
   const job = await port.row("jobs", jobId);
   const has = idOf(job?.["technician_id"]);
   if (has !== null && has !== staffId) return str((await port.row("staff", has))?.["name"]) ?? "";
-  if (has === null) await port.update("jobs", jobId, { technician_id: staffId });
-  return null;
+  if (has !== null) return null;
+  try {
+    await port.update("jobs", jobId, { technician_id: staffId }, undefined, { technician_id: null });
+    return null;
+  } catch (error) {
+    if (refusalOf(error)?.code !== "ROW_CHANGED") throw error;
+  }
+  // Somebody was quicker by a moment.
+  const now = idOf((await port.row("jobs", jobId))?.["technician_id"]);
+  return now === null || now === staffId ? null : (str((await port.row("staff", now))?.["name"]) ?? "");
 }
 export const giveJob = (port: StaffPort, jobId: string, staffId: string | null): Promise<Row> => port.update("jobs", jobId, { technician_id: staffId });
 
@@ -240,20 +248,34 @@ export async function moveJob(port: StaffPort, job: Row, to: Step): Promise<Row>
   const from = stateOf(job);
   return port.update("jobs", String(job["id"]), { state: to }, from === "ready" ? { state: from } : undefined);
 }
-/** Ready is held back; the same refusal Adminium gives. */
+/** Ready is held back; the same refusal Adminium gives. `customer_told`: something is not safe, and nobody has said so to the customer. */
 class NotReady extends Error {
   readonly status = 409;
   readonly code = "STATE_MOVE_REFUSED";
-  readonly details = { requires: "may_be_ready" };
+  readonly details: { requires: string };
+  constructor(requires: "may_be_ready" | "customer_told") {
+    super(requires);
+    this.details = { requires };
+  }
 }
-/** The job is done: how it ended, then every clock still running on it stops. A repaired one waits for each of its checks. */
-export const makeReady = (port: StaffPort, jobId: string, outcome: Outcome): Promise<void> => once(port, `ready ${jobId}`, () => ready(port, jobId, outcome));
-async function ready(port: StaffPort, jobId: string, outcome: Outcome): Promise<void> {
+/** The job is done: how it ended, then every clock still running on it stops. A repaired one waits for each of its checks, and nothing goes back unsafe untold. */
+export const makeReady = (port: StaffPort, jobId: string, outcome: Outcome, told: readonly Telling[] = []): Promise<void> => once(port, `ready ${jobId}`, () => ready(port, jobId, outcome, told));
+async function ready(port: StaffPort, jobId: string, outcome: Outcome, told: readonly Telling[]): Promise<void> {
   if (outcome === "repaired") {
     await writeChecks(port, jobId);
     const job = await port.row("jobs", jobId);
     // Asked before the press goes out: Adminium says no by the same two numbers.
-    if (job !== null && (n0(job["open_checks"]) > 0 || n0(job["parts_missing"]) > 0)) throw new NotReady();
+    if (job !== null && (n0(job["open_checks"]) > 0 || n0(job["parts_missing"]) > 0)) throw new NotReady("may_be_ready");
+  }
+  const checks = await checksOfJob(port, jobId);
+  const said = (c: Check) => told.find((x) => x.itemId === String(c.item["id"]) && x.words.trim() !== "");
+  const open = untold(checks, outcome);
+  if (open.some((c) => said(c) === undefined)) throw new NotReady("customer_told");
+  for (const c of open) {
+    const { words, note } = said(c)!;
+    await addNote(port, jobId, note, isoNow(port));
+    // Only of a check that is still not OK.
+    await port.update("job_checks", String(c.row!["id"]), { note: words.trim() }, undefined, { result: "not_ok" });
   }
   await port.update("jobs", jobId, { state: "ready", outcome });
   const running = await port.rows("times", { where: [{ column: "job_id", op: "eq", value: jobId }, { column: "stopped_at", op: "is_null" }] });
@@ -348,8 +370,23 @@ export function checksOf(kindId: string | null, lists: readonly Row[], items: re
 export const openChecks = (checks: readonly Check[]): Check[] => checks.filter((c) => c.result === null);
 /** A check nobody has to come back to. Before the work any answer is one; after it, what is not OK is not done. */
 export const isDone = (check: Check): boolean => check.result !== null && (check.when === "before" || check.result !== "not_ok");
-/** The safety check that did not pass after the work: whoever ends the job is asked once more. */
-export const unsafe = (checks: readonly Check[]): Check | null => checks.find((c) => c.safety && c.when === "after" && c.result === "not_ok") ?? null;
+/**
+ * What goes back not safe. After a repair it is what did not pass at the end; ended without one, nothing was mended, so what
+ * was not OK on arrival counts too.
+ */
+export const unsafe = (checks: readonly Check[], outcome: Outcome): Check[] => checks.filter((c) => c.safety && c.result === "not_ok" && (outcome !== "repaired" || c.when === "after"));
+/** What the customer was told about a check that is not OK: it stands on the check itself, so the handover and the paper find it there. */
+export const toldOf = (check: Check): string | null => (check.result === "not_ok" ? str(check.row?.["note"]) : null);
+/** Of these the customer does not know yet: no Ready without it. */
+export const untold = (checks: readonly Check[], outcome: Outcome): Check[] => unsafe(checks, outcome).filter((c) => toldOf(c) === null);
+/** The customer is told that something is not safe. */
+export interface Telling {
+  itemId: string;
+  /** What was said, and to whom. */
+  words: string;
+  /** The same as a note on the job: it carries who wrote it, and when. */
+  note: string;
+}
 /** The checks that are due now: those before the work until something is agreed, and all of them from then on. */
 export function phaseOf(state: JobState, checks: readonly Check[]): { now: Check[]; later: Check[] } {
   const before = checks.filter((c) => c.when === "before");
@@ -364,6 +401,11 @@ async function readChecks(port: StaffPort, job: Row): Promise<Check[]> {
   const kind = idOf(job["kind_id"]);
   const [lists, items, rows] = await Promise.all([port.rows("checklists"), port.rows("checklist_items"), port.rows("job_checks", { where: [{ column: "job_id", op: "eq", value: String(job["id"]) }] })]);
   return checksOf(kind, lists, items, rows);
+}
+/** The checks of one job, without the rest of its card. */
+export async function checksOfJob(port: StaffPort, jobId: string): Promise<Check[]> {
+  const job = await port.row("jobs", jobId);
+  return job === null ? [] : readChecks(port, job);
 }
 const taken = (error: unknown): boolean => {
   const r = refusalOf(error);
@@ -393,7 +435,9 @@ async function check(port: StaffPort, jobId: string, itemId: string, when: Check
     }
   }
   const now = row ?? (await find());
-  if (now !== undefined && (str(now["result"]) ?? null) !== result) await port.update("job_checks", String(now["id"]), { result });
+  if (now !== undefined && (str(now["result"]) ?? null) !== result)
+    // What the customer was told was about the answer before.
+    await port.update("job_checks", String(now["id"]), { result, ...(str(now["note"]) === null ? {} : { note: null }) });
 }
 
 /** What was measured, on a check that asks for it. */

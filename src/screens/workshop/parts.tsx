@@ -8,14 +8,14 @@ import { ScanField } from "../../components/Scan.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Refused, wordsFor } from "../../components/States.tsx";
 import { JOB_STATE, Tag } from "../../components/job.tsx";
-import { Btn, classes, Icon, Initials, Mono, Say, TextField, type BtnProps, type IconName } from "../../components/ui.tsx";
+import { Btn, classes, Icon, Initials, Mono, Say, TextField, Tick, type BtnProps, type IconName } from "../../components/ui.tsx";
 import { num, shortName, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { addDays, weekdayText } from "../../i18n/format.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { jobOf } from "../../staff/find.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
-import { endAt, isDone, likelyEnd, OUTCOMES, type Check, type Outcome, type Way, type Why } from "../../staff/ports/workshop.ts";
+import { checksOfJob, endAt, isDone, likelyEnd, OUTCOMES, untold, type Check, type Outcome, type Telling, type Way, type Why } from "../../staff/ports/workshop.ts";
 import { goStaff, tell } from "../../staff/state.ts";
 import { useScanner } from "../../staff/useScanner.ts";
 import { send, useKept } from "./kept.ts";
@@ -38,7 +38,11 @@ export const OwnBtn = ({ own, children, busy, ...rest }: { own: OwnIcon } & BtnP
 
 // ── few words ──
 /** "45 min", "1 h 05". */
-export const lasts = (t: T, minutes: number): string => (minutes < 60 ? t("workshop.min", { m: minutes }) : t("workshop.hm", { h: Math.floor(minutes / 60), m: String(minutes % 60).padStart(2, "0") }));
+export const lasts = (t: T, minutes: number): string => {
+  // Whole minutes: a clock stops at any second.
+  const m = Math.max(0, Math.floor(minutes));
+  return m < 60 ? t("workshop.min", { m }) : t("workshop.hm", { h: Math.floor(m / 60), m: String(m % 60).padStart(2, "0") });
+};
 /** "10:20" today, "Mon 17:40" in the last days, "Thu 4 Mar" before. */
 export function Since({ at, now }: { at: string; now: number }) {
   const { locale } = useI18n();
@@ -153,20 +157,47 @@ export function WhenStopped({ time, no, hours, now, busy, onStop, onGoOn }: { ti
 // ── sheets ──
 const OUTCOME_ICON: Record<Outcome, IconName> = { repaired: "circle-check", not_repairable: "ban", returned_as_is: "undo-2", declined: "circle-x" };
 /** Ready was pressed: how did it end? One more press, and the customer is told. */
-export function OutcomeSheet({ job, busy, error, warn, only, onPick, onClose }: { job: Row; busy: string | null; error: unknown; warn?: ReactNode; only?: readonly Outcome[]; onPick: (outcome: Outcome) => void; onClose: () => void }) {
-  const { t } = useI18n();
+export function OutcomeSheet({ port, job, busy, error, warn, only, onPick, onClose }: { port: StaffPort; job: Row; busy: string | null; error: unknown; warn?: ReactNode; only?: readonly Outcome[]; onPick: (outcome: Outcome, told: Telling[]) => void; onClose: () => void }) {
+  const { t, locale } = useI18n();
+  const id = String(job["id"]);
+  const list = only ?? OUTCOMES;
+  const [checks, setChecks] = useState<Check[] | null>(null);
+  const [lost, setLost] = useState<unknown>(null);
+  // Read as the sheet opens, and again after a refusal: a check may have changed on another tablet.
+  useEffect(() => {
+    let here = true;
+    checksOfJob(port, id).then((c) => { if (here) { setChecks(c); setLost(null); } }, (e: unknown) => { if (here) setLost(e); });
+    return () => { here = false; };
+  }, [port, id, error]);
+  const [said, setSaid] = useState<Record<string, { on: boolean; words: string }>>({});
+  const asked = checks === null ? [] : checks.filter((c) => list.some((o) => untold(checks, o).includes(c)));
+  const saidOf = (c: Check) => said[String(c.item["id"])] ?? { on: false, words: "" };
+  const put = (c: Check, patch: Partial<{ on: boolean; words: string }>) => setSaid((all) => ({ ...all, [String(c.item["id"])]: { ...(all[String(c.item["id"])] ?? { on: false, words: "" }), ...patch } }));
+  const isSaid = (c: Check) => saidOf(c).on && saidOf(c).words.trim() !== "";
+  const told = asked.filter(isSaid).map((c) => ({ itemId: String(c.item["id"]), words: saidOf(c).words.trim(), note: t("workshop.toldNote", { check: textOfCheck(c, locale), words: saidOf(c).words.trim() }) }));
   return (
     <Sheet title={<span className="row"><Tag no={str(job["number"]) ?? ""} /> {t("workshop.outcome")}</span>} onClose={onClose}>
       {warn}
+      {asked.map((c) => (
+        <div key={String(c.item["id"])} className="ws-told" role="group" aria-label={textOfCheck(c, locale)}>
+          <Tick on={saidOf(c).on} onChange={(on) => put(c, { on })} label={t("workshop.told", { check: textOfCheck(c, locale) })} />
+          <TextField label={t("workshop.toldHow")} maxLength={400} value={saidOf(c).words} onChange={(e) => put(c, { words: e.target.value })} />
+          <span className="row wrap" style={{ gap: 8 }}>
+            {(["workshop.told.counter", "workshop.told.phone", "workshop.told.refused"] as const).map((key) => (
+              <Btn key={key} onClick={() => put(c, { words: saidOf(c).words.includes(t(key)) ? saidOf(c).words : [saidOf(c).words.trim(), t(key)].filter((w) => w !== "").join(". ") })}>{t(key)}</Btn>
+            ))}
+          </span>
+        </div>
+      ))}
       <div className="col stack" style={{ gap: 8 }}>
-        {(only ?? OUTCOMES).map((o) => (
-          <Btn key={o} size="big" icon={OUTCOME_ICON[o]} busy={busy === o} disabled={busy !== null} onClick={() => onPick(o)}>
+        {list.map((o) => (
+          <Btn key={o} size="big" icon={OUTCOME_ICON[o]} busy={busy === o} disabled={busy !== null || checks === null || untold(checks, o).some((c) => !isSaid(c))} onClick={() => onPick(o, told.filter((x) => untold(checks ?? [], o).some((c) => String(c.item["id"]) === x.itemId)))}>
             {t(`workshop.outcome.${o}`)}
           </Btn>
         ))}
       </div>
-      {error !== null ? <Refused error={error} /> : null}
-      <p className="mut sm">{t("workshop.outcomeSub", { name: customerOf(job) })}</p>
+      {error !== null ? <Refused error={error} /> : lost !== null ? <Refused error={lost} /> : null}
+      <p className="mut sm">{asked.some((c) => !isSaid(c)) ? t("workshop.toldFirst") : t("workshop.outcomeSub", { name: customerOf(job) })}</p>
     </Sheet>
   );
 }

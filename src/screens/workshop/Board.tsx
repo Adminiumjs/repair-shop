@@ -14,7 +14,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
-import { makeReady, moveJob, readBoard, STEPS, waysOf, type BoardCard, type Mark, type Outcome, type Step, type Way } from "../../staff/ports/workshop.ts";
+import { makeReady, moveJob, readBoard, STEPS, waysOf, type BoardCard, type Mark, type Outcome, type Step, type Telling, type Way } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { useSending } from "./kept.ts";
 import { customerOf, firstName, KeptBar, MoveSheet, OutcomeSheet, Promised, Since, titleOf, useDayWord, Who, whyWords } from "./parts.tsx";
@@ -195,11 +195,11 @@ export default function Board({ port }: ScreenProps) {
       changed();
     });
   };
-  const end = (card: BoardCard, outcome: Outcome) =>
+  const end = (card: BoardCard, outcome: Outcome, told: Telling[]) =>
     act.run(outcome, async () => {
       mine.current.add(card.id);
       try {
-        await makeReady(port, card.id, outcome);
+        await makeReady(port, card.id, outcome, told);
         setEnding(null);
         tell(rich("workshop.moved", { no: card.no, state: <>{t("job.state.ready")}</> }));
       } finally {
@@ -362,7 +362,7 @@ export default function Board({ port }: ScreenProps) {
         </div>
       ) : null}
       {toMove !== null ? <MoveSheet job={toMove.row} ways={waysFor(toMove)} busy={act.busy !== null} error={sheetSays} onMove={(way) => void move(toMove, way)} onClose={() => setMoving(null)} /> : null}
-      {toEnd !== null ? <OutcomeSheet job={toEnd.row} busy={act.busy} error={act.error} warn={(num(toEnd.row["open_checks"]) ?? 0) > 0 ? <Say tone="warn" icon="clipboard-check">{whyWords(t, { key: "checks", n: num(toEnd.row["open_checks"])! })}</Say> : null} onPick={(o) => void end(toEnd, o)} onClose={() => { act.clear(); setEnding(null); }} /> : null}
+      {toEnd !== null ? <OutcomeSheet port={port} job={toEnd.row} busy={act.busy} error={act.error} warn={(num(toEnd.row["open_checks"]) ?? 0) > 0 ? <Say tone="warn" icon="clipboard-check">{whyWords(t, { key: "checks", n: num(toEnd.row["open_checks"])! })}</Say> : null} onPick={(o, told) => void end(toEnd, o, told)} onClose={() => { act.clear(); setEnding(null); }} /> : null}
     </Page>
   );
 }

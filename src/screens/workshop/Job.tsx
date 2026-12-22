@@ -14,7 +14,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { mayOpen, underOf } from "../../staff/nav.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import {
-  codeOf, firstOpen, fitPart, forgotten, giveJob, isDone, makeReady, measures, moveJob, myClock, openChecks, pastOf, phaseOf, readJob, runs, sendPhoto, stateOf, stopClock, twice, unsafe, waysOf, workedMinutes, type JobRead, type KeptCode, type Outcome, type Past, type Result, type Urgency, type Way,
+  codeOf, firstOpen, fitPart, forgotten, giveJob, isDone, makeReady, measures, moveJob, myClock, openChecks, pastOf, phaseOf, readJob, runs, sendPhoto, stateOf, stopClock, toldOf, twice, waysOf, workedMinutes, type JobRead, type KeptCode, type Outcome, type Past, type Result, type Telling, type Urgency, type Way,
 } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { clockNow, press, useKept, useSending, withKept } from "./kept.ts";
@@ -112,10 +112,10 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
     setOnly(undefined);
     setOpen("outcome");
   };
-  const end = (outcome: Outcome) =>
+  const end = (outcome: Outcome, told: Telling[]) =>
     act.run(outcome, async () => {
       try {
-        await makeReady(port, id, outcome);
+        await makeReady(port, id, outcome, told);
         setOpen(null);
         tell(rich("workshop.moved", { no, state: <>{t("job.state.ready")}</> }));
       } catch (e) {
@@ -248,6 +248,9 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           <Say tone="warn" icon="package" title={whyWords(t, { key: "missing", n: missing.length })}>{missing.map((p) => (str(p["part_due"]) === null ? str(p["title"]) : t("workshop.partDue", { part: str(p["title"]) ?? "", day: f.day(String(p["part_due"]).slice(0, 10)) }))).join(" · ")}</Say>
         ) : null}
         {state === "ready" && str(job["ready_at"]) !== null ? <Say tone="pos" icon="circle-check">{rich("workshop.readySince", { since: <Since at={String(job["ready_at"])} now={now} /> })}</Say> : null}
+        {checks.filter((c) => c.safety && toldOf(c) !== null).map((c) => (
+          <Say key={String(c.item["id"])} tone="danger" icon="shield-alert" title={t("workshop.toldSafe", { check: textOfCheck(c, locale) })}>{t("workshop.toldWords", { words: toldOf(c)! })}</Say>
+        ))}
         {declinedSafe.map(({ line, approval }) => (
           <Say key={String(line["id"])} tone="danger" icon="shield-alert" title={t("workshop.declinedSafe", { line: str(line["title"]) ?? "" })}>
             {t("job.urgency.safety")}. {by(str(approval["channel"]) ?? "")}, <Since at={String(approval["said_at"] ?? approval["created_at"])} now={now} />.
@@ -399,12 +402,12 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
       ) : null}
       {open === "outcome" ? (
         <OutcomeSheet
+          port={port}
           job={job}
           only={only}
           busy={act.busy}
           error={act.error}
-          warn={only === undefined && unsafe(checks) !== null ? <Say tone="danger" icon="shield-alert" title={t("workshop.safetyNotOk", { check: textOfCheck(unsafe(checks)!, locale) })} /> : null}
-          onPick={(o) => void end(o)}
+          onPick={(o, told) => void end(o, told)}
           onClose={() => { act.clear(); setOpen(null); }}
         />
       ) : null}

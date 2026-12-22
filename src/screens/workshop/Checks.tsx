@@ -9,7 +9,7 @@ import { str, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
-import { addFinding, changeFinding, codeOf, firstOpen, isDone, makeReady, openChecks, phaseOf, readJob, sendPhoto, setValue, stateOf, twice, unsafe, type Check, type JobRead, type Outcome, type Result, type Urgency } from "../../staff/ports/workshop.ts";
+import { addFinding, changeFinding, codeOf, firstOpen, isDone, makeReady, openChecks, phaseOf, readJob, sendPhoto, setValue, stateOf, twice, type Check, type JobRead, type Outcome, type Result, type Telling, type Urgency } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { press, useKept, useSending, withKept } from "./kept.ts";
 import { CheckBtn, isDevice, KeptBar, NeverScreen, okWords, OutcomeSheet, PhotoButton, PhotosSent, sayRefused, Strip, textOfCheck, titleOf, usePhotos } from "./parts.tsx";
@@ -138,10 +138,10 @@ function TheChecks({ port, read, noCode }: { port: StaffPort; read: JobRead; noC
   const canEnd = !over && stateOf(job) === "in_work" && left.length === 0;
   const found = finding === null ? undefined : itemOf(finding);
 
-  const end = (outcome: Outcome) =>
+  const end = (outcome: Outcome, told: Telling[]) =>
     act.run(outcome, async () => {
       try {
-        await makeReady(port, id, outcome);
+        await makeReady(port, id, outcome, told);
         setEnding(false);
         tell(rich("workshop.moved", { no: str(job["number"]) ?? "", state: <>{t("job.state.ready")}</> }));
         goStaff("job", id);
@@ -236,11 +236,11 @@ function TheChecks({ port, read, noCode }: { port: StaffPort; read: JobRead; noC
       )}
       {ending ? (
         <OutcomeSheet
+          port={port}
           job={job}
           busy={act.busy}
           error={act.error}
-          warn={unsafe(checks) !== null ? <Say tone="danger" icon="shield-alert" title={t("workshop.safetyNotOk", { check: textOfCheck(unsafe(checks)!, locale) })} /> : null}
-          onPick={(o) => void end(o)}
+          onPick={(o, told) => void end(o, told)}
           onClose={() => setEnding(false)}
         />
       ) : null}

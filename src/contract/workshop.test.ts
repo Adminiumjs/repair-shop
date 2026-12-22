@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { refusalOf } from "../staff/port.ts";
 import { liveStaff } from "../staff/live.ts";
 import type { StaffPort } from "../staff/port.ts";
-import { addFinding, addNote, codeOf, firstOpen, fitPart, makeReady, myClock, openChecks, readBoard, readJob, readMine, sendPhoto, setCheck, showCode, startWork, stopClock, takeJob, workedMinutes } from "../staff/ports/workshop.ts";
+import { addFinding, addNote, codeOf, firstOpen, fitPart, makeReady, moveJob, myClock, openChecks, readBoard, readJob, readMine, sendPhoto, setCheck, showCode, startWork, stopClock, takeJob, toldOf, workedMinutes } from "../staff/ports/workshop.ts";
 import { ENGINES, ok, type Caller, type Engine } from "../testing/contract-harness.ts";
 import { MINUTE, PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing/shop.ts";
 
@@ -97,6 +97,11 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           expect(await takeJob(ports.bench, id, team("bench"))).toBeNull();
           expect(await takeJob(ports.priced, id, team("priced"))).toBe("Technician person");
           expect(String((await shop.row("jobs", id))["technician_id"])).toBe(team("bench"));
+          // In the same moment: one of them has it, and both know who.
+          const both = String((await workable())["id"]);
+          const said = await Promise.all([takeJob(ports.bench, both, team("bench")), takeJob(ports.priced, both, team("priced"))]);
+          expect(said.filter((name) => name === null)).toHaveLength(1);
+          expect(String((await shop.row("jobs", both))["technician_id"])).toBe(said[0] === null ? team("bench") : team("priced"));
           expect((await readMine(ports.bench)).next.map((j) => String(j["id"]))).toContain(id);
         });
         it("has two clocks at once, one for each technician, and one press makes one clock", async () => {
@@ -165,6 +170,23 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           expect([done["state"], done["outcome"]]).toEqual(["ready", "repaired"]);
           expect((await clocksOf(id)).every((c) => c["stopped_at"] !== null)).toBe(true);
         });
+        it("waits until the customer is told that something is not safe, and what was said stays with the job", async () => {
+          const job = await workable();
+          const id = String(job["id"]);
+          await shop.set("jobs", id, { state: "to_do" }, as("counter"));
+          await startWork(ports.bench, id, { clock: false, staffId: team("bench") });
+          await setCheck(ports.bench, id, String(items[0]!["id"]), "after", "ok");
+          await setCheck(ports.bench, id, String(items[1]!["id"]), "after", "not_ok");
+          expect(await status(makeReady(ports.bench, id, "repaired"))).toBe(409);
+          expect((await shop.row("jobs", id))["state"]).toBe("in_work");
+          await makeReady(ports.bench, id, "repaired", [{ itemId: String(items[1]!["id"]), words: "By phone, new pads refused", note: "The customer is told: brake test. By phone, new pads refused" }]);
+          expect((await shop.row("jobs", id))["state"]).toBe("ready");
+          // The counter hands it over and reads there what the customer knows, and who wrote it.
+          const read = await open(ports.counter, id);
+          expect(read.checks.map(toldOf).filter((words) => words !== null)).toEqual(["By phone, new pads refused"]);
+          expect(read.notes.map((n) => n["body"])).toEqual(["The customer is told: brake test. By phone, new pads refused"]);
+          expect(JSON.stringify(read.notes[0])).toContain("Technician person");
+        });
         it("needs no check for what cannot be repaired", async () => {
           const job = await workable();
           await shop.set("jobs", job["id"], { state: "to_do" }, as("counter"));
@@ -177,9 +199,9 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           await shop.set("jobs", job["id"], { state: "to_do" }, as("counter"));
           await startWork(ports.priced, String(job["id"]), { clock: false, staffId: null });
           await makeReady(ports.priced, String(job["id"]), "returned_as_is");
-          const back = (who: StaffKey) => as(who).patch(`${shop.url("jobs")}/${String(job["id"])}`, { values: { state: "in_work" }, from: "ready" });
-          expect((await back("priced")).status).toBe(403);
-          ok(await back("counter"));
+          const ready = (await ports.counter.row("jobs", String(job["id"])))!;
+          expect(await status(moveJob(ports.priced, ready, "in_work"))).toBe(403);
+          await moveJob(ports.counter, ready, "in_work");
           expect((await shop.row("jobs", job["id"]))["state"]).toBe("in_work");
         });
         it("answers one check once, however often it is pressed", async () => {
