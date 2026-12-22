@@ -48,7 +48,7 @@ const ANSWERED: Record<string, string[]> = {
   job_parts: ["part_state", "part_got", "part_due", "hold_until"],
   approvals: ["link_copied_at", "link_copied_by", "sent_to", "button_words", "legal_version"],
   payments: ["provider", "approval_code", "last4", "refunded"],
-  job_lines: ["approval_line_id"],
+  job_lines: ["approval_line_id", "part_due"],
   sealed_codes: ["wiped_at"],
 };
 const typed = (table: string, but: string[] = []) =>

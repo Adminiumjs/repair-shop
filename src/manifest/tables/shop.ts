@@ -102,7 +102,7 @@ export const CLOSURES: Table = table(
 );
 
 /** Seven rows, one a weekday: when the counter is open, and which days have drop-off slots. */
-export const OPENING_HOURS: Table = table("opening_hours", "Opening hours", "Opening hours", [id, choice("weekday", "Weekday", WEEKDAYS, { unique: true }), bool("open", "Open", true), hhmm("opens", "Opens"), hhmm("closes", "Closes")]);
+export const OPENING_HOURS: Table = table("opening_hours", "Opening hours", "Opening hours", [id, choice("weekday", "Weekday", WEEKDAYS, { unique: true }), bool("open", "Open", true), hhmm("opens", "Opens", true), hhmm("closes", "Closes", true)]);
 
 // ── kinds of item: rows, never code ──────────────────────────────────────────
 export const KINDS: Table = table(
@@ -245,7 +245,6 @@ export const PEOPLE_TABLE: Table = table(
     createdAt,
     // Not masked: a technician has no access to this table at all. An erasure clears it like the rest.
     text("name", 160, "Name", { semantic: "name", rules: { personal: false } }),
-    text("short_name", 80, "Short name", { ...opt, rules: { personal: false, formula: { shortName: "name" } } }),
     text("company", 160, "Company", opt),
     text("email", 254, "E-mail", { ...opt, semantic: "email", rules: personal }),
     text("phone", 40, "Phone", { ...opt, rules: personal }),

@@ -62,13 +62,14 @@ export const DROP_OFFS: Table = table(
   ],
   {
     keyField: "number",
-    // One number of slots a day; a day is one slot, from the opening on. A request takes none.
+    // One number of slots a day; a day is one slot, from the opening on. A request takes none, and nor does an item that is
+    // here: a day can no longer be booked once the shop has opened.
     capacity: {
       slot: "slot_at",
       amount: 1,
       perSlot: setting("slots_a_day"),
       slotMinutes: 1440,
-      countWhere: { column: "state", values: ["booked", "arrived", "closed"] },
+      countWhere: { column: "state", values: ["booked"] },
       hours: { table: "opening_hours", weekday: "weekday", open: "open", opens: "opens", closes: "closes" },
       closures: { table: "closures", from: "from_on", to: "to_on", active: "active" },
       windowDays: 42,
@@ -98,7 +99,7 @@ export const JOBS: Table = table(
     fk("drop_off_id", "drop_offs", "Drop-off", true),
     fk("item_id", "items", "Item", true),
     { ...fk("person_id", "people", "Customer", true), rules: always("drop_off_id", "person_id") },
-    // "Lena K.": all a technician ever sees of a customer.
+    // "Lena K.": all a technician ever sees of a customer. The counter writes it; listed in `people.ts`, so an erasure empties it.
     text("customer_short", 80, "Customer", { ...opt, rules: { personal: false } }),
     fk("kind_id", "kinds", "Kind"),
     bool("has_check_step", "Has a checking step", true, { rules: always("kind_id", "has_check_step") }),

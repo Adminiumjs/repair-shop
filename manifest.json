@@ -1365,6 +1365,7 @@
               "en-US": "Opens",
               "de-DE": "Öffnet"
             },
+            "nullable": true,
             "rules": {
               "validation": {
                 "minLength": 5,
@@ -1380,6 +1381,7 @@
               "en-US": "Closes",
               "de-DE": "Schließt"
             },
+            "nullable": true,
             "rules": {
               "validation": {
                 "minLength": 5,
@@ -2407,22 +2409,6 @@
             "semantic": "name",
             "rules": {
               "personal": false
-            }
-          },
-          {
-            "ref": "short_name",
-            "type": "text",
-            "maxLength": 80,
-            "label": {
-              "en-US": "Short name",
-              "de-DE": "Kurzname"
-            },
-            "nullable": true,
-            "rules": {
-              "personal": false,
-              "formula": {
-                "shortName": "name"
-              }
             }
           },
           {
@@ -3641,9 +3627,7 @@
           "countWhere": {
             "column": "state",
             "values": [
-              "booked",
-              "arrived",
-              "closed"
+              "booked"
             ]
           },
           "hours": {
@@ -9418,6 +9402,15 @@
             }
           },
           {
+            "ref": "work_due",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Work to be written",
+              "de-DE": "Arbeit wird eingetragen"
+            }
+          },
+          {
             "ref": "title",
             "type": "text",
             "maxLength": 200,
@@ -9615,6 +9608,15 @@
               "de-DE": "Paketposition"
             },
             "nullable": true
+          },
+          {
+            "ref": "part_due",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Part to be found",
+              "de-DE": "Teil wird gesucht"
+            }
           },
           {
             "ref": "type",
@@ -16120,6 +16122,7 @@
             "person_id",
             "chosen",
             "line_source",
+            "work_due",
             "title"
           ]
         },
@@ -16132,6 +16135,7 @@
             "source",
             "approval_line_id",
             "package_line_id",
+            "part_due",
             "type",
             "inventory_item_id",
             "title",
@@ -18820,16 +18824,16 @@
       "key": "approved-work",
       "when": {
         "table": "approval_lines",
-        "column": "chosen",
+        "column": "work_due",
         "to": [
           true
         ]
       },
       "where": [
         {
-          "column": "approval_id.kind",
+          "column": "chosen",
           "in": [
-            "answered"
+            true
           ]
         }
       ],
@@ -18891,6 +18895,46 @@
           "column": "job_id.quick",
           "in": [
             false
+          ]
+        }
+      ],
+      "make": "job_parts",
+      "link": "job_line_id",
+      "values": {
+        "job_id": {
+          "from": "job_id"
+        },
+        "title": {
+          "from": "title"
+        },
+        "inventory_item_id": {
+          "from": "inventory_item_id"
+        },
+        "qty": {
+          "from": "quantity"
+        }
+      }
+    },
+    {
+      "key": "part-of-a-new-job",
+      "when": {
+        "table": "job_lines",
+        "column": "part_due",
+        "to": [
+          true
+        ]
+      },
+      "where": [
+        {
+          "column": "job_id.quick",
+          "in": [
+            false
+          ]
+        },
+        {
+          "column": "type",
+          "in": [
+            "part"
           ]
         }
       ],
@@ -22823,6 +22867,104 @@
   ],
   "textReplies": "on",
   "automations": [
+    {
+      "key": "work",
+      "name": {
+        "en-US": "An approved line becomes work",
+        "de-DE": "Eine bestätigte Position wird zur Arbeit"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "created",
+        "table": "approval_lines",
+        "when": [
+          {
+            "left": {
+              "field": "chosen"
+            },
+            "op": "is",
+            "right": "true"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "An approved line becomes work",
+              "de-DE": "Eine bestätigte Position wird zur Arbeit"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Write it on the job",
+              "de-DE": "Beim Auftrag eintragen"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "work_due": "true"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "parts",
+      "name": {
+        "en-US": "A part that came in with its job is looked for",
+        "de-DE": "Ein Teil, das mit dem Auftrag kam, wird gesucht"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "created",
+        "table": "job_lines",
+        "when": [
+          {
+            "left": {
+              "field": "type"
+            },
+            "op": "is",
+            "right": "part"
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A part that came in with its job is looked for",
+              "de-DE": "Ein Teil, das mit dem Auftrag kam, wird gesucht"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Look for the part",
+              "de-DE": "Teil suchen"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "part_due": "true"
+              }
+            }
+          }
+        ]
+      }
+    },
     {
       "key": "go",
       "name": {

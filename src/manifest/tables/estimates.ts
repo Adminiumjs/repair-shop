@@ -154,6 +154,8 @@ export const APPROVAL_LINES: Table = table(
     bool("chosen", "Approved", false),
     // The row Adminium makes on the job says where it came from: this is the only place that says "approved".
     choice("line_source", "Source", { approved: "Approved" }, { default: "approved" }),
+    // Set by the rule `work` for a yes, and heard by `issues.ts`: a row saved below another one is heard by rules alone.
+    bool("work_due", "Work to be written", false),
     text("title", 200, "Title", { ...opt, rules: always("estimate_line_id", "title") }),
     money("net", "Net", { ...opt, rules: always("estimate_line_id", "net") }),
     money("tax", "VAT", { ...opt, rules: always("estimate_line_id", "tax") }),

@@ -16,6 +16,8 @@ export const JOB_LINES: Table = table(
     choice("source", "Source", LINE_SOURCES, { default: "agreed", tones: { approved: "pos", package: "neutral", within_limit: "warn", warranty: "info", agreed: "neutral" } }),
     fk("approval_line_id", "approval_lines", "Approved line", true, { unique: true }),
     fk("package_line_id", "package_lines", "Package line", true),
+    // Set by the rule `parts` for a part that came in with its job, in one save.
+    bool("part_due", "Part to be found", false),
     choice("type", "Type", { work: "Work", part: "Part", check: "Check", note: "Note" }, { default: "work" }),
     addOnLink("inventory_item_id", "inventory", "items", "Item in stock"),
     text("title", 200, "Title"),

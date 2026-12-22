@@ -71,23 +71,24 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           expect((await shop.change(as("counter"), "estimates", draft["id"], { state: "sent" })).status).toBeGreaterThanOrEqual(400);
           const open = (await shop.rows("estimate_lines")).find((r) => r["estimate_id"] === draft["id"] && r["title"] !== "Chain")!;
           await shop.set("estimate_lines", open["id"], { price: 10 }, as("counter"));
-          expect((await shop.set("estimates", draft["id"], { state: "sent" }, as("counter")))["total"]).toBe("52.00");
+          expect(n((await shop.set("estimates", draft["id"], { state: "sent" }, as("counter")))["total"])).toBe(52);
           const words = { "en-US": "Paint" };
-          const unpriced = await shop.make("packages", { key: "paint", kind_id: shop.at.bike["id"], name: words, note: words });
+          const unpriced = await shop.make("packages", { key: "paint", kind_id: shop.at.bike["id"], name: words });
           const other = await shop.make("estimates", { job_id: jobs[0]!["id"] }, undefined, as("counter"));
           for (const who of ["counter", "priced", "bench", "manager"] as const) expect((await shop.save(as(who), "estimate_lines", { estimate_id: other["id"], package_id: unpriced["id"], title: "Paint", quantity: 1 })).status, who).toBeGreaterThanOrEqual(400);
         });
         it("a yes to two of three makes two lines of work and one part, and the job goes on by itself", async () => {
           const { jobs } = await shop.dropOff();
           const id = jobs[0]!["id"];
-          const out = await shop.estimate(jobs[0]!, [{ type: "part", title: "Rear brake disc", price: 36 }, { type: "work", title: "Chain", price: 42 }, { type: "work", title: "Grips", price: 24 }]);
+          const out = await shop.estimate(jobs[0]!, [{ type: "part", part_state: "new", title: "Rear brake disc", price: 36 }, { type: "work", title: "Chain", price: 42 }, { type: "work", title: "Grips", price: 24 }]);
           await shop.set("jobs", id, { state: "waiting_approval" }, as("counter"));
           const said = ok(await shop.answer(out, [true, true, false]), 201).data;
           expect([n(said["lines_yes"]), n(said["lines_no"])]).toEqual([2, 1]);
           expect((await shop.row("estimates", out.estimate["id"]))["state"]).toBe("answered");
-          const lines = (await shop.rows("job_lines")).filter((r) => r["job_id"] === id);
-          expect(lines.map((r) => [r["title"], r["source"], r["gross"]]).sort()).toEqual([["Chain", "approved", "42.00"], ["Rear brake disc", "approved", "36.00"]]);
-          expect((await shop.rows("job_parts")).filter((r) => r["job_id"] === id).map((r) => r["title"])).toEqual(["Rear brake disc"]);
+          // Adminium writes the work once the minute to undo is over.
+          const lines = await shop.until(async () => { const made = (await shop.rows("job_lines")).filter((r) => r["job_id"] === id); return made.length === 2 ? made : undefined; }, "the approved work", 100_000, 1_000);
+          expect(lines.map((r) => [r["title"], r["source"], n(r["gross"])]).sort()).toEqual([["Chain", "approved", 42], ["Rear brake disc", "approved", 36]]);
+          await shop.until(async () => ((await shop.rows("job_parts")).some((r) => r["job_id"] === id && r["title"] === "Rear brake disc") ? true : undefined), "the part to find", 20_000, 500);
           // The job wakes; nobody has to press for it.
           await shop.until(async () => ((await stateOf(id)) === "to_do" ? true : undefined), "the job to go on", 150_000, 2_000);
           expect(n((await job(id))["approved_total"])).toBe(78);
@@ -99,7 +100,7 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           const out = await shop.estimate(jobs[0]!, [{ type: "work", title: "Chain", price: 42 }]);
           ok(await shop.answer(out, [true]), 201);
           expect((await shop.change(as("counter"), "jobs", id, { state: "waiting_approval" })).status).toBeGreaterThanOrEqual(400);
-          await shop.until(async () => (["to_do", "received"].includes(String(await stateOf(id))) ? true : undefined), "the job to be workable", 150_000, 2_000);
+          await shop.until(async () => (n((await job(id))["live_lines"]) === 1 ? true : undefined), "the job to be workable", 150_000, 2_000);
           if ((await stateOf(id)) === "received") await shop.set("jobs", id, { state: "to_do" }, as("bench"));
           expect(await stateOf(id)).toBe("to_do");
           // And one whose part is not here waits for it, and wakes when it comes.
@@ -108,6 +109,11 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           await shop.set("job_parts", part["id"], { here: true }, as("bench"));
           await shop.until(async () => ((await stateOf(id)) === "to_do" ? true : undefined), "the job to wake", 150_000, 2_000);
         }, 500_000);
+        it("a part that came in with its job is looked for, once", async () => {
+          const { jobs } = await shop.dropOff(null, [{ children: { job_lines: [{ type: "part", title: "Inner tube", quantity: 1, price: 8, source: "package" }] } }]);
+          const wanted = async () => (await shop.rows("job_parts")).filter((r) => r["job_id"] === jobs[0]!["id"]);
+          expect((await shop.until(async () => { const found = await wanted(); return found.length > 0 ? found : undefined; }, "the part to find", 150_000, 1_000)).map((r) => [r["title"], r["state"]])).toEqual([["Inner tube", "wanted"]]);
+        }, 200_000);
         it("a second answer to the same estimate is refused, and nobody writes approved work by hand", async () => {
           const { jobs } = await shop.dropOff();
           const out = await shop.estimate(jobs[0]!, [{ title: "Chain", price: 42 }]);
@@ -141,10 +147,10 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           const line = await shop.make("job_lines", { job_id: jobs[0]!["id"], title: "Small service", quantity: 1, price: 35, source: "agreed" }, undefined, as("counter"));
           const bill = (jobLine: unknown) => shop.save(as("counter"), "invoices", { drop_off_id: jobs[0]!["drop_off_id"], person_id: person["id"], buyer_name: "Julia Sommer" }, { invoice_lines: [{ job_line_id: jobLine }, { title: "Small service", quantity: 1, price: 35, tax_rate: 19, with_tax: true }, { title: "Flat tyre", quantity: 1, price: 12, tax_rate: 19, with_tax: true }, { title: "Small service", quantity: 1, price: 35, tax_rate: 19, with_tax: true }] });
           const made = await shop.row("invoices", ok(await bill(line["id"]), 201).data["id"]);
-          expect([made["net"], made["tax"], made["total"]]).toEqual(["98.31", "18.69", "117.00"]);
+          expect([n(made["net"]), n(made["tax"]), n(made["total"])]).toEqual([98.31, 18.69, 117]);
           expect((await bill(line["id"])).status).toBeGreaterThanOrEqual(400);
           ok(await shop.save(as("counter"), "payments", { invoice_id: made["id"], amount: 100, way: "till_receipt", till_receipt_no: "0352", paid_at: new Date(shop.now()).toISOString() }), 201);
-          expect((await shop.row("invoices", made["id"]))["balance"]).toBe("17.00");
+          expect(n((await shop.row("invoices", made["id"]))["balance"])).toBe(17);
         });
         it("a quick job is one save: collected at once, and paid on the next", async () => {
           const key = crypto.randomUUID();
@@ -164,7 +170,8 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           return ok(await shop.owner.post("/api/v1/privacy/erase", { address, confirm: address }));
         };
         const everyWord = async (tables: readonly string[]) => (await Promise.all(tables.map(async (t) => JSON.stringify(await shop.rows(t))))).join("\n");
-        const WHERE = ["people", "drop_offs", "jobs", "job_notes", "approvals", "handovers", "messages"];
+        // An answer is a contract's record: the law keeps it for its years, with the name on it.
+        const WHERE = ["people", "drop_offs", "jobs", "job_notes", "handovers", "messages"];
 
         it("with a job still open: the name goes everywhere, and the job can be finished", async () => {
           const who = await shop.person(undefined, { name: "Quentin Unforgettable", email: `quentin.${engine}@example.com`, phone: "0341 0000 990" });
@@ -176,20 +183,22 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           const left = await everyWord(WHERE);
           expect(left).not.toMatch(/Unforgettable|quentin|0341 0000 990/i);
           expect((await job(id))["customer_short"] ?? "").not.toMatch(/Quentin/);
-          // The item is still on the shelf: the shop must be able to end the job.
+          // The item is still on the shelf: the agreed work must reach the job, and the shop be able to end it.
+          await shop.until(async () => (n((await job(id))["live_lines"]) === 1 ? true : undefined), "the agreed work of a customer who is gone", 150_000, 2_000);
           if ((await stateOf(id)) !== "to_do") await shop.set("jobs", id, { state: "to_do" }, as("bench"));
           await shop.set("jobs", id, { state: "in_work" }, as("bench"));
           await shop.set("jobs", id, { state: "ready", outcome: "repaired" }, as("bench"));
           ok(await shop.save(as("counter"), "handovers", { job_id: id, proof: "slip", unpaid_reason: "Sends a transfer" }), 201);
           expect(await stateOf(id)).toBe("collected");
-        });
+          await shop.until(async () => ((await shop.row("drop_offs", jobs[0]!["drop_off_id"]))["state"] === "closed" ? true : undefined), "the drop-off to close with its last job", 150_000, 2_000);
+        }, 400_000);
         it("with an invoice: the law keeps the invoice as it was, and nothing else", async () => {
           const who = await shop.person(undefined, { name: "Paula Invoiced", email: `paula.${engine}@example.com`, phone: "0341 0000 991" });
           const { jobs } = await shop.dropOff(who);
           const invoice = ok(await shop.save(as("counter"), "invoices", { drop_off_id: jobs[0]!["drop_off_id"], person_id: who["id"], buyer_name: "Paula Invoiced", buyer_address: "Beispielweg 4" }, { invoice_lines: [{ title: "Service", quantity: 1, price: 35, tax_rate: 19, with_tax: true }] }), 201).data;
           await forget(who);
           const kept = await shop.row("invoices", invoice["id"]);
-          expect([kept["buyer_name"], kept["buyer_address"], kept["total"], kept["number"]]).toEqual(["Paula Invoiced", "Beispielweg 4", "35.00", invoice["number"]]);
+          expect([kept["buyer_name"], kept["buyer_address"], n(kept["total"]), kept["number"]]).toEqual(["Paula Invoiced", "Beispielweg 4", 35, invoice["number"]]);
           expect(await everyWord(WHERE)).not.toMatch(/Paula|0341 0000 991/);
         });
       });

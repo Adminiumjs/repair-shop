@@ -8,6 +8,7 @@
 import { afterAll, beforeAll, expect } from "vitest";
 
 import { KEY } from "../manifest/build.ts";
+import { WEEKDAYS } from "../manifest/columns.ts";
 import { addOnBundle, appBundle, boot, Caller, missing, missingAddOns, ok, until, type Bundle, type Engine, type Reply, type Server } from "./contract-harness.ts";
 
 /** Why it can't run here, or null. */
@@ -66,7 +67,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
   };
   const row = async (ref: string, id: unknown, caller: Caller = owner): Promise<Row> => ok(await caller.get<{ data: Row }>(`${url(ref)}/${String(id)}`)).data;
   const named = (children?: Record<string, readonly Child[]>): Record<string, unknown> | undefined =>
-    children === undefined ? undefined : Object.fromEntries(Object.entries(children).map(([ref, list]) => [ids[ref]!, list.map(({ children: below, ...values }) => ({ values, ...(below === undefined ? {} : { children: named(below as Record<string, readonly Child[]>) }) }))]));
+    children === undefined ? undefined : Object.fromEntries(Object.entries(children).map(([ref, list]) => [ref, list.map(({ children: below, ...values }) => ({ values, ...(below === undefined ? {} : { children: named(below as Record<string, readonly Child[]>) }) }))]));
   /** One save: a row, with the rows under it when there are any. */
   const save = (caller: Caller, ref: string, values: Row, children?: Record<string, readonly Child[]>, clientKey?: string): Promise<Reply<{ data: Row }>> =>
     caller.post<{ data: Row }>(url(ref), { values, ...(children === undefined ? {} : { children: named(children) }), ...(clientKey === undefined ? {} : { clientKey }) });
@@ -85,7 +86,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
   /** A drop-off with its jobs, as the counter takes them in: one save. */
   const dropOff = async (who: Row | null = null, jobs: readonly Child[] = [{}], caller: Caller = staff.counter.caller): Promise<{ dropOff: Row; person: Row; jobs: Row[] }> => {
     const someone = who ?? (await person(caller));
-    const taken = await make("drop_offs", { person_id: someone["id"], state: "arrived", source: "counter" }, { jobs: jobs.map((job) => ({ kind_id: at.bike["id"], fault: "The brakes squeak.", public_title: "Grey bike", ...job })) }, caller);
+    const taken = await make("drop_offs", { person_id: someone["id"], state: "arrived", source: "counter" }, { jobs: jobs.map((job) => ({ kind_id: at.bike["id"], fault: "The brakes squeak.", public_title: "Grey bike", customer_short: shortName(String(someone["name"])), ...job })) }, caller);
     return { dropOff: taken, person: someone, jobs: (await rows("jobs")).filter((job) => job["drop_off_id"] === taken["id"]) };
   };
   /** An estimate that is out, waiting for its answer. */
@@ -141,9 +142,9 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     const shop = { shop_name: "Speiche & Platine", street: "Musterstraße 12", city: "04229 Leipzig", country: "DE", phone: "0341 0000 42", reply_to: "shop@example.com", tax_rate: 19, slots_a_day: 6, slots_online: true, invoice_prefix: "SP-2027-", invoice_first_number: 209 };
     const [found] = await rows("settings");
     at.settings = found === undefined ? await make("settings", shop) : await set("settings", found["id"], shop);
-    for (const weekday of [1, 2, 3, 4, 5, 6, 7]) {
-      const day = (await rows("opening_hours")).find((r) => String(r["weekday"]) === String(weekday));
-      const hours = { open: weekday !== 7, ...(weekday === 7 ? {} : { opens: weekday === 6 ? "10:00" : "09:00", closes: weekday === 6 ? "14:00" : "18:00" }) };
+    for (const weekday of Object.keys(WEEKDAYS)) {
+      const day = (await rows("opening_hours")).find((r) => r["weekday"] === weekday);
+      const hours = { open: weekday !== "sun", ...(weekday === "sun" ? {} : { opens: weekday === "sat" ? "10:00" : "09:00", closes: weekday === "sat" ? "14:00" : "18:00" }) };
       if (day === undefined) await make("opening_hours", { weekday, ...hours });
       else await set("opening_hours", day["id"], hours);
     }
@@ -151,14 +152,18 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     at.bike = await make("kinds", { key: "bike", name: words("Bikes", "Fahrräder"), item_word: words("Bike", "Fahrrad"), plural: words("Bikes", "Fahrräder"), icon: "bike", clock_on: true });
     at.phone = await make("kinds", { key: "phone", name: words("Phones", "Telefone"), item_word: words("Phone", "Telefon"), plural: words("Phones", "Telefone"), icon: "smartphone" });
     for (const who of ["counter", "bench", "priced", "manager", "setup"] as const) await hire(who);
+    // Adminium reads which rows an app has made for it at most every 30 seconds: a shop opens later than that.
+    await later(now() + 31_000);
   }, 600_000);
   afterAll(async () => {
-    const odd = booted?.log().split("\n").filter((line) => /"level":(50|60)/.test(line)) ?? [];
+    const odd = booted?.log().split("\n").filter((line) => /"level":(50|60)|could not be (made|heard|sent)/.test(line)) ?? [];
     if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
     await booted?.stop();
   });
   return { base, server: up, owner, at, staff, now, later, url, rows, row, save, change, make, set, person, dropOff, estimate, answer, ids: () => ids, connection: () => connectionId, until };
 }
+/** "Lena Krause" is "Lena K." at the bench. */
+export const shortName = (name: string): string => { const [first = "", ...rest] = name.trim().split(/\s+/); return rest.length === 0 ? first : `${first} ${rest.at(-1)![0]!.toUpperCase()}.`; };
 export type Child = Row & { children?: Record<string, readonly (Row & { children?: never })[]> };
 export type Shop = ReturnType<typeof shopOn>;
 export { missingAddOns };
