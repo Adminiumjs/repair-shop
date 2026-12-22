@@ -40,7 +40,7 @@ function Running({ port }: { port: StaffPort }) {
   useEvery(8_000, read.reload);
   const list = useLast(read.status === "ready" ? read.value : null);
   return (
-    <Page whole className="c-tablet" title={t("counter.running.title")} sub={t("counter.running.sub")}>
+    <Page className="c-tablet" title={t("counter.running.title")} sub={t("counter.running.sub")}>
       {read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : null}
       {list === null ? read.status === "error" ? null : <Loading /> : list.length === 0 ? (
         <Empty act={<Btn kind="main" size="big" icon="plus" onClick={() => goStaff("dropoff")}>{t("counter.today.newDropOff")}</Btn>}>{t("counter.running.none")}</Empty>

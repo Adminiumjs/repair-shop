@@ -296,6 +296,7 @@
   "counter.slip.labelStill": "Das Etikett wird trotzdem gedruckt.",
   "counter.slip.afterAll": "Doch drucken",
   "counter.slip.byMail": "Nur per E-Mail oder SMS",
+  "counter.slip.mailOnly": "Nur per E-Mail",
   "counter.slip.without": "Ohne Drucken abschließen",
   "counter.slip.print": "Beides drucken",
   "counter.slip.printMany": "Annahmeschein und {n} Etiketten drucken",

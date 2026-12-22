@@ -101,7 +101,7 @@ function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload
           </>
         ) : (
           <>
-            <Btn size="big" icon="mail" onClick={() => { setMail(true); setPrinted(false); }}>{t("counter.slip.byMail")}</Btn>
+            <Btn size="big" icon="mail" onClick={() => { setMail(true); setPrinted(false); }}>{t(texts ? "counter.slip.byMail" : "counter.slip.mailOnly")}</Btn>
             <span className="grow" />
             <Btn kind={printed ? "plain" : "quiet"} size="big" onClick={printed ? () => print("both") : finish}>{t(printed ? "counter.slip.again" : "counter.slip.without")}</Btn>
             <Btn kind="main" size="big" className="c-wide" icon={printed ? "check" : "printer"} onClick={printed ? finish : () => print("both")}>{printed ? t("counter.slip.finish") : many ? t("counter.slip.printMany", { n: taken.jobs.length }) : t("counter.slip.print")}</Btn>

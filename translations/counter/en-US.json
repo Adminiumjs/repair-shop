@@ -296,6 +296,7 @@
   "counter.slip.labelStill": "The label is still printed.",
   "counter.slip.afterAll": "Print it after all",
   "counter.slip.byMail": "By mail or text only",
+  "counter.slip.mailOnly": "By mail only",
   "counter.slip.without": "Finish without printing",
   "counter.slip.print": "Print both",
   "counter.slip.printMany": "Print the slip and {n} labels",
