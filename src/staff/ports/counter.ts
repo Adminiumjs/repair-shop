@@ -1,5 +1,802 @@
 /**
- * What the counter read and write beyond single rows: taking an item in, finding a job, saying what is ready, sending a message. Functions over the one port
- * (`../port.ts`), so each works on a live shop and on the made-up one, and is tested without a screen.
+ * What the counter reads and saves beyond single rows, over the staff port: today's lists, who somebody is, a drop-off in
+ * one save, what a day still has room for, and an item handed over. Nothing here draws, so all of it is tried without a page.
+ *
+ * A save of several steps tells `keep` after each one, so a press that broke half way goes on where it stopped.
  */
+import { addDays, dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
+import { byId, groupBy, idOf, num, shortName, str, wordsIn, yes, type Row } from "../../data/rows.ts";
+import { newKey, type ChildRows, type Condition, type StaffPort } from "../port.ts";
+
 export type { StaffPort } from "../port.ts";
+
+export const RUNNING = ["received", "checking", "waiting_approval", "waiting_parts", "to_do", "in_work"] as const;
+const eq = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
+const among = (column: string, value: readonly unknown[]): Condition => ({ column, op: "in", value });
+const ids = (rows: readonly Row[], column = "id"): string[] => [...new Set(rows.map((r) => idOf(r[column])).filter((v): v is string => v !== null))];
+const clean = (row: Row): Row => Object.fromEntries(Object.entries(row).filter(([, v]) => v !== undefined));
+/** A sum in whole cents, so 0.1 and 0.2 stay 0.3. */
+export const cents = (v: unknown): number => Math.round((num(v) ?? 0) * 100);
+export const sumOf = (rows: readonly Row[], column: string): number => rows.reduce((n, r) => n + cents(r[column]), 0) / 100;
+export const today = (port: StaffPort): string => dayIn(new Date(port.now()).toISOString(), port.zone());
+export const nowIso = (port: StaffPort): string => new Date(port.now()).toISOString();
+
+// ── opening hours ────────────────────────────────────────────────────────────
+const WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+export interface Hours {
+  hours: readonly Row[];
+  closures: readonly Row[];
+}
+export async function readHours(port: StaffPort): Promise<Hours> {
+  const [hours, closures] = await Promise.all([port.rows("opening_hours"), port.rows("closures", { where: [{ column: "to_on", op: "gte", value: today(port) }] })]);
+  return { hours, closures };
+}
+/** When the shop is open on a day, or null when it is not. */
+export function openOn({ hours, closures }: Hours, day: string): { opens: string; closes: string } | null {
+  if (closures.some((c) => yes(c["active"] ?? true) && String(c["from_on"]).slice(0, 10) <= day && String(c["to_on"]).slice(0, 10) >= day)) return null;
+  const weekday = WEEK[Math.round((Date.parse(day) - Date.parse(mondayOf(day))) / 86_400_000)];
+  const row = hours.find((h) => h["weekday"] === weekday);
+  const [opens, closes] = [str(row?.["opens"]), str(row?.["closes"])];
+  return row === undefined || !yes(row["open"]) || opens === null || closes === null ? null : { opens: opens.slice(0, 5), closes: closes.slice(0, 5) };
+}
+
+export type Room = "full" | "nearly" | "some" | "plenty";
+export const roomOf = (taken: number, slots: number): Room => (slots <= 0 || taken < slots * 0.4 ? "plenty" : taken >= slots ? "full" : taken >= slots * 0.75 ? "nearly" : "some");
+export interface Proposal {
+  at: string;
+  room: Room;
+}
+/** The next three days the shop is open, each in the afternoon and an hour before it closes at the latest. */
+export function proposals(hours: Hours, from: string, promised: readonly string[], slots: number, zone: string, count = 3): Proposal[] {
+  const out: Proposal[] = [];
+  for (let i = 1; i <= 60 && out.length < count; i += 1) {
+    const day = addDays(from, i);
+    const open = openOn(hours, day);
+    if (open === null) continue;
+    const last = `${String(Math.max(Number(open.closes.slice(0, 2)) - 1, Number(open.opens.slice(0, 2)))).padStart(2, "0")}:00`;
+    out.push({ at: instantIn(day, last < "16:00" ? last : "16:00", zone), room: roomOf(promised.filter((p) => dayIn(p, zone) === day).length, slots) });
+  }
+  return out;
+}
+export async function readProposals(port: StaffPort, shop: Row): Promise<Proposal[]> {
+  const [hours, jobs] = await Promise.all([readHours(port), port.rows("jobs", { where: [among("state", RUNNING), { column: "promised_at", op: "gte", value: nowIso(port) }] })]);
+  return proposals(hours, today(port), jobs.map((j) => String(j["promised_at"])), num(shop["slots_a_day"]) ?? 4, port.zone());
+}
+
+// ── kinds of item ────────────────────────────────────────────────────────────
+export interface Question {
+  id: string;
+  key: string;
+  text: string;
+  answer: "yes_no" | "text" | "choice";
+  choices: { key: string; label: string }[];
+  warnOn: string | null;
+  warning: string;
+}
+export interface Package {
+  id: string;
+  kindId: string;
+  name: string;
+  price: number | null;
+  /** The price is where it begins: the sum is typed. */
+  from: boolean;
+  quick: boolean;
+  minutes: number;
+  warrantyMonths: number;
+}
+export interface Kind {
+  id: string;
+  key: string;
+  name: string;
+  word: string;
+  icon: string;
+  asksReach: boolean;
+  codePossible: boolean;
+  keepsItems: boolean;
+  approval: boolean;
+  /** What is usually wrong: a press writes it into the fault. */
+  usual: string[];
+  questions: Question[];
+  packages: Package[];
+}
+const listIn = (v: unknown): Row[] => {
+  const list: unknown = typeof v === "string" ? JSON.parse(v) : v;
+  return Array.isArray(list) ? (list as Row[]) : [];
+};
+export async function readKinds(port: StaffPort, locale: string): Promise<Kind[]> {
+  const active = [eq("active", true)];
+  const [kinds, questions, packages] = await Promise.all([port.rows("kinds", { where: active, order: "position.asc" }), port.rows("kind_questions", { where: active, order: "position.asc" }), port.rows("packages", { where: active, order: "position.asc" })]);
+  const asked = groupBy(questions, "kind_id");
+  const offered = groupBy(packages, "kind_id");
+  return kinds.map((k) => {
+    const all = (asked.get(String(k["id"])) ?? []).map((q): Question => ({
+      id: String(q["id"]), key: String(q["key"]), text: wordsIn(q["text"], locale), answer: q["answer"] as Question["answer"],
+      choices: listIn(q["choices"]).map((c) => ({ key: String(c["key"]), label: wordsIn(c["label"], locale) })), warnOn: str(q["warn_on"]), warning: wordsIn(q["warning"], locale),
+    }));
+    return {
+      id: String(k["id"]), key: String(k["key"]), name: wordsIn(k["name"], locale), word: wordsIn(k["item_word"], locale), icon: str(k["icon"]) ?? "wrench",
+      asksReach: yes(k["asks_reach"]), codePossible: yes(k["code_possible"]), keepsItems: yes(k["keeps_items"] ?? true), approval: yes(k["has_approval_step"] ?? true),
+      usual: all.find((q) => q.key === "usual")?.choices.map((c) => c.label) ?? [], questions: all.filter((q) => q.key !== "usual"),
+      packages: (offered.get(String(k["id"])) ?? []).map((p) => ({ id: String(p["id"]), kindId: String(k["id"]), name: wordsIn(p["name"], locale), price: num(p["price"]), from: yes(p["price_from"]), quick: yes(p["quick"]), minutes: num(p["minutes"]) ?? 0, warrantyMonths: num(p["warranty_months"]) ?? 0 })),
+    };
+  });
+}
+
+// ── today ────────────────────────────────────────────────────────────────────
+export interface Need {
+  kind: "question" | "call" | "declined";
+  job: Row;
+  approval: Row;
+  at: string;
+}
+export interface TodayLists {
+  coming: Row[];
+  needs: Need[];
+  ready: { job: Row; toPay: number }[];
+  requests: Row[];
+  /** An answer that came in a moment ago. */
+  answered: { job: Row; lines: number; yes: number; at: string } | null;
+}
+const JUST_NOW = 15 * 60_000;
+/** What the counter has to do about a job's answers: the newest one counts. */
+export function needOf(job: Row, approvals: readonly Row[]): Need | null {
+  const last = [...approvals].sort((a, b) => String(b["said_at"] ?? b["created_at"]).localeCompare(String(a["said_at"] ?? a["created_at"])) || Number(b["id"]) - Number(a["id"]));
+  const at = (a: Row) => String(a["said_at"] ?? a["created_at"]);
+  const question = (num(job["questions_open"]) ?? 0) > 0 ? last.find((a) => a["kind"] === "question") : undefined;
+  if (question !== undefined) return { kind: "question", job, approval: question, at: at(question) };
+  const [newest] = last;
+  if (newest === undefined || job["state"] !== "waiting_approval") return null;
+  if (newest["kind"] === "call_me") return { kind: "call", job, approval: newest, at: at(newest) };
+  return newest["kind"] === "answered" && (num(newest["lines_yes"]) ?? 0) === 0 ? { kind: "declined", job, approval: newest, at: at(newest) } : null;
+}
+export async function readToday(port: StaffPort): Promise<TodayLists> {
+  const day = today(port);
+  const zone = port.zone();
+  const [booked, requests, ready, asked, late] = await Promise.all([
+    port.rows("drop_offs", { where: [eq("state", "booked"), { column: "slot_at", op: "gte", value: instantIn(day, "00:00", zone) }, { column: "slot_at", op: "lt", value: instantIn(addDays(day, 1), "00:00", zone) }], order: "slot_at.asc" }),
+    port.rows("drop_offs", { where: [eq("state", "requested")], order: "slot_at.asc" }),
+    port.rows("jobs", { where: [eq("state", "ready")], order: "ready_at.desc" }),
+    port.rows("jobs", { where: [among("state", RUNNING), { column: "answers_count", op: "gt", value: 0 }] }),
+    port.rows("approvals", { where: [eq("kind", "answered"), { column: "said_at", op: "gte", value: new Date(port.now() - JUST_NOW).toISOString() }], order: "said_at.desc", limit: 1 }),
+  ]);
+  const [approvals, drops] = await Promise.all([port.rows("approvals", { where: [among("job_id", ids(asked))] }), port.rows("drop_offs", { where: [among("id", ids(ready, "drop_off_id"))] })]);
+  const said = groupBy(approvals, "job_id");
+  const of = byId(drops);
+  const needs = asked.map((j) => needOf(j, said.get(String(j["id"])) ?? [])).filter((n): n is Need => n !== null);
+  const rank = { question: 0, call: 1, declined: 2 };
+  const [fresh] = late;
+  const freshJob = fresh === undefined ? undefined : (asked.find((j) => String(j["id"]) === String(fresh["job_id"])) ?? (await port.row("jobs", String(fresh["job_id"]))) ?? undefined);
+  return {
+    coming: booked, requests,
+    needs: needs.sort((a, b) => rank[a.kind] - rank[b.kind] || a.at.localeCompare(b.at)),
+    ready: ready.map((job) => ({ job, toPay: owedBy([job], of.get(String(job["drop_off_id"])) ?? null) })),
+    answered: fresh === undefined || freshJob === undefined || (num(fresh["lines_yes"]) ?? 0) === 0 ? null : { job: freshJob, yes: num(fresh["lines_yes"]) ?? 0, lines: (num(fresh["lines_yes"]) ?? 0) + (num(fresh["lines_no"]) ?? 0), at: String(fresh["said_at"]) },
+  };
+}
+
+// ── who is it ────────────────────────────────────────────────────────────────
+export interface Hit {
+  person: Row;
+  item: Row | null;
+  items: Row[];
+  jobs: number;
+  last: string | null;
+}
+const digits = (text: string): string => text.replace(/[^\d+]/g, "");
+export const isPhone = (text: string): boolean => /^[\d\s+()/.-]+$/.test(text.trim()) && digits(text) !== "";
+export const isMail = (text: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text.trim());
+/** Fewer digits than a number here has: something was not heard. */
+export const tooShort = (text: string): boolean => digits(text).replace(/^\+/, "").length < 7;
+const safe = (text: string): string => text.trim().replace(/[%_\\]/g, "");
+/** People whose name, phone or mail holds what was typed, each with the item last here. */
+export async function findPeople(port: StaffPort, text: string, limit = 12): Promise<Hit[]> {
+  const typed = safe(text);
+  if (typed.length < 2) return [];
+  const like = (column: string, value: string) => port.rows("people", { where: [{ column, op: "ilike", value: `%${value}%` }], order: "name.asc", limit });
+  // A number is found however its blanks were typed.
+  const lists = await Promise.all(isPhone(typed) ? [like("phone", typed), like("phone", [...digits(typed)].join("%"))] : typed.includes("@") ? [like("email", typed)] : [like("name", typed), like("company", typed), like("email", typed)]);
+  const people = [...byId(lists.flat()).values()];
+  // Whose own first or last name begins so comes before one that only holds it.
+  const begins = (p: Row) => (String(p["name"]).toLowerCase().split(/\s+/).some((w) => w.startsWith(typed.toLowerCase())) ? 0 : 1);
+  return withHistory(port, people.sort((a, b) => begins(a) - begins(b)).slice(0, limit));
+}
+export async function withHistory(port: StaffPort, people: readonly Row[]): Promise<Hit[]> {
+  const of = [among("person_id", ids(people))];
+  const [items, jobs] = await Promise.all([port.rows("items", { where: of }), port.rows("jobs", { where: of })]);
+  const [mine, done] = [groupBy(items, "person_id"), groupBy(jobs, "person_id")];
+  return people.map((person) => {
+    const id = String(person["id"]);
+    const last = [...(done.get(id) ?? [])].sort((a, b) => String(b["received_at"]).localeCompare(String(a["received_at"])));
+    const when = (item: Row) => str(last.find((j) => String(j["item_id"]) === String(item["id"]))?.["received_at"]) ?? str(item["created_at"]) ?? "";
+    const own = (mine.get(id) ?? []).filter((i) => !yes(i["archived"])).sort((a, b) => when(b).localeCompare(when(a)));
+    return { person, items: own, item: own[0] ?? null, jobs: last.length, last: own[0] === undefined ? (str(last[0]?.["received_at"]) ?? null) : when(own[0]) };
+  });
+}
+export const twins = (hits: readonly Hit[]): boolean => hits.length > 1 && new Set(hits.map((h) => String(h.person["name"]).toLowerCase())).size < hits.length;
+
+// ── a drop-off, as it is taken in ────────────────────────────────────────────
+export type Channel = "mail" | "text" | "both";
+export interface DraftPerson {
+  id: string | null;
+  name: string;
+  email: string;
+  phone: string;
+  language: string;
+  channel: Channel;
+  /** They said yes to texts at the counter. */
+  textOk: boolean;
+  jobs: number;
+  /** A save of theirs was on its way once: look for them before a second one. */
+  tried?: boolean;
+}
+export type First = "estimate" | "package" | "fixed";
+export interface DraftItem {
+  /** The key of its job's save. */
+  key: string;
+  jobId: string | null;
+  jobNo: string | null;
+  itemId: string | null;
+  tried?: boolean;
+  /** A known item's name; a new one's is made of its kind and colour. */
+  title: string | null;
+  kindId: string | null;
+  colour: string | null;
+  make: string;
+  fault: string;
+  /** By the question's id: "yes", "no", a choice's key, or words. */
+  answers: Record<string, string>;
+  reach: string;
+  first: First;
+  packageId: string | null;
+  price: string;
+  /** What a fixed price is for. */
+  priceFor: string;
+  comebackOf?: string;
+  warranty?: boolean;
+  technicianId?: string | null;
+  /** When it was said to be ready before the rest was asked. */
+  readyBy?: string;
+  /** What a comeback does again, at no charge. */
+  again?: string[];
+}
+export interface Draft {
+  /** The key of the drop-off's save, and its part of the address until it is saved. */
+  key: string;
+  id: string | null;
+  no: string | null;
+  /** When it was last kept: on this device, or by Adminium once it has a number. */
+  at: string;
+  /** The booking it came from. */
+  bookingId: string | null;
+  person: DraftPerson;
+  items: DraftItem[];
+  /** The one on show. */
+  open: number;
+}
+export const emptyItem = (over: Partial<DraftItem> = {}): DraftItem => ({ key: newKey(), jobId: null, jobNo: null, itemId: null, title: null, kindId: null, colour: null, make: "", fault: "", answers: {}, reach: "", first: "estimate", packageId: null, price: "", priceFor: "", ...over });
+export const emptyPerson = (over: Partial<DraftPerson> = {}): DraftPerson => ({ id: null, name: "", email: "", phone: "", language: "", channel: "mail", textOk: false, jobs: 0, ...over });
+export const personOf = (row: Row, jobs = 0): DraftPerson => ({ id: String(row["id"]), name: str(row["name"]) ?? "", email: str(row["email"]) ?? "", phone: str(row["phone"]) ?? "", language: str(row["language"]) ?? "", channel: (str(row["channel"]) as Channel | null) ?? "mail", textOk: yes(row["text_ok"]), jobs });
+export const newDraft = (port: StaffPort, person: DraftPerson, items: DraftItem[] = [emptyItem()], bookingId: string | null = null): Draft => ({ key: newKey(), id: null, no: null, at: nowIso(port), bookingId, person, items, open: 0 });
+
+export type Missing = "item" | "colour" | "fault" | "package" | "price";
+/** What an item still lacks before it is saved; the first is what the page says. */
+export function missingOf(item: DraftItem, packages: readonly Package[] = []): Missing[] {
+  const out: Missing[] = [];
+  if (item.kindId === null) out.push("item");
+  else if (item.title === null && (item.colour ?? "").trim() === "") out.push("colour");
+  if (item.fault.trim() === "") out.push("fault");
+  if (item.first === "package") {
+    const chosen = packages.find((p) => p.id === item.packageId);
+    if (chosen === undefined) out.push("package");
+    else if ((chosen.from || chosen.price === null) && priceIn(item.price) === null) out.push("price");
+  }
+  if (item.first === "fixed" && priceIn(item.price) === null) out.push("price");
+  return out;
+}
+/** A price as typed, "149", "149,50" or "1.249,00": null when it is none. */
+export function priceIn(text: string): number | null {
+  const t = text.replace(/[\s€$£]/g, "");
+  const normal = /,\d{1,2}$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  return /^\d+(\.\d{1,2})?$/.test(normal) ? Number(normal) : null;
+}
+/** A usual fault pressed: written as its own sentence before what is there, and taken out by a second press. */
+export function withUsual(fault: string, usual: string): string {
+  const said = `${usual}.`;
+  if (fault.includes(said)) return fault.replace(said, "").replace(/\s{2,}/g, " ").trim();
+  return fault.trim() === "" ? said : `${said} ${fault.trim()}`;
+}
+
+/** The words a save writes that are not somebody's own: in the page's language, so they are the screen's to give. */
+export interface SaveWords {
+  titleOf: (item: DraftItem, kind: Kind) => string;
+  battery: string;
+  key: string;
+}
+export interface Shop {
+  kinds: readonly Kind[];
+  settings: Row;
+  words: SaveWords;
+}
+/** What the job is worked at from the start: a package, a price that stands, or what a comeback does again. */
+export function linesOf(item: DraftItem, { kinds, settings }: Pick<Shop, "kinds" | "settings">): Row[] {
+  const withTax = settings["prices_with_tax"] === undefined ? {} : { with_tax: yes(settings["prices_with_tax"]) };
+  if (item.warranty === true) return (item.again ?? []).map((title) => ({ source: "warranty", type: "work", title, price: 0, quantity: 1, ...withTax }));
+  if (item.first === "package") {
+    const p = kinds.flatMap((k) => k.packages).find((one) => one.id === item.packageId);
+    return p === undefined ? [] : [{ source: "package", type: "work", title: p.name, price: priceIn(item.price) ?? p.price ?? 0, quantity: 1, minutes: p.minutes, warranty_months: p.warrantyMonths, ...withTax }];
+  }
+  return item.first === "fixed" ? [{ source: "agreed", type: "work", title: item.priceFor.trim() === "" ? item.fault.trim().slice(0, 200) : item.priceFor.trim(), price: priceIn(item.price) ?? 0, quantity: 1, ...withTax }] : [];
+}
+function jobOf(draft: Draft, item: DraftItem, shop: Shop): Row {
+  const kind = shop.kinds.find((k) => k.id === item.kindId)!;
+  const minutes = item.first === "package" ? kind.packages.find((p) => p.id === item.packageId)?.minutes : undefined;
+  return clean({
+    kind_id: item.kindId, item_id: item.itemId ?? undefined, customer_short: shortName(draft.person.name), fault: item.fault.trim(), public_title: shop.words.titleOf(item, kind),
+    price_type: item.first === "fixed" ? "fixed" : (str(shop.settings["price_type_default"]) ?? undefined), planned_minutes: minutes, channel: draft.person.channel, language: draft.person.language === "" ? undefined : draft.person.language,
+    comeback_of: item.comebackOf, warranty_case: item.warranty, technician_id: item.technicianId ?? undefined, promised_at: item.readyBy,
+  });
+}
+/** The answers as rows: an answer the shop wants to be warned of says that it was. */
+const answersOf = (item: DraftItem, kind: Kind | undefined): Row[] =>
+  (kind?.questions ?? []).flatMap((q) => {
+    const answer = item.answers[q.id];
+    return answer === undefined || answer.trim() === "" ? [] : [{ question_id: q.id, answer, ...(q.warnOn !== null && answer === q.warnOn ? { warned: true } : {}) }];
+  });
+function belowJob(item: DraftItem, shop: Shop): ChildRows {
+  const kind = shop.kinds.find((k) => k.id === item.kindId);
+  const both = kind?.questions.find((q) => q.key === "battery_key");
+  const stays = both !== undefined && item.answers[both.id] === "yes" ? [{ what: shop.words.battery }, { what: shop.words.key }] : [];
+  const lists: ChildRows = { job_answers: answersOf(item, kind), accessories: stays, job_lines: linesOf(item, shop) };
+  return Object.fromEntries(Object.entries(lists).filter(([, list]) => list.length > 0));
+}
+/** Their name with the same mail or phone, written while a first try was on its way. */
+async function sameAs(port: StaffPort, p: DraftPerson): Promise<Row | null> {
+  const [column, value] = p.email !== "" ? ["email", p.email] : ["phone", p.phone];
+  return (await port.rows("people", { where: [eq("name", p.name.trim()), eq(column!, value!.trim())], limit: 1 }))[0] ?? null;
+}
+export const splitMake = (text: string): Row => {
+  const [make = "", ...model] = text.trim().split(/\s+/);
+  return clean({ make: make === "" ? undefined : make, model: model.length === 0 ? undefined : model.join(" ") });
+};
+export async function savePerson(port: StaffPort, p: DraftPerson): Promise<Row> {
+  return port.save("people", clean({ name: p.name.trim(), email: p.email.trim() || undefined, phone: p.phone.trim() || undefined, language: p.language || undefined, channel: p.channel, text_ok: p.textOk || undefined }));
+}
+
+/**
+ * A drop-off as Adminium holds it: the person and the items they are new, then the drop-off with every job, its answers
+ * and its first work in one save under the draft's key. Pressed again after a broken line it finds what is there already;
+ * a drop-off that is saved is brought up to what the page now says.
+ */
+export async function saveDropOff(port: StaffPort, draft: Draft, shop: Shop, keep: (draft: Draft) => void = () => undefined): Promise<Draft> {
+  let d = draft;
+  const put = (patch: Partial<Draft>) => keep((d = { ...d, ...patch }));
+  const putItem = (i: number, patch: Partial<DraftItem>) => put({ items: d.items.map((item, k) => (k === i ? { ...item, ...patch } : item)) });
+  if (d.person.id === null) {
+    const there = d.person.tried === true ? await sameAs(port, d.person) : null;
+    put({ person: { ...d.person, tried: true } });
+    put({ person: { ...d.person, id: String((there ?? (await savePerson(port, d.person)))["id"]) } });
+  }
+  for (const [i, item] of d.items.entries()) {
+    const kind = shop.kinds.find((k) => k.id === item.kindId);
+    if (item.itemId !== null || kind?.keepsItems !== true) continue;
+    const name = shop.words.titleOf(item, kind);
+    const before = item.tried === true ? (await port.rows("items", { where: [eq("person_id", d.person.id), eq("public_name", name)], order: "id.desc", limit: 1 }))[0] : undefined;
+    putItem(i, { tried: true });
+    const row = before ?? (await port.save("items", clean({ person_id: d.person.id, kind_id: item.kindId, colour: item.colour ?? undefined, ...splitMake(item.make), public_name: name })));
+    putItem(i, { itemId: String(row["id"]) });
+  }
+  const reach = d.items.find((i) => i.reach.trim() !== "")?.reach.trim();
+  const said = clean({ kind_id: d.items[0]?.kindId, language: d.person.language || undefined, channel: d.person.channel, ...(reach === undefined ? {} : isMail(reach) ? { reach_email: reach } : { reach_phone: reach }) });
+  if (d.id === null && d.bookingId === null) {
+    const row = await port.save("drop_offs", { source: "counter", state: "arrived", person_id: d.person.id, ...said }, { clientKey: d.key, children: { jobs: d.items.map((item) => ({ ...jobOf(d, item, shop), children: belowJob(item, shop) })) } });
+    const jobs = await port.rows("jobs", { where: [eq("drop_off_id", String(row["id"]))], order: "id.asc" });
+    put({ id: String(row["id"]), no: str(row["number"]), at: nowIso(port), items: d.items.map((item, i) => ({ ...item, jobId: idOf(jobs[i]?.["id"]), jobNo: str(jobs[i]?.["number"]) })) });
+    return d;
+  }
+  if (d.id === null) {
+    const booking = await port.row("drop_offs", d.bookingId!);
+    // Another device may have let them in a moment ago.
+    const row = booking?.["state"] === "arrived" ? booking : await port.update("drop_offs", d.bookingId!, { state: "arrived", person_id: d.person.id, new_name: null, new_email: null, new_phone: null, ...said });
+    put({ id: d.bookingId, no: str(row["number"]) });
+  } else await port.update("drop_offs", d.id, said);
+  for (const [i, item] of d.items.entries()) {
+    if (item.jobId === null) {
+      const row = await port.save("jobs", { drop_off_id: d.id, ...jobOf(d, item, shop) }, { clientKey: item.key, children: belowJob(item, shop) });
+      putItem(i, { jobId: String(row["id"]), jobNo: str(row["number"]) });
+    } else await bringUp(port, d, item, shop);
+  }
+  put({ at: nowIso(port) });
+  return d;
+}
+/** A job that is there already, brought up to the page: what differs, and nothing else. */
+async function bringUp(port: StaffPort, draft: Draft, item: DraftItem, shop: Shop): Promise<void> {
+  const id = item.jobId!;
+  const of = { where: [eq("job_id", id)] };
+  const [job, answers, lines] = await Promise.all([port.row("jobs", id), port.rows("job_answers", of), port.rows("job_lines", of)]);
+  const wanted = jobOf(draft, item, shop);
+  const patch = Object.fromEntries(Object.entries(wanted).filter(([k, v]) => k !== "warranty_case" && String(job?.[k] ?? "") !== String(v ?? "")));
+  if (Object.keys(patch).length > 0) await port.update("jobs", id, patch);
+  for (const row of answersOf(item, shop.kinds.find((k) => k.id === item.kindId))) {
+    const there = answers.find((a) => String(a["question_id"]) === row["question_id"]);
+    if (there === undefined) await port.save("job_answers", { job_id: id, ...row });
+    else if (there["answer"] !== row["answer"]) await port.update("job_answers", String(there["id"]), { answer: row["answer"], warned: row["warned"] === true });
+  }
+  const mine = lines.filter((l) => l["source"] === "package" || l["source"] === "agreed" || l["source"] === "warranty");
+  const now = linesOf(item, shop);
+  const same = (a: Row, b: Row) => a["title"] === b["title"] && a["source"] === b["source"] && cents(a["price"]) === cents(b["price"]);
+  for (const line of now) if (!mine.some((l) => same(l, line))) await port.save("job_lines", { job_id: id, ...line });
+  for (const line of mine) if (!now.some((l) => same(l, line))) await port.remove("job_lines", String(line["id"]));
+}
+
+/** A saved drop-off with all that was written about it, for the tablet, the customer's page and the slip. */
+export interface Taken {
+  drop: Row;
+  person: Row | null;
+  jobs: Row[];
+  items: Map<string, Row>;
+  kinds: Map<string, Row>;
+  marks: Map<string, Row[]>;
+  stays: Map<string, Row[]>;
+  answers: Map<string, Row[]>;
+  lines: Map<string, Row[]>;
+  /** What was asked, by the question's id. */
+  questions: Map<string, Row>;
+}
+export async function readTaken(port: StaffPort, id: string): Promise<Taken | null> {
+  const drop = await port.row("drop_offs", id);
+  if (drop === null) return null;
+  const jobs = await port.rows("jobs", { where: [eq("drop_off_id", id)], order: "id.asc" });
+  const of = { where: [among("job_id", ids(jobs))] };
+  const person = idOf(drop["person_id"]);
+  const [who, items, kinds, marks, stays, answers, lines, questions] = await Promise.all([
+    person === null ? null : port.row("people", person), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("kinds"), port.rows("marks", of), port.rows("accessories", of), port.rows("job_answers", of), port.rows("job_lines", of), port.rows("kind_questions"),
+  ]);
+  return { drop, person: who, jobs, items: byId(items), kinds: byId(kinds), marks: groupBy(marks, "job_id"), stays: groupBy(stays, "job_id"), answers: groupBy(answers, "job_id"), lines: groupBy(lines, "job_id"), questions: byId(questions) };
+}
+/** A saved drop-off as a draft again: opened on another device, or gone back to. */
+export function draftOf({ drop, person, jobs, answers, lines }: Taken, kinds: readonly Kind[]): Draft {
+  return {
+    key: String(drop["client_key"] ?? drop["id"]), id: String(drop["id"]), no: str(drop["number"]), at: String(drop["created_at"]), bookingId: null, open: 0,
+    person: { ...(person === null ? emptyPerson() : personOf(person)), channel: drop["channel"] as Channel, language: str(drop["language"]) ?? "" },
+    items: jobs.map((j) => {
+      const [line] = lines.get(String(j["id"])) ?? [];
+      const pack = line?.["source"] === "package" ? kinds.flatMap((k) => k.packages).find((p) => p.name === line["title"] && p.kindId === String(j["kind_id"])) : undefined;
+      const asked = (answers.get(String(j["id"])) ?? []).map((a) => [String(a["question_id"]), str(a["answer"]) ?? ""] as const);
+      return emptyItem({
+        jobId: String(j["id"]), jobNo: str(j["number"]), itemId: idOf(j["item_id"]), title: str(j["public_title"]), kindId: idOf(j["kind_id"]), fault: str(j["fault"]) ?? "", answers: Object.fromEntries(asked), reach: str(drop["reach_phone"]) ?? str(drop["reach_email"]) ?? "",
+        first: pack !== undefined ? "package" : line?.["source"] === "agreed" ? "fixed" : "estimate", packageId: pack?.id ?? null, price: line === undefined ? "" : String(num(line["price"]) ?? ""), priceFor: line?.["source"] === "agreed" ? String(line["title"]) : "",
+        ...(idOf(j["comeback_of"]) === null ? {} : { comebackOf: idOf(j["comeback_of"])!, warranty: yes(j["warranty_case"]), again: (lines.get(String(j["id"])) ?? []).filter((l) => l["source"] === "warranty").map((l) => String(l["title"])) }), technicianId: idOf(j["technician_id"]),
+      });
+    }),
+  };
+}
+/** The drop-offs somebody is at just now: arrived, and not finished at the counter. */
+export async function readRunning(port: StaffPort): Promise<{ drop: Row; jobs: Row[] }[]> {
+  const drops = await port.rows("drop_offs", { where: [eq("state", "arrived"), eq("intake_done", false)], order: "created_at.desc", limit: 30 });
+  const jobs = groupBy(await port.rows("jobs", { where: [among("drop_off_id", ids(drops))] }), "drop_off_id");
+  return drops.map((drop) => ({ drop, jobs: jobs.get(String(drop["id"])) ?? [] }));
+}
+
+export const PHOTOS = 4;
+export const photosOf = (drop: Row): string[] => {
+  const v = drop["photos"];
+  const list: unknown = typeof v === "string" && v.startsWith("[") ? JSON.parse(v) : v;
+  return Array.isArray(list) ? list.map((p) => (typeof p === "string" ? p : String((p as Row)["ref"] ?? ""))) : [];
+};
+/** A photo added beside those another device sent meanwhile. */
+export async function addPhoto(port: StaffPort, id: string, file: Blob, name: string): Promise<string[]> {
+  const ref = await port.upload("drop_offs", "photos", file, name, id);
+  const there = photosOf((await port.row("drop_offs", id)) ?? {});
+  const photos = there.includes(ref) ? there : [...there, ref].slice(0, PHOTOS);
+  await port.update("drop_offs", id, { photos });
+  return photos;
+}
+
+export interface Promised {
+  readyBy: string | null;
+  limit: number | null;
+  /** The fee they agreed to pay when they decline, or null. */
+  fee: number | null;
+  codeRefused: boolean;
+  signature: Blob | null;
+  signedName: string;
+  termsVersion: string | null;
+  /** What is noted on each job: taken in without a signature, or how it is unlocked. */
+  notes: readonly string[];
+}
+/**
+ * What was agreed, and the intake done. The jobs first: finishing the drop-off sends the customer's mail, which says the
+ * day. Work that is agreed already goes on to the bench.
+ */
+export async function finishIntake(port: StaffPort, taken: Taken, said: Promised, sent: { signature?: string; noted?: true } = {}): Promise<void> {
+  for (const job of taken.jobs) {
+    if (job["state"] !== "received") continue;
+    const id = String(job["id"]);
+    await port.update("jobs", id, clean({ promised_at: said.readyBy ?? undefined, limit_amount: said.limit, check_fee_agreed: said.fee, code_refused: said.codeRefused }));
+  }
+  if (sent.noted !== true) {
+    for (const body of said.notes) for (const job of taken.jobs) await port.save("job_notes", { job_id: job["id"], body });
+    sent.noted = true;
+  }
+  if (said.signature !== null) sent.signature ??= await port.upload("drop_offs", "signature", said.signature, "signature.png", String(taken.drop["id"]));
+  await port.update("drop_offs", String(taken.drop["id"]), clean({ ...(sent.signature === undefined ? {} : { signature: sent.signature, signed_name: said.signedName, terms_version: said.termsVersion ?? undefined }), intake_done: true }));
+  for (const job of taken.jobs) {
+    if (job["state"] === "received" && (num(job["live_lines"]) ?? 0) > 0) await port.update("jobs", String(job["id"]), { state: "to_do" }).catch(() => undefined);
+  }
+}
+
+// ── finding a job ────────────────────────────────────────────────────────────
+export interface Found {
+  open: Row[];
+  older: Row[];
+  /** What the item is called, and its picture, by the item's id. */
+  names: Map<string, string>;
+}
+const ENDED = ["collected", "left_behind", "voided"];
+/** Jobs a line of words points at: by the item, by whose it is, or by their phone where the role may read it. */
+export async function findJobs(port: StaffPort, text: string): Promise<Found> {
+  const typed = safe(text);
+  const limit = 200;
+  const people = port.me().can("people", "read") && typed.length >= 2 ? await findPeopleOnly(port, typed) : [];
+  const like = (column: string): Promise<Row[]> => port.rows("jobs", { where: [{ column, op: "ilike", value: `%${typed}%` }], order: "id.desc", limit });
+  const lists = await Promise.all([like("public_title"), like("customer_short"), like("number"), port.rows("jobs", { where: [among("person_id", ids(people))], order: "id.desc", limit })]);
+  const all = [...byId(lists.flat()).values()].sort((a, b) => String(b["received_at"]).localeCompare(String(a["received_at"])));
+  return { open: all.filter((j) => !ENDED.includes(String(j["state"]))), older: all.filter((j) => ENDED.includes(String(j["state"]))), names: new Map(people.map((p) => [String(p["id"]), String(p["name"])])) };
+}
+/** Nothing is asked yet: the jobs that came in last. */
+export const readRecent = (port: StaffPort): Promise<Row[]> => port.rows("jobs", { where: [among("state", [...RUNNING, "ready"])], order: "id.desc", limit: 8 });
+async function findPeopleOnly(port: StaffPort, typed: string): Promise<Row[]> {
+  const like = (column: string, value: string) => port.rows("people", { where: [{ column, op: "ilike", value: `%${value}%` }], limit: 50 });
+  return (await Promise.all(isPhone(typed) ? [like("phone", typed), like("phone", [...digits(typed)].join("%"))] : [like("name", typed), like("email", typed)])).flat();
+}
+
+// ── handing over ─────────────────────────────────────────────────────────────
+export type Way = "till_receipt" | "card" | "bank_transfer" | "not";
+export interface Handing {
+  job: Row;
+  drop: Row | null;
+  person: Row | null;
+  /** The job and those of the same drop-off that are ready too. */
+  jobs: Row[];
+  lines: Map<string, Row[]>;
+  stays: Map<string, Row[]>;
+  items: Map<string, Row>;
+  /** Its invoices that stand, newest first. */
+  invoices: Row[];
+  paid: Row | null;
+  handover: Row | null;
+  /** Agreed for a declined estimate and not billed yet, by the job's id. */
+  fees: Map<string, number>;
+}
+/** What is still owed for these jobs: their work not billed yet, and what is open on the drop-off's invoices. */
+export const owedBy = (jobs: readonly Row[], drop: Row | null, fees: ReadonlyMap<string, number> = new Map()): number => (jobs.reduce((n, j) => n + cents(j["to_bill"]) + cents(fees.get(String(j["id"])) ?? 0), 0) + cents(drop?.["balance"])) / 100;
+export async function readHanding(port: StaffPort, id: string): Promise<Handing | null> {
+  const job = await port.row("jobs", id);
+  if (job === null) return null;
+  const dropId = idOf(job["drop_off_id"]);
+  const personId = idOf(job["person_id"]);
+  const [drop, person, sisters, handovers, invoices] = await Promise.all([
+    dropId === null ? null : port.row("drop_offs", dropId), personId === null ? null : port.row("people", personId),
+    dropId === null ? [] : port.rows("jobs", { where: [eq("drop_off_id", dropId), eq("state", "ready")], order: "id.asc" }), port.rows("handovers", { where: [eq("job_id", id)], limit: 1 }),
+    port.rows("invoices", { where: [dropId === null ? eq("job_id", id) : eq("drop_off_id", dropId), eq("state", "sent")], order: "id.desc" }),
+  ]);
+  const jobs = job["state"] === "ready" && sisters.length > 0 ? sisters : [job];
+  const of = { where: [among("job_id", ids(jobs))] };
+  const [lines, stays, items, payments, billed] = await Promise.all([
+    port.rows("job_lines", of), port.rows("accessories", of), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("payments", { where: [among("invoice_id", ids(invoices))], order: "paid_at.desc" }),
+    port.rows("invoice_lines", { where: [among("invoice_id", ids(invoices)), eq("kind", "check_fee")] }),
+  ]);
+  const fees = new Map<string, number>();
+  for (const j of jobs) if (j["outcome"] === "declined" && cents(j["check_fee_agreed"]) > 0 && billed.length === 0) fees.set(String(j["id"]), num(j["check_fee_agreed"])!);
+  return { job, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees };
+}
+/** The work of a job that no invoice has yet. */
+export const openLines = (lines: readonly Row[] | undefined): Row[] => (lines ?? []).filter((l) => yes(l["live"] ?? 1) && !yes(l["billed"]) && l["type"] !== "note");
+
+/**
+ * Where an invoice is written and a payment is taken. The pages for money bring their own; whoever hands over needs only
+ * these two, each under a key of its own, so a second try is never a second invoice or a second payment.
+ */
+export interface Till {
+  bill(port: StaffPort, what: { jobs: readonly Row[]; lines: readonly Row[]; fees: ReadonlyMap<string, number>; feeTitle: string; drop: Row | null; person: Row | null; key: string }): Promise<Row>;
+  pay(port: StaffPort, what: { invoice: Row; amount: number; way: Exclude<Way, "not">; receipt: string; key: string }): Promise<Row>;
+}
+export const till: Till = {
+  bill: (port, { jobs, lines, fees, feeTitle, drop, person, key }) => {
+    const [first] = jobs;
+    const address = [str(person?.["street"]), [str(person?.["zip"]), str(person?.["city"])].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(", ");
+    const days = jobs.map((j) => str(j["received_at"])).filter((x): x is string => x !== null).sort();
+    return port.save(
+      "invoices",
+      clean({
+        drop_off_id: idOf(drop?.["id"]) ?? undefined, job_id: jobs.length === 1 ? first!["id"] : undefined, person_id: idOf(person?.["id"]) ?? undefined, buyer_name: str(person?.["company"]) ?? str(person?.["name"]) ?? "", buyer_address: address || undefined,
+        business: yes(person?.["business"]) || undefined, buyer_tax_id: str(person?.["tax_id"]) ?? undefined, service_from: days[0] === undefined ? today(port) : dayIn(days[0], port.zone()), service_to: today(port),
+      }),
+      { clientKey: key, children: { invoice_lines: [...lines.map((l, i) => ({ kind: "line", job_line_id: l["id"], position: i + 1 })), ...[...fees.values()].map((price, i) => ({ kind: "check_fee", title: feeTitle, quantity: 1, price, position: lines.length + i + 1 }))] } },
+    );
+  },
+  pay: (port, { invoice, amount, way, receipt, key }) => port.save("payments", clean({ invoice_id: invoice["id"], amount, way, till_receipt_no: way === "till_receipt" ? receipt.trim() : undefined, paid_at: nowIso(port) }), { clientKey: key }),
+};
+/** The invoice a till receipt's number is on already; null when it is free. */
+export async function receiptUsed(port: StaffPort, receipt: string): Promise<string | null> {
+  const [hit] = await port.rows("payments", { where: [eq("till_receipt_no", receipt.trim())], limit: 1 });
+  return hit === undefined ? null : (str((await port.row("invoices", String(hit["invoice_id"])))?.["number"]) ?? "");
+}
+
+export interface HandPlan {
+  jobs: readonly Row[];
+  way: Way | null;
+  receipt: string;
+  /** Why it goes out unpaid, and who says so. */
+  reason: string;
+  staffId: string | null;
+  isCustomer: boolean;
+  collectedBy: string;
+  proof: "slip" | "known" | "id_seen" | "message";
+  oldParts: "given" | "disposed" | "supplier" | "none";
+  signature: Blob | null;
+  feeTitle: string;
+  /** The things that stayed with an item and go back now, by their ids. */
+  back: readonly string[];
+}
+/** How far a handover got: kept by the page, so "Try again" goes on after the last step that was saved. */
+export interface HandProgress {
+  keys: { invoice: string; payment: string };
+  invoice?: Row;
+  paid?: string[];
+  signature?: string;
+  done?: string[];
+  step?: "invoice" | "payment" | "handover";
+}
+export const newProgress = (): HandProgress => ({ keys: { invoice: newKey(), payment: newKey() } });
+/** The invoice, then the payment, then the item: nothing is open any more when the item goes. */
+export async function handOver(port: StaffPort, h: Handing, plan: HandPlan, progress: HandProgress, by: Till = till): Promise<Row[]> {
+  const lines = plan.jobs.flatMap((j) => openLines(h.lines.get(String(j["id"]))));
+  const fees = new Map([...h.fees].filter(([id]) => plan.jobs.some((j) => String(j["id"]) === id)));
+  progress.step = "invoice";
+  if (progress.invoice === undefined && (lines.some((l) => cents(l["gross"]) !== 0) || fees.size > 0)) progress.invoice = await by.bill(port, { jobs: plan.jobs, lines, fees, feeTitle: plan.feeTitle, drop: h.drop, person: h.person, key: progress.keys.invoice });
+  progress.step = "payment";
+  if (plan.way !== null && plan.way !== "not" && plan.way !== "bank_transfer") {
+    const made = idOf(progress.invoice?.["id"]);
+    // Read again: what a pay link brought in the meantime is not taken twice.
+    const all = await port.rows("invoices", { where: [among("id", [...ids(h.invoices), ...(made === null ? [] : [made])])], order: "id.desc" });
+    progress.paid ??= [];
+    for (const [i, invoice] of all.filter((one) => cents(one["balance"]) > 0).entries()) {
+      if (progress.paid.includes(String(invoice["id"]))) continue;
+      const n = progress.paid.length;
+      await by.pay(port, { invoice, amount: num(invoice["balance"])!, way: plan.way, receipt: n === 0 ? plan.receipt : `${plan.receipt.trim()}/${String(n + 1)}`, key: i === 0 && n === 0 ? progress.keys.payment : `${progress.keys.payment}-${String(invoice["id"])}` });
+      progress.paid.push(String(invoice["id"]));
+    }
+  }
+  progress.step = "handover";
+  if (plan.signature !== null) progress.signature ??= await port.upload("handovers", "signature", plan.signature, "signature.png");
+  progress.done ??= [];
+  const made: Row[] = [];
+  const there = await port.rows("handovers", { where: [among("job_id", ids(plan.jobs))] });
+  for (const job of plan.jobs) {
+    const id = String(job["id"]);
+    const before = there.find((r) => String(r["job_id"]) === id);
+    if (before !== undefined) {
+      made.push(before);
+      continue;
+    }
+    for (const a of h.stays.get(id) ?? []) if (str(a["given_back_at"]) === null && plan.back.includes(String(a["id"]))) await port.update("accessories", String(a["id"]), { given_back_at: nowIso(port) });
+    const unpaid = plan.way === "not" || plan.way === "bank_transfer";
+    made.push(
+      await port.save(
+        "handovers",
+        clean({ job_id: id, is_customer: plan.isCustomer, collected_by: plan.isCustomer ? undefined : plan.collectedBy.trim(), proof: plan.proof, old_parts: plan.oldParts, signature: progress.signature, unpaid_reason: unpaid ? plan.reason.trim() : undefined, noted_by_staff: unpaid ? (plan.staffId ?? undefined) : undefined }),
+      ),
+    );
+    progress.done.push(id);
+  }
+  return made;
+}
+
+// ── a quick job ──────────────────────────────────────────────────────────────
+export interface QuickPlan {
+  pack: Package;
+  price: number;
+  way: "till_receipt" | "card";
+  receipt: string;
+  person: DraftPerson | null;
+  settings: Row;
+}
+export interface QuickProgress {
+  keys: { job: string; invoice: string; payment: string };
+  job?: Row;
+  invoice?: Row;
+  personId?: string;
+  paid?: true;
+}
+export const newQuick = (): QuickProgress => ({ keys: { job: newKey(), invoice: newKey(), payment: newKey() } });
+/** Two saves and the payment: the work that is done and handed over already, its invoice, then what was paid for it. */
+export async function doQuick(port: StaffPort, plan: QuickPlan, progress: QuickProgress, by: Till = till): Promise<Row> {
+  const { pack } = plan;
+  progress.job ??= await port.save(
+    "jobs",
+    { quick: true, state: "ready", outcome: "repaired", kind_id: pack.kindId, public_title: pack.name },
+    { clientKey: progress.keys.job, children: { job_lines: [{ source: "package", type: "work", title: pack.name, price: plan.price, quantity: 1, minutes: pack.minutes, warranty_months: pack.warrantyMonths, ...(plan.settings["prices_with_tax"] === undefined ? {} : { with_tax: yes(plan.settings["prices_with_tax"]) }) }], handovers: [{ proof: "known" }] } },
+  );
+  let person: Row | null = null;
+  if (plan.person !== null) {
+    progress.personId ??= plan.person.id ?? String((await savePerson(port, plan.person))["id"]);
+    person = await port.row("people", progress.personId);
+  }
+  if (progress.invoice === undefined) {
+    const lines = await port.rows("job_lines", { where: [eq("job_id", String(progress.job["id"]))] });
+    progress.invoice = await by.bill(port, { jobs: [progress.job], lines, fees: new Map(), feeTitle: "", drop: null, person, key: progress.keys.invoice });
+  }
+  if (progress.paid !== true) await by.pay(port, { invoice: progress.invoice, amount: plan.price, way: plan.way, receipt: plan.receipt, key: progress.keys.payment });
+  progress.paid = true;
+  return progress.job;
+}
+
+// ── a comeback, and an item's past ───────────────────────────────────────────
+export interface Past {
+  job: Row;
+  person: Row | null;
+  item: Row | null;
+  lines: Row[];
+  handover: Row | null;
+  invoice: Row | null;
+  technician: Row | null;
+}
+export async function readPast(port: StaffPort, id: string): Promise<Past | null> {
+  const job = await port.row("jobs", id);
+  if (job === null) return null;
+  const one = (table: string, key: unknown) => (idOf(key) === null || !port.me().can(table, "read") ? null : port.row(table, idOf(key)!));
+  const [person, item, technician, lines, handovers, billed] = await Promise.all([
+    one("people", job["person_id"]), one("items", job["item_id"]), one("staff", job["technician_id"]), port.rows("job_lines", { where: [eq("job_id", id)] }), port.rows("handovers", { where: [eq("job_id", id)], limit: 1 }),
+    port.rows("invoices", { where: [idOf(job["drop_off_id"]) === null ? eq("job_id", id) : eq("drop_off_id", idOf(job["drop_off_id"])!), eq("state", "sent")], order: "id.desc", limit: 1 }),
+  ]);
+  return { job, person, item, technician, lines: lines.filter((l) => yes(l["live"] ?? 1) && l["type"] !== "note"), handover: handovers[0] ?? null, invoice: billed[0] ?? null };
+}
+/** A line's last day under warranty: its own months from the day it was collected, or null when it has none. */
+export function warrantyEnd(collected: string | null, months: unknown): string | null {
+  const n = num(months) ?? 0;
+  if (collected === null || n <= 0) return null;
+  const [y, m, d] = collected.slice(0, 10).split("-").map(Number) as [number, number, number];
+  const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
+}
+export interface History {
+  item: Row;
+  person: Row | null;
+  /** Newest first; those of an owner before are counted and not shown. */
+  jobs: { job: Row; lines: Row[]; declined: Row[]; collected: string | null }[];
+  before: number;
+}
+export async function readHistory(port: StaffPort, id: string): Promise<History | null> {
+  const item = await port.row("items", id);
+  if (item === null) return null;
+  const all = await port.rows("jobs", { where: [eq("item_id", id)], order: "id.desc" });
+  const owner = idOf(item["person_id"]);
+  // Whoever may not read whose a job is sees them all: there is no name on any.
+  const mine = all.filter((j) => j["person_id"] === undefined || idOf(j["person_id"]) === owner);
+  const of = { where: [among("job_id", ids(mine))] };
+  const [person, lines, asked, said, handovers] = await Promise.all([
+    owner === null || !port.me().can("people", "read") ? null : port.row("people", owner), port.rows("job_lines", of), port.rows("estimate_lines", of), port.rows("approvals", of), port.rows("handovers", of),
+  ]);
+  const picked = await port.rows("approval_lines", { where: [among("approval_id", ids(said))] });
+  const no = new Set(picked.filter((p) => !yes(p["chosen"])).map((p) => String(p["estimate_line_id"])));
+  const [byJob, askedOf] = [groupBy(lines, "job_id"), groupBy(asked.filter((l) => no.has(String(l["id"]))), "job_id")];
+  return {
+    item, person, before: all.length - mine.length,
+    jobs: mine.map((job) => ({ job, lines: (byJob.get(String(job["id"])) ?? []).filter((l) => yes(l["live"] ?? 1) && l["type"] !== "note"), declined: askedOf.get(String(job["id"])) ?? [], collected: str(handovers.find((h) => String(h["job_id"]) === String(job["id"]))?.["collected_on"]) })),
+  };
+}
+/** Items by their name, their make, their number, or whose they are; the newest when nothing is asked. */
+export async function findItems(port: StaffPort, text: string): Promise<{ item: Row; person: Row | null }[]> {
+  const typed = safe(text);
+  const limit = 50;
+  const like = (column: string) => port.rows("items", { where: [{ column, op: "ilike", value: `%${typed}%` }], order: "id.desc", limit });
+  const reads = port.me().can("people", "read");
+  const owners = typed === "" || !reads ? [] : await findPeopleOnly(port, typed);
+  const lists = typed === "" ? [await port.rows("items", { order: "id.desc", limit })] : await Promise.all([like("public_name"), like("make"), like("model"), like("identifier"), port.rows("items", { where: [among("person_id", ids(owners))], limit })]);
+  const items = [...byId(lists.flat()).values()].sort((a, b) => Number(b["id"]) - Number(a["id"])).slice(0, limit);
+  const people = reads ? byId(await port.rows("people", { where: [among("id", ids(items, "person_id"))] })) : new Map<string, Row>();
+  return items.map((item) => ({ item, person: people.get(String(item["person_id"])) ?? null }));
+}
+/** The latest messages, or only those that did not get to anybody. */
+export const readMessages = (port: StaffPort, trouble: boolean): Promise<Row[]> => port.rows("messages", { ...(trouble ? { where: [among("state", ["failed", "skipped"])] } : {}), order: "id.desc", limit: 60 });
