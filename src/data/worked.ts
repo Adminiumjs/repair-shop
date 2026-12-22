@@ -67,6 +67,9 @@ interface Rollup { from: string; via: string; sum?: string; count?: true; latest
 /** The columns nobody types, in the order a table names them. */
 const workedOut = (table: Table): Column[] => table.columns.filter((c) => c.rules?.["formula"] !== undefined || c.rules?.["rollup"] !== undefined || c.rules?.["copy"] !== undefined);
 
+/** A copy that only fills what a save left out: once it holds something, or was emptied by hand, it stays. */
+export const fillsGap = (c: Column): boolean => c.rules?.["copy"] !== undefined && (c.rules["copy"] as { mode?: string }).mode === undefined;
+
 /** Fill every worked-out column of every row, until nothing moves. */
 export function workOut(tables: readonly Table[], rows: Rows): void {
   const index = new Map([...rows].map(([ref, list]) => [ref, new Map(list.map((row) => [String(row["id"]), row]))]));
@@ -85,6 +88,7 @@ export function workOut(tables: readonly Table[], rows: Rows): void {
         for (const column of columns) {
           const rules = column.rules!;
           let next: unknown = row[column.ref] ?? null;
+          if (fillsGap(column) && row[column.ref] !== undefined) continue;
           if (rules["copy"] !== undefined) {
             const { via, from } = rules["copy"] as { via: string; from: string };
             const to = table.columns.find((c) => c.ref === via)?.references;
@@ -98,6 +102,7 @@ export function workOut(tables: readonly Table[], rows: Rows): void {
           } else next = value(rules["formula"] as Expr, row);
           const left = (rules["rollup"] as Rollup | undefined)?.balance;
           if (left !== undefined) row[left.column] = near(Number(row[left.of] ?? 0) - Number(next));
+          if (row[column.ref] === undefined && next === null) row[column.ref] = null;
           if ((row[column.ref] ?? null) !== next) {
             row[column.ref] = next;
             moved = true;

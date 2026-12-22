@@ -34,6 +34,21 @@ describe("the shop in memory", () => {
     w.update(counter, "estimate_lines", String(line["id"]), { price: 40 });
     expect(w.update(counter, "estimates", String(draft["id"]), { state: "sent" })["state"]).toBe("sent");
   });
+  it("a package put on a draft without a price carries the shop's own, which the bench is not shown", () => {
+    const w = sampleWorld();
+    const draft = w.rows.get("estimates")!.find((e) => e["state"] === "draft")!;
+    const pack = w.rows.get("packages")!.find((p) => p["price"] !== null)!;
+    const line = { estimate_id: draft["id"], package_id: pack["id"], type: "work", title: "Service", quantity: 1 };
+    const made = w.save(bench, "estimate_lines", line);
+    const kept = (id: unknown) => w.rows.get("estimate_lines")!.find((l) => l["id"] === id)!;
+    expect(Object.keys(w.read(bench, "estimate_lines").find((l) => l["id"] === made["id"])!)).not.toContain("price");
+    expect(kept(made["id"])["price"]).toBe(pack["price"]);
+    // A price somebody types stays, and one the counter takes away does not come back.
+    const own = w.save(counter, "estimate_lines", { ...line, price: 1 })["id"];
+    expect(kept(own)["price"]).toBe(1);
+    w.update(counter, "estimate_lines", String(own), { price: null });
+    expect(kept(own)["price"]).toBeNull();
+  });
   it("a yes to two of three writes two lines on the job, and changes what was agreed", () => {
     const w = sampleWorld();
     const id = String(job(w, "R-1042")["id"]);

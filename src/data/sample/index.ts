@@ -12,7 +12,7 @@ import { instantIn } from "../../i18n/format.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import type { SamplePerson } from "../../staff/sample.ts";
 import type { Row } from "../rows.ts";
-import type { Rows } from "../worked.ts";
+import { fillsGap, type Rows } from "../worked.ts";
 import { World } from "../world.ts";
 import { counterRows } from "./counter.ts";
 import { estimateRows } from "./estimates.ts";
@@ -69,7 +69,7 @@ export function memoryRows(locale = "en-US"): Rows {
     const list = s.tables.get(ref) ?? [];
     out.set(ref, list.map(({ label, row }): Row => {
       const made: Row = { id: ids.get(label), created_at: new Date(SAMPLE_MOMENT).toISOString() };
-      for (const c of TABLES.find((t) => t.ref === ref)!.columns) if (c.role === undefined) made[c.ref] = c.default ?? null;
+      for (const c of TABLES.find((t) => t.ref === ref)!.columns) if (c.role === undefined) made[c.ref] = fillsGap(c) ? undefined : (c.default ?? null);
       for (const [key, v] of Object.entries(row)) {
         const c = columnOf(ref, key);
         if (v === undefined || v === null) made[key] = null;

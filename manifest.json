@@ -9169,6 +9169,10 @@
             "rules": {
               "validation": {
                 "min": 0
+              },
+              "copy": {
+                "via": "package_id",
+                "from": "price"
               }
             }
           },

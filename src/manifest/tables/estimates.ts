@@ -98,7 +98,8 @@ export const ESTIMATE_LINES: Table = table(
     text("note", 1000, "Note", opt),
     quantity,
     text("unit", 20, "Unit", opt),
-    money("price", "Price", { ...opt, rules: { validation: { min: 0 } } }),
+    // Left out, it is the package's own price: a technician who is shown no prices still puts a priced package on a draft.
+    money("price", "Price", { ...opt, rules: { validation: { min: 0 }, ...copied("package_id", "price") } }),
     flag("no_price", "No price yet", { and: [{ isNull: "price" }, { neq: ["type", "note"] }] }),
     taxRate,
     bool("with_tax", "Prices include VAT", true, { nullable: true, rules: always("estimate_id", "with_tax") }),

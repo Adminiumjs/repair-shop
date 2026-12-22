@@ -12,7 +12,7 @@ import { ROLES } from "../manifest/roles.ts";
 import { TABLES } from "../manifest/tables.ts";
 import type { Column, Table } from "../manifest/columns.ts";
 import { yes, type Row } from "./rows.ts";
-import { workOut, type Rows } from "./worked.ts";
+import { fillsGap, workOut, type Rows } from "./worked.ts";
 
 export type Action = "read" | "create" | "update" | "delete";
 /** The rows a save writes below its row, by their table's short name. */
@@ -130,6 +130,11 @@ export class World {
       for (const [column, was] of Object.entries(seen ?? {})) if (String(before[column] ?? "") !== String(was ?? "")) refuse(409, "ROW_CHANGED", "The row changed while you were changing it; look again.", { column });
       const move = states === undefined ? null : this.move(who, ref, states, before, patch, from);
       Object.assign(row, patch);
+      // Another row linked: what is copied from it is taken again, unless the save says it itself.
+      for (const c of table(ref).columns) {
+        const via = (c.rules?.["copy"] as { via: string } | undefined)?.via;
+        if (via !== undefined && fillsGap(c) && !(c.ref in patch) && !empty(row[via]) && String(row[via]) !== String(before[via] ?? "")) row[c.ref] = undefined;
+      }
       this.stamp(who, table(ref), row, before);
       if (states !== undefined && move !== null) this.moveBeside(who, table(ref), states, row, move.to);
       this.settle();
@@ -232,7 +237,7 @@ export class World {
     const t = table(ref);
     const list = this.rows.get(ref)!;
     const row: Row = { id: String(list.reduce((top, r) => Math.max(top, Number(r["id"])), 0) + 1), created_at: new Date(this.now()).toISOString() };
-    for (const c of t.columns) if (c.role === undefined) row[c.ref] = values[c.ref] ?? this.start(c);
+    for (const c of t.columns) if (c.role === undefined) row[c.ref] = fillsGap(c) ? values[c.ref] : (values[c.ref] ?? this.start(c));
     if (!system) this.locked(ref, row);
     list.push(row);
     this.sequence(t, row);

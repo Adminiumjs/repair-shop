@@ -10,6 +10,14 @@ const PAGE = 200;
 const ASK = 100;
 /** A press that gets no answer in this time is given up: its key makes the next try the same press. */
 const DEADLINE = 20_000;
+/** A save Adminium was too busy to take is sent again this often, after the wait it asks for (at most this long). */
+const BUSY_TRIES = 2;
+const BUSY_WAIT = 30_000;
+/** The wait Adminium asked for, or null when the save was refused for another reason: only "too many requests" ran nothing at all. */
+const busyFor = (error: unknown): number | null => {
+  const e = error as { status?: unknown; retryAfterMs?: unknown } | null;
+  return e?.status === 429 ? Math.min(typeof e.retryAfterMs === "number" ? e.retryAfterMs : 5_000, BUSY_WAIT) : null;
+};
 
 export function liveStaff(config: StaffConfig, refreshToken: () => Promise<string | null>, fetchImpl?: typeof fetch): StaffPort {
   // An add-on's tables are read as the app's own, by `<key>/<table>`, under this person's rights.
@@ -28,7 +36,15 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
   let ready: Promise<unknown> | null = null;
   const send = async <T,>(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<T> => {
     await (ready ??= transport.port.config());
-    return transport.mutate<T>(path, method, body, { deadlineMs: DEADLINE });
+    for (let tries = 0; ; tries += 1) {
+      try {
+        return await transport.mutate<T>(path, method, body, { deadlineMs: DEADLINE });
+      } catch (error) {
+        const wait = busyFor(error);
+        if (wait === null || tries === BUSY_TRIES) throw error;
+        await new Promise((resolve) => setTimeout(resolve, wait));
+      }
+    }
   };
   const path = async (table: string) => {
     const real = tables[table];
