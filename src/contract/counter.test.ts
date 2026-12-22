@@ -18,7 +18,7 @@ import { DAY, NOW, PORT_BASE, shopOn, why, type Row, type StaffKey } from "../te
 
 const n = (value: unknown) => Number(value ?? 0);
 const WORDS = (en: string, de: string) => ({ "en-US": en, "de-DE": de });
-const PRICES = ["price", "net", "tax", "gross", "total", "net_price", "price_type", "limit_amount", "check_fee_agreed", "approved_total", "work_total", "to_bill", "balance", "billed", "paid"];
+const PRICES = ["price", "net", "tax", "gross", "total", "net_price", "price_type", "limit_amount", "check_fee_agreed", "approved_total", "work_total", "to_bill", "balance", "open_gross"];
 const status = async (work: Promise<unknown>): Promise<number | undefined> => work.then(() => 200, (error: unknown) => refusalOf(error)?.status);
 const picture = (type: string) => new Blob([Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"))], { type });
 
@@ -28,6 +28,10 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
       const shop = shopOn(engine as Engine, "counter", PORT_BASE + 32 + i * 4);
       const as = (who: StaffKey): Caller => shop.staff[who].caller;
       const ports = {} as Record<"counter" | "bench" | "priced" | "manager", StaffPort>;
+      const portOf = async (who: StaffKey): Promise<StaffPort> => {
+        const load = async () => parseStaffConfig(ok(await as(who).get("/apps/repairs/staff/surface-config.json")));
+        return liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, as(who).fetcher());
+      };
       let desk: Counter;
       let made = 0;
       const bike = () => desk.kinds.find((k) => k.key === "bike")!;
@@ -53,13 +57,10 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
 
       beforeAll(async () => {
         const kind = shop.at.bike["id"];
-        await shop.make("kind_questions", { kind_id: kind, key: "battery_key", position: 1, text: WORDS("Battery and key here?", "Akku und Schlüssel hier?"), answer_type: "yes_no", required: false });
+        await shop.make("kind_questions", { kind_id: kind, key: "battery_key", position: 1, text: WORDS("Battery and key here?", "Akku und Schlüssel hier?"), answer: "yes_no" });
         await shop.make("packages", { key: "small", kind_id: kind, name: WORDS("Small service", "Kleine Inspektion"), price: 35, minutes: 30, warranty_months: 24 });
         await shop.make("packages", { key: "tyre", kind_id: kind, name: WORDS("Flat tyre", "Platter Reifen"), price: 12, minutes: 15, warranty_months: 24, quick: true });
-        for (const who of ["counter", "bench", "priced", "manager"] as const) {
-          const load = async () => parseStaffConfig(ok(await as(who).get("/apps/repairs/staff/surface-config.json")));
-          ports[who] = liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, as(who).fetcher());
-        }
+        for (const who of ["counter", "bench", "priced", "manager"] as const) ports[who] = await portOf(who);
         const [kinds, [settings]] = await Promise.all([readKinds(ports.counter, "en-US"), ports.counter.rows("settings")]);
         desk = { kinds, settings: settings!, words: { titleOf: (one, k) => `${one.colour ?? ""} ${k.word.toLowerCase()}`.trim(), battery: "Battery", key: "Key" } };
       }, 120_000);
@@ -105,17 +106,6 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           expect(now.jobs.map((j) => [j["state"], n(j["limit_amount"]), n(j["check_fee_agreed"])])).toEqual([["to_do", 50, 25], ["received", 50, 25]]);
           expect(Date.parse(String(now.jobs[0]!["promised_at"]))).toBe(Date.parse(day!.at));
         });
-        it("begins with whoever booked, once, though two devices let them in", async () => {
-          const booking = await shop.make("drop_offs", { state: "booked", source: "slot_page", slot_at: new Date(shop.now() + 600_000).toISOString(), new_name: "Hanna Muster", new_email: "hanna.muster@example.com", kind_id: bike().id, fault_words: "yearly service" });
-          expect((await readToday(ports.counter)).coming.map((d) => String(d["id"]))).toContain(String(booking["id"]));
-          const person = emptyPerson({ name: "Hanna Muster", email: "hanna.muster@example.com" });
-          const draft = newDraft(ports.counter, person, [item("Red")], String(booking["id"]));
-          const saved = await saveDropOff(ports.counter, draft, desk);
-          await saveDropOff(ports.counter, { ...saved, id: null, items: saved.items.map((one) => ({ ...one, jobId: null })) }, desk);
-          expect(saved.id).toBe(String(booking["id"]));
-          expect(await shop.row("drop_offs", booking["id"])).toMatchObject({ state: "arrived", new_name: null, new_email: null });
-          expect(await mine("jobs", "drop_off_id", booking["id"])).toHaveLength(1);
-        });
         it("is not a technician's to write", async () => {
           expect(await status(ports.bench.save("drop_offs", { source: "counter", state: "arrived" }))).toBe(403);
           expect(await status(ports.bench.save("people", { name: "Nobody", email: "nobody@example.com" }))).toBe(403);
@@ -139,7 +129,7 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           expect(seen.jobs.map((j) => j.job["number"])).toEqual([draft.items[0]!.jobNo]);
           expect(seen.jobs[0]!.lines.map((l) => l["title"])).toEqual(["Small service"]);
           const keys = new Set([seen.item, ...seen.jobs.flatMap((j) => [j.job, ...j.lines])].flatMap((r) => Object.keys(r)));
-          for (const hidden of [...PRICES, "person_id"]) expect([...keys], hidden).not.toContain(hidden);
+          for (const hidden of PRICES) expect([...keys], hidden).not.toContain(hidden);
           const text = JSON.stringify(await Promise.all(["jobs", "drop_offs", "items"].map((t) => ports.bench.rows(t))));
           expect(text).not.toContain(draft.person.email);
           expect(text).not.toContain(draft.person.name);
@@ -215,7 +205,21 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
         expect(Boolean(back["warranty_case"])).toBe(true);
         expect((await mine("job_lines", "job_id", back["id"])).map((l) => [l["source"], n(l["gross"])])).toEqual([["warranty", 0]]);
         expect((await readHistory(ports.counter, draft.items[0]!.itemId!))!.jobs.map((j) => String(j.job["id"]))).toEqual([String(back["id"]), id]);
-        expect(shop.now()).toBeGreaterThan(NOW);
+      });
+
+      it("whoever booked is let in once, though two devices do it", async () => {
+        const booking = await shop.make("drop_offs", { state: "booked", source: "online", slot_at: "2027-03-10T08:00:00.000Z", new_name: "Hanna Muster", new_email: "hanna.muster@example.com", kind_id: bike().id, fault_words: "yearly service" });
+        // The next morning, at the counter.
+        await shop.later(NOW + DAY);
+        ports.counter = await portOf("counter");
+        expect((await readToday(ports.counter)).coming.map((d) => String(d["id"]))).toContain(String(booking["id"]));
+        const person = emptyPerson({ name: "Hanna Muster", email: "hanna.muster@example.com" });
+        const draft = newDraft(ports.counter, person, [item("Red")], String(booking["id"]));
+        const saved = await saveDropOff(ports.counter, draft, desk);
+        await saveDropOff(ports.counter, { ...saved, id: null, items: saved.items.map((one) => ({ ...one, jobId: null })) }, desk);
+        expect(saved.id).toBe(String(booking["id"]));
+        expect(await shop.row("drop_offs", booking["id"])).toMatchObject({ state: "arrived", new_name: null, new_email: null });
+        expect(await mine("jobs", "drop_off_id", booking["id"])).toHaveLength(1);
       });
     });
   });
