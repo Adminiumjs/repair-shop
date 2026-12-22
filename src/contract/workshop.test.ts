@@ -39,7 +39,7 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           const load = async () => parseStaffConfig(ok(await as(who).get("/apps/repairs/staff/surface-config.json")));
           ports[who] = liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, as(who).fetcher());
         }
-        const list = await shop.make("checklists", { kind_id: shop.at.bike["id"], when: "after", name: WORDS("Before it goes back", "Vor der Rückgabe") });
+        const list = await shop.make("checklists", { key: "bike_after", kind_id: shop.at.bike["id"], when: "after", name: WORDS("Before it goes back", "Vor der Rückgabe") });
         items.push(await shop.make("checklist_items", { checklist_id: list["id"], key: "gears", position: 0, text: WORDS("Gears", "Schaltung") }));
         items.push(await shop.make("checklist_items", { checklist_id: list["id"], key: "brake_test", position: 1, text: WORDS("Brake test", "Bremsprobe"), safety: true }));
       }, 120_000);
