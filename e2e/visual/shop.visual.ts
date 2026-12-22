@@ -1,7 +1,7 @@
 /**
  * The frame as somebody who works there sees it: each role's first screen on a counter's screen, a tablet and a phone, light
- * and dark, in English, German and Arabic, with the menus open. A picture of each, and axe. A part's own screens are
- * photographed beside its other tests; here only what is around them.
+ * and dark, in English, German and Arabic, with the menus open. Axe looks at the whole page; the picture is of the
+ * frame alone, so it stays the same while the screens inside it change.
  */
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
@@ -12,6 +12,8 @@ interface Shot {
   path: string;
   size: keyof typeof SIZES;
   locale?: string;
+  /** A page without the staff's frame: looked at, and not photographed here. */
+  bare?: true;
   /** What is pressed before the picture. */
   then?: (page: Page) => Promise<void>;
 }
@@ -33,7 +35,7 @@ const SHOTS: Shot[] = [
   { name: "manager-office", path: as("katja", "today"), size: "desk", then: async (page) => page.locator(".office > button").click() },
   { name: "manager-tablet", path: as("katja", "today"), size: "tablet", locale: "de-DE" },
   { name: "second-factor", path: as("miriam", "today", "&factor"), size: "tablet" },
-  { name: "slot-phone", path: "?side=customer", size: "phone", locale: "de-DE" },
+  { name: "slot-phone", path: "?side=customer", size: "phone", locale: "de-DE", bare: true },
 ];
 
 for (const shot of SHOTS)
@@ -54,6 +56,8 @@ for (const shot of SHOTS)
         const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("header button, header a, nav a, [role=dialog] button, [role=dialog] a")].filter((el) => el.offsetParent !== null && el.getBoundingClientRect().height < 43.5).map((el) => `${el.textContent ?? ""} ${String(Math.round(el.getBoundingClientRect().height))}`));
         expect(small, "too small for a finger").toEqual([]);
         expect(said).toEqual([]);
+        if (shot.bare) return;
+        await page.addStyleTag({ content: "main :not(.p-head, .p-head h1, .p-head .narrow, .p-head .narrow *) { visibility: hidden !important; }" });
         await expect(page).toHaveScreenshot(`${shot.name}-${scheme}.png`);
       });
     });
