@@ -192,7 +192,7 @@ export async function stopClock(port: StaffPort, id: string, at: string = isoNow
   await port.update("times", id, { stopped_at: Date.parse(at) < Date.parse(String(row["started_at"])) ? row["started_at"] : at });
 }
 /**
- * Start on a job: it moves to In work, whoever starts it becomes its technician when it has none, the clock they had
+ * Start on a job: it moves to In work (or to Checking, when it has just come in), whoever starts it becomes its technician when it has none, the clock they had
  * running elsewhere stops, and one starts here. Pressed twice it is started once.
  */
 export const startWork = (port: StaffPort, jobId: string, how: { clock: boolean; staffId: string | null; at?: string }): Promise<void> => once(port, `start ${jobId}`, () => start(port, jobId, how));
@@ -201,13 +201,15 @@ async function start(port: StaffPort, jobId: string, { clock, staffId, at = isoN
   if (job === null) return;
   const mine = idOf(job["technician_id"]) === null && staffId !== null ? { technician_id: staffId } : {};
   const step = stateOf(job);
-  if (step === "to_do" || step === "waiting_parts") {
+  // What has just come in is looked at first, where its kind is.
+  const to = step === "to_do" || step === "waiting_parts" ? "in_work" : step === "received" && yes(job["has_check_step"] ?? true) ? "checking" : null;
+  if (to !== null) {
     try {
-      await port.update("jobs", jobId, { state: "in_work", ...mine });
+      await port.update("jobs", jobId, { state: to, ...mine });
     } catch (error) {
       // Somebody else started it a moment ago: the clock still starts beside theirs.
       const again = refusalOf(error)?.status === 409 ? await port.row("jobs", jobId) : null;
-      if (again === null || stateOf(again) !== "in_work") throw error;
+      if (again === null || stateOf(again) !== to) throw error;
     }
   } else if ("technician_id" in mine) await port.update("jobs", jobId, mine);
   if (!clock) return;
@@ -379,6 +381,9 @@ async function check(port: StaffPort, jobId: string, itemId: string, when: Check
   const now = row ?? (await find());
   if (now !== undefined && (str(now["result"]) ?? null) !== result) await port.update("job_checks", String(now["id"]), { result });
 }
+
+/** What was measured, on a check that asks for it. */
+export const setValue = async (port: StaffPort, row: Row, value: string): Promise<void> => void (await port.update("job_checks", String(row["id"]), { value: value.trim() === "" ? null : value.trim() }));
 
 // ── findings, notes, parts, photos ──
 export type Urgency = "safety" | "soon" | "notice";
