@@ -670,5 +670,10 @@
   "Not safe, and the customer does not know": "Not safe, and the customer does not know",
   "Safety checks not all right": "Safety checks not all right",
   "The customer has to be told": "The customer has to be told",
-  "What the customer was told is not safe": "What the customer was told is not safe"
+  "What the customer was told is not safe": "What the customer was told is not safe",
+  "Safety checks not all right after the work": "Safety checks not all right after the work",
+  "Not safe after the work, and the customer does not know": "Not safe after the work, and the customer does not know",
+  "Not safe after the work": "Not safe after the work",
+  "Goes back not safe": "Goes back not safe",
+  "Goes back not safe, and the customer does not know": "Goes back not safe, and the customer does not know"
 }

@@ -173,6 +173,18 @@ describe("the handover", () => {
     expect(all(world, "payments")).toHaveLength(payments + 1);
     expect(all(world, "jobs").find((j) => j["number"] === "R-1033")!["state"]).toBe("collected");
   });
+  it("shows what is not safe in the bench's words, and does not go without them", async () => {
+    const { page } = await openStaff("handover", { rest: idOfJob(sampleWorld(), "R-1033"), prepare: (world) => {
+      const job = all(world, "jobs").find((j) => j["number"] === "R-1033")!;
+      const brakes = all(world, "checklist_items").find((i) => i["safety"] === true)!;
+      // It came back from the bench with a check that is not all right.
+      world.rows.get("job_checks")!.push({ id: 9001, job_id: job["id"], checklist_item_id: brakes["id"], when: "after", result: "not_ok", safety: true, told: true, unsafe: 1, unsafe_after: 1, untold: 0, untold_after: 0, open: 0, note: "By phone, new pads refused" });
+    } });
+    const words = field(page, "What the customer is told") as unknown as HTMLTextAreaElement;
+    expect(words.value).toMatch(/^Not safe: “.+” is not all right\. By phone, new pads refused$/);
+    await type(words as unknown as HTMLInputElement, "");
+    expect(textOf(page.querySelector("main"))).toContain("what the customer is told");
+  });
   it("is the counter's: a technician does not get it", async () => {
     const { page } = await open("timo");
     expect(textOf(page)).not.toContain("€64.00");
