@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
-import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
+import { Failed, useEvery } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Choose, classes, Empty, Icon, Mono, Say, TextField } from "../../components/ui.tsx";
 import { iconOf } from "../../components/icons.ts";
@@ -14,7 +14,7 @@ import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { bookSlot, declineSlot, readLoad, roomOn, slotDay, type Load as Loaded, type LoadDay, type LoadKind } from "../../staff/ports/money.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { useKept, wordsFor } from "./parts.tsx";
+import { useKept, useSavingHere, wordsFor } from "./parts.tsx";
 
 export default function Load({ port }: ScreenProps) {
   const { t, rich, locale } = useI18n();
@@ -31,7 +31,7 @@ export default function Load({ port }: ScreenProps) {
   const unknown = kinds.filter((k) => k.usual === null).map((k) => wordsIn(k.kind["name"], locale));
   return (
     <Page className="mo-page" title={title} sub={t("money.load.sub")}>
-      {over.map(({ d, k }) => <Say key={`${d.day}${String(k.kind["id"])}`} tone="warn" icon="triangle-alert" title={rich("money.load.over", { d: f.day(d.day), k: <bdi>{wordsIn(k.kind["name"], locale)}</bdi>, a: hours(k.minutes, locale), b: hours(k.usual ?? 0, locale) })}>{t("money.load.overSub")}</Say>).slice(0, 2)}
+      {over.map(({ d, k }) => <Say key={`${d.day}${String(k.kind["id"])}`} tone="warn" icon="triangle-alert" title={rich("money.load.over", { d: <>{f.day(d.day)}</>, k: <bdi>{wordsIn(k.kind["name"], locale)}</bdi>, a: hours(k.minutes, locale), b: hours(k.usual ?? 0, locale) })}>{t("money.load.overSub")}</Say>).slice(0, 2)}
       <div className="mo-cols load">
         <Card className="mo-main">
           <div className="mo-loadbox" style={{ "--kinds": kinds.length } as CSSProperties}>
@@ -104,7 +104,7 @@ function Request({ port, load, drop, booked = false }: { port: StaffPort; load: 
   const [open, setOpen] = useState<"day" | "no" | null>(null);
   const [why, setWhy] = useState<(typeof WHYS)[number]>("full");
   const [other, setOther] = useState("");
-  const saving = useSaving();
+  const saving = useSavingHere();
   const day = slotDay(drop, zone);
   const there = load.days.find((d) => d.day === day);
   const kind = there?.kinds.find((k) => String(k.kind["id"]) === String(drop["kind_id"]));

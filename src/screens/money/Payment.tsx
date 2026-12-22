@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Timeline } from "../../components/job.tsx";
-import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
+import { Failed, useEvery } from "../../components/saving.tsx";
 import { Loading, NotRead, Offline, wordsFor } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Mono, Say, TextField, type IconName } from "../../components/ui.tsx";
 import { byId, num, str, yes, type Row } from "../../data/rows.ts";
@@ -15,7 +15,7 @@ import { cents, priceIn, receiptUsed, today } from "../../staff/ports/counter.ts
 import { deskOf, giveBack, isVoid, leftOf, mostBack, newBack, newPress, openOf, readIssued, referenceUsed, takePayment, TestLink, toGiveBack, type BackPress, type HandWay, type Issued, type PayDesk, type PayLink, type PayPlan, type Press, type Underway } from "../../staff/ports/money.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Line, lineIcon, typed, useHeld, useKept, wayIcon, wayOf, Which } from "./parts.tsx";
+import { Line, lineIcon, typed, useHeld, useKept, useSavingHere, wayIcon, wayOf, Which } from "./parts.tsx";
 
 export default function Payment({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -83,7 +83,7 @@ function Take({ port, v, desk, now, onBack }: View) {
   const [amount, setAmount] = useState<string | null>(null);
   const [used, setUsed] = useState<{ column: "reference" | "receipt"; text: string; on: string } | null>(null);
   const [moved, setMoved] = useState(false);
-  const saving = useSaving();
+  const saving = useSavingHere();
   const held = useHeld<{ plan: PayPlan; press: Press }>(saving);
   // Until somebody types one, the amount is what is open, also when that changes.
   const text = amount ?? typed(open, locale);
@@ -129,7 +129,7 @@ function Take({ port, v, desk, now, onBack }: View) {
       <Page className="mo-page" title={t("money.pay.title")} sub={rich("money.pay.sub", { n: no })} onBack={onBack} act={<><span className="grow" /><Btn kind="main" size="big" className="mo-go" onClick={onBack}>{t("money.toInvoice")}</Btn></>}>
         <div className="mo-cols pay">
           {about}
-          <Card>{isVoid(invoice) ? <Say tone="n" icon="ban" title={t("money.out.voidTitle")} /> : <Say tone="pos" icon="circle-check" title={t("money.pay.nothing")}>{last === undefined ? null : rich("money.pay.last", { x: f.money(num(last["amount"]) ?? 0), d: f.day(String(last["paid_at"])) })}</Say>}</Card>
+          <Card>{isVoid(invoice) ? <Say tone="n" icon="ban" title={t("money.out.voidTitle")} /> : <Say tone="pos" icon="circle-check" title={t("money.pay.nothing")}>{last === undefined ? null : rich("money.pay.last", { x: f.money(num(last["amount"]) ?? 0), d: <>{f.day(String(last["paid_at"]))}</> })}</Say>}</Card>
         </div>
       </Page>
     );
@@ -145,7 +145,7 @@ function Take({ port, v, desk, now, onBack }: View) {
       act={
         way === "link" ? undefined : (
           <>
-            <span className="grow mo-foot" aria-live="polite">{lacks.length > 0 ? <span className="mut">{t("money.lacks", { x: lacks.join(", ") })}</span> : rich(`money.pay.as.${way}`, { x: f.money(sum ?? 0), d: f.day(day) })}</span>
+            <span className="grow mo-foot" aria-live="polite">{lacks.length > 0 ? <span className="mut">{t("money.lacks", { x: lacks.join(", ") })}</span> : rich(`money.pay.as.${way}`, { x: f.money(sum ?? 0), d: <>{f.day(day)}</> })}</span>
             <Btn kind="main" size="big" className="mo-go" busy={saving.busy} disabled={lacks.length > 0 || (more > 0 && !held.frozen)} onClick={go}>{t(held.frozen ? "common.tryAgain" : "money.pay.save")}</Btn>
           </>
         )
@@ -196,7 +196,7 @@ function LinkPart({ port, v, desk, now }: Omit<View, "onBack">) {
   const id = String(v.invoice["id"]);
   const may = port.me().can("invoices", "update");
   const email = str(v.invoice["buyer_email"]);
-  const saving = useSaving();
+  const saving = useSavingHere();
   const [sent, setSent] = useState<{ link: PayLink; to: string } | null>(null);
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const read = useAsync(async () => (desk === null || !may ? null : desk.link(id)), [desk, id, may, version]);
@@ -228,7 +228,7 @@ function LinkPart({ port, v, desk, now }: Omit<View, "onBack">) {
         </>
       ) : (
         <Say tone="info" icon="send" title={t("money.link.notPaid")}>
-          {sent !== null ? rich("money.link.sentTo", { a: sent.to, t: f.time(new Date(port.now()).toISOString()) }) : rich("money.link.made", { t: f.when(new Date(live.madeAt).toISOString()) })} {rich("money.link.ends", { d: f.day(new Date(live.endsAt).toISOString()) })}
+          {sent !== null ? rich("money.link.sentTo", { a: sent.to, t: <>{f.time(new Date(port.now()).toISOString())}</> }) : rich("money.link.made", { t: <>{f.when(new Date(live.madeAt).toISOString())}</> })} {rich("money.link.ends", { d: <>{f.day(new Date(live.endsAt).toISOString())}</> })}
           <span className="row wrap mo-acts">
             <Btn icon="send" busy={saving.busy} disabled={email === null} onClick={send}>{t(sent === null ? "money.link.mail" : "money.link.again")}</Btn>
             <Btn icon="copy" onClick={() => void copy(live.url)}>{t("money.link.copy")}</Btn>
@@ -264,7 +264,7 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
   const [reason, setReason] = useState("");
   const [way, setWay] = useState<HandWay | null>(null);
   const [receipt, setReceipt] = useState("");
-  const saving = useSaving();
+  const saving = useSavingHere();
   const held = useHeld<{ what: Parameters<typeof giveBack>[2]; press: BackPress }>(saving);
   const [done, setDone] = useState<{ how: "asked" | "done"; amount: number; note: string | null; at: string } | null>(null);
   const text = amount ?? (toDo > 0 ? typed(toDo, locale) : "");
@@ -310,13 +310,13 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
   if (done !== null) {
     return page(
       <Card>
-        {done.how === "asked" ? <Say tone="info" icon="clock" title={rich("money.back.onWay", { x: f.money(done.amount) })}>{rich("money.back.onWaySub", { t: f.when(done.at) })}</Say> : <Say tone="pos" icon="circle-check" title={rich("money.back.done", { x: f.money(done.amount) })}>{done.note === null ? null : t("money.back.doneSub")}</Say>}
+        {done.how === "asked" ? <Say tone="info" icon="clock" title={rich("money.back.onWay", { x: f.money(done.amount) })}>{rich("money.back.onWaySub", { t: <>{f.when(done.at)}</> })}</Say> : <Say tone="pos" icon="circle-check" title={rich("money.back.done", { x: f.money(done.amount) })}>{done.note === null ? null : t("money.back.doneSub")}</Say>}
         <div className="mo-past">{past}</div>
       </Card>,
       toInvoice,
     );
   }
-  if (payment === null) return page(<Card>{asked.length > 0 ? <Say tone="info" icon="clock" title={rich("money.back.onWay", { x: f.money(asked.reduce((n, b) => n + b.amount, 0)) })}>{rich("money.back.onWaySub", { t: f.when(new Date(asked[0]!.at).toISOString()) })}</Say> : <Say tone="n" icon="info" title={t("money.back.nothing")}>{t("money.back.nothingSub")}</Say>}<div className="mo-past">{past}</div></Card>, toInvoice);
+  if (payment === null) return page(<Card>{asked.length > 0 ? <Say tone="info" icon="clock" title={rich("money.back.onWay", { x: f.money(asked.reduce((n, b) => n + b.amount, 0)) })}>{rich("money.back.onWaySub", { t: <>{f.when(new Date(asked[0]!.at).toISOString())}</> })}</Say> : <Say tone="n" icon="info" title={t("money.back.nothing")}>{t("money.back.nothingSub")}</Say>}<div className="mo-past">{past}</div></Card>, toInvoice);
   if (desk === null || now === null) return page(<Card><Say tone="warn" icon="undo-2" title={t("money.back.none")}>{t(desk === null ? "money.back.noneSub" : "money.link.unknownSub")}</Say></Card>, toInvoice);
   return (
     <Page
@@ -333,7 +333,7 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
     >
       {held.frozen ? <Offline onRetry={go} /> : <Failed saving={saving} />}
       {failed !== null && asked.length === 0 && waiting > 0 ? <Say tone="danger" icon="circle-x" title={rich("money.back.failed", { x: f.money(failed.amount) })}>{t("money.back.failedSub")}</Say> : null}
-      {asked.length > 0 ? <Say tone="info" icon="clock" title={rich("money.back.onWay", { x: f.money(asked.reduce((n, b) => n + b.amount, 0)) })}>{rich("money.back.onWaySub", { t: f.when(new Date(asked[0]!.at).toISOString()) })}</Say> : null}
+      {asked.length > 0 ? <Say tone="info" icon="clock" title={rich("money.back.onWay", { x: f.money(asked.reduce((n, b) => n + b.amount, 0)) })}>{rich("money.back.onWaySub", { t: <>{f.when(new Date(asked[0]!.at).toISOString())}</> })}</Say> : null}
       <div className="mo-cols pay">
         {about}
         <Card title={t("money.back.much")}>

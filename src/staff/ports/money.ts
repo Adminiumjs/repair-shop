@@ -488,12 +488,14 @@ async function casesOf(port: StaffPort, shop: Row, left: readonly Row[], jobs: R
   });
 }
 /** Everything nobody came for, the longest first, and what is ready and not late yet. */
-export async function readShelf(port: StaffPort, shop: Row): Promise<{ cases: LeftCase[]; fresh: Row[] }> {
+export async function readShelf(port: StaffPort, shop: Row): Promise<{ cases: LeftCase[]; fresh: Row[]; people: Map<string, Row> }> {
   const ready = await port.rows("jobs", { where: [eq("state", "ready")], order: "ready_at.asc" });
   const left = await port.rows("left_items", { where: [among("job_id", ids(ready)), eq("is_closed", 0)] });
   const cases = await casesOf(port, shop, left, byId(ready));
   const late = new Set(ids(left, "job_id"));
-  return { cases: cases.sort((a, b) => String(a.job["ready_at"]).localeCompare(String(b.job["ready_at"]))), fresh: ready.filter((j) => !late.has(String(j["id"]))) };
+  const fresh = ready.filter((j) => !late.has(String(j["id"])));
+  const people = byId(await port.rows("people", { where: [among("id", ids(fresh, "person_id"))] }));
+  return { people, fresh, cases: cases.sort((a, b) => String(a.job["ready_at"]).localeCompare(String(b.job["ready_at"]))) };
 }
 export async function readLeft(port: StaffPort, shop: Row, id: string): Promise<(LeftCase & { notes: Row[] }) | null> {
   const left = await port.row("left_items", id);

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Tag } from "../../components/job.tsx";
-import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
+import { Failed, useEvery } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Go, Mono, Say } from "../../components/ui.tsx";
 import { byId, num, str, yes, type Row } from "../../data/rows.ts";
@@ -16,7 +16,7 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
 import { reminderFor } from "./letters.ts";
-import { Picture, useKept, wordsFor } from "./parts.tsx";
+import { Picture, useKept, useSavingHere, wordsFor } from "./parts.tsx";
 
 export default function NotCollected({ port }: ScreenProps) {
   const { t, rich, locale } = useI18n();
@@ -27,12 +27,12 @@ export default function NotCollected({ port }: ScreenProps) {
     return { ...shelf, kinds: byId(kinds) };
   }, [port, shop, version]));
   useEvery(120_000, read.reload);
-  const saving = useSaving();
+  const saving = useSavingHere();
   const [at, setAt] = useState<string | null>(null);
   const title = t("money.notcollected.title");
   if (read.status === "error") return <Page title={title}><NotRead error={read.error} onRetry={read.reload} /></Page>;
   if (read.status === "loading") return <Page title={title}><Loading /></Page>;
-  const { cases, fresh, kinds } = read.value;
+  const { cases, fresh, people, kinds } = read.value;
   const day = today(port);
   const on = remindersOn(shop);
   const mayRemind = port.me().can("left_notices", "create");
@@ -67,15 +67,15 @@ export default function NotCollected({ port }: ScreenProps) {
                   <div className="mo-what">
                     <div className="row wrap"><Tag no={String(c.job["number"])} /><Marks left={c.left} /></div>
                     <b>{str(c.job["public_title"])}</b>
-                    <span className="sub"><bdi>{who}</bdi>, {rich("money.since", { d: f.day(String(c.job["ready_at"])) })}</span>
+                    <span className="sub"><bdi>{who}</bdi>, {rich("money.since", { d: <>{f.day(String(c.job["ready_at"]))}</> })}</span>
                   </div>
                 </div>
                 <div className="mo-told">
-                  {back !== null ? <><b className="mo-warn">{rich("money.left.returned", { d: f.day(back.at) })}</b><br />{t("money.left.returnedSub")}</> : reach === "none" ? <><b className="mo-warn">{t("money.left.noContact")}</b><br />{t("money.left.noContactSub")}</> : (
+                  {back !== null ? <><b className="mo-warn">{rich("money.left.returned", { d: <>{f.day(back.at)}</> })}</b><br />{t("money.left.returnedSub")}</> : reach === "none" ? <><b className="mo-warn">{t("money.left.noContact")}</b><br />{t("money.left.noContactSub")}</> : (
                     <>
-                      {last === undefined ? t("money.left.noneSent") : rich(c.notices.length === 1 ? "money.left.sent1" : "money.left.sent", { n: c.notices.length, d: f.day(last.at) })}
+                      {last === undefined ? t("money.left.noneSent") : rich(c.notices.length === 1 ? "money.left.sent1" : "money.left.sent", { n: c.notices.length, d: <>{f.day(last.at)}</> })}
                       <br />
-                      <span className="mut">{c.next !== null ? rich("money.left.next", { d: f.day(c.next) }) : reach === "phone" ? rich("money.left.call", { p: str(c.person?.["phone"]) ?? "" }) : t("money.left.noMore")}</span>
+                      <span className="mut">{c.next !== null ? rich("money.left.next", { d: <>{f.day(c.next)}</> }) : reach === "phone" ? rich("money.left.call", { p: str(c.person?.["phone"]) ?? "" }) : t("money.left.noMore")}</span>
                     </>
                   )}
                 </div>
@@ -96,8 +96,8 @@ export default function NotCollected({ port }: ScreenProps) {
               <li key={String(j["id"])}>
                 <Go className="row wrap mo-bill" href={`handover/${String(j["id"])}`} onGo={() => goStaff("handover", String(j["id"]))}>
                   <Tag no={String(j["number"])} />
-                  <span className="grow"><b>{str(j["public_title"])}</b>, <bdi>{str(j["customer_short"])}</bdi></span>
-                  <span className="mut">{rich("money.since", { d: f.day(String(j["ready_at"])) })}</span>
+                  <span className="grow"><b>{str(j["public_title"])}</b>, <bdi>{str(people.get(String(j["person_id"]))?.["name"]) ?? str(j["customer_short"])}</bdi></span>
+                  <span className="mut">{rich("money.since", { d: <>{f.day(String(j["ready_at"]))}</> })}</span>
                   {(num(j["to_bill"]) ?? 0) > 0 ? <Mono>{f.money(num(j["to_bill"]) ?? 0)}</Mono> : null}
                 </Go>
               </li>

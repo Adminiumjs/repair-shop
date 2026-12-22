@@ -778,7 +778,7 @@
     grid-template-columns: 20px minmax(30px, 1fr) auto;
   }
   .rs .mo-load tr {
-    grid-template-columns: 74px minmax(0, 1fr) 46px;
+    grid-template-columns: 72px minmax(0, 1fr) 52px;
     gap: 0 8px;
   }
   .rs .mo-bar {

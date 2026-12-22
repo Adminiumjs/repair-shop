@@ -359,6 +359,16 @@ describe("the load and the slots", () => {
     expect(textOf(document.body)).toContain("Somebody answered this just now.");
     expect(all(world, "drop_offs").filter((d) => d["state"] === "declined" && d["reason"] === "We are full")).toHaveLength(0);
   });
+  it("keeps the place of whoever works with the keyboard when a pressed button is gone", async () => {
+    await open("load");
+    const greta = control(document, /^Decline Greta/);
+    const row = greta.closest("li")!;
+    await act(async () => greta.focus());
+    await press(greta);
+    await act(async () => new Promise<void>((done) => void setTimeout(done, 100)));
+    expect(greta.isConnected).toBe(false);
+    expect(document.activeElement).toBe(row);
+  });
   it("needs a reason of its own for Other", async () => {
     await open("load");
     await press(control(document, /^Decline Greta/));

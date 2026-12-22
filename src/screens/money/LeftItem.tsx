@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Tag, Timeline, type Moment } from "../../components/job.tsx";
-import { Failed, useSaving } from "../../components/saving.tsx";
+import { Failed } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
@@ -19,7 +19,7 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
 import { deadlineFrom, letterFor, reminderFor, type LetterKind } from "./letters.ts";
-import { Picture, useHeld, useKept, wordsFor } from "./parts.tsx";
+import { Picture, useHeld, useKept, useSavingHere, wordsFor } from "./parts.tsx";
 
 type One = LeftCase & { notes: Row[] };
 export default function LeftItem({ port, rest }: ScreenProps) {
@@ -62,7 +62,7 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
   const who = str(person?.["name"]) ?? str(job["customer_short"]) ?? "";
   const first = who.split(" ")[0]!;
   const reach = reachOf(person);
-  const saving = useSaving();
+  const saving = useSavingHere();
   const [printing, setPrinting] = useState<Letter | null>(null);
   const [asked, setAsked] = useState<Letter | null>(null);
   const [ending, setEnding] = useState(false);
@@ -108,11 +108,11 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
   );
   const [lastReminder] = reminders;
   const steps = [
-    step(1, reminders.length > 0, reminders.length === 0, t("money.step.remind"), lastReminder === undefined ? t("money.step.remindSub") : rich(reminders.length === 1 ? "money.step.once" : "money.step.times", { n: reminders.length, d: f.day(lastReminder.at) })),
-    ...(stand === "not_theirs" ? [] : [step(2, deadline !== null, deadline === null && reminders.length > 0, t("money.step.deadline"), deadline === null ? t("money.step.deadlineSub") : rich(passed ? "money.step.deadlineWas" : "money.step.deadlineIs", { d: f.day(until!) }))]),
+    step(1, reminders.length > 0, reminders.length === 0, t("money.step.remind"), lastReminder === undefined ? t("money.step.remindSub") : rich(reminders.length === 1 ? "money.step.once" : "money.step.times", { n: reminders.length, d: <>{f.day(lastReminder.at)}</> })),
+    ...(stand === "not_theirs" ? [] : [step(2, deadline !== null, deadline === null && reminders.length > 0, t("money.step.deadline"), deadline === null ? t("money.step.deadlineSub") : rich(passed ? "money.step.deadlineWas" : "money.step.deadlineIs", { d: <>{f.day(until!)}</> }))]),
     ...(stand === "own" ? [
       step(3, warning !== null, passed && warning === null, t("money.step.warn"), rich("money.step.warnSub", { x: f.money(c.owed) })),
-      step(4, sale !== null && sale <= day, warning !== null && (sale === null || sale > day), t("money.step.wait"), sale === null ? t("money.step.waitSub") : rich("money.step.waitIs", { d: f.day(sale) })),
+      step(4, sale !== null && sale <= day, warning !== null && (sale === null || sale > day), t("money.step.wait"), sale === null ? t("money.step.waitSub") : rich("money.step.waitIs", { d: <>{f.day(sale)}</> })),
     ] : []),
   ];
   const stops: ReactNode = stand === "data" ? <><b>{t("money.stop.data")}</b> {t("money.stop.dataSub")}</> : stand === "not_theirs" ? <><b>{t(left["owner_is"] === "leased" ? "money.stop.leased" : "money.stop.other")}</b> {t("money.stop.notTheirs")}</> : stand === "nothing_owed" ? <><b>{t("money.stop.nothing")}</b> {t("money.stop.nothingSub")}</> : stand === "abroad" ? <><b>{t("money.stop.abroad")}</b> {t("money.stop.abroadSub")}</> : null;
@@ -123,7 +123,7 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
       className="mo-page mo-one"
       onBack={onBack}
       title={<span className="mo-title"><Picture port={port} job={job} item={c.item} kind={kind} w={96} h={72} /><Tag no={String(job["number"])} big /><span>{str(job["public_title"])}</span></span>}
-      sub={<><bdi>{who}</bdi> · {rich("money.since", { d: f.day(String(job["ready_at"])) })}, {f.count(daysSince(f.dayOf(String(job["ready_at"])), day), "day")}</>}
+      sub={<><bdi>{who}</bdi> · {rich("money.since", { d: <>{f.day(String(job["ready_at"]))}</> })}, {f.count(daysSince(f.dayOf(String(job["ready_at"])), day), "day")}</>}
       actions={<div className="mo-owes"><span className="sub">{t("money.left.owed")}</span><b><bdi dir="ltr">{f.money(over && job["state"] === "collected" ? 0 : c.owed)}</bdi></b></div>}
     >
       <Failed saving={saving} />
@@ -272,7 +272,7 @@ function OnPaper({ port, shop, letter, job, by, onAsk }: { port: StaffPort; shop
 function Notes({ port, job, may, onSettled }: { port: StaffPort; job: Row; may: boolean; onSettled: () => void }) {
   const { t } = useI18n();
   const [text, setText] = useState("");
-  const saving = useSaving();
+  const saving = useSavingHere();
   const held = useHeld<string>(saving);
   const go = () =>
     void held.run(() => text.trim(), async (body) => {
@@ -299,7 +299,7 @@ function End({ port, c, sale, onClose }: { port: StaffPort; c: One; sale: boolea
   const { t } = useI18n();
   const [how, setHow] = useState<Ending | null>(null);
   const [note, setNote] = useState("");
-  const saving = useSaving();
+  const saving = useSavingHere();
   const go = () => how !== null && void saving.run(async () => { await closeCase(port, c, how, note); changed(); onClose(); });
   return (
     <Sheet title={t("money.end.title")} onClose={onClose} foot={<div className="row mo-end"><Btn onClick={onClose}>{t("common.cancel")}</Btn><Btn kind="main" busy={saving.busy} disabled={how === null || note.trim() === ""} onClick={go}>{t("money.end.save")}</Btn></div>}>

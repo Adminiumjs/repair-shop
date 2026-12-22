@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { StateChip, SumBox, Tag, type JobState } from "../../components/job.tsx";
-import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
+import { Failed, useEvery } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
@@ -17,7 +17,7 @@ import { backToApproved, buyerOf, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTi
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Paper, usePaper } from "./Paper.tsx";
-import { Line, lineIcon, Picture, rateOf, useHeld, useKept, wayIcon, wayOf } from "./parts.tsx";
+import { Line, lineIcon, Picture, rateOf, useHeld, useKept, useSavingHere, wayIcon, wayOf } from "./parts.tsx";
 
 export default function Invoice({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -50,8 +50,8 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
   const [editing, setEditing] = useState(false);
   const [keep, setKeep] = useState(false);
   const [why, setWhy] = useState("");
-  const saving = useSaving();
-  const mending = useSaving();
+  const saving = useSavingHere();
+  const mending = useSavingHere();
   const held = useHeld<Parameters<typeof moneyTill.bill>[1]>(saving);
 
   const shown = whole ? b.jobs : b.jobs.filter((j) => String(j.job["id"]) === one);
@@ -100,7 +100,7 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
 
   const lineOf = (l: BillLine) => {
     const title = l.title ?? t("money.checkFee");
-    if (l.on !== null) return <Line key={l.id} icon="receipt" title={<span className="mut">{title}</span>} sub={rich("money.inv.billed", { n: l.on.number, d: f.day(l.on.day) })} amount={<s className="mut"><Mono>{f.money(l.gross)}</Mono></s>} />;
+    if (l.on !== null) return <Line key={l.id} icon="receipt" title={<span className="mut">{title}</span>} sub={rich("money.inv.billed", { n: l.on.number, d: <>{f.day(l.on.day)}</> })} amount={<s className="mut"><Mono>{f.money(l.gross)}</Mono></s>} />;
     return (
       <li key={l.id} className="row mo-line">
         <div className="grow"><Tick on={!off.has(l.id)} disabled={locked} onChange={() => flip(l.id)} label={title} sub={l.approved !== null ? <span className="mo-bad">{rich("money.inv.approvedLine", { x: f.money(l.approved) })}</span> : l.line?.["source"] === "warranty" ? t("money.inv.warranty") : undefined} /></div>
@@ -212,7 +212,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
   const [ask, setAsk] = useState<Asking | null>(null);
-  const saving = useSaving();
+  const saving = useSavingHere();
   const paper = usePaper(port, v);
   const { invoice } = v;
   const id = String(invoice["id"]);
@@ -225,7 +225,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
   const lines = v.lines;
   const address = str(invoice["buyer_address"])?.split(", ") ?? [];
   const who = str(invoice["buyer_name"]) ?? str(v.jobs[0]?.["customer_short"]) ?? "";
-  const stand: ReactNode = gone ? rich("money.out.void", { d: f.day(String(invoice["voided_at"])) }) : open > 0 ? (paid > 0 ? rich("money.out.part", { x: f.money(open) }) : rich("money.out.open", { d: f.day(String(invoice["issued_on"])) })) : t("money.out.paid");
+  const stand: ReactNode = gone ? rich("money.out.void", { d: <>{f.day(String(invoice["voided_at"]))}</> }) : open > 0 ? (paid > 0 ? rich("money.out.part", { x: f.money(open) }) : rich("money.out.open", { d: <>{f.day(String(invoice["issued_on"]))}</> })) : t("money.out.paid");
   const due = str(invoice["due_on"]);
   const late = open > 0 && due !== null && due.slice(0, 10) < f.dayOf(new Date(port.now()).toISOString());
   return (
@@ -237,7 +237,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
       act={
         <>
           <b className="mo-big"><bdi dir="ltr">{f.money(gone ? 0 : open)}</bdi></b>
-          <span className="grow mo-foot">{t(gone ? "money.out.nothing" : open > 0 ? "money.still" : "money.out.allPaid")}{due !== null && open > 0 ? <><br /><span className={late ? "mo-bad" : "mut"}>{rich(late ? "money.out.late" : "money.out.due", { d: f.day(due) })}</span></> : null}</span>
+          <span className="grow mo-foot">{t(gone ? "money.out.nothing" : open > 0 ? "money.still" : "money.out.allPaid")}{due !== null && open > 0 ? <><br /><span className={late ? "mo-bad" : "mut"}>{rich(late ? "money.out.late" : "money.out.due", { d: <>{f.day(due)}</> })}</span></> : null}</span>
           <Btn size="big" icon="printer" busy={paper.busy} onClick={paper.print}>{t("money.print")}</Btn>
           {open > 0 && pays ? <Btn kind="main" size="big" className="mo-go" onClick={() => goStaff("payment", id)}>{t("money.payment.title")}</Btn> : null}
         </>
@@ -293,7 +293,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
                   </li>
                 );
               })}
-              {v.credits.map((c) => <Line key={`c${String(c["id"])}`} icon="file-text" title={rich("money.out.credit", { n: String(c["number"]), d: f.day(String(c["created_at"])) })} sub={str(c["reason"])} amount={<Mono>{`−${f.money(num(c["amount"]) ?? 0)}`}</Mono>} />)}
+              {v.credits.map((c) => <Line key={`c${String(c["id"])}`} icon="file-text" title={rich("money.out.credit", { n: String(c["number"]), d: <>{f.day(String(c["created_at"]))}</> })} sub={str(c["reason"])} amount={<Mono>{`−${f.money(num(c["amount"]) ?? 0)}`}</Mono>} />)}
             </ul>
           </Card>
         </div>
@@ -338,7 +338,7 @@ function Ask({ port, v, ask, who, onClose }: { port: StaffPort; v: Issued; ask: 
   const most = Math.min(openOf(v.invoice), mayTakeOff(v.invoice));
   const [reason, setReason] = useState("");
   const [amount, setAmount] = useState("");
-  const saving = useSaving();
+  const saving = useSavingHere();
   const held = useHeld<{ amount: number; reason: string; press: Press }>(saving);
   const sum = priceIn(amount);
   const wrong = ask.what === "off" && amount.trim() !== "" && (sum === null || sum <= 0 || cents(sum) > cents(most));
