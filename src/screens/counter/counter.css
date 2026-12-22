@@ -155,9 +155,6 @@
   margin-inline-start: auto;
   font-size: 17px;
 }
-.rs:has(.c-today, .c-find) .top .scan {
-  display: none;
-}
 .rs .c-start {
   display: grid;
   grid-template-columns: 300px 220px 1fr;
@@ -1001,10 +998,6 @@
   }
   .rs .c-hands > section {
     padding: 14px;
-  }
-  /* The tablet lies on the counter: nothing of the shop's menu is on it. */
-  .rs:has(.c-tablet) > .top {
-    display: none;
   }
 }
 @media (max-width: 899px) {

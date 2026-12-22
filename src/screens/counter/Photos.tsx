@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Icon, IconBtn, Mono, Say, TextField, Tick } from "../../components/ui.tsx";
-import { shortName, str, yes, type Row } from "../../data/rows.ts";
+import { num, shortName, str, yes, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -40,7 +40,7 @@ function Running({ port }: { port: StaffPort }) {
   useEvery(8_000, read.reload);
   const list = useLast(read.status === "ready" ? read.value : null);
   return (
-    <Page className="c-tablet" title={t("counter.running.title")} sub={t("counter.running.sub")}>
+    <Page whole className="c-tablet" title={t("counter.running.title")} sub={t("counter.running.sub")}>
       {read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : null}
       {list === null ? read.status === "error" ? null : <Loading /> : list.length === 0 ? (
         <Empty act={<Btn kind="main" size="big" icon="plus" onClick={() => goStaff("dropoff")}>{t("counter.today.newDropOff")}</Btn>}>{t("counter.running.none")}</Empty>
@@ -68,8 +68,12 @@ function Running({ port }: { port: StaffPort }) {
   );
 }
 
+/** A place on the drawing in percent of its side, as it is kept. */
+const percent = (at: number, of: number): number => Math.round(Math.min(100, Math.max(0, (at / of) * 100)) * 10) / 10;
 interface Shot {
   key: string;
+  /** Whose picture it is: the item on show when it was taken. */
+  jobId: string;
   file: Blob;
   name: string;
   url: string;
@@ -83,17 +87,17 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
   const [at, setAt] = useState(0);
   const [shots, setShots] = useState<readonly Shot[]>([]);
   const [tap, setTap] = useState<{ spot: Spot; x: number; y: number } | null>(null);
-  const [places, setPlaces] = useState<Record<string, { x: number; y: number }>>({});
   const [refusal, setRefusal] = useState<unknown>(null);
   const [landed, setLanded] = useState<string | null>(null);
   const saving = useSaving();
   const files = useRef<HTMLInputElement>(null);
   const shot = useRef<HTMLInputElement>(null);
   const sending = useRef(false);
-  const count = useRef<number | null>(null);
+  const count = useRef<{ jobId: string; n: number } | null>(null);
   useEvery(8_000, read.reload);
 
-  const photos = taken === null ? [] : photosOf(taken.drop);
+  const onShow = taken?.jobs[at] ?? taken?.jobs[0];
+  const photos = onShow === undefined ? [] : photosOf(onShow);
   // Signed on the tablet meanwhile: this device goes on to the slip.
   const over = taken !== null && yes(taken.drop["intake_done"]);
   const started = useRef<boolean | null>(null);
@@ -103,9 +107,10 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
     if (over && !started.current) goStaff("slip", id);
   }, [taken, over, id]);
   useEffect(() => {
-    if (count.current !== null && photos.length > count.current) setLanded(new Date(port.now()).toISOString());
-    count.current = photos.length;
-  }, [photos.length, port]);
+    const jobId = String(onShow?.["id"]);
+    if (count.current?.jobId === jobId && photos.length > count.current.n) setLanded(new Date(port.now()).toISOString());
+    count.current = { jobId, n: photos.length };
+  }, [photos.length, onShow?.["id"], port]);
 
   // One picture after the other; one that did not get through waits for the connection.
   const [again, setAgain] = useState(0);
@@ -116,13 +121,13 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
     const mark = (state: Shot["state"]) => setShots((all) => all.map((s) => (s.key === next.key ? { ...s, state } : s)));
     mark("on");
     void shrink(next.file)
-      .then((file) => addPhoto(port, id, file, next.name))
+      .then((file) => addPhoto(port, next.jobId, file, next.name))
       .then(
         async (list) => {
           // The first picture of an item is how it is shown from now on.
-          const job = taken?.jobs[at];
+          const job = taken?.jobs.find((j) => String(j["id"]) === next.jobId);
           const item = job === undefined ? undefined : taken?.items.get(String(job["item_id"]));
-          if (item !== undefined && str(item["photo"]) === null && list.length > 0 && taken!.jobs.length === 1) await port.update("items", String(item["id"]), { photo: list[0] }).catch(() => undefined);
+          if (item !== undefined && str(item["photo"]) === null && list.length > 0) await port.update("items", String(item["id"]), { photo: list[0] }).catch(() => undefined);
           setShots((all) => all.filter((s) => s.key !== next.key));
           read.reload();
         },
@@ -140,9 +145,9 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
   }, [shots, again, port, id]);
   useEvery(6_000, () => setShots((all) => (all.some((s) => s.state === "failed") ? all.map((s) => (s.state === "failed" ? { ...s, state: "waits" } : s)) : all)));
 
-  if (taken === null) return <Page className="c-tablet" title={t("counter.photos.title")}>{read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : read.status === "ready" ? <Empty act={<Btn onClick={() => goStaff("photos")}>{t("counter.photos.all")}</Btn>}>{t("refused.gone")}</Empty> : <Loading />}</Page>;
+  if (taken === null) return <Page whole className="c-tablet" title={t("counter.photos.title")}>{read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : read.status === "ready" ? <Empty act={<Btn onClick={() => goStaff("photos")}>{t("counter.photos.all")}</Btn>}>{t("refused.gone")}</Empty> : <Loading />}</Page>;
   const job = taken.jobs[at] ?? taken.jobs[0];
-  if (job === undefined) return <Page className="c-tablet" title={t("counter.photos.title")}><Empty act={<Btn kind="main" onClick={() => goStaff("intake", id)}>{t("counter.step.item")}</Btn>}>{t("counter.photos.noItem")}</Empty></Page>;
+  if (job === undefined) return <Page whole className="c-tablet" title={t("counter.photos.title")}><Empty act={<Btn kind="main" onClick={() => goStaff("intake", id)}>{t("counter.step.item")}</Btn>}>{t("counter.photos.noItem")}</Empty></Page>;
   const jobId = String(job["id"]);
   const icon = kindIcon(taken, job);
   const several = taken.jobs.length > 1;
@@ -150,22 +155,24 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
   const stays = taken.stays.get(jobId) ?? [];
   const usual = (STAYS[icon] ?? []).map((key) => t(key));
   const all = [...usual, ...stays.map((s) => String(s["what"])).filter((w) => !usual.includes(w))];
-  const free = PHOTOS - photos.length - shots.length;
-  const waiting = shots.length > 0;
+  const own = shots.filter((s) => s.jobId === jobId);
+  // What a visitor sent with their request: of the one item they told about.
+  const sent = several ? [] : photosOf(taken.drop);
+  const free = PHOTOS - photos.length - own.length;
+  const waiting = own.length > 0;
 
   const take = (list: FileList | null) => {
     if (list === null) return;
     setRefusal(null);
     // Read now: the field is emptied at once, so the same picture can be taken again.
     const chosen = [...list].slice(0, Math.max(0, free));
-    setShots((before) => [...before, ...chosen.map((file) => ({ key: crypto.randomUUID(), file, name: file.name || "photo.jpg", url: typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "", state: "waits" as const }))]);
+    setShots((before) => [...before, ...chosen.map((file) => ({ key: crypto.randomUUID(), jobId, file, name: file.name || "photo.jpg", url: typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "", state: "waits" as const }))]);
   };
   const mark = (what: Damage) => {
     if (tap === null) return;
     const { spot, x, y } = tap;
     void saving.run(async () => {
-      const row = await port.save("marks", { job_id: jobId, place: t(spot.key), what });
-      setPlaces((p) => ({ ...p, [String(row["id"])]: { x, y } }));
+      await port.save("marks", { job_id: jobId, place: t(spot.key), what, x: percent(x, 214), y: percent(y, 134) });
       setTap(null);
       read.reload();
     });
@@ -178,16 +185,17 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
       else if (!on && there !== undefined) await port.remove("accessories", String(there["id"]));
       read.reload();
     });
-  // Where a mark was tapped is known on the device it was tapped on; elsewhere it stands on its part.
+  // A mark without a place of its own stands on its part.
   const dots = marks.flatMap((m, i) => {
-    const own = places[String(m["id"])] ?? spotsOf(icon).find((s) => t(s.key) === m["place"]);
+    const [x, y] = [num(m["x"]), num(m["y"])];
+    const own = x !== null && y !== null ? { x: (x / 100) * 214, y: (y / 100) * 134 } : spotsOf(icon).find((s) => t(s.key) === m["place"]);
     return own === undefined ? [] : [{ n: i + 1, x: own.x, y: own.y }];
   });
 
   const strip = (
     <div className="c-strip3">
-      {photos.map((p, i) => <ItemPicture key={p} src={port.fileUrl(p)} icon={icon} label={t("counter.photos.nth", { n: i + 1 })} />)}
-      {shots.map((s) => (
+      {[...sent, ...photos].map((p, i) => <ItemPicture key={p} src={port.fileUrl(p)} icon={icon} label={t("counter.photos.nth", { n: i + 1 })} />)}
+      {own.map((s) => (
         <span key={s.key} className="c-shot">
           <ItemPicture src={s.url} icon={icon} label={t("counter.photos.waits")} />
           <Chip icon="clock">{t("counter.photos.waits")}</Chip>
@@ -204,7 +212,7 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
         ) : null}
         <input ref={shot} type="file" accept="image/*" capture="environment" className="vh" tabIndex={-1} aria-hidden="true" data-shot="" onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
         <input ref={files} type="file" accept="image/jpeg,image/png,image/webp" multiple className="vh" tabIndex={-1} aria-hidden="true" data-files="" onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
-        {waiting ? <Say tone="warn" icon="file-up" title={t("counter.photos.sent", { a: photos.length, b: photos.length + shots.length })}>{t("counter.photos.sentSub")}</Say> : <div className="c-pc"><Say tone="info" icon="camera">{landed === null ? t("counter.photos.land") : rich("counter.photos.landed", { t: f.time(landed) })}</Say></div>}
+        {waiting ? <Say tone="warn" icon="file-up" title={t("counter.photos.sent", { a: photos.length, b: photos.length + own.length })}>{t("counter.photos.sentSub")}</Say> : <div className="c-pc"><Say tone="info" icon="camera">{landed === null ? t("counter.photos.land") : rich("counter.photos.landed", { t: f.time(landed) })}</Say></div>}
         {refusal !== null ? <Say tone="danger" icon="circle-x" title={t("counter.photos.refused")} /> : null}
         {strip}
         <div className="row wrap between">
@@ -244,6 +252,7 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
   const next = () => (last ? goStaff("promise", id) : (setAt(at + 1), window.scrollTo?.(0, 0)));
   return (
     <Page
+      whole
       className="c-flow c-tablet c-pictures"
       title={<><Mono>{str(taken.drop["number"])}</Mono> <bdi>{shortName(str(taken.person?.["name"]) ?? str(job["customer_short"]) ?? "")}</bdi></>}
       sub={several ? undefined : str(job["public_title"])}

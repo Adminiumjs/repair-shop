@@ -93,6 +93,12 @@ function Menu({ me, onClose }: { me: StaffMe; onClose: () => void }) {
     <Sheet title={me.name === "" ? t("common.menu") : me.name} onClose={onClose}>
       {me.role !== null ? <p className="mut">{t(`role.${me.role}`)}</p> : null}
       <nav className="menu" aria-label={t("common.menu")}>
+        {me.role !== null && !embedded && mayOpen(me, "photos") ? (
+          <Go className="tablet" href={hrefOf("photos")} onGo={() => goStaff("photos")} aria-current={view === "photos" ? "page" : undefined}>
+            <Icon name="camera" size={20} />
+            {t("nav.photos")}
+          </Go>
+        ) : null}
         {[...menu.bar, ...menu.office].map((i) => (
           <Entry key={i.view} item={i} here={i.view === at} icon />
         ))}
@@ -115,6 +121,7 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
   const menu = me.role === null ? null : menuOf(me.role);
   const at = underOf(me.role, view);
   const finds = mayOpen(me, "job");
+  const tablet = mayOpen(me, "photos");
   return (
     <div className="rs staff" data-side="staff" data-role={me.role ?? undefined} data-theme={theme} data-embedded={embedded} dir={dir} lang={locale}>
       {embedded && !finds ? null : (
@@ -122,6 +129,11 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
           <Logo />
           {menu !== null ? (
             <nav aria-label={t("common.menu")}>
+              {tablet ? (
+                <Go className="tablet" href={hrefOf("photos")} onGo={() => goStaff("photos")} aria-label={t("nav.photos")} aria-current={view === "photos" ? "page" : undefined}>
+                  <Icon name="camera" size={24} />
+                </Go>
+              ) : null}
               {menu.bar.map((i) => (
                 <Entry key={i.view} item={i} here={i.view === at} />
               ))}

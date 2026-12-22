@@ -184,6 +184,7 @@ export default function Today({ port }: ScreenProps) {
   const answered = lists?.answered ?? null;
   return (
     <Page
+      scans
       className="c-today"
       title={t("counter.today.title")}
       sub={

@@ -95,13 +95,15 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
         });
         it("takes its pictures, a signature and the day, and work that is agreed goes on the list", async () => {
           const draft = await saveDropOff(ports.counter, newDraft(ports.counter, somebody(), [item("Red", { first: "package", packageId: pack("Small service").id }), item("Blue")]), desk);
-          expect(await addPhoto(ports.counter, draft.id!, picture("image/png"), "whole.png")).toHaveLength(1);
-          expect(await addPhoto(ports.counter, draft.id!, picture("image/png"), "damage.png")).toHaveLength(2);
+          const [redJob] = draft.items;
+          expect(await addPhoto(ports.counter, redJob!.jobId!, picture("image/png"), "whole.png")).toHaveLength(1);
+          expect(await addPhoto(ports.counter, redJob!.jobId!, picture("image/png"), "damage.png")).toHaveLength(2);
           const taken = (await readTaken(ports.counter, draft.id!))!;
           const [day] = await readProposals(ports.counter, desk.settings);
-          await finishIntake(ports.counter, taken, { readyBy: day!.at, limit: 50, fee: 25, codeRefused: false, signature: picture("image/png"), signedName: draft.person.name, termsVersion: null, notes: [] });
+          await finishIntake(ports.counter, taken, { readyBy: day!.at, limit: 50, fee: 25, codeRefused: false, signature: picture("image/png"), signedName: draft.person.name, termsVersion: "3", notes: [] });
           const now = (await readTaken(ports.counter, draft.id!))!;
-          expect(photosOf(now.drop)).toHaveLength(2);
+          expect(now.jobs.map((j) => photosOf(j).length)).toEqual([2, 0]);
+          expect(now.drop["signed_terms"]).toBe("3");
           expect(now.drop["signature"]).toEqual(expect.any(String));
           expect(now.jobs.map((j) => [j["state"], n(j["limit_amount"]), n(j["check_fee_agreed"])])).toEqual([["to_do", 50, 25], ["received", 50, 25]]);
           expect(Date.parse(String(now.jobs[0]!["promised_at"]))).toBe(Date.parse(day!.at));
@@ -120,6 +122,19 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           expect((await findPeople(ports.counter, "0341 0000771")).map((h) => String(h.person["id"]))).toEqual([String(person["id"])]);
           const no = draft.items[0]!.jobNo!;
           for (const said of [no, no.toLowerCase(), draft.no!, draft.person.name]) expect((await findJobs(ports.counter, said)).open.map((j) => j["number"]), said).toContain(no);
+        });
+        it("lets a technician without prices look by number, item and short name, and by nothing that is a customer's", async () => {
+          const draft = await packed();
+          const no = draft.items[0]!.jobNo!;
+          for (const said of [no, draft.no!, "red bike", "Nora C"]) expect((await findJobs(ports.bench, said)).open.map((j) => j["number"]), said).toContain(no);
+          expect((await findJobs(ports.bench, draft.person.email)).open).toEqual([]);
+          const hits = [...(await findJobs(ports.bench, no)).open, ...(await ports.bench.rows("drop_offs"))];
+          const keys = new Set(hits.flatMap((row) => Object.keys(row)));
+          for (const hidden of [...PRICES, "new_name", "new_phone", "new_email", "reach_phone", "reach_email", "owner_name"]) expect([...keys], hidden).not.toContain(hidden);
+          // Nor can such a column be asked about: an answer of "one hit" would tell it.
+          for (const [table, column] of [["drop_offs", "new_phone"], ["drop_offs", "reach_phone"], ["jobs", "limit_amount"], ["job_lines", "price"]] as const) {
+            expect(await status(ports.bench.rows(table, { where: [{ column, op: "not_null" }] })), `${table}.${column}`).toBeGreaterThanOrEqual(400);
+          }
         });
         it("gives a technician without prices the work and no price, no name and no way to reach anybody", async () => {
           const draft = await packed();

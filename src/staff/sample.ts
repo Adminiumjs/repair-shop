@@ -61,6 +61,7 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = ["inv
       }),
     fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : (files.get(ref) ?? `${import.meta.env.BASE_URL}${ref}`)),
     terms: async () => ({ version: "1", language: "en-US", body: Array.from({ length: 7 }, (_, i) => `${String(i + 1)}. SAMPLE. The text of the shop stands here and scrolls. It is kept in the version you sign.`).join("\n\n") }),
+    texts: async () => true,
     signOut: async () => undefined,
   };
 }

@@ -35,14 +35,14 @@ export default function Slip({ port, rest }: ScreenProps) {
 
 function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload: () => void }) {
   const { t } = useI18n();
-  const shop = useStaff((s) => s.shop);
+  const { shop, texts } = useStaff((s) => s);
   const [size, setSize] = useState<Size>(keptSize);
   const [what, setWhat] = useState<"both" | "label">("both");
   const [mail, setMail] = useState(false);
   const [printed, setPrinted] = useState(false);
   const email = str(taken.person?.["email"]) ?? "";
   const phone = str(taken.person?.["phone"]) ?? "";
-  const [way, setWay] = useState<"mail" | "text">(taken.drop["channel"] === "text" ? "text" : "mail");
+  const [way, setWay] = useState<"mail" | "text">(texts && taken.drop["channel"] === "text" ? "text" : "mail");
   const [to, setTo] = useState(way === "mail" ? email : phone);
   const [tried, setTried] = useState(false);
   const saving = useSaving();
@@ -138,7 +138,7 @@ function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload
             <Card title={t("counter.slip.noPaper")}>
               <div className="col">
                 <p>{t(way === "mail" ? "counter.slip.noPaperSub" : "counter.slip.noPaperText")}</p>
-                <Choose list={[{ value: "mail", label: t("counter.mail"), icon: "mail" }, { value: "text", label: t("counter.text"), icon: "message-square" }]} value={way} onPick={(v) => { setWay(v); setTo(v === "mail" ? email : phone); }} />
+                {texts ? <Choose list={[{ value: "mail", label: t("counter.mail"), icon: "mail" }, { value: "text", label: t("counter.text"), icon: "message-square" }]} value={way} onPick={(v) => { setWay(v); setTo(v === "mail" ? email : phone); }} /> : null}
                 <TextField label={t(way === "mail" ? "counter.mailAddress" : "counter.phone")} value={to} error={tried && bad ? t(way === "mail" ? "counter.new.badMail" : "counter.new.short") : undefined} onChange={(e) => setTo(e.target.value)} />
                 {way === "text" ? <p className="sm mut">{t("counter.new.ask")}</p> : null}
                 <p className="sm mut">{t("counter.slip.labelStill")}</p>
@@ -197,6 +197,7 @@ export function SlipPaper({ taken, shop, size }: { taken: Taken; shop: Row; size
       {fee === null ? null : <div>{rich("counter.slip.fee", { s: <b>{f.money(fee)}</b> })}</div>}
       {lines.map((l) => <div key={String(l["id"])}>{str(l["title"])}: <b>{f.money(num(l["gross"]) ?? num(l["price"]) ?? 0)}</b></div>)}
       {jobs.some((j) => yes(j["code_refused"])) ? <div>{t("counter.slip.noCode")}</div> : null}
+      {str(drop["signed_terms"]) === null ? null : <div>{t("counter.slip.terms", { v: str(drop["signed_terms"])! })}</div>}
       <p className="end">{t("counter.slip.bring")}</p>
     </article>
   );

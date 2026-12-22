@@ -3228,6 +3228,16 @@
             }
           },
           {
+            "ref": "signed_terms",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Terms signed for (version)",
+              "de-DE": "Unterschriebene Bedingungen (Fassung)"
+            },
+            "nullable": true
+          },
+          {
             "ref": "signed_at",
             "type": "timestamptz",
             "label": {
@@ -15573,6 +15583,7 @@
             "terms_version",
             "signature",
             "signed_name",
+            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
@@ -15599,6 +15610,7 @@
             "terms_version",
             "signature",
             "signed_name",
+            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
@@ -15915,6 +15927,7 @@
             "photos",
             "relation",
             "terms_version",
+            "signed_terms",
             "signed_at",
             "slip_printed_at",
             "intake_done",
@@ -16561,6 +16574,7 @@
             "photos",
             "relation",
             "terms_version",
+            "signed_terms",
             "signed_at",
             "slip_printed_at",
             "intake_done",
@@ -17723,6 +17737,7 @@
             "terms_version",
             "signature",
             "signed_name",
+            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
@@ -17749,6 +17764,7 @@
             "terms_version",
             "signature",
             "signed_name",
+            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",

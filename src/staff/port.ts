@@ -73,9 +73,11 @@ export interface StaffPort {
   fileUrl(ref: unknown): string | null;
   /** The shop's terms as its customers read them today; null while none are published, or its pages are switched off. */
   terms(): Promise<Terms | null>;
+  /** Whether a text can go out at all: a provider is connected and not switched off. When it can't be asked: no. */
+  texts(): Promise<boolean>;
   signOut(): Promise<void>;
 }
-/** Adminium itself notes the version a drop-off was made under: no screen writes `terms_version`. */
+/** Adminium itself notes the version a drop-off was made under (`terms_version`); a screen writes the one that was signed. */
 export interface Terms {
   version: string;
   body: string;

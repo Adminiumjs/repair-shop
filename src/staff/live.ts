@@ -89,6 +89,10 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     },
     fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : ref.startsWith("/") ? ref : `/api/v1/files/${encodeURIComponent(ref)}/content`),
     terms: async () => (await import("./terms.ts")).termsOf(import.meta.env.BASE_URL, window.location.pathname, fetchImpl),
+    texts: async () => {
+      const reply = await (fetchImpl ?? fetch)("/api/v1/texts/ready", { credentials: "same-origin" }).catch(() => null);
+      return reply?.ok === true && ((await reply.json().catch(() => null)) as { data?: { ready?: unknown } } | null)?.data?.ready === true;
+    },
     signOut: async () => {
       await send("/api/v1/auth/logout", "POST").catch(() => undefined);
       // The whole window, when Adminium frames the page: signing out ends that page's sign-in too.

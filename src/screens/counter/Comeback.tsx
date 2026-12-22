@@ -59,9 +59,8 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
     if (other) return void begin(port, known, [base()]);
     if (fault.trim() === "" || (!isFree && why.trim() === "")) return setTried(true);
     void saving.run(async () => {
-      draft.current ??= newDraft(port, known, [{ ...base(), comebackOf: String(job["id"]), warranty: isFree, technicianId: tech, again: lines.filter((l) => again.includes(String(l["id"]))).map((l) => String(l["title"])) }]);
+      draft.current ??= newDraft(port, known, [{ ...base(), comebackOf: String(job["id"]), warranty: isFree, ...(isFree ? {} : { notCovered: why.trim() }), technicianId: tech, again: lines.filter((l) => again.includes(String(l["id"]))).map((l) => String(l["title"])) }]);
       const saved = await saveDropOff(port, draft.current, { kinds, settings: shop, words }, (d) => (draft.current = d));
-      if (!isFree) await port.save("job_notes", { job_id: saved.items[0]!.jobId, body: t("counter.back.note", { x: why }) });
       changed();
       goStaff("photos", saved.id);
     });
@@ -131,7 +130,7 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
                     <Pick size="big" on={isFree} onPick={() => setFree(true)}>{t("counter.back.free", { s: f.money(0) })}</Pick>
                     <Pick size="big" on={!isFree} onPick={() => setFree(false)}>{t("counter.back.notFree")}</Pick>
                   </div>
-                  {isFree ? null : <TextField label={t("counter.back.reason")} value={why} error={tried && why.trim() === "" ? t("refused.required") : undefined} onChange={(e) => setReason(e.target.value)} />}
+                  {isFree ? null : <TextField label={t("counter.back.reason")} hint={t("counter.back.reasonSub")} value={why} error={tried && why.trim() === "" ? t("refused.required") : undefined} onChange={(e) => setReason(e.target.value)} />}
                 </div>
               </Card>
               <Card title={t("counter.back.who")}>

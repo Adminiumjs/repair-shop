@@ -37,6 +37,8 @@ export const DROP_OFFS: Table = table(
     text("terms_version", 40, "Terms shown", { ...opt, rules: { legalVersion: true } }),
     signature(),
     text("signed_name", 160, "Signed by", { ...opt, rules: personal }),
+    // What the customer read as they signed: `terms_version` is what stood when the drop-off was made, or was booked.
+    text("signed_terms", 40, "Terms signed for (version)", opt),
     at("signed_at", "Signed", { ...opt, rules: { stamp: { set: "now", on: { column: "signed_name", filled: true } } } }),
     at("slip_printed_at", "Slip printed", opt),
     bool("intake_done", "Intake finished", false),

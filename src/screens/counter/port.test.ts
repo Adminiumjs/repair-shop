@@ -1,6 +1,7 @@
 /** What the counter decides and adds up, and what it sends when a line breaks in the middle. */
 import { describe, expect, it } from "vitest";
 
+import { checksByKind } from "../../kinds/checks.ts";
 import { num, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import {
@@ -175,17 +176,28 @@ describe("a drop-off", () => {
     const small = bikeOf(shop).packages.find((p) => p.price !== null && !p.from)!;
     const saved = await saveDropOff(port, draftFor(port, [filled(shop), filled(shop, { first: "package", packageId: small.id })]), shop);
     const taken = (await readTaken(port, saved.id!))!;
-    await addPhoto(port, saved.id!, new Blob(["x"], { type: "image/jpeg" }), "one.jpg");
+    await addPhoto(port, String(taken.jobs[1]!["id"]), new Blob(["x"], { type: "image/jpeg" }), "one.jpg");
     const sent = {};
-    const said = { readyBy: "2027-03-10T15:00:00.000Z", limit: 50, fee: 25, codeRefused: false, signature: new Blob(["y"], { type: "image/png" }), signedName: "Nora Neumann", termsVersion: null, notes: ["seen"] };
+    const said = { readyBy: "2027-03-10T15:00:00.000Z", limit: 50, fee: 25, codeRefused: false, signature: new Blob(["y"], { type: "image/png" }), signedName: "Nora Neumann", termsVersion: "3", notes: ["seen"] };
     await expect(finishIntake(broken(port, once("update", "drop_offs", "never")), taken, said, sent)).rejects.toThrow();
     await finishIntake(port, taken, said, sent);
     const now = (await readTaken(port, saved.id!))!;
-    expect(photosOf(now.drop)).toHaveLength(1);
-    expect(now.drop).toMatchObject({ signed_name: "Nora Neumann" });
+    // A picture belongs to the item it is of.
+    expect(now.jobs.map((j) => photosOf(j).length)).toEqual([0, 1]);
+    expect(now.drop).toMatchObject({ signed_name: "Nora Neumann", signed_terms: "3" });
     expect(now.jobs.map((j) => [j["state"], num(j["limit_amount"]), num(j["check_fee_agreed"])])).toEqual([["received", 50, 25], ["to_do", 50, 25]]);
     // One note a job, though it was pressed twice.
     expect((await port.rows("job_notes")).filter((n) => n["body"] === "seen")).toHaveLength(2);
+  });
+  it("begins every job with the checks of its kind, and keeps why a comeback is paid for", async () => {
+    const { port } = at();
+    const shop = await shopOf(port);
+    const wanted = (await checksByKind(port))(bikeOf(shop).id).length;
+    const saved = await saveDropOff(port, draftFor(port, [filled(shop), filled(shop, { notCovered: "The tyre was cut" })]), shop);
+    const [first, second] = (await readTaken(port, saved.id!))!.jobs;
+    expect(wanted).toBeGreaterThan(0);
+    for (const job of [first!, second!]) expect(await port.rows("job_checks", { where: [{ column: "job_id", op: "eq", value: job["id"] }] })).toHaveLength(wanted);
+    expect([first!["not_covered_reason"] ?? null, second!["not_covered_reason"]]).toEqual([null, "The tyre was cut"]);
   });
   it("does a comeback's work again for nothing", async () => {
     const { port } = at();

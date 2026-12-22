@@ -91,6 +91,52 @@ describe("a drop-off", () => {
   });
 });
 
+describe("messages to a phone", () => {
+  const start = async (texts: boolean) => {
+    const opened = await openStaff("dropoff");
+    await act(async () => staff.set({ texts }));
+    await type(opened.page.querySelector("main input"), "0341 0000 555");
+    await act(async () => { await new Promise((r) => setTimeout(r, 200)); });
+    await settle();
+    await press(control(opened.page, /New customer/));
+    return opened.page;
+  };
+  it("are offered where texts can go out", async () => {
+    expect(has(await start(true), "Text")).toBe(true);
+  });
+  it("are not offered where nothing would send them, and a phone number alone is enough", async () => {
+    const page = await start(false);
+    expect(has(page, "Text")).toBe(false);
+    expect(textOf(page.querySelector("main"))).toContain("Texts are not set up");
+    await type(field(page, "Name"), "Paul Phone");
+    await press(control(page, /^Next: item/));
+    expect(at()).toBe("intake");
+  });
+});
+
+describe("finding a job", () => {
+  const enter = async (page: HTMLElement, text: string) => {
+    const scan = page.querySelector<HTMLInputElement>("main input")!;
+    await type(scan, text);
+    await act(async () => scan.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+    await act(async () => scan.form?.requestSubmit());
+    await settle();
+  };
+  it("opens the handover of a ready item for whoever may hand over, and the job for a technician", async () => {
+    await enter((await openStaff("jobs")).page, "R-1033");
+    expect(at()).toBe("handover");
+    await enter((await openStaff("jobs", { as: "timo" })).page, "R-1033");
+    expect(at()).toBe("job");
+  });
+  it("tells a technician that phone numbers are searched at the counter", async () => {
+    const { page } = await openStaff("jobs", { as: "timo" });
+    await enter(page, "0341 0000 222");
+    await act(async () => { await new Promise((r) => setTimeout(r, 250)); });
+    await settle();
+    expect(textOf(page.querySelector("main"))).toContain("Phone numbers are searched at the counter.");
+  });
+});
+
 describe("the handover", () => {
   const open = (as = "miriam") => {
     return openStaff("handover", { as, rest: idOfJob(sampleWorld(), "R-1033") });
