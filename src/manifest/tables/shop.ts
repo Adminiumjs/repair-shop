@@ -89,6 +89,7 @@ export const STAFF: Table = table(
     text("colour", 20, "Colour", opt),
     text("role_note", 120, "What they do", opt),
     bool("active", "Works here", true),
+    bool("at_counter", "Works at the counter", false),
     money("phone_answer_limit", "May note an answer by phone up to", { ...opt, ...positive }),
   ],
   { keyField: "name" },

@@ -1,12 +1,12 @@
 /** What the screens of an estimate share: a job's title, a line's picture, a moment in few words, and words to a customer. */
-import { BookOpen, Layers, StickyNote, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import "./estimates.css";
 
+import { Failed, useSaving } from "../../components/saving.tsx";
 import { Tag } from "../../components/job.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Btn, classes, Icon, Mono, Say, TextArea, type BtnProps, type IconName } from "../../components/ui.tsx";
+import { Btn, classes, Icon, Mono, Say, TextArea, type IconName } from "../../components/ui.tsx";
 import { shortName, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, instantIn, weekdayText } from "../../i18n/format.ts";
 import { translator, useI18n, type T } from "../../i18n/index.tsx";
@@ -15,25 +15,11 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { giveBack, Moved, photosIn, promise, writeTo } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, staff, tell } from "../../staff/state.ts";
-import { Failed, useSaving } from "../counter/parts.tsx";
 
-const OWN = { "sticky-note": StickyNote, "book-open": BookOpen } satisfies Record<string, LucideIcon>;
-/** A button with an icon only these screens use. */
-export function OwnBtn({ own, children, ...rest }: { own: keyof typeof OWN } & BtnProps) {
-  const Glyph = OWN[own];
-  return (
-    <Btn {...rest}>
-      <span className="es-own">
-        <Glyph size={18} strokeWidth={2} aria-hidden="true" />
-        {children}
-      </span>
-    </Btn>
-  );
-}
 /** One version takes the place of another. */
 export const Over = ({ title, children }: { title: ReactNode; children: ReactNode }) => (
   <div className="say warn" role="status">
-    <Layers size={20} strokeWidth={2} aria-hidden="true" />
+    <Icon name="layers" size={20} />
     <div className="grow">
       <b>{title}</b> {children}
     </div>

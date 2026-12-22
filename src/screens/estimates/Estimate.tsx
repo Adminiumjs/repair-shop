@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type PointerEvent, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { Failed, useEvery, useLast, useSaving } from "../../components/saving.tsx";
 import { Money, Tag, UrgencyChip } from "../../components/job.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
@@ -15,14 +16,13 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import {
-  addNote, agreedAlready, agreedBefore, answeredMeanwhile, answersOnline, besideOf, copyDraft, draftOf, keepNewLines, linesOf, maySend, moneyOf, Moved, photosIn, reachOf, readEstimates, replacedBy, seesMoney, sendEstimate, standOf, sumOf, sumTyped, veiled,
+  addNote, agreedAlready, agreedBefore, answeredMeanwhile, answersOnline, besideOf, copyDraft, draftOf, keepNewLines, linesOf, maySend, moneyOf, Moved, newLastDay, photosIn, reachOf, readEstimates, replacedBy, seesMoney, sendEstimate, standOf, sumOf, sumTyped, todayAt, veiled,
   type EstimateRead, type Package, type Stand,
 } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Failed, useEvery, useLast, useSaving } from "../counter/parts.tsx";
 import { sameLines, useEditor, type Editor, type Line } from "./draft.ts";
-import { firstOf, inside, itemOf, nameOf, Over, OwnBtn, PART_STATES, partWord, Picture, Since, Told, TYPE_ICON } from "./shared.tsx";
+import { firstOf, inside, itemOf, nameOf, Over, PART_STATES, partWord, Picture, Since, Told, TYPE_ICON } from "./shared.tsx";
 import { Preview } from "./Preview.tsx";
 
 /** From here on the lines are set tight, and their words are opened one at a time. */
@@ -95,7 +95,7 @@ function Head({ port, read, tabs, act, className, children }: { port: StaffPort;
       title={<span className="es-title"><Tag no={str(job["number"]) ?? ""} big /><span>{t("estimates.estimate.of", { item: inside(itemOf(job), locale) })}</span></span>}
       sub={<bdi>{nameOf(job, read.person)}</bdi>}
       actions={tabs}
-      onBack={() => goStaff(port.me().can("job_lines", "create") ? "waiting" : "job", port.me().can("job_lines", "create") ? undefined : String(job["id"]))}
+      onBack={() => goStaff(maySend(port) ? "waiting" : "job", maySend(port) ? undefined : String(job["id"]))}
       act={act}
     >
       {children}
@@ -182,7 +182,6 @@ function Seen({ children }: { children: ReactNode }) {
       <h2 className="es-wide">{t("estimates.preview.title")}</h2>
       <Btn className="es-narrow" icon={open ? "eye-off" : "eye"} aria-expanded={open} onClick={() => setOpen(!open)}>{t("estimates.preview.title")}</Btn>
       {children}
-      {answersOnline() ? null : <p className="mut sm es-hint">{t("estimates.preview.mailOnly")}</p>}
     </section>
   );
 }
@@ -197,7 +196,6 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
   const [packages, setPackages] = useState(false);
   const [detail, setDetail] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
-  const key = useRef(newKey());
   const { job, shop } = read;
   const id = String(job["id"]);
   const sends = maySend(port);
@@ -286,9 +284,9 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
       {rich("estimates.lateSub", { who: <bdi>{firstOf(nameOf(job, read.person))}</bdi>, n: num(late["version"]) ?? 1 })}
     </Say>
   ) : old ? (
-    <Say tone="warn" icon="calendar-x" title={t("estimates.tooOld")} act={<Btn busy={saving.busy} onClick={() => goOn(() => copyDraft(port, read, draft!, key.current))}>{t("estimates.newDraft")}</Btn>}>{t("estimates.tooOldSub")}</Say>
+    <Say tone="warn" icon="calendar-x" title={t("estimates.tooOld")} act={<Btn busy={saving.busy} onClick={() => goOn(() => port.update("estimates", String(draft!["id"]), { valid_until: newLastDay(port, draft!) }))}>{rich("estimates.newLastDay", { day: <span className="d">{f.day(newLastDay(port, draft!))}</span> })}</Btn>}>{t("estimates.tooOldSub")}</Say>
   ) : why !== null ? (
-    <Say tone="danger" icon="circle-x" title={t("estimates.notSent")}>{t(why === "answered" ? "estimates.notSent.answered" : why === "sent" ? "estimates.notSent.sent" : "estimates.notSent.changed")}</Say>
+    <Say tone="danger" icon="circle-x" title={t("estimates.notSent")}>{t(why === "answered" ? "estimates.notSent.answered" : why === "sent" ? "estimates.notSent.sent" : why === "other" ? "estimates.notSent.other" : "estimates.notSent.changed")}</Say>
   ) : saving.failed && tried ? (
     refusalOf(saving.error) === null ? <Say tone="danger" icon="wifi-off" title={t("estimates.notSent")}>{t("estimates.notSent.kept")}</Say> : <Failed saving={saving} />
   ) : null;
@@ -335,14 +333,15 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
               {packs.length > 0 ? <div className="es-packs">{packs.slice(0, 3).map((p) => <Btn key={p.id} size="glove" onClick={() => fromPackage(p)}>{p.name}{p.price === null || !money ? null : <span className="price">{f.money(p.price)}</span>}</Btn>)}</div> : null}
             </div>
           ) : (
-            <Lines port={port} editor={editor} tight={tight} money={money} withTax={withTax} focus={focus} tried={tried} removes={port.me().can("estimate_lines", "delete")} onDetail={setDetail} />
+            <Lines port={port} editor={editor} tight={tight} money={money} withTax={withTax} focus={focus} tried={tried} removes={port.me().can("estimate_lines", "delete") && (sends || draft === null || String(draft["begun_by"] ?? "") === port.me().id)} onDetail={setDetail} />
           )}
           <div className="es-adds">
             <Btn icon="wrench" onClick={() => add("work")}>{t("estimates.type.work")}</Btn>
             <Btn icon="package" onClick={() => add("part")}>{t("estimates.type.part")}</Btn>
-            <OwnBtn own="sticky-note" onClick={() => add("note")}>{t("estimates.type.note")}</OwnBtn>
-            {read.packages.length > 0 ? <OwnBtn own="book-open" onClick={() => setPackages(true)}>{t("estimates.takePackage")}</OwnBtn> : null}
+            <Btn icon="sticky-note" onClick={() => add("note")}>{t("estimates.type.note")}</Btn>
+            {read.packages.length > 0 ? <Btn icon="book-open" onClick={() => setPackages(true)}>{t("estimates.takePackage")}</Btn> : null}
           </div>
+          {draft !== null && sends ? <LastDay key={String(draft["valid_until"])} day={str(draft["valid_until"])?.slice(0, 10) ?? ""} from={todayAt(port)} onPick={(valid_until) => editor.with_({ valid_until })} /> : null}
           {free && sends ? <Tick on={yes(estimate["is_warranty"])} onChange={(on) => editor.with_({ is_warranty: on })} label={t("estimates.free")} sub={t("estimates.freeSub")} /> : null}
           {eu ? <Say tone="info" icon="file-text" title={rich("estimates.eu.max", { sum: <Money of={maxPrice ?? sum?.total ?? 0} /> })} act={<Btn disabled={editor.estimateId === null} onClick={() => goStaff("euform", id)}>{t("estimates.eu.open")}</Btn>}>{t("estimates.eu.unchecked")}</Say> : null}
         </Card>
@@ -358,6 +357,13 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
       {detail !== null && editor.lines.some((l) => l.key === detail) ? <Detail port={port} editor={editor} line={editor.lines.find((l) => l.key === detail)!} onClose={() => setDetail(null)} /> : null}
     </Head>
   );
+}
+
+/** The last day it can be answered: Adminium proposes one, and the shop may name another. */
+function LastDay({ day, from, onPick }: { day: string; from: string; onPick: (day: string) => void }) {
+  const { t } = useI18n();
+  const [typed, setTyped] = useState(day);
+  return <TextField className="es-day" label={t("estimates.lastDay")} type="date" min={from} value={typed} onChange={(e) => setTyped(e.target.value)} onBlur={() => { if (typed >= from && typed !== day) onPick(typed); else setTyped(day); }} />;
 }
 
 function Lines({ port, editor, tight, money, withTax, focus, tried, removes, onDetail }: { port: StaffPort; editor: Editor; tight: boolean; money: boolean; withTax: boolean; focus: string | null; tried: boolean; removes: boolean; onDetail: (key: string) => void }) {

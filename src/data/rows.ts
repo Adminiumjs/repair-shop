@@ -37,3 +37,5 @@ export function shortName(name: string): string {
   const words = name.trim().split(/\s+/).filter((w) => w !== "");
   return words.length < 2 ? (words[0] ?? "") : `${words[0]!} ${words.at(-1)![0]!.toUpperCase()}.`;
 }
+/** The day a part is expected on: what the stock says, or what somebody of the shop wrote down. */
+export const dueOf = (part: Row): string | null => (str(part["part_due"]) ?? str(part["expected_on"]))?.slice(0, 10) ?? null;

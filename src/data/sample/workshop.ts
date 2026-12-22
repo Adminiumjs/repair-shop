@@ -22,7 +22,7 @@ export function workshopRows(s: Sample): void {
   stories.r1042.v2.lines.forEach((l, i) =>
     s.add("findings", { job_id: job, body: both(l.note), urgency: l.urgency, estimate_line_id: link(`line:R-1042:2:${String(i + 1)}`), by_name: "Timo Brandt", created_at: "2027-03-09 09:58" }),
   );
-  s.add("findings", { job_id: link(jobLabel("R-1038")), body: both(stories.r1038.lines[0]!.note!), urgency: "soon", by_name: "Sofia Marek", created_at: "2027-03-08 15:20" });
+  s.add("findings", { job_id: link(jobLabel("R-1038")), body: both(stories.r1038.lines[0]!.note!), urgency: "soon", estimate_line_id: link("line:R-1038:1:1"), by_name: "Sofia Marek", created_at: "2027-03-08 15:20" });
   phoneChecks(s);
 }
 

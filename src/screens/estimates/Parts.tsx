@@ -5,18 +5,18 @@
 import { useRef, useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { Failed, useEvery, useLast, useSaving } from "../../components/saving.tsx";
 import { Money, StateChip, type JobState } from "../../components/job.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, Pick, Say, TextField, type IconName, type Tone } from "../../components/ui.tsx";
-import { num, shortName, str, yes, type Row } from "../../data/rows.ts";
+import { dueOf, num, shortName, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
-import { addNote, addPart, askFor, fitPart, limitWith, moneyOf, notNeeded, oldPart, placeOf, readParts, setHere, todayAt, type PartsRead, type Place } from "../../staff/ports/estimates.ts";
+import { addNote, addPart, askFor, fitPart, limitWith, moneyOf, Moved, notNeeded, oldPart, partComes, placeOf, readParts, setHere, todayAt, type PartsRead, type Place } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Failed, useEvery, useLast, useSaving } from "../counter/parts.tsx";
 import { amountIn, itemOf, JobTitle, LaterSheet, reaches } from "./shared.tsx";
 
 export default function Parts({ port, rest }: ScreenProps) {
@@ -54,7 +54,7 @@ export default function Parts({ port, rest }: ScreenProps) {
       onBack={adding ? () => setAdding(false) : () => goStaff("job", String(job["id"]))}
       act={over ? undefined : (
         <>
-          {lateOne === undefined ? null : last.writes ? <Btn kind="main" size="big" icon="message-square" onClick={() => setLater(lateOne)}>{t("estimates.waiting.tell")}</Btn> : <TellCounter port={port} job={job} part={lateOne} />}
+          {lateOne === undefined ? null : last.tells ? <Btn kind="main" size="big" icon="message-square" onClick={() => setLater(lateOne)}>{t("estimates.waiting.tell")}</Btn> : <TellCounter port={port} job={job} part={lateOne} />}
           {adding ? <Btn size="big" className="es-narrow" onClick={() => setAdding(false)}>{t("estimates.parts.toList")}</Btn> : <Btn size="big" icon="plus" className="es-narrow" onClick={() => setAdding(true)}>{t("estimates.parts.add")}</Btn>}
         </>
       )}
@@ -64,14 +64,14 @@ export default function Parts({ port, rest }: ScreenProps) {
         <Card title={t("estimates.parts.title")} className="es-list">
           {last.parts.length + last.coming.length === 0 ? <p>{t("estimates.parts.none")}</p> : (
             <ul className="es-parts">
-              {last.parts.map((p) => <One key={String(p["id"])} port={port} read={last} part={p} today={today} over={over} />)}
+              {last.parts.map((p) => <One key={String(p["id"])} port={port} part={p} promised={promised} today={today} over={over} />)}
               {last.coming.map((l) => <li key={`l${String(l["id"])}`}><Name title={l["title"]} qty={l["quantity"]} /><Where icon="hourglass">{t("estimates.parts.coming")}</Where></li>)}
             </ul>
           )}
         </Card>
         {over ? null : <Add port={port} read={last} onDone={() => setAdding(false)} />}
       </div>
-      {later !== null ? <LaterSheet port={port} job={job} person={last.person} reach={reaches(job, last.person, last.shop["day_moved_on"])} due={str(later["part_due"])?.slice(0, 10) ?? null} onClose={() => setLater(null)} /> : null}
+      {later !== null ? <LaterSheet port={port} job={job} person={last.person} reach={reaches(job, last.person, last.shop["day_moved_on"])} due={dueOf(later)} onClose={() => setLater(null)} /> : null}
     </Page>
   );
 }
@@ -98,7 +98,7 @@ function PlaceWords({ place }: { place: Place }) {
   }
 }
 
-function One({ port, read, part, today, over }: { port: StaffPort; read: PartsRead; part: Row; today: string; over: boolean }) {
+function One({ port, part, promised, today, over }: { port: StaffPort; part: Row; promised: string | null; today: string; over: boolean }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const saving = useSaving();
@@ -115,7 +115,6 @@ function One({ port, read, part, today, over }: { port: StaffPort; read: PartsRe
         changed();
       }
     });
-  const promised = str(read.job["promised_at"]);
   const open = !["fitted", "back"].includes(place.at);
   return (
     <li>
@@ -126,14 +125,17 @@ function One({ port, read, part, today, over }: { port: StaffPort; read: PartsRe
           <Pick on={!here} onPick={() => { if (here) run(() => setHere(port, id, false)); }}>{t("estimates.parts.order")}</Pick>
         </div>
       ) : null}
+      {typed && !here && open && !over ? <Comes port={port} part={part} onDone={changed} /> : null}
       <PlaceWords place={place} />
+      {place.at === "fitted" && str(part["fitted_at"]) !== null ? <span className="mut sm">{rich("estimates.parts.fittedAt", { day: <span className="d">{f.day(String(part["fitted_at"]))}</span>, time: f.time(String(part["fitted_at"])) })}</span> : null}
+      {typed && !here && open && over && str(part["supplier"]) !== null ? <span className="mut sm">{str(part["supplier"])}</span> : null}
       {place.at === "expected" && promised !== null && place.day > f.dayOf(promised) ? <span className="mut">{rich("estimates.parts.wasPromised", { day: <span className="d">{f.day(promised)}</span> })}</span> : null}
       {open && !over ? (
         <div className="es-pair">
           {["here", "held", "some"].includes(place.at) ? <Btn size="glove" icon="check" busy={saving.busy} onClick={() => run(() => fitPart(port, id))}>{t("estimates.parts.fitted")}</Btn> : null}
           <Btn size="glove" icon="undo-2" disabled={saving.busy} onClick={() => run(async () => {
-            await notNeeded(port, read, part, t("estimates.parts.notNeededNote", { part: String(part["title"]) }));
-            tell(t(read.writes || idIsNone(part) ? "estimates.parts.offJob" : "estimates.parts.counterTold"));
+            await notNeeded(port, id);
+            tell(t("estimates.parts.offJob"));
           })}>{t("estimates.parts.notNeeded")}</Btn>
         </div>
       ) : null}
@@ -149,17 +151,40 @@ function One({ port, read, part, today, over }: { port: StaffPort; read: PartsRe
     </li>
   );
 }
-const idIsNone = (part: Row): boolean => part["job_line_id"] == null;
+/** Where a part that must be ordered comes from, and when: saved as each field is left. */
+function Comes({ port, part, onDone }: { port: StaffPort; part: Row; onDone: () => void }) {
+  const { t } = useI18n();
+  const saving = useSaving();
+  const was = { supplier: str(part["supplier"]) ?? "", day: str(part["expected_on"])?.slice(0, 10) ?? "" };
+  const [supplier, setSupplier] = useState(was.supplier);
+  const [day, setDay] = useState(was.day);
+  const save = () => {
+    if (supplier.trim() === was.supplier && day === was.day) return;
+    void saving.run(async () => {
+      await partComes(port, String(part["id"]), { supplier: supplier.trim() || null, expected_on: day || null });
+      onDone();
+    });
+  };
+  return (
+    <>
+      <div className="es-pair">
+        <TextField label={t("estimates.parts.supplier")} value={supplier} maxLength={160} onChange={(e) => setSupplier(e.target.value)} onBlur={save} />
+        <TextField label={t("estimates.waiting.expected")} type="date" value={day} onChange={(e) => setDay(e.target.value)} onBlur={save} />
+      </div>
+      <Failed saving={saving} onRetry={save} />
+    </>
+  );
+}
 
 function TellCounter({ port, job, part }: { port: StaffPort; job: Row; part: Row }) {
   const { t } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const [told, setTold] = useState(false);
-  const due = str(part["part_due"])?.slice(0, 10);
+  const due = dueOf(part);
   const say = () =>
     void saving.run(async () => {
-      await addNote(port, job["id"], t("estimates.parts.lateNote", { part: String(part["title"]), day: due === undefined ? "–" : f.day(due) }));
+      await addNote(port, job["id"], t("estimates.parts.lateNote", { part: String(part["title"]), day: due === null ? "–" : f.day(due) }));
       setTold(true);
       tell(t("estimates.parts.counterTold"));
       changed();
@@ -206,7 +231,7 @@ function Add({ port, read, onDone }: { port: StaffPort; read: PartsRead; onDone:
         tell(words);
         clear();
       } catch (error) {
-        if (refusalOf(error) !== null || error instanceof Error && error.message === "changed") changed();
+        if (refusalOf(error) !== null || error instanceof Error && error.message === "limit") changed();
         throw error;
       }
     });
@@ -217,21 +242,18 @@ function Add({ port, read, onDone }: { port: StaffPort; read: PartsRead; onDone:
     return t("estimates.parts.onDraft");
   });
   const put = (way: "within_limit" | "warranty") => run(async () => {
-    if (read.writes) {
-      await addPart(port, read, { title: what.title, qty: count, price: each ?? 0, way });
-      return t("estimates.parts.added");
-    }
-    await addNote(port, job["id"], t(`estimates.parts.pleaseAdd.${way}`, { part: what.title, n: count }));
-    return t("estimates.parts.counterAdds");
+    await addPart(port, read, { title: what.title, qty: count, price: each ?? 0, way });
+    return t("estimates.parts.added");
   });
-  const needsPrice = read.writes && each === null;
+  const needsPrice = each === null;
+  const over = (room !== null && each !== null && !room.fits) || (saving.error instanceof Moved && saving.error.why === "limit");
   return (
     <Card title={t("estimates.parts.add")} className="es-add">
       <div className="col">
         <TextField label={t("estimates.parts.which")} value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} error={tried && !named ? t("estimates.parts.whichMissing") : undefined} />
         <div className="es-pair">
           <TextField label={t("estimates.quantity")} inputMode="decimal" mono value={qty} onChange={(e) => setQty(e.target.value)} error={tried && count <= 0 ? t("refused.value") : undefined} />
-          {read.prices ? <TextField label={t(withTax ? "estimates.priceWith" : "estimates.priceWithout")} inputMode="decimal" mono value={price} onChange={(e) => setPrice(e.target.value)} error={price.trim() !== "" && each === null ? t("refused.value") : undefined} /> : null}
+          <TextField label={t(withTax ? "estimates.priceWith" : "estimates.priceWithout")} inputMode="decimal" mono value={price} onChange={(e) => setPrice(e.target.value)} error={price.trim() !== "" && each === null ? t("refused.value") : undefined} />
         </div>
         <p className="es-strong">{t("estimates.parts.notApproved")}</p>
         <div className="col stack es-ways">
@@ -243,9 +265,9 @@ function Add({ port, read, onDone }: { port: StaffPort; read: PartsRead; onDone:
           )}
           <Btn size="big" icon="shield-check" disabled={saving.busy} onClick={() => put("warranty")}>{t("estimates.parts.warranty")}</Btn>
         </div>
-        {room !== null && each !== null && !room.fits ? <Say tone="warn" icon="circle-alert">{t("estimates.parts.overLimit")}</Say> : null}
-        <p className="mut sm">{!read.writes ? t("estimates.parts.counterChecks") : room === null ? t("estimates.parts.noLimit") : needsPrice ? rich("estimates.parts.limitNeeds", { sum: <Money of={room.all - (num(job["limit_total"]) ?? 0)} /> }) : t("estimates.parts.limitSub")}</p>
-        <Failed saving={saving} />
+        {over ? <Say tone="warn" icon="circle-alert">{t("estimates.parts.overLimit")}</Say> : null}
+        <p className="mut sm">{!read.prices ? t("estimates.parts.limitChecked") : room === null ? t("estimates.parts.noLimit") : needsPrice ? rich("estimates.parts.limitNeeds", { sum: <Money of={room.all - (num(job["limit_total"]) ?? 0)} /> }) : t("estimates.parts.limitSub")}</p>
+        {over ? null : <Failed saving={saving} />}
       </div>
     </Card>
   );

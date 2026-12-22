@@ -7,7 +7,7 @@ import { StateChip, SumBox, Tag, Timeline, UrgencyChip, Money, type Moment } fro
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Refused, wordsFor } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Go, Icon, Mono, Say, TextArea, type IconName } from "../../components/ui.tsx";
-import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { dueOf, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -245,7 +245,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           </Say>
         ) : null}
         {state === "waiting_parts" && missing.length > 0 ? (
-          <Say tone="warn" icon="package" title={whyWords(t, { key: "missing", n: missing.length })}>{missing.map((p) => (str(p["part_due"]) === null ? str(p["title"]) : t("workshop.partDue", { part: str(p["title"]) ?? "", day: f.day(String(p["part_due"]).slice(0, 10)) }))).join(" · ")}</Say>
+          <Say tone="warn" icon="package" title={whyWords(t, { key: "missing", n: missing.length })}>{missing.map((p) => (dueOf(p) === null ? str(p["title"]) : t("workshop.partDue", { part: str(p["title"]) ?? "", day: f.day(dueOf(p)!) }))).join(" · ")}</Say>
         ) : null}
         {state === "ready" && str(job["ready_at"]) !== null ? <Say tone="pos" icon="circle-check">{rich("workshop.readySince", { since: <Since at={String(job["ready_at"])} now={now} /> })}</Say> : null}
         {checks.filter((c) => c.safety && toldOf(c) !== null).map((c) => (
@@ -376,6 +376,8 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           <div className="menu">
             <MoreRow icon="clipboard-check" onClick={() => goStaff("checks", id)}>{t("workshop.checksGo")}</MoreRow>
             {mayOpen(me, "findings") ? <MoreRow icon="search" onClick={() => goStaff("findings", id)}>{t("workshop.findings")}</MoreRow> : null}
+            {mayOpen(me, "estimate") ? <MoreRow icon="file-text" onClick={() => goStaff("estimate", id)}>{t("workshop.estimate")}</MoreRow> : null}
+            {mayOpen(me, "answer") && extra.length > 0 ? <MoreRow icon="phone-call" onClick={() => goStaff("answer", id)}>{t("workshop.noteAnswer")}</MoreRow> : null}
             {mayOpen(me, "parts") ? <MoreRow icon="package" onClick={() => goStaff("parts", id)}>{t("workshop.parts")}</MoreRow> : null}
             <MoreRow icon="arrow-right-left" onClick={() => { setSheetSays(null); setOpen("move"); }}>{t("workshop.moveTo")}</MoreRow>
             <MoreRow icon="user-round" onClick={() => setOpen("hand")}>{t("workshop.handTo")}</MoreRow>
@@ -460,7 +462,7 @@ function Parts({ port, read, writes }: { port: StaffPort; read: JobRead; writes:
             <li key={key}>
               <span className="grow">
                 {qty === 1 ? null : <><Mono>{qty}</Mono> × </>}{str(p["title"])}
-                <span className="mut sm" style={{ display: "block" }}>{p["state"] === "fitted" ? null : out ? (str(p["part_due"]) === null ? t("workshop.partNotHere") : t("workshop.partExpected", { day: f.day(String(p["part_due"]).slice(0, 10)) })) : t("workshop.partAside")}</span>
+                <span className="mut sm" style={{ display: "block" }}>{p["state"] === "fitted" ? null : out ? (dueOf(p) === null ? t("workshop.partNotHere") : t("workshop.partExpected", { day: f.day(dueOf(p)!) })) : t("workshop.partAside")}</span>
               </span>
               {p["state"] === "fitted" ? <Chip tone="pos" icon="check">{t("workshop.fitted")}</Chip> : out || !writes ? null : <Btn size="glove" icon="check" busy={act.busy === key} onClick={() => void act.run(key, async () => { await fitPart(port, key); changed(); })}>{t("workshop.fitted")}</Btn>}
             </li>

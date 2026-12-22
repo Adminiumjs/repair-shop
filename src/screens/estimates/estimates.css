@@ -17,11 +17,6 @@
 .rs .es-narrow {
   display: none;
 }
-.rs .es-own {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .rs .es-big {
   font-size: 19px;
   color: var(--fg);

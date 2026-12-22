@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, refusalOf } from "../staff/port.ts";
 import {
-  addLine, addPart, agreedAlready, answerTo, askedOf, askFor, beginDraft, besideOf, copyDraft, draftOf, fitPart, giveBack, keepNewLines, linesOf, Moved, noteAnswer, notNeeded, oldPart, putOnEstimate, readEstimates, readFindings, readParts, readWaiting, removeLine, sendEstimate,
+  addLine, addPart, agreedAlready, answerTo, askedOf, askFor, beginDraft, besideOf, copyDraft, draftOf, fitPart, giveBack, keepNewLines, linesOf, Moved, noteAnswer, noteAsked, notNeeded, oldPart, partComes, putOnEstimate, readEstimates, readFindings, readParts, readWaiting, remindAgain, removeLine, sendEstimate,
   setHere, standOf, sumOf, sumTyped, writeTo, type EstimateRead, type NewLine, type Said, type StaffPort,
 } from "../staff/ports/estimates.ts";
 import { ENGINES, ok, type Caller, type Engine } from "../testing/contract-harness.ts";
@@ -17,7 +17,7 @@ import { NOW, PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing
 
 const n = (value: unknown) => Number(value ?? 0);
 const on = (value: unknown) => value === true || n(value) === 1;
-const PRICES = ["price", "net", "tax", "gross", "total", "net_price", "price_type", "max_price", "loan_cost", "check_fee", "limit_amount", "check_fee_agreed", "approved_total", "approved_net", "approved_tax", "work_total", "to_bill", "balance", "deposit"];
+const PRICES = ["price", "net", "tax", "gross", "total", "net_price", "price_type", "max_price", "loan_cost", "check_fee", "limit_amount", "check_fee_agreed", "approved_total", "approved_net", "approved_tax", "limit_total", "limit_gross", "work_total", "to_bill", "balance", "deposit"];
 const status = async (work: Promise<unknown>): Promise<number | undefined> => work.then(() => 200, (error: unknown) => refusalOf(error)?.status);
 const moved = async (work: Promise<unknown>) => work.then(() => null, (error: unknown) => (error instanceof Moved ? error.why : error));
 const picture = () => new Blob([Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"))], { type: "image/png" });
@@ -143,6 +143,60 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           const answers = await mine("approvals", id);
           expect([["answered", "draft", 1], ["superseded", "sent", 0]]).toContainEqual([...states, answers.length]);
         });
+        it("of two sent for one job at once one goes out, and the other hears why", async () => {
+          const id = (await job())["id"];
+          await beginDraft(ports.counter, await read(id), THREE, newKey());
+          await shop.make("estimates", { job_id: id }, { estimate_lines: [{ type: "work", title: "Bell", quantity: 1, price: 9, position: 1 }] }, as("manager"));
+          const [one, two] = (await mine("estimates", id)).map((e) => String(e["id"]));
+          const both = await Promise.all([shop.change(as("counter"), "estimates", one, { state: "sent" }), shop.change(as("manager"), "estimates", two, { state: "sent" })]);
+          expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+          expect(JSON.stringify(both.find((r) => r.status === 409)!.body)).toContain("BALANCE_EXCEEDED");
+          expect((await mine("estimates", id)).map((e) => e["state"]).sort()).toEqual(["draft", "sent"]);
+          // From the page: the second person is told, and nothing went out.
+          const shown = await read(id);
+          const left = draftOf(shown)!;
+          const blind: EstimateRead = { ...shown, estimates: shown.estimates.filter((e) => e["state"] === "draft") };
+          expect(await moved(sendEstimate({ ...ports.counter, rows: async (table, query) => (await ports.counter.rows(table, query)).filter((r) => table !== "estimates" || r["state"] === "draft") }, { read: blind, draft: left }))).toBe("other");
+        });
+        it("a draft whose last day is over gets a new one from the counter, and an estimate that is out only a later one", async () => {
+          const id = (await job())["id"];
+          await beginDraft(ports.counter, await read(id), THREE, newKey());
+          const draft = draftOf(await read(id))!;
+          await ports.counter.update("estimates", String(draft["id"]), { valid_until: "2027-03-20" });
+          await send(id);
+          expect(String(askedOf(await read(id))!["valid_until"]).slice(0, 10)).toBe("2027-03-20");
+          expect(await status(ports.counter.update("estimates", String(draft["id"]), { valid_until: "2027-03-15" }))).toBeGreaterThanOrEqual(400);
+          await ports.counter.update("estimates", String(draft["id"]), { valid_until: "2027-03-25" });
+          expect(await status(ports.priced.update("estimates", String(draft["id"]), { valid_until: "2027-04-25" }))).toBe(403);
+        });
+        it("a wish for a call and a question are kept as such, and the estimate stays open", async () => {
+          const { id, shown } = await out();
+          const estimate = askedOf(shown)!;
+          const asks = { estimate, how: "phone", name: "Lena Krause", staffId: String(shop.staff.counter.row["id"]), words: "" } as const;
+          const key = newKey();
+          await noteAsked(ports.counter, asks, key);
+          await noteAsked(ports.counter, asks, key);
+          expect((await mine("approvals", id)).map((a) => a["kind"])).toEqual(["call_me"]);
+          const waits = async () => (await readWaiting(ports.manager)).answers.find((a) => String(a.job["id"]) === String(id))!;
+          expect(await waits()).toMatchObject({ stand: "open", asks: "call" });
+          await noteAsked(ports.counter, { ...asks, words: "Is it still safe?" }, newKey());
+          expect(await waits()).toMatchObject({ stand: "open", asks: "question", approval: { question: "Is it still safe?" } });
+          // Tied to the estimate it would be taken for its answer: refused.
+          for (const kind of ["call_me", "question"]) expect((await shop.save(as("counter"), "approvals", { job_id: id, estimate_id: estimate["id"], kind, channel: "phone", question: "?" })).status, kind).toBe(409);
+          expect((await mine("estimates", id)).map((e) => e["state"])).toEqual(["sent"]);
+          await noteAnswer(ports.counter, said(shown, [true, true, true]), newKey());
+        });
+        it("the shop's own reminder writes to the customer, each time it is asked for", async () => {
+          const { id, shown } = await out();
+          const estimate = askedOf(shown)!;
+          const written = async () => (await mine("messages", id)).filter((m) => m["kind"] === "approve_again").length;
+          await remindAgain(ports.counter, estimate);
+          await shop.until(async () => (await written()) === 1, "the reminder", 90_000, 1_000);
+          expect((await readWaiting(ports.counter)).answers.find((a) => String(a.job["id"]) === String(id))!.reminded).toMatchObject({ own: false });
+          await remindAgain(ports.counter, estimate);
+          await shop.until(async () => (await written()) === 2, "the second reminder", 90_000, 1_000);
+          expect(await status(remindAgain(ports.bench, estimate))).toBe(403);
+        }, 200_000);
         it("the EU form stays an offer beside a newer version", async () => {
           await shop.set("settings", shop.at.settings["id"], { eu_form_on: true });
           const id = (await job())["id"];
@@ -262,25 +316,89 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           const [now] = (await readParts(ports.bench, String(id)))!.parts;
           expect([on(now!["here"]), now!["state"], now!["old_part"], n(now!["qty"])]).toEqual([true, "fitted", "give_back", 2]);
         });
+        it("say who brings them and when, and when they were fitted", async () => {
+          const id = (await job())["id"];
+          const ref = String((await ports.bench.save("job_parts", { job_id: id, title: "Chain", qty: 1, state: "typed", here: false }))["id"]);
+          await partComes(ports.bench, ref, { supplier: "Radteile Nord", expected_on: "2027-03-12" });
+          await setHere(ports.bench, ref, true);
+          await fitPart(ports.bench, ref);
+          const now = (await ports.counter.row("job_parts", ref))!;
+          expect([now["supplier"], String(now["expected_on"]).slice(0, 10), Date.parse(String(now["fitted_at"])) >= NOW]).toEqual(["Radteile Nord", "2027-03-12", true]);
+        });
+        it("go on the job from the bench up to the limit or under warranty, and nothing else does; no sum is told", async () => {
+          for (const who of ["bench", "priced"] as const) {
+            const id = (await job())["id"];
+            await ports.counter.update("jobs", String(id), { limit_amount: 50 });
+            const part = { job_id: id, type: "part", title: "Cable", quantity: 2 };
+            const put = (values: Row) => shop.save(as(who), "job_lines", { ...part, ...values });
+            const first = await put({ source: "within_limit", price: 12 });
+            expect(first.status, who).toBe(201);
+            const over = await put({ source: "within_limit", price: 13.01 });
+            expect([over.status, JSON.stringify(over.body).includes("BALANCE_EXCEEDED")], who).toEqual([409, true]);
+            if (who === "bench") {
+              for (const hidden of PRICES) expect(Object.keys(first.body.data), hidden).not.toContain(hidden);
+              // What is left of the limit is not in the refusal either.
+              expect(JSON.stringify(over.body)).not.toMatch(/\b(26|24|50|0\.02)\b/);
+            }
+            // Two at once never take more than is left.
+            const both = await Promise.all([put({ source: "within_limit", price: 13 }), put({ source: "within_limit", price: 13 })]);
+            expect(both.map((r) => r.status).sort(), who).toEqual([201, 409]);
+            expect((await put({ source: "warranty", price: 0 })).status, who).toBe(201);
+            // Which one it is has to be said, and it is never agreed or approved from here; nor is it work.
+            for (const values of [{}, { source: "agreed", price: 5 }, { source: "approved", price: 5 }, { source: "package", price: 5 }, { source: "warranty", type: "work" }, { source: "within_limit" }, { source: "warranty", dropped_at: new Date(NOW).toISOString() }]) {
+              expect((await put(values)).status, `${who} ${JSON.stringify(values)}`).toBeGreaterThanOrEqual(400);
+            }
+            const line = (await mine("job_lines", id))[0]!;
+            expect((await shop.change(as(who), "job_lines", line["id"], { price: 1 })).status, who).toBe(403);
+            expect(n((await shop.row("jobs", id))["limit_total"]), who).toBe(50);
+          }
+          // Without a limit nothing is within it.
+          const none = (await job())["id"];
+          expect((await shop.save(as("bench"), "job_lines", { job_id: none, source: "within_limit", type: "part", title: "Bolt", quantity: 1, price: 1 })).status).toBe(409);
+        });
+        it("a warranty part costs the customer nothing, whatever price stands on it", async () => {
+          const id = (await job())["id"];
+          await shop.make("job_lines", { job_id: id, source: "warranty", type: "part", title: "Hub", quantity: 1, price: 80 }, undefined, as("bench"));
+          expect(n((await shop.row("jobs", id))["work_total"])).toBe(0);
+        });
         it("within the limit go on the job up to it, as the counter; the bench asks the customer through a draft", async () => {
           const row = await job();
           const id = row["id"];
           await ports.counter.update("jobs", String(id), { limit_amount: 50 });
           const r = (await readParts(ports.counter, String(id)))!;
           await addPart(ports.counter, r, { title: "Cable", qty: 2, price: 12, way: "within_limit" });
-          expect(await moved(addPart(ports.counter, r, { title: "Lamp", qty: 1, price: 26.01, way: "within_limit" }))).toBe("changed");
+          expect(await moved(addPart(ports.counter, r, { title: "Lamp", qty: 1, price: 26.01, way: "within_limit" }))).toBe("limit");
           expect((await mine("job_lines", id)).map((l) => [l["title"], l["source"], n(l["gross"])])).toEqual([["Cable", "within_limit", 24]]);
-          expect(await status(ports.bench.save("job_lines", { job_id: id, source: "within_limit", type: "part", title: "Lamp", quantity: 1 }))).toBe(403);
           await askFor(ports.bench, row, { title: "Lamp", quantity: 1 }, newKey());
           await askFor(ports.bench, row, { title: "Lamp", quantity: 1 }, newKey());
           expect((await mine("estimates", id)).map((e) => [e["state"], n(e["lines_count"])])).toEqual([["draft", 1]]);
           const cable = await shop.until(async () => (await mine("job_parts", id)).find((p) => p["title"] === "Cable"), "the part to find", 150_000, 1_000);
           expect(n(cable["qty"])).toBe(2);
           // Not needed after all: it is off the bill.
-          await notNeeded(ports.counter, (await readParts(ports.counter, String(id)))!, (await ports.counter.row("job_parts", String(cable["id"])))!, "Cable is not needed.");
+          await notNeeded(ports.bench, String(cable["id"]));
           expect(n((await shop.row("jobs", id))["work_total"])).toBe(0);
           expect((await shop.row("job_parts", cable["id"]))["state"]).toBe("given_back");
         }, 200_000);
+      });
+
+      it("the bench takes back a line of an own draft only, and never one that went out", async () => {
+        const id = (await job())["id"];
+        const line = async (who: "bench" | "priced") => {
+          const made = await beginDraft(ports[who], await read(id, ports[who]), [{ type: "part", title: `Part of the ${who}`, position: 1 }], newKey());
+          return (await mine("estimate_lines", id)).find((l) => String(l["estimate_id"]) === String(made["id"]))!;
+        };
+        const [own, others] = [await line("bench"), await line("priced")];
+        const remove = (who: StaffKey, row: Row) => as(who).delete(`${shop.url("estimate_lines")}/${String(row["id"])}`);
+        expect((await remove("bench", others)).status).toBeGreaterThanOrEqual(400);
+        expect((await remove("bench", own)).status).toBeLessThan(300);
+        expect((await mine("estimate_lines", id)).map((l) => l["title"])).toEqual(["Part of the priced"]);
+        await ports.counter.update("estimate_lines", String(others["id"]), { price: 10 });
+        await ports.counter.update("estimates", String(others["estimate_id"]), { state: "sent" });
+        expect((await remove("priced", others)).status).toBe(409);
+      });
+      it("whoever copies the customer's link reads answers and invoices: the counter and the manager", async () => {
+        for (const who of ["counter", "manager"] as const) for (const table of ["approvals", "approval_lines", "estimates", "invoices", "invoice_lines"]) expect((await as(who).get(`${shop.url(table)}?limit=1`)).status, `${who} ${table}`).toBe(200);
+        for (const who of ["bench", "priced"] as const) expect((await as(who).get(`${shop.url("invoices")}?limit=1`)).status, who).toBe(403);
       });
 
       it("a reminder is one message, also when the answer to the first press was lost", async () => {

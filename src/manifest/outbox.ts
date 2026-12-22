@@ -73,6 +73,8 @@ export const PRODUCERS: Producer[] = [
   ...both({ kind: "received", link: "drop_off_id", on: "received_on", event: "onChange", of: { table: "drop_offs", column: "intake_done", to: true } }),
   ...both({ kind: "approve", link: "estimate_id", on: "approve_on", event: "onChange", of: { table: "estimates", column: "state", to: "sent" }, now: true, more: { holdSeconds: 5, dropWhen: [gone("state", "answered", "superseded", "taken_back", "expired")] } }),
   ...both({ kind: "approve_reminder", link: "estimate_id", on: "approve_reminder_on", event: "onChange", of: { table: "estimates", column: "state", to: "sent" }, more: { due: { date: "remind_at", days: 0, at: "09:00" }, dropWhen: [gone("state", "answered", "superseded", "taken_back", "expired")] } }),
+  // Asked for by a press: no switch holds it back, and it goes at any hour.
+  ...both({ kind: "approve_again", link: "estimate_id", event: "onChange", of: { table: "estimates", columns: ["remind_again_at"], changed: true, where: [{ column: "remind_again_at", isNull: false }, { column: "state", eq: "sent" }] }, now: true, more: { repeat: true, holdSeconds: 5, dropWhen: [gone("state", "answered", "superseded", "taken_back", "expired")] } }),
   // Always: whoever answered gets it in writing at the address on file, however the answer came.
   mail({ kind: "answer_receipt", link: "approval_id", event: "onCreate", of: { table: "approvals", where: [{ column: "kind", eq: "answered" }] }, now: true }, null),
   ...both({ kind: "waiting", link: "job_id", on: "waiting_on", event: "onChange", of: jobTo("waiting_parts"), more: { repeat: true, holdSeconds: 1800, dropWhen: [gone("state", "received", "checking", "waiting_approval", "to_do", "in_work", "ready", ...ENDED)] } }),
@@ -113,6 +115,6 @@ export const OUTBOX = {
   kinds: Object.fromEntries(ALL.map((kind) => [kind, templateKey(kind)])),
   channels: Object.fromEntries(TEXT_KINDS.map((k) => [k.kind, "sms"])),
   classes: Object.fromEntries(ALL.map((kind) => [kind, "service"])),
-  waiting: ["approve_text", "link_again_text"],
+  waiting: ["approve_text", "approve_again_text", "link_again_text"],
   producers: PRODUCERS,
 };

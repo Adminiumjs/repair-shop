@@ -1180,6 +1180,15 @@
             }
           },
           {
+            "ref": "at_counter",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Works at the counter",
+              "de-DE": "Arbeitet an der Theke"
+            }
+          },
+          {
             "ref": "phone_answer_limit",
             "type": "money",
             "label": {
@@ -4964,6 +4973,45 @@
             }
           },
           {
+            "ref": "estimates_out",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Estimates out",
+              "de-DE": "Offene Kostenvoranschläge"
+            },
+            "rules": {
+              "rollup": {
+                "from": "estimates",
+                "via": "job_id",
+                "sum": "is_out",
+                "cap": true,
+                "balance": {
+                  "column": "estimates_left",
+                  "of": "estimates_most"
+                }
+              }
+            }
+          },
+          {
+            "ref": "estimates_most",
+            "type": "int",
+            "label": {
+              "en-US": "Estimates out at a time",
+              "de-DE": "Kostenvoranschläge, die zugleich offen sein dürfen"
+            },
+            "default": 1
+          },
+          {
+            "ref": "estimates_left",
+            "type": "int",
+            "label": {
+              "en-US": "Estimates that may still go out",
+              "de-DE": "Kostenvoranschläge, die noch hinausgehen dürfen"
+            },
+            "default": 1
+          },
+          {
             "ref": "answers_count",
             "type": "int",
             "default": 0,
@@ -5458,9 +5506,23 @@
               "rollup": {
                 "from": "job_lines",
                 "via": "job_id",
-                "sum": "limit_gross"
+                "sum": "limit_gross",
+                "cap": true,
+                "balance": {
+                  "column": "limit_gross",
+                  "of": "limit_amount"
+                }
               }
             }
+          },
+          {
+            "ref": "limit_gross",
+            "type": "money",
+            "label": {
+              "en-US": "Left of the limit",
+              "de-DE": "Rest des Limits"
+            },
+            "default": 0
           },
           {
             "ref": "work_total",
@@ -5717,7 +5779,10 @@
                   "of": "warranty_months",
                   "by": "warranty_months"
                 },
-                "unlessSet": "dropped_at"
+                "where": {
+                  "column": "live",
+                  "eq": 1
+                }
               }
             }
           },
@@ -5997,6 +6062,18 @@
                 "ready"
               ],
               "moveOnCreate": "collected"
+            },
+            "job_lines": {
+              "via": "job_id",
+              "createIn": [
+                "received",
+                "checking",
+                "waiting_approval",
+                "waiting_parts",
+                "to_do",
+                "in_work",
+                "ready"
+              ]
             }
           },
           "lock": {
@@ -8094,6 +8171,24 @@
             }
           },
           {
+            "ref": "begun_by",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Begun by",
+              "de-DE": "Begonnen von"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": "create",
+                "strict": true
+              }
+            }
+          },
+          {
             "ref": "version",
             "type": "int",
             "label": {
@@ -8239,6 +8334,26 @@
                   "superseded": "neutral",
                   "taken_back": "neutral",
                   "expired": "danger"
+                }
+              }
+            }
+          },
+          {
+            "ref": "answers",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Answers",
+              "de-DE": "Antworten"
+            },
+            "rules": {
+              "rollup": {
+                "from": "approvals",
+                "via": "estimate_id",
+                "count": true,
+                "where": {
+                  "column": "kind",
+                  "eq": "answered"
                 }
               }
             }
@@ -8610,6 +8725,15 @@
             }
           },
           {
+            "ref": "remind_again_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Reminded by the shop on",
+              "de-DE": "Von der Werkstatt erinnert am"
+            },
+            "nullable": true
+          },
+          {
             "ref": "answered_at",
             "type": "timestamptz",
             "label": {
@@ -8626,6 +8750,39 @@
                     "answered"
                   ]
                 }
+              }
+            }
+          },
+          {
+            "ref": "is_out",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Waits for an answer",
+              "de-DE": "Wartet auf eine Antwort"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "state",
+                          "sent"
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "price_type",
+                          "eu_form"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -8696,6 +8853,12 @@
         "keep": {
           "law": "contract"
         },
+        "belongs": [
+          {
+            "column": "begun_by",
+            "identity": true
+          }
+        ],
         "states": {
           "column": "state",
           "initial": "draft",
@@ -8727,6 +8890,12 @@
                   "children": {
                     "approvals": 1
                   },
+                  "where": [
+                    {
+                      "column": "answers",
+                      "gte": 1
+                    }
+                  ],
                   "notPast": "valid_until"
                 }
               },
@@ -8808,7 +8977,8 @@
               "expired"
             ],
             "except": [
-              "valid_until"
+              "valid_until",
+              "remind_again_at"
             ]
           },
           "children": {
@@ -9403,7 +9573,12 @@
         "keyField": "title",
         "keep": {
           "law": "contract"
-        }
+        },
+        "belongs": [
+          {
+            "via": "estimate_id"
+          }
+        ]
       },
       {
         "ref": "approvals",
@@ -10107,7 +10282,6 @@
               "en-US": "Source",
               "de-DE": "Quelle"
             },
-            "default": "agreed",
             "rules": {
               "enumLabels": {
                 "labels": {
@@ -10269,6 +10443,12 @@
             "rules": {
               "validation": {
                 "min": 0
+              },
+              "requiredWhen": {
+                "column": "source",
+                "in": [
+                  "within_limit"
+                ]
               }
             }
           },
@@ -10562,6 +10742,26 @@
             "nullable": true
           },
           {
+            "ref": "part_off",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Its part is not needed",
+              "de-DE": "Teil nicht gebraucht"
+            },
+            "rules": {
+              "rollup": {
+                "from": "job_parts",
+                "via": "job_line_id",
+                "count": true,
+                "where": {
+                  "column": "not_needed",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
             "ref": "live",
             "type": "int",
             "label": {
@@ -10573,7 +10773,17 @@
               "formula": {
                 "if": [
                   {
-                    "isNull": "dropped_at"
+                    "and": [
+                      {
+                        "isNull": "dropped_at"
+                      },
+                      {
+                        "lte": [
+                          "part_off",
+                          0
+                        ]
+                      }
+                    ]
                   },
                   1,
                   0
@@ -10609,12 +10819,33 @@
               "formula": {
                 "if": [
                   {
-                    "isNull": "dropped_at"
+                    "and": [
+                      {
+                        "isNull": "dropped_at"
+                      },
+                      {
+                        "lte": [
+                          "part_off",
+                          0
+                        ]
+                      }
+                    ]
                   },
                   {
-                    "coalesce": [
-                      "gross",
-                      0
+                    "if": [
+                      {
+                        "eq": [
+                          "source",
+                          "warranty"
+                        ]
+                      },
+                      0,
+                      {
+                        "coalesce": [
+                          "gross",
+                          0
+                        ]
+                      }
                     ]
                   },
                   0
@@ -10634,7 +10865,17 @@
               "formula": {
                 "if": [
                   {
-                    "isNull": "dropped_at"
+                    "and": [
+                      {
+                        "isNull": "dropped_at"
+                      },
+                      {
+                        "lte": [
+                          "part_off",
+                          0
+                        ]
+                      }
+                    ]
                   },
                   {
                     "if": [
@@ -10696,7 +10937,17 @@
               "formula": {
                 "if": [
                   {
-                    "isNull": "dropped_at"
+                    "and": [
+                      {
+                        "isNull": "dropped_at"
+                      },
+                      {
+                        "lte": [
+                          "part_off",
+                          0
+                        ]
+                      }
+                    ]
                   },
                   {
                     "if": [
@@ -10732,7 +10983,17 @@
               "formula": {
                 "if": [
                   {
-                    "isNull": "dropped_at"
+                    "and": [
+                      {
+                        "isNull": "dropped_at"
+                      },
+                      {
+                        "lte": [
+                          "part_off",
+                          0
+                        ]
+                      }
+                    ]
                   },
                   {
                     "if": [
@@ -10743,9 +11004,20 @@
                         ]
                       },
                       {
-                        "coalesce": [
-                          "gross",
-                          0
+                        "if": [
+                          {
+                            "eq": [
+                              "source",
+                              "warranty"
+                            ]
+                          },
+                          0,
+                          {
+                            "coalesce": [
+                              "gross",
+                              0
+                            ]
+                          }
                         ]
                       },
                       0
@@ -11107,6 +11379,28 @@
             "ref": "part_due",
             "type": "date",
             "label": {
+              "en-US": "Expected on, says the stock",
+              "de-DE": "Erwartet am, laut Lager"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "supplier",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Supplier",
+              "de-DE": "Lieferant"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "expected_on",
+            "type": "date",
+            "label": {
               "en-US": "Expected on",
               "de-DE": "Erwartet am"
             },
@@ -11136,6 +11430,26 @@
                   "column": "here",
                   "values": [
                     true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "fitted_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Fitted on",
+              "de-DE": "Eingebaut am"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "fitted"
                   ]
                 }
               }
@@ -11274,6 +11588,97 @@
             }
           },
           {
+            "ref": "let_go",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Let go as its job was over",
+              "de-DE": "Freigegeben, weil der Auftrag zu Ende war"
+            }
+          },
+          {
+            "ref": "not_needed",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Not needed after all",
+              "de-DE": "Doch nicht nötig"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "state",
+                          "given_back"
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "let_go",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "may_go",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "May be given back",
+              "de-DE": "Darf zurückgegeben werden"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "let_go",
+                          true
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "neq": [
+                              "job_state",
+                              "collected"
+                            ]
+                          },
+                          {
+                            "neq": [
+                              "job_state",
+                              "left_behind"
+                            ]
+                          },
+                          {
+                            "neq": [
+                              "job_state",
+                              "voided"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "old_part",
             "type": "enum",
             "enum": [
@@ -11328,14 +11733,44 @@
             "typed": [
               "wanted",
               "fitted",
-              "given_back"
+              {
+                "to": "given_back",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "may_go",
+                      "eq": 1
+                    }
+                  ]
+                }
+              }
             ],
             "wanted": [
               "fitted",
-              "given_back"
+              {
+                "to": "given_back",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "may_go",
+                      "eq": 1
+                    }
+                  ]
+                }
+              }
             ],
             "fitted": [
-              "given_back"
+              {
+                "to": "given_back",
+                "requires": {
+                  "where": [
+                    {
+                      "column": "may_go",
+                      "eq": 1
+                    }
+                  ]
+                }
+              }
             ],
             "given_back": []
           },
@@ -14011,6 +14446,7 @@
               "received",
               "approve",
               "approve_reminder",
+              "approve_again",
               "answer_receipt",
               "waiting",
               "day_moved",
@@ -14029,6 +14465,7 @@
               "received_text",
               "approve_text",
               "approve_reminder_text",
+              "approve_again_text",
               "waiting_text",
               "day_moved_text",
               "ready_text",
@@ -14072,6 +14509,10 @@
                   "approve_reminder": {
                     "en-US": "Still waiting for an answer",
                     "de-DE": "Antwort fehlt noch"
+                  },
+                  "approve_again": {
+                    "en-US": "Reminded by the shop",
+                    "de-DE": "Von der Werkstatt erinnert"
                   },
                   "answer_receipt": {
                     "en-US": "Receipt of an answer",
@@ -14144,6 +14585,10 @@
                   "approve_reminder_text": {
                     "en-US": "Text: still waiting for an answer",
                     "de-DE": "SMS: Antwort fehlt noch"
+                  },
+                  "approve_again_text": {
+                    "en-US": "Text: reminded by the shop",
+                    "de-DE": "SMS: von der Werkstatt erinnert"
                   },
                   "waiting_text": {
                     "en-US": "Text: waiting for a part",
@@ -15756,7 +16201,9 @@
             "info_text",
             "check_fee",
             "with_tax",
-            "is_warranty"
+            "is_warranty",
+            "remind_again_at",
+            "valid_until"
           ],
           "writableValues": {
             "state": [
@@ -15781,7 +16228,8 @@
             "info_text",
             "check_fee",
             "with_tax",
-            "is_warranty"
+            "is_warranty",
+            "remind_again_at"
           ]
         },
         "approvals": {
@@ -15799,7 +16247,9 @@
           ],
           "creatableValues": {
             "kind": [
-              "answered"
+              "answered",
+              "question",
+              "call_me"
             ],
             "channel": [
               "counter",
@@ -16219,6 +16669,8 @@
             "place_id",
             "batch_id",
             "state",
+            "supplier",
+            "expected_on",
             "here",
             "old_part",
             "deposit"
@@ -16232,6 +16684,8 @@
             "place_id",
             "batch_id",
             "state",
+            "supplier",
+            "expected_on",
             "here",
             "old_part",
             "deposit"
@@ -16330,10 +16784,12 @@
         "table:@times:update",
         "table:@job_parts:create",
         "table:@job_parts:update",
+        "table:@job_lines:create",
         "table:@estimates:create",
         "table:@estimates:update",
         "table:@estimate_lines:create",
         "table:@estimate_lines:update",
+        "table:@estimate_lines:delete",
         "page:@rep-jobs:view",
         "page:@rep-parts:view"
       ],
@@ -16442,6 +16898,9 @@
             "due_2_at",
             "due_3_at",
             "open_estimates",
+            "estimates_out",
+            "estimates_most",
+            "estimates_left",
             "answers_count",
             "live_lines",
             "parts_missing",
@@ -16560,7 +17019,8 @@
             "name",
             "colour",
             "role_note",
-            "active"
+            "active",
+            "at_counter"
           ]
         },
         "estimates": {
@@ -16570,10 +17030,12 @@
             "job_id",
             "person_id",
             "client_key",
+            "begun_by",
             "version",
             "kind",
             "replaces_id",
             "state",
+            "answers",
             "intro",
             "days",
             "loan_item",
@@ -16587,7 +17049,9 @@
             "channel",
             "sent_at",
             "remind_at",
+            "remind_again_at",
             "answered_at",
+            "is_out",
             "content_hash"
           ],
           "creatable": [
@@ -16670,7 +17134,12 @@
             "warranty_months",
             "urgency",
             "photos"
-          ]
+          ],
+          "rows": {
+            "delete": {
+              "reach": "own"
+            }
+          }
         },
         "approvals": {
           "readable": [
@@ -16730,9 +17199,30 @@
             "part_state",
             "minutes",
             "dropped_at",
+            "part_off",
             "live",
             "billed"
-          ]
+          ],
+          "creatable": [
+            "job_id",
+            "source",
+            "type",
+            "title",
+            "quantity",
+            "unit",
+            "price",
+            "part_state",
+            "inventory_item_id"
+          ],
+          "creatableValues": {
+            "source": [
+              "within_limit",
+              "warranty"
+            ],
+            "type": [
+              "part"
+            ]
+          }
         },
         "job_parts": {
           "readable": [
@@ -16753,10 +17243,16 @@
             "part_state",
             "part_got",
             "part_due",
+            "supplier",
+            "expected_on",
             "here",
             "arrived_at",
+            "fitted_at",
             "missing",
             "free",
+            "let_go",
+            "not_needed",
+            "may_go",
             "old_part"
           ],
           "creatable": [
@@ -16768,6 +17264,8 @@
             "place_id",
             "batch_id",
             "state",
+            "supplier",
+            "expected_on",
             "here",
             "old_part"
           ],
@@ -16778,6 +17276,8 @@
             "place_id",
             "batch_id",
             "state",
+            "supplier",
+            "expected_on",
             "here",
             "old_part"
           ]
@@ -16988,10 +17488,12 @@
         "table:@times:update",
         "table:@job_parts:create",
         "table:@job_parts:update",
+        "table:@job_lines:create",
         "table:@estimates:create",
         "table:@estimates:update",
         "table:@estimate_lines:create",
         "table:@estimate_lines:update",
+        "table:@estimate_lines:delete",
         "page:@rep-jobs:view",
         "page:@rep-parts:view"
       ],
@@ -17116,7 +17618,8 @@
             "name",
             "colour",
             "role_note",
-            "active"
+            "active",
+            "at_counter"
           ]
         },
         "estimates": {
@@ -17193,7 +17696,12 @@
             "warranty_months",
             "urgency",
             "photos"
-          ]
+          ],
+          "rows": {
+            "delete": {
+              "reach": "own"
+            }
+          }
         },
         "approvals": {
           "readable": [
@@ -17223,6 +17731,28 @@
             "lines_no"
           ]
         },
+        "job_lines": {
+          "creatable": [
+            "job_id",
+            "source",
+            "type",
+            "title",
+            "quantity",
+            "unit",
+            "price",
+            "part_state",
+            "inventory_item_id"
+          ],
+          "creatableValues": {
+            "source": [
+              "within_limit",
+              "warranty"
+            ],
+            "type": [
+              "part"
+            ]
+          }
+        },
         "job_parts": {
           "creatable": [
             "job_line_id",
@@ -17233,6 +17763,8 @@
             "place_id",
             "batch_id",
             "state",
+            "supplier",
+            "expected_on",
             "here",
             "old_part"
           ],
@@ -17243,6 +17775,8 @@
             "place_id",
             "batch_id",
             "state",
+            "supplier",
+            "expected_on",
             "here",
             "old_part"
           ]
@@ -17580,7 +18114,9 @@
             "info_text",
             "check_fee",
             "with_tax",
-            "is_warranty"
+            "is_warranty",
+            "remind_again_at",
+            "valid_until"
           ],
           "writableValues": {
             "state": [
@@ -17605,7 +18141,8 @@
             "info_text",
             "check_fee",
             "with_tax",
-            "is_warranty"
+            "is_warranty",
+            "remind_again_at"
           ]
         },
         "approvals": {
@@ -17623,7 +18160,9 @@
           ],
           "creatableValues": {
             "kind": [
-              "answered"
+              "answered",
+              "question",
+              "call_me"
             ],
             "channel": [
               "counter",
@@ -17881,6 +18420,7 @@
             "colour",
             "role_note",
             "active",
+            "at_counter",
             "phone_answer_limit"
           ],
           "writable": [
@@ -17889,6 +18429,7 @@
             "colour",
             "role_note",
             "active",
+            "at_counter",
             "phone_answer_limit"
           ]
         },
@@ -18450,6 +18991,8 @@
             "place_id",
             "batch_id",
             "state",
+            "supplier",
+            "expected_on",
             "here",
             "old_part",
             "deposit"
@@ -18463,6 +19006,8 @@
             "place_id",
             "batch_id",
             "state",
+            "supplier",
+            "expected_on",
             "here",
             "old_part",
             "deposit"
@@ -18708,6 +19253,7 @@
             "colour",
             "role_note",
             "active",
+            "at_counter",
             "phone_answer_limit"
           ],
           "writable": [
@@ -18716,6 +19262,7 @@
             "colour",
             "role_note",
             "active",
+            "at_counter",
             "phone_answer_limit"
           ]
         },
@@ -19932,6 +20479,7 @@
       "received": "repairs-received",
       "approve": "repairs-approve",
       "approve_reminder": "repairs-approve-reminder",
+      "approve_again": "repairs-approve-again",
       "answer_receipt": "repairs-answer-receipt",
       "waiting": "repairs-waiting",
       "day_moved": "repairs-day-moved",
@@ -19950,6 +20498,7 @@
       "received_text": "repairs-received-text",
       "approve_text": "repairs-approve-text",
       "approve_reminder_text": "repairs-approve-reminder-text",
+      "approve_again_text": "repairs-approve-again-text",
       "waiting_text": "repairs-waiting-text",
       "day_moved_text": "repairs-day-moved-text",
       "ready_text": "repairs-ready-text",
@@ -19964,6 +20513,7 @@
       "received_text": "sms",
       "approve_text": "sms",
       "approve_reminder_text": "sms",
+      "approve_again_text": "sms",
       "waiting_text": "sms",
       "day_moved_text": "sms",
       "ready_text": "sms",
@@ -19981,6 +20531,7 @@
       "received": "service",
       "approve": "service",
       "approve_reminder": "service",
+      "approve_again": "service",
       "answer_receipt": "service",
       "waiting": "service",
       "day_moved": "service",
@@ -19999,6 +20550,7 @@
       "received_text": "service",
       "approve_text": "service",
       "approve_reminder_text": "service",
+      "approve_again_text": "service",
       "waiting_text": "service",
       "day_moved_text": "service",
       "ready_text": "service",
@@ -20010,6 +20562,7 @@
     },
     "waiting": [
       "approve_text",
+      "approve_again_text",
       "link_again_text"
     ],
     "producers": [
@@ -20480,6 +21033,90 @@
           "days": 0,
           "at": "09:00"
         },
+        "dropWhen": [
+          {
+            "column": "state",
+            "in": [
+              "answered",
+              "superseded",
+              "taken_back",
+              "expired"
+            ],
+            "reason": "no-longer-needed"
+          }
+        ]
+      },
+      {
+        "kind": "approve_again",
+        "link": "estimate_id",
+        "onChange": {
+          "table": "estimates",
+          "columns": [
+            "remind_again_at"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "remind_again_at",
+              "isNull": false
+            },
+            {
+              "column": "state",
+              "eq": "sent"
+            },
+            {
+              "column": "channel",
+              "in": [
+                "mail",
+                "both"
+              ]
+            }
+          ]
+        },
+        "repeat": true,
+        "holdSeconds": 5,
+        "dropWhen": [
+          {
+            "column": "state",
+            "in": [
+              "answered",
+              "superseded",
+              "taken_back",
+              "expired"
+            ],
+            "reason": "no-longer-needed"
+          }
+        ]
+      },
+      {
+        "kind": "approve_again_text",
+        "link": "estimate_id",
+        "onChange": {
+          "table": "estimates",
+          "columns": [
+            "remind_again_at"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "remind_again_at",
+              "isNull": false
+            },
+            {
+              "column": "state",
+              "eq": "sent"
+            },
+            {
+              "column": "channel",
+              "in": [
+                "text",
+                "both"
+              ]
+            }
+          ]
+        },
+        "repeat": true,
+        "holdSeconds": 5,
         "dropWhen": [
           {
             "column": "state",
@@ -21771,7 +22408,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, we have looked at your item and worked out what it costs. Please tell us which work we should do: call us on {{practice.phone|}} or come by. Until then we do nothing."
+                  "Hello {{recipient.first_name}}, we have looked at your item and worked out what it costs. You find each piece of work with its price below. Please tell us which of them we should do: call us on {{practice.phone|}} or come by. Until then we do nothing."
                 ]
               }
             },
@@ -21798,6 +22435,24 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows",
+              "data": {
+                "from": {
+                  "link": "estimate",
+                  "table": "estimate_lines",
+                  "via": "estimate_id",
+                  "orderBy": "position",
+                  "limit": 30
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.note|}}",
+                  "amount": "{{row.gross.money}}"
+                }
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -21818,7 +22473,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, wir haben uns Ihr Stück angesehen und die Kosten berechnet. Bitte sagen Sie uns, welche Arbeiten wir machen sollen: Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei. Bis dahin tun wir nichts."
+                  "Guten Tag {{recipient.first_name}}, wir haben uns Ihr Stück angesehen und die Kosten berechnet. Unten finden Sie jede Arbeit mit ihrem Preis. Bitte sagen Sie uns, welche davon wir machen sollen: Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei. Bis dahin tun wir nichts."
                 ]
               }
             },
@@ -21844,6 +22499,24 @@
                     "amount": "{{estimate.valid_until}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows",
+              "data": {
+                "from": {
+                  "link": "estimate",
+                  "table": "estimate_lines",
+                  "via": "estimate_id",
+                  "orderBy": "position",
+                  "limit": 30
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.note|}}",
+                  "amount": "{{row.gross.money}}"
+                }
               }
             }
           ],
@@ -21901,6 +22574,24 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows",
+              "data": {
+                "from": {
+                  "link": "estimate",
+                  "table": "estimate_lines",
+                  "via": "estimate_id",
+                  "orderBy": "position",
+                  "limit": 30
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.note|}}",
+                  "amount": "{{row.gross.money}}"
+                }
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -21947,6 +22638,163 @@
                     "amount": "{{estimate.valid_until}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows",
+              "data": {
+                "from": {
+                  "link": "estimate",
+                  "table": "estimate_lines",
+                  "via": "estimate_id",
+                  "orderBy": "position",
+                  "limit": 30
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.note|}}",
+                  "amount": "{{row.gross.money}}"
+                }
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "repairs-approve-again",
+      "name": {
+        "en-US": "Reminded by the shop",
+        "de-DE": "Von der Werkstatt erinnert"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "We are waiting for your answer: {{job.number}}",
+          "preheader": "The estimate is valid until {{estimate.valid_until}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "May we go on?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Hello {{recipient.first_name}}, we can only go on with your repair once we have your answer. Please tell us which of the work below we should do: call us on {{practice.phone|}} or come by."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Job",
+                    "amount": "{{job.number}}"
+                  },
+                  {
+                    "label": "Item",
+                    "amount": "{{job.public_title}}"
+                  },
+                  {
+                    "label": "Total",
+                    "amount": "{{estimate.total.money}}"
+                  },
+                  {
+                    "label": "Valid until",
+                    "amount": "{{estimate.valid_until}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows",
+              "data": {
+                "from": {
+                  "link": "estimate",
+                  "table": "estimate_lines",
+                  "via": "estimate_id",
+                  "orderBy": "position",
+                  "limit": 30
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.note|}}",
+                  "amount": "{{row.gross.money}}"
+                }
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+        },
+        "de-DE": {
+          "subject": "Wir warten auf Ihre Antwort: {{job.number}}",
+          "preheader": "Der Kostenvoranschlag gilt bis {{estimate.valid_until}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Dürfen wir weitermachen?"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Guten Tag {{recipient.first_name}}, wir können erst weiterarbeiten, wenn wir Ihre Antwort haben. Bitte sagen Sie uns, welche der Arbeiten unten wir machen sollen: Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Auftrag",
+                    "amount": "{{job.number}}"
+                  },
+                  {
+                    "label": "Stück",
+                    "amount": "{{job.public_title}}"
+                  },
+                  {
+                    "label": "Summe",
+                    "amount": "{{estimate.total.money}}"
+                  },
+                  {
+                    "label": "Gültig bis",
+                    "amount": "{{estimate.valid_until}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "rows",
+              "data": {
+                "from": {
+                  "link": "estimate",
+                  "table": "estimate_lines",
+                  "via": "estimate_id",
+                  "orderBy": "position",
+                  "limit": 30
+                },
+                "row": {
+                  "title": "{{row.title}}",
+                  "meta": "{{row.note|}}",
+                  "amount": "{{row.gross.money}}"
+                }
               }
             }
           ],
@@ -23393,6 +24241,21 @@
       }
     },
     {
+      "key": "repairs-approve-again-text",
+      "name": {
+        "en-US": "Text: reminded by the shop",
+        "de-DE": "SMS: von der Werkstatt erinnert"
+      },
+      "locales": {
+        "en-US": {
+          "body": "{{appName}}: we need your answer to our estimate for {{job.number}} before we can go on. Please call {{practice.phone|}}."
+        },
+        "de-DE": {
+          "body": "{{appName}}: Wir brauchen Ihre Antwort zum Kostenvoranschlag {{job.number}}, bevor wir weitermachen. Bitte rufen Sie an: {{practice.phone|}}."
+        }
+      }
+    },
+    {
       "key": "repairs-waiting-text",
       "name": {
         "en-US": "Text: waiting for a part",
@@ -23861,7 +24724,8 @@
             "action": {
               "kind": "record.update",
               "values": {
-                "state": "given_back"
+                "state": "given_back",
+                "let_go": "true"
               }
             }
           }

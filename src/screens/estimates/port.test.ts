@@ -229,22 +229,23 @@ describe("parts", () => {
     const r = (await readParts(port, "R-1036"))!;
     await addPart(port, r, { title: "Cable tie", qty: 2, price: 12, way: "within_limit" });
     expect(limitWith((await port.row("jobs", String(job["id"])))!, 26)).toEqual({ used: 50, all: 50, fits: true });
-    expect(await moved(addPart(port, r, { title: "Lamp", qty: 1, price: 26.01, way: "within_limit" }))).toBe("changed");
+    expect(await moved(addPart(port, r, { title: "Lamp", qty: 1, price: 26.01, way: "within_limit" }))).toBe("limit");
     await addPart(port, r, { title: "Bolt", qty: 1, price: 9, way: "warranty" });
     expect(all(world, "job_lines").filter((l) => ["Cable tie", "Lamp", "Bolt"].includes(String(l["title"]))).map((l) => [l["title"], num(l["quantity"]), num(l["price"])])).toEqual([["Cable tie", 2, 12], ["Bolt", 1, 0]]);
   });
-  it("that nobody needs are off the bill; from the bench the counter is told", async () => {
+  it("that nobody needs are off the bill, from the bench too", async () => {
     const world = sampleWorld();
     const { port } = at("miriam", world);
     const r = (await readParts(port, "R-1036"))!;
     const cable = r.parts.find((p) => p["job_line_id"] != null)!;
     const total = num(r.job["work_total"])!;
-    await notNeeded(port, r, cable, "x");
+    await notNeeded(port, String(cable["id"]));
     expect(num((await port.row("jobs", String(r.job["id"])))!["work_total"])).toBeLessThan(total);
     const timo = at("timo", world).port;
     const other = (await readParts(timo, "R-1024"))!;
-    await notNeeded(timo, other, other.parts.find((p) => p["job_line_id"] != null)!, "Take the bolt off the bill");
-    expect(all(world, "job_notes").at(-1)!["body"]).toBe("Take the bolt off the bill");
+    const bolt = other.parts.find((p) => p["job_line_id"] != null)!;
+    await notNeeded(timo, String(bolt["id"]));
+    expect(num(all(world, "job_lines").find((l) => l["id"] === bolt["job_line_id"])!["live"])).toBe(0);
   });
   it("are asked for on the draft, once", async () => {
     const { port, world } = at("timo");

@@ -62,7 +62,7 @@ export function holds(condition: Record<string, unknown>, row: Row): boolean {
   }
 }
 
-interface Rollup { from: string; via: string; sum?: string; count?: true; latest?: { of: string; by: string }; unlessSet?: string; where?: { column: string; eq: Cell } }
+interface Rollup { from: string; via: string; sum?: string; count?: true; latest?: { of: string; by: string }; unlessSet?: string; where?: { column: string; eq: Cell }; balance?: { column: string; of: string } }
 
 /** The columns nobody types, in the order a table names them. */
 const workedOut = (table: Table): Column[] => table.columns.filter((c) => c.rules?.["formula"] !== undefined || c.rules?.["rollup"] !== undefined || c.rules?.["copy"] !== undefined);
@@ -96,6 +96,8 @@ export function workOut(tables: readonly Table[], rows: Rows): void {
             if (rule.latest !== undefined) next = [...mine].sort((a, b) => Number(b[rule.latest!.by] ?? 0) - Number(a[rule.latest!.by] ?? 0))[0]?.[rule.latest.of] ?? null;
             else next = rule.count === true ? mine.length : near(mine.reduce((sum, child) => sum + Number(child[rule.sum!] ?? 0), 0));
           } else next = value(rules["formula"] as Expr, row);
+          const left = (rules["rollup"] as Rollup | undefined)?.balance;
+          if (left !== undefined) row[left.column] = near(Number(row[left.of] ?? 0) - Number(next));
           if ((row[column.ref] ?? null) !== next) {
             row[column.ref] = next;
             moved = true;

@@ -27,11 +27,14 @@ export const ESTIMATES: Table = table(
   "Estimates",
   aboutJob(
     clientKey,
+    // Whose draft it is: from the bench, a line is taken out of an own one only.
+    staffUser("begun_by", "Begun by", { ...opt, rules: { stamp: { set: "user-id", on: "create", strict: true } } }),
     int("version", "Version", { ...opt, rules: { sequence: { gapless: true, start: 1, scope: "job_id", sample: true } } }),
     choice("kind", "Kind", { first: "First estimate", extra: "Extra work" }, { default: "first" }),
     fk("replaces_id", "estimates", "Replaces", true),
     choice("price_type", "Kind of price", PRICE_TYPES, { ...opt, rules: copied("job_id", "price_type") }),
     choice("state", "State", { draft: "Draft", sent: "Sent", answered: "Answered", superseded: "Replaced", taken_back: "Taken back", expired: "Ran out" }, { default: "draft", tones: { draft: "neutral", sent: "warn", answered: "pos", superseded: "neutral", taken_back: "neutral", expired: "danger" } }),
+    count("answers", "Answers", "approvals", "estimate_id", { where: { column: "kind", eq: "answered" } }),
     text("intro", 1000, "Words above the lines", opt),
     money("max_price", "Most it can cost", { ...opt, rules: { validation: { min: 0 }, requiredWhen: { column: "price_type", in: ["eu_form"] } } }),
     int("days", "Takes this many days", { ...opt, rules: { validation: { min: 0, max: 365 } } }),
@@ -55,7 +58,11 @@ export const ESTIMATES: Table = table(
     JOB_CHANNEL,
     at("sent_at", "Sent on", { ...opt, rules: stampNow("state", ["sent"]) }),
     at("remind_at", "Remind on", { ...opt, rules: { stamp: { set: { addMinutes: { hours: setting("answer_reminder_hours") } }, on: { column: "state", values: ["sent"] } } } }),
+    // Asked for by a press of the shop: the reminder goes now, beside the one that goes by itself.
+    at("remind_again_at", "Reminded by the shop on", opt),
     at("answered_at", "Answered on", { ...opt, rules: stampNow("state", ["answered"]) }),
+    // An EU form is an offer that stays beside a newer one; of all others one is out at a time (`estimates_out` on the job).
+    flag("is_out", "Waits for an answer", { and: [eq("state", "sent"), { neq: ["price_type", "eu_form"] }] }),
     text("content_hash", 64, "Fingerprint of what was sent", {
       ...opt,
       rules: {
@@ -71,7 +78,7 @@ export const ESTIMATES: Table = table(
       },
     }),
   ),
-  { keep: { law: "contract" } },
+  { keep: { law: "contract" }, belongs: [{ column: "begun_by", identity: true }] },
 );
 
 export const ESTIMATE_LINES: Table = table(
@@ -104,7 +111,7 @@ export const ESTIMATE_LINES: Table = table(
     choice("urgency", "Urgency", URGENCY, { ...opt, tones: URGENCY_TONES }),
     photos("photos", "Photos the customer sees", 6),
   ],
-  { keyField: "title", keep: { law: "contract" } },
+  { keyField: "title", keep: { law: "contract" }, belongs: [{ via: "estimate_id" }] },
 );
 
 /** What the customer said, however they said it. Nobody changes one. */

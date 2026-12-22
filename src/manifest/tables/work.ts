@@ -1,10 +1,12 @@
 /** What was agreed to be done, and the parts it takes. */
-import { addOnLink, among, at, bool, choice, count, createdAt, date, decimal, eq, fk, id, int, money, opt, personVia, table, text, worked, type Table } from "../columns.ts";
+import { addOnLink, among, at, bool, choice, count, createdAt, date, decimal, eq, fk, flag, id, int, money, opt, personVia, stampNow, table, text, worked, type Table } from "../columns.ts";
 import { LINE_MONEY, quantity, taxRate } from "./estimates.ts";
 import { aboutJob, always, ENDED, JOB_STATES, PART_STATES } from "./shared.ts";
 
-/** Counted as long as it was not dropped. */
-const live = (then: unknown) => ({ if: [{ isNull: "dropped_at" }, then, 0] });
+/** Counted as long as it was not dropped, and its part is not one nobody needs after all. */
+const live = (then: unknown) => ({ if: [{ and: [{ isNull: "dropped_at" }, { lte: ["part_off", 0] }] }, then, 0] });
+/** Under warranty the shop pays, whatever price stands on the line. */
+const billable = { if: [eq("source", "warranty"), 0, { coalesce: ["gross", 0] }] };
 export const LINE_SOURCES = { approved: "Approved", package: "Package", within_limit: "Within the limit", warranty: "Warranty", agreed: "Agreed at the counter" };
 
 export const JOB_LINES: Table = table(
@@ -13,7 +15,8 @@ export const JOB_LINES: Table = table(
   "Job lines",
   aboutJob(
     // Made by Adminium from an approved line: staff can only make the other sources, and an approved one never.
-    choice("source", "Source", LINE_SOURCES, { default: "agreed", tones: { approved: "pos", package: "neutral", within_limit: "warn", warranty: "info", agreed: "neutral" } }),
+    // Whoever writes one says which it is: left out, it would count as agreed.
+    choice("source", "Source", LINE_SOURCES, { tones: { approved: "pos", package: "neutral", within_limit: "warn", warranty: "info", agreed: "neutral" } }),
     fk("approval_line_id", "approval_lines", "Approved line", true, { unique: true }),
     fk("package_line_id", "package_lines", "Package line", true),
     // Set by the rule `parts` for a part that came in with its job, in one save.
@@ -23,7 +26,7 @@ export const JOB_LINES: Table = table(
     text("title", 200, "Title"),
     quantity,
     text("unit", 20, "Unit", opt),
-    money("price", "Price", { ...opt, rules: { validation: { min: 0 } } }),
+    money("price", "Price", { ...opt, rules: { validation: { min: 0 }, requiredWhen: { column: "source", in: ["within_limit"] } } }),
     taxRate,
     bool("with_tax", "Prices include VAT", true, { nullable: true, rules: { default: { from: { table: "settings", column: "prices_with_tax" } } } }),
     int("warranty_months", "Warranty (months)", { default: 24, rules: { validation: { min: 0, max: 120 } } }),
@@ -32,13 +35,14 @@ export const JOB_LINES: Table = table(
     money("approved_gross", "Approved", { ...opt, rules: always("approval_line_id", "gross") }),
     ...LINE_MONEY(),
     at("dropped_at", "Not needed after all", opt),
+    count("part_off", "Its part is not needed", "job_parts", "job_line_id", { where: { column: "not_needed", eq: 1 } }),
     int("live", "Counts", { default: 1, rules: { formula: live(1) } }),
     // One invoice line at most names it, and a void invoice lets go of it.
     count("billed", "Billed", "invoice_lines", "job_line_id"),
-    worked("live_gross", "Counts for the job", live({ coalesce: ["gross", 0] })),
+    worked("live_gross", "Counts for the job", live(billable)),
     worked("agreed_gross", "Agreed", live({ if: [eq("source", "approved"), { coalesce: ["approved_gross", 0] }, { if: [among("source", "package", "agreed"), { coalesce: ["gross", 0] }, 0] }] })),
     worked("limit_gross", "Counts against the limit", live({ if: [eq("source", "within_limit"), { coalesce: ["gross", 0] }, 0] })),
-    worked("open_gross", "Not billed yet", live({ if: [{ lte: ["billed", 0] }, { coalesce: ["gross", 0] }, 0] })),
+    worked("open_gross", "Not billed yet", live({ if: [{ lte: ["billed", 0] }, billable, 0] })),
   ),
   { keyField: "title" },
 );
@@ -67,11 +71,18 @@ export const JOB_PARTS: Table = table(
     date("hold_until", "Set aside until", { ...opt, rules: { stamp: { set: { addDays: { date: "created_at", days: 1826 } }, on: "create" } } }),
     choice("part_state", "In stock", { waiting: "Waiting", ordered: "Ordered", held: "Set aside", fulfilled: "Used", released: "Let go" }, { ...opt, tones: { waiting: "warn", ordered: "info", held: "pos", fulfilled: "neutral", released: "neutral" } }),
     decimal("part_got", "Got so far", 3, opt),
-    date("part_due", "Expected on", opt),
+    date("part_due", "Expected on, says the stock", opt),
+    text("supplier", 160, "Supplier", { ...opt, rules: { personal: false } }),
+    date("expected_on", "Expected on", opt),
     bool("here", "Is here", true),
     at("arrived_at", "Arrived on", { ...opt, rules: { stamp: { set: "now", on: { column: "here", values: [true] } } } }),
+    at("fitted_at", "Fitted on", { ...opt, rules: stampNow("state", ["fitted"]) }),
     int("missing", "Missing", { default: 0, rules: { formula: { if: [{ or: [{ and: [eq("state", "wanted"), among("part_state", "waiting", "ordered")] }, { and: [among("state", "typed", "wanted"), eq("here", false)] }] }, 1, 0] } } }),
     int("free", "Its job is over: to be let go", { default: 0, rules: { formula: { if: [{ and: [among("state", "typed", "wanted"), among("job_state", ...ENDED)] }, 1, 0] } } }),
+    // Set by the rule `free` as the job is over: such a part keeps its line. One given back by hand takes its line off the job.
+    bool("let_go", "Let go as its job was over", false),
+    flag("not_needed", "Not needed after all", { and: [eq("state", "given_back"), { neq: ["let_go", true] }] }),
+    flag("may_go", "May be given back", { or: [eq("let_go", true), { and: ENDED.map((s) => ({ neq: ["job_state", s] })) }] }),
     choice("old_part", "Old part", { give_back: "Give back", dispose: "Dispose of", supplier: "To the supplier" }, opt),
     money("deposit", "Deposit", { ...opt, rules: { validation: { min: 0 } } }),
   ],

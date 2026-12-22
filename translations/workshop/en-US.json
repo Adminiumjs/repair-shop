@@ -241,5 +241,7 @@
   "workshop.secondFirstSub": "It takes a minute.",
   "workshop.setUp": "Set it up",
   "workshop.whoLooked": "Who looked",
-  "workshop.managersOnly": "managers only"
+  "workshop.managersOnly": "managers only",
+  "workshop.estimate": "Estimate",
+  "workshop.noteAnswer": "Note the answer"
 }

@@ -12,7 +12,7 @@ export function shopRows(s: Sample): void {
     shop_name: shop.name, street: shop.street.split(",")[0]!, city: "04229 Leipzig", country: "DE", phone: shop.phone, reply_to: shop.email, hours_text: both(["Mon to Fri 9:00–18:00, Sat 10:00–14:00", "Mo–Fr 9:00–18:00, Sa 10:00–14:00"]),
     tax_rate: shop.vat, check_fee: 25, office_only_over: 200, invoice_prefix: "SP-2027-", invoice_first_number: 213, code_days: shop.codeDays, slots_online: true, slots_a_day: shop.slotsADay, quiet_from: "20:00", quiet_to: "08:00",
   });
-  staff.forEach((p, i) => s.add("staff", { user_id: new Person(p.id), name: p.name, colour: COLOURS[i]!, role_note: p.role, phone_answer_limit: p.role === "counter" ? 200 : null }, `staff:${p.id}`));
+  staff.forEach((p, i) => s.add("staff", { user_id: new Person(p.id), name: p.name, colour: COLOURS[i]!, role_note: p.role, phone_answer_limit: p.role === "counter" ? 200 : null, at_counter: p.role === "counter" || p.role === "manager" }, `staff:${p.id}`));
   for (const [weekday, hours] of Object.entries(shop.hours)) s.add("opening_hours", { weekday, open: hours !== null, opens: hours?.[0], closes: hours?.[1] });
   s.add("closures", { from_on: "2027-03-26", to_on: "2027-03-29", reason: both(["Easter", "Ostern"]) });
 

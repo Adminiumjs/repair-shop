@@ -45,29 +45,39 @@ const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "code", "linkB
 const workedOut = (c: Column) => Object.entries(c.rules ?? {}).some(([rule, says]) => WORKED_OUT.has(rule) && !(rule === "copy" && (says as { mode?: string }).mode === undefined));
 /** Written by Adminium with what an add-on or a payment service says. */
 const ANSWERED: Record<string, string[]> = {
-  job_parts: ["part_state", "part_got", "part_due", "hold_until"],
+  jobs: ["estimates_most"],
+  job_parts: ["part_state", "part_got", "part_due", "hold_until", "let_go"],
   approvals: ["link_copied_at", "link_copied_by", "sent_to", "button_words", "legal_version"],
   payments: ["provider", "approval_code", "last4", "refunded"],
   job_lines: ["approval_line_id", "part_due"],
   sealed_codes: ["wiped_at"],
 };
+/** What Adminium keeps beside a total: how much is left. */
+const kept = (table: string) => columnsOf(table).flatMap((c) => (c.rules?.["rollup"] as { balance?: { column: string } } | undefined)?.balance?.column ?? []);
 const typed = (table: string, but: string[] = []) =>
   columnsOf(table)
-    .filter((c) => c.role === undefined && !workedOut(c) && !(ANSWERED[table] ?? []).includes(c.ref) && !known(table, but).includes(c.ref))
+    .filter((c) => c.role === undefined && !kept(table).includes(c.ref) && !workedOut(c) && !(ANSWERED[table] ?? []).includes(c.ref) && !known(table, but).includes(c.ref))
     .map((c) => c.ref);
 
 const HAND_SOURCES = ["package", "within_limit", "warranty", "agreed"];
 /** Approved work is Adminium's to write: by hand only the other sources, each marked as such. */
 const LINES_BY_HAND: Limit = { creatable: typed("job_lines"), creatableValues: { source: HAND_SOURCES }, writable: typed("job_lines", ["job_id", "source", "package_line_id", "with_tax"]) };
-/** The answer a person gave is noted once, as an answer, and never by link: that is the customer's own. */
-const NOTED: Limit = { creatable: typed("approvals"), creatableValues: { kind: ["answered"], channel: ["counter", "phone", "message"] } };
+/** What a person said is noted once: an answer, a question, or that they want to be called. Never as by link: that is the customer's own. */
+const NOTED: Limit = { creatable: typed("approvals"), creatableValues: { kind: ["answered", "question", "call_me"], channel: ["counter", "phone", "message"] } };
 const NOTED_LINES: Limit = { creatable: ["approval_id", "estimate_line_id", "chosen"] };
 const PAID_BY_HAND: Limit = { creatable: typed("payments", ["void_reason", "voided"]), creatableValues: { way: ["card", "bank_transfer", "till_receipt"] } };
+/** From the bench only a part, and only where nobody has to be asked: within what the customer lets the shop spend, which Adminium adds up, or at the shop's own cost. */
+const PART_FROM_BENCH: Limit = {
+  creatable: known("job_lines", ["job_id", "source", "type", "title", "quantity", "unit", "price", "part_state", "inventory_item_id"]),
+  creatableValues: { source: ["within_limit", "warranty"], type: ["part"] },
+};
+/** The last day an offer holds is set by whoever sends it: Adminium proposes one, and once it is out the day only moves on. */
+const ESTIMATE_TYPED = [...typed("estimates", ["job_id"]), "valid_until"];
 /** An answer or an expiry is never typed. */
 const ESTIMATE_MOVES = { state: ["draft", "sent", "taken_back"] };
 
 // ── money a technician without prices never sees ─────────────────────────────
-const JOB_MONEY = ["price_type", "limit_amount", "check_fee_agreed", "check_fee_agreed_at", "approved_total", "limit_total", "work_total", "to_bill", "covered", "over", "over_pct", "over_fixed"];
+const JOB_MONEY = ["price_type", "limit_amount", "limit_gross", "check_fee_agreed", "check_fee_agreed_at", "approved_total", "limit_total", "work_total", "to_bill", "covered", "over", "over_pct", "over_fixed"];
 const LINE_MONEY = ["price", "tax_rate", "with_tax", "amount", "net", "tax", "gross", "net_price"];
 const JOB_LINE_MONEY = [...LINE_MONEY, "approved_gross", "live_gross", "agreed_gross", "limit_gross", "open_gross"];
 const ESTIMATE_MONEY = ["price_type", "max_price", "loan_cost", "check_fee", "with_tax", "net", "tax", "total"];
@@ -92,13 +102,15 @@ const BENCH_PERMISSIONS = [
   ...grant(["accessories", "marks", "job_checks", "findings", "job_notes", "item_values"], "create", "update"),
   ...grant(["times"], "create", "update"),
   ...grant(["job_parts"], "create", "update"),
+  ...grant(["job_lines"], "create"),
   ...grant(["estimates", "estimate_lines"], "create", "update"),
+  ...grant(["estimate_lines"], "delete"),
   ...pagesFor(["jobs", "job_parts"]),
 ];
 /** An estimate begun on the bench: the counter prices and sends it. */
 const benchLimits = (prices: boolean): Record<string, Limit> => {
   const hide = (table: string, hidden: string[]) => (prices ? {} : { readable: allBut(table, hidden) });
-  const estimate = typed("estimates", ["state", "replaces_id", "is_warranty", ...(prices ? [] : ["price_type", "max_price", "loan_cost", "check_fee", "with_tax"])]);
+  const estimate = typed("estimates", ["state", "replaces_id", "is_warranty", ...(prices ? [] : ["price_type", "max_price", "loan_cost", "check_fee", "with_tax"]), "remind_again_at"]);
   const line = typed("estimate_lines", prices ? ["with_tax"] : ["price", "tax_rate", "with_tax"]);
   return {
     drop_offs: { readable: allBut("drop_offs", [...DROP_OFF_CONTACT, ...DROP_OFF_MONEY]) },
@@ -108,10 +120,10 @@ const benchLimits = (prices: boolean): Record<string, Limit> => {
     settings: { readable: allBut("settings", ["office_only_over", "check_fee", "invoice_prefix", "invoice_first_number"]) },
     staff: { readable: allBut("staff", ["phone_answer_limit"]) },
     estimates: { ...hide("estimates", ESTIMATE_MONEY), creatable: [...estimate, "state"], ...DRAFT, writable: estimate },
-    estimate_lines: { ...hide("estimate_lines", LINE_MONEY), creatable: line, writable: line },
+    estimate_lines: { ...hide("estimate_lines", LINE_MONEY), creatable: line, writable: line, rows: { delete: { reach: "own" } } },
     approvals: { readable: allBut("approvals", ["customer_name", "signature", "sent_to", ...(prices ? [] : APPROVAL_MONEY)]) },
     approval_lines: hide("approval_lines", ["net", "tax", "gross"]),
-    job_lines: hide("job_lines", JOB_LINE_MONEY),
+    job_lines: { ...hide("job_lines", JOB_LINE_MONEY), ...PART_FROM_BENCH },
     job_parts: { ...hide("job_parts", ["deposit"]), creatable: typed("job_parts", ["deposit"]), writable: typed("job_parts", ["job_id", "job_line_id", "deposit"]) },
     handovers: { readable: allBut("handovers", ["collected_by", "signature", ...(prices ? [] : HANDOVER_MONEY)]) },
     sealed_codes: { readable: allBut("sealed_codes", ["reason_note"]) },
@@ -134,7 +146,7 @@ const COUNTER_PERMISSIONS = [
 ];
 const COUNTER_LIMITS: Record<string, Limit> = {
   jobs: { writable: typed("jobs", ["drop_off_id", "quick", "void_reason"]), writableValues: { state: ["checking", "waiting_approval", "waiting_parts", "to_do", "in_work", "ready"] } },
-  estimates: { writable: typed("estimates", ["job_id"]), writableValues: ESTIMATE_MOVES },
+  estimates: { writable: ESTIMATE_TYPED, writableValues: ESTIMATE_MOVES },
   approvals: NOTED,
   approval_lines: NOTED_LINES,
   job_lines: LINES_BY_HAND,
@@ -162,7 +174,7 @@ const MANAGER_PERMISSIONS = [
   ...pagesFor(EVERYTHING),
 ];
 const MANAGER_LIMITS: Record<string, Limit> = {
-  estimates: { writable: typed("estimates", ["job_id"]), writableValues: ESTIMATE_MOVES },
+  estimates: { writable: ESTIMATE_TYPED, writableValues: ESTIMATE_MOVES },
   approvals: NOTED,
   approval_lines: NOTED_LINES,
   job_lines: LINES_BY_HAND,

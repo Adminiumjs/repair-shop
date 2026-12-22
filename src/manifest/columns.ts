@@ -41,6 +41,8 @@ export interface Table {
   keep?: { law: "tax" | "health" | "contract" | "safety" };
   /** How many rows a pool takes: drop-offs a day, fields a kind. */
   capacity?: Record<string, unknown> | Record<string, unknown>[];
+  /** Whose a row is, for a role that reaches its own rows only. */
+  belongs?: Record<string, unknown>[];
   columns: Column[];
 }
 

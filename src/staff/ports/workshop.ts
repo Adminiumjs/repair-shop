@@ -6,7 +6,7 @@
  * before somebody has walked back to the bench.
  */
 import type { JobState } from "../../components/job.tsx";
-import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { byId, dueOf, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
 import { SAMPLE } from "../../surface.ts";
 import { refusalOf, type StaffPort } from "../port.ts";
@@ -133,8 +133,8 @@ export function markOf(job: Row, part: BoardCard["part"], now: number, zone: str
 }
 const OPEN_JOBS = { where: [{ column: "state", op: "in" as const, value: [...STEPS] }] };
 const partOf = (rows: readonly Row[] = []): BoardCard["part"] => {
-  const [first] = [...rows].sort((a, b) => String(a["part_due"] ?? "9").localeCompare(String(b["part_due"] ?? "9")));
-  return first === undefined ? null : { title: str(first["title"]) ?? "", due: str(first["part_due"])?.slice(0, 10) ?? null };
+  const [first] = [...rows].sort((a, b) => (dueOf(a) ?? "9").localeCompare(dueOf(b) ?? "9"));
+  return first === undefined ? null : { title: str(first["title"]) ?? "", due: dueOf(first) };
 };
 export async function readBoard(port: StaffPort): Promise<BoardRead> {
   const [jobs, kinds, team, missing] = await Promise.all([port.rows("jobs", OPEN_JOBS), port.rows("kinds"), port.rows("staff"), port.rows("job_parts", { where: [{ column: "missing", op: "eq", value: 1 }] })]);
@@ -512,7 +512,7 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
       return line === undefined || approval === undefined ? [] : [{ line, approval }];
     });
   return {
-    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => str(l["dropped_at"]) === null), estimates, estimateLines, approvals, declined, parts, findings, notes, times, comebackOf, takenIn,
+    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => num(l["live"]) === 1), estimates, estimateLines, approvals, declined, parts, findings, notes, times, comebackOf, takenIn,
     photos: [...marks, ...checks.map((c) => c.row ?? {}), ...findings].flatMap((r) => [...refsIn(r["photo"]), ...refsIn(r["photos"])]),
   };
 }

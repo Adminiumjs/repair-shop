@@ -23,10 +23,10 @@ export interface Who {
   /** The app's roles by their keys (`counter`); none for whoever owns the whole Adminium. */
   roles: readonly string[];
 }
-type Limit = { readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
+type Limit = { rows?: { delete?: { reach: string } }; readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
 type Where = { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gte?: number; lte?: number; gt?: number };
 interface Move { to: string; roles?: string[]; undo?: true; requires?: { where: Where[] } }
-interface States { column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; lock?: boolean; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
+interface States { effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; lock?: boolean; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
 
 const table = (ref: string): Table => {
   const found = TABLES.find((t) => t.ref === ref);
@@ -108,6 +108,7 @@ export class World {
     try {
       const row = this.insert(who, ref, values, children);
       this.settle();
+      this.withinCaps(kept);
       this.afterwards();
       if (clientKey !== undefined) this.keys.set(`${ref}/${clientKey}`, String(row["id"]));
       return { ...row };
@@ -123,16 +124,19 @@ export class World {
     const kept = this.copy();
     try {
       const row = this.one(ref, id);
+      this.locked(ref, row);
       const before = { ...row };
       const states = table(ref).states as unknown as States | undefined;
       for (const [column, was] of Object.entries(seen ?? {})) if (String(before[column] ?? "") !== String(was ?? "")) refuse(409, "ROW_CHANGED", "The row changed while you were changing it; look again.", { column });
       const move = states === undefined ? null : this.move(who, ref, states, before, patch, from);
       Object.assign(row, patch);
       this.stamp(who, table(ref), row, before);
+      if (states !== undefined && move !== null) this.moveBeside(who, table(ref), states, row, move.to);
       this.settle();
       // Asked of the row as it will stand, with its sums worked out again.
       if (states !== undefined && move !== null) this.allows(ref, states, String(before[states.column]), move, row);
       this.complete(table(ref), row);
+      this.withinCaps(kept);
       this.afterwards();
       return { ...row };
     } catch (error) {
@@ -144,9 +148,62 @@ export class World {
     this.need(who, ref, "delete");
     const states = table(ref).states as unknown as States | undefined;
     const row = this.one(ref, id);
+    this.locked(ref, row);
+    if (this.ownOnly(who, ref) && !this.isOwn(who, ref, row)) refuse(404, "NOT_FOUND", "There is no such row.", { table: ref, id });
     if (states?.noDelete?.when.includes(String(row[states.column])) === true) refuse(409, "STATE_ROW_KEPT", "This row stays.", {});
     this.rows.set(ref, this.rows.get(ref)!.filter((r) => r !== row));
     this.settle();
+  }
+
+  /** Whether every role this person deletes with reaches their own rows only. */
+  private ownOnly(who: Who, ref: string): boolean {
+    const held = ROLES.filter((r) => who.roles.includes(r.key) && r.permissions.includes(`table:@${ref}:delete`));
+    return held.length > 0 && held.every((r) => (r.limits as Record<string, Limit> | undefined)?.[ref]?.rows?.delete?.reach === "own");
+  }
+  /** Whose a row is: who a column of it names, or whoever the row it hangs off belongs to. */
+  private isOwn(who: Who, ref: string, row: Row): boolean {
+    const t = table(ref);
+    return ((t.belongs ?? []) as { column?: string; via?: string }[]).some((way) => (way.column !== undefined ? String(row[way.column] ?? "") === who.id : !empty(row[way.via!]) && this.isOwn(who, t.columns.find((c) => c.ref === way.via)!.references!, this.one(t.columns.find((c) => c.ref === way.via)!.references!, String(row[way.via!])))));
+  }
+  /** A row below one that is locked is locked with it (the lines of an estimate that is out). */
+  private locked(ref: string, row: Row): void {
+    for (const parent of TABLES) {
+      const states = parent.states as unknown as States | undefined;
+      const rule = states?.children?.[ref];
+      if (states === undefined || rule?.lock !== true || empty(row[rule.via])) continue;
+      const state = String(this.one(parent.ref, String(row[rule.via]))[states.column]);
+      if (states.lock?.when.includes(state) === true) refuse(409, "RECORD_LOCKED", `A ${ref} row stays as it is while its ${parent.ref} row is ${state}.`, { column: rule.via });
+    }
+  }
+  /** What a total may use up, such as the limit a customer gave, is never overdrawn by a save; one that was before may stay. */
+  private withinCaps(kept: Map<string, Row[]>): void {
+    for (const t of TABLES) {
+      for (const c of t.columns) {
+        const rule = c.rules?.["rollup"] as { cap?: true; balance?: { column: string } } | undefined;
+        if (rule?.cap !== true) continue;
+        const left = rule.balance!.column;
+        for (const row of this.rows.get(t.ref)!) {
+          const was = kept.get(t.ref)?.find((r) => r["id"] === row["id"])?.[left];
+          if (Number(row[left] ?? 0) < 0 && (was === undefined || Number(row[left]) < Number(was ?? 0))) refuse(409, "BALANCE_EXCEEDED", "That is more than the balance.", { column: left });
+        }
+      }
+    }
+  }
+  /** A move that moves the row a link names too: a new version sent replaces the one before. */
+  private moveBeside(who: Who, t: Table, states: States, row: Row, to: string): void {
+    for (const effect of (states.effects ?? []).filter((e) => e.on.to === to)) {
+      const beside = t.columns.find((c) => c.ref === effect.via)!.references!;
+      if (empty(row[effect.via])) continue;
+      const target = this.one(beside, String(row[effect.via]));
+      const theirs = table(beside).states as unknown as States;
+      const before = { ...target };
+      const move = this.move({ ...who, roles: [] }, beside, theirs, before, effect.set);
+      if (move === null) continue;
+      Object.assign(target, effect.set);
+      this.stamp(who, table(beside), target, before);
+      this.settle();
+      this.allows(beside, theirs, String(before[theirs.column]), move, target);
+    }
   }
 
   private copy(): Map<string, Row[]> {
@@ -176,6 +233,7 @@ export class World {
     const list = this.rows.get(ref)!;
     const row: Row = { id: String(list.reduce((top, r) => Math.max(top, Number(r["id"])), 0) + 1), created_at: new Date(this.now()).toISOString() };
     for (const c of t.columns) if (c.role === undefined) row[c.ref] = values[c.ref] ?? this.start(c);
+    if (!system) this.locked(ref, row);
     list.push(row);
     this.sequence(t, row);
     this.stamp(who, t, row, null);
@@ -282,7 +340,7 @@ export class World {
   /** Whether this person may take this step at all, and the step; null when the state stays. */
   private move(who: Who, ref: string, states: States, before: Row, patch: Row, from?: Row): Move | null {
     const now = String(before[states.column]);
-    if (states.lock?.when.includes(now) === true) for (const column of Object.keys(patch)) if (!(states.lock.except ?? []).includes(column)) refuse(409, "STATE_ROW_LOCKED", `A ${ref} row is no longer changed once it is ${now}.`, { column });
+    if (states.lock?.when.includes(now) === true) for (const column of Object.keys(patch)) if (column !== states.column && !(states.lock.except ?? []).includes(column)) refuse(409, "RECORD_LOCKED", `A ${ref} row is no longer changed once it is ${now}.`, { column });
     const to = patch[states.column];
     if (to === undefined || to === now) return null;
     const move = (states.moves[now] ?? []).map((m): Move => (typeof m === "string" ? { to: m } : m)).find((m) => m.to === to);

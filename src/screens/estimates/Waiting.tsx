@@ -3,21 +3,20 @@ import { useRef, useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { hrefOf } from "../../app/address.ts";
+import { Failed, useEvery, useLast, useSaving } from "../../components/saving.tsx";
 import { Tag } from "../../components/job.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Go, Icon, Mono, Say, TextArea, type IconName, type Tone } from "../../components/ui.tsx";
-import { num, str, type Row } from "../../data/rows.ts";
-import { formatFor } from "../../i18n/format.ts";
+import { dueOf, num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, type StaffPort } from "../../staff/port.ts";
-import { addNote, copyDraft, draftOf, readEstimates, readWaiting, writeTo, type Asking, type Lacking } from "../../staff/ports/estimates.ts";
+import { addNote, copyDraft, draftOf, readEstimates, readWaiting, remindAgain, type Asking, type Lacking } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Failed, useEvery, useLast, useSaving } from "../counter/parts.tsx";
-import { daysAgo, inside, itemOf, JobCell, LaterSheet, nameOf, onThePhone, reaches, Since, toReady, useTheirWords, WriteSheet } from "./shared.tsx";
+import { daysAgo, itemOf, JobCell, LaterSheet, nameOf, onThePhone, reaches, Since, toReady, WriteSheet } from "./shared.tsx";
 
 /** From here on a list is set tight. */
 const MANY = 12;
@@ -88,7 +87,7 @@ export default function Waiting({ port }: ScreenProps) {
       )}
       {open?.do === "call" ? <CallSheet port={port} row={open.row} onClose={() => setOpen(null)} /> : null}
       {open?.do === "answer" ? <WriteSheet port={port} job={open.row.job} title={t("estimates.waiting.answerTo", { who: nameOf(open.row.job, open.row.person) })} start="" quote={str(open.row.approval?.["question"])} answers={open.row.approval?.["id"]} done={t("estimates.sent")} onClose={() => setOpen(null)} /> : null}
-      {open?.do === "later" ? <LaterSheet port={port} job={open.row.job} person={open.row.person} reach={reaches(open.row.job, open.row.person, shop["day_moved_on"])} due={str(open.row.part["part_due"])?.slice(0, 10) ?? null} onClose={() => setOpen(null)} /> : null}
+      {open?.do === "later" ? <LaterSheet port={port} job={open.row.job} person={open.row.person} reach={reaches(open.row.job, open.row.person, shop["day_moved_on"])} due={dueOf(open.row.part)} onClose={() => setOpen(null)} /> : null}
     </Page>
   );
 }
@@ -106,17 +105,15 @@ const Said = ({ tone, icon, children }: { tone?: Tone; icon: IconName; children:
 function Asked({ port, row, today, now, tight, onOpen }: { port: StaffPort; row: Asking; today: string; now: number; tight: boolean; onOpen: (what: "call" | "answer") => void }) {
   const { t, rich, locale } = useI18n();
   const f = useFormat();
-  const shop = useStaff((s) => s.shop);
   const saving = useSaving();
   const key = useRef(newKey());
-  const theirs = useTheirWords(row.job);
   const { job, person, estimate } = row;
   const ago = daysAgo(f.dayOf(row.at), today);
   const until = str(estimate["valid_until"])?.slice(0, 10) ?? null;
-  const reach = reaches(job, person, shop["shop_writes_on"]);
+  const reach = reaches(job, person, true);
   const remind = () =>
     void saving.run(async () => {
-      await writeTo(port, job["id"], theirs.t("estimates.remindWords", { item: inside(itemOf(job), theirs.locale), phone: str(shop["phone"]) ?? "", until: until === null ? "–" : formatFor(theirs.locale, f.zone, port.currency()).day(until) }));
+      await remindAgain(port, estimate);
       tell(t("estimates.waiting.reminded"));
       changed();
     });
@@ -169,7 +166,7 @@ const plain = (note: Row): string => (str(note["body"]) ?? "").replace(/@\[([^\]
 function Short({ row: { job, person, part }, today, onLater }: { row: Lacking; today: string; onLater: () => void }) {
   const { t, rich } = useI18n();
   const f = useFormat();
-  const due = str(part["part_due"])?.slice(0, 10) ?? null;
+  const due = dueOf(part);
   const promised = str(job["promised_at"]);
   const day = promised === null ? null : f.dayOf(promised);
   // Late for the customer: the part comes after the day they were promised, or that day is over without it.
@@ -180,6 +177,7 @@ function Short({ row: { job, person, part }, today, onLater }: { row: Lacking; t
       <Go href={hrefOf("parts", id)} onGo={() => goStaff("parts", id)} className="job"><JobCell job={job} person={person} /></Go>
       <span className="part"><b>{str(part["title"])}</b>{(num(part["qty"]) ?? 1) === 1 ? null : <span className="mut"> {t("estimates.pieces", { n: num(part["qty"]) ?? 1 })}</span>}</span>
       <span className="due">
+        {str(part["supplier"]) === null ? null : <span className="mut sm">{str(part["supplier"])}</span>}
         {due === null ? <span className="mut">{t("estimates.waiting.noDay")}</span> : <span className="d">{f.day(due)}</span>}
         {late ? (
           <>

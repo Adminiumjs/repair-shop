@@ -12,6 +12,8 @@ const ASK = { to: "waiting_approval", ...where({ column: "open_estimates", gte: 
 const READY = { to: "ready", ...where({ column: "may_be_ready", eq: 1 }) };
 /** Nothing was answered and nothing billed: the job was a mistake. */
 const VOID = { to: "voided", roles: [MANAGER], ...where({ column: "answers_count", lte: 0 }, { column: "billed_lines", lte: 0 }) };
+/** Its line leaves the job with it, so nobody does that by hand once the job is over. */
+const BACK = { to: "given_back", ...where({ column: "may_go", eq: 1 }) };
 const NEVER_EU = where({ column: "price_type", in: ["rough", "fixed", "list"] });
 
 export const STATES: Record<string, Record<string, unknown>> = {
@@ -55,7 +57,11 @@ export const STATES: Record<string, Record<string, unknown>> = {
       starts: ["ready"],
       create: where({ column: "start_ok", eq: 1 }),
       // The handover makes a ready job collected, in its own save.
-      children: { handovers: { via: "job_id", createIn: ["ready"], moveOnCreate: "collected" } },
+      children: {
+        handovers: { via: "job_id", createIn: ["ready"], moveOnCreate: "collected" },
+        // No work is written on a job that is over.
+        job_lines: { via: "job_id", createIn: ["received", "checking", "waiting_approval", "waiting_parts", "to_do", "in_work", "ready"] },
+      },
       lock: { when: ENDED, except: ["language", "channel", "link_again_at", "technician_id", "customer_short", "warranty_case"] },
       noDelete: { when: ["checking", "waiting_approval", "waiting_parts", "to_do", "in_work", "ready", ...ENDED] },
     },
@@ -67,8 +73,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
       // Every estimate goes out through the counter, whoever wrote it.
       draft: [{ to: "sent", roles: [COUNTER, MANAGER], requires: { children: { estimate_lines: 1 }, where: [{ column: "may_be_sent", eq: 1 }] } }],
       sent: [
-        // Only by an answer, and no later than its last day.
-        { to: "answered", requires: { children: { approvals: 1 }, notPast: "valid_until" } },
+        // Only by an answer, never by a question or a wish for a call, and no later than its last day.
+        { to: "answered", requires: { children: { approvals: 1 }, where: [{ column: "answers", gte: 1 }], notPast: "valid_until" } },
         // A live EU form is an offer the shop is bound to: a new version stands beside it.
         { to: "superseded", ...NEVER_EU },
         { to: "taken_back", ...NEVER_EU },
@@ -84,12 +90,12 @@ export const STATES: Record<string, Record<string, unknown>> = {
       effects: [{ on: { to: "sent" }, via: "replaces_id", set: { state: "superseded" } }],
       timed: [{ from: "sent", to: "expired", at: { column: "valid_until", time: "00:00", plus: { days: 1 } } }],
       onlyLater: [{ column: "valid_until", in: ["sent"] }],
-      lock: { when: ["sent", "answered", "superseded", "taken_back", "expired"], except: ["valid_until"] },
+      lock: { when: ["sent", "answered", "superseded", "taken_back", "expired"], except: ["valid_until", "remind_again_at"] },
       children: { estimate_lines: { via: "estimate_id", lock: true }, approvals: { via: "estimate_id", createIn: ["sent"], moveOnCreate: "answered" } },
       noDelete: { when: ["sent", "answered", "superseded", "taken_back", "expired"] },
     },
   ),
-  job_parts: states("state", "typed", { typed: ["wanted", "fitted", "given_back"], wanted: ["fitted", "given_back"], fitted: ["given_back"], given_back: [] }, { starts: ["wanted", "fitted"] }),
+  job_parts: states("state", "typed", { typed: ["wanted", "fitted", BACK], wanted: ["fitted", BACK], fitted: [BACK], given_back: [] }, { starts: ["wanted", "fitted"] }),
   invoices: states(
     "state",
     "sent",

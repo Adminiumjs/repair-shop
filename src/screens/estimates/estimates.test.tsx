@@ -171,8 +171,16 @@ describe("an answer on the phone", () => {
     await press(control(page, "They want a call back"));
     const before = all(world, "approvals").length;
     await press(control(page, "Save the note"));
-    expect(all(world, "approvals")).toHaveLength(before);
-    expect(String(all(world, "job_notes").at(-1)!["body"])).toContain("asks for a call back about estimate 2");
+    expect(all(world, "approvals")).toHaveLength(before + 1);
+    expect(all(world, "approvals").at(-1)).toMatchObject({ kind: "call_me", estimate_id: null, customer_name: "Lena Krause" });
+    expect(of(world, "estimates", "R-1042").at(-1)!["state"]).toBe("sent");
+  });
+  it("that is a question is kept in their words", async () => {
+    const { page, world } = await openStaff("answer", { rest: "R-1042" });
+    await press(control(page, "They want a call back"));
+    await type(field(page, "What do they want to know?"), "Is it still safe?");
+    await press(control(page, "Save the note"));
+    expect(all(world, "approvals").at(-1)).toMatchObject({ kind: "question", question: "Is it still safe?", estimate_id: null });
   });
 });
 
@@ -290,7 +298,7 @@ describe("parts", () => {
     const { page, world } = await openStaff("parts", { as: "timo", rest: "R-1036" });
     const cable = () => of(world, "job_parts", "R-1036").find((p) => p["title"] === "Motor cable")!;
     expect(main()).toContain("Expected Wed 10 Mar");
-    expect(main()).not.toMatch(/€|VAT/);
+    expect(main()).not.toContain("€");
     await press(control(page, "Is here"));
     expect(cable()["here"]).toBe(true);
     await press(control(page, "Fitted"));
@@ -298,13 +306,30 @@ describe("parts", () => {
     await press(control(page, "Give it back"));
     expect(cable()["old_part"]).toBe("give_back");
   });
-  it("from the bench go on a job only through the counter", async () => {
+  it("say who brings one that is not here, and one nobody needs is off the job", async () => {
     const { page, world } = await openStaff("parts", { as: "timo", rest: "R-1036" });
-    const [lines, parts] = [all(world, "job_lines").length, all(world, "job_parts").length];
+    const cable = () => of(world, "job_parts", "R-1036").find((p) => p["title"] === "Motor cable")!;
+    const supplier = field(page, "Supplier");
+    await type(supplier, "Radteile Nord");
+    await leave(supplier);
+    expect(cable()["supplier"]).toBe("Radteile Nord");
+    await press(control(page, "Not needed"));
+    expect(cable()["state"]).toBe("given_back");
+    expect(num(of(world, "job_lines", "R-1036").find((l) => l["id"] === cable()["job_line_id"])!["live_gross"])).toBe(0);
+  });
+  it("from the bench go on a job under warranty or within the limit, and over it the customer is asked", async () => {
+    const { page, world } = await openStaff("parts", { as: "timo", rest: "R-1036" });
+    const lines = all(world, "job_lines").length;
     await type(field(page, "Which part?"), "Lamp");
     await press(control(page, "Under warranty"));
-    expect([all(world, "job_lines").length, all(world, "job_parts").length]).toEqual([lines, parts]);
-    expect(String(all(world, "job_notes").at(-1)!["body"])).toContain("Lamp");
+    expect(all(world, "job_lines")).toHaveLength(lines + 1);
+    expect(all(world, "job_lines").at(-1)).toMatchObject({ title: "Lamp", source: "warranty", type: "part" });
+    await type(field(page, "Which part?"), "Lamp");
+    await type(field(page, "Price with VAT"), "900");
+    await press(control(page, "Within the limit"));
+    expect(all(world, "job_lines")).toHaveLength(lines + 1);
+    expect(main()).toContain("That is above the limit.");
+    expect(main()).not.toContain("€");
     await type(field(page, "Which part?"), "Lamp");
     await press(control(page, "Ask the customer"));
     expect(of(world, "estimate_lines", "R-1036").at(-1)).toMatchObject({ title: "Lamp", type: "part" });
@@ -317,8 +342,7 @@ describe("waiting", () => {
     const rows = [...page.querySelectorAll<HTMLElement>(".es-wait:not(.two):not(.parts) > li")];
     expect(rows.map((r) => /R-\d+/.exec(textOf(r))![0])).toEqual(["R-1027", "R-1030", "R-1032", "R-1028", "R-1040", "R-1042"]);
     await twice(control(rows[0]!, "Remind"));
-    const written = all(world, "job_notes").filter((n) => n["to_customer"] === true && n["job_id"] === jobOf(world, "R-1027")["id"]);
-    expect(written).toHaveLength(1);
+    expect(of(world, "estimates", "R-1027")[0]!["remind_again_at"]).not.toBeNull();
     const again = page.querySelector<HTMLElement>(".es-wait:not(.two):not(.parts) > li")!;
     expect(textOf(again)).toContain("Written to today");
     expect((control(again, "Remind") as HTMLButtonElement).disabled).toBe(true);

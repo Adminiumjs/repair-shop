@@ -153,6 +153,10 @@ export const JOBS: Table = table(
     dueAfter(2),
     dueAfter(3),
     count("open_estimates", "Estimates waiting for an answer", "estimates", "job_id", { where: { column: "state", eq: "sent" } }),
+    // One estimate a job waits at a time. A second is refused in its own save, so two people who send at once never leave two.
+    sum("estimates_out", "Estimates out", "estimates", "job_id", "is_out", { cap: true, balance: { column: "estimates_left", of: "estimates_most" } }, "int"),
+    int("estimates_most", "Estimates out at a time", { default: 1 }),
+    int("estimates_left", "Estimates that may still go out", { default: 1 }),
     count("answers_count", "Answers", "approvals", "job_id"),
     count("live_lines", "Agreed lines", "job_lines", "job_id", { where: { column: "live", eq: 1 } }),
     sum("parts_missing", "Parts missing", "job_parts", "job_id", "missing", {}, "int"),
@@ -174,7 +178,10 @@ export const JOBS: Table = table(
     flag("may_be_ready", "May be ready", { and: [{ lte: ["untold_checks", 0] }, { or: [{ neq: ["outcome", "repaired"] }, { and: [{ lte: ["parts_missing", 0] }, { lte: ["open_checks", 0] }] }] }] }),
     // Money: what was agreed, what the work comes to, and by how much it is over.
     sum("approved_total", "Agreed", "job_lines", "job_id", "agreed_gross"),
-    sum("limit_total", "Done within the limit", "job_lines", "job_id", "limit_gross"),
+    // What is left of the limit is called as the line's own share of it: a refusal names the column, and Adminium leaves the sum
+    // out for whoever does not read the one of that name on the line.
+    sum("limit_total", "Done within the limit", "job_lines", "job_id", "limit_gross", { cap: true, balance: { column: "limit_gross", of: "limit_amount" } }),
+    money("limit_gross", "Left of the limit", { default: 0 }),
     sum("work_total", "Work so far", "job_lines", "job_id", "live_gross"),
     sum("to_bill", "Not billed yet", "job_lines", "job_id", "open_gross"),
     count("billed_lines", "Lines billed", "job_lines", "job_id", { where: { column: "billed", eq: 1 } }),
@@ -184,7 +191,7 @@ export const JOBS: Table = table(
     heard("over_told", "Costs more than was agreed", { gt: ["work_total", "covered"] }),
     flag("over_fixed", "Over a price that may not rise", { and: [{ gt: ["over", 0] }, among("price_type", "fixed", "eu_form")] }),
     sum("minutes_done", "Minutes worked", "times", "job_id", "minutes", {}, "int"),
-    int("warranty_months", "Longest warranty (months)", { ...opt, rules: { rollup: { from: "job_lines", via: "job_id", latest: { of: "warranty_months", by: "warranty_months" }, unlessSet: "dropped_at" } } }),
+    int("warranty_months", "Longest warranty (months)", { ...opt, rules: { rollup: { from: "job_lines", via: "job_id", latest: { of: "warranty_months", by: "warranty_months" }, where: { column: "live", eq: 1 } } } }),
     count("photos_count", "Findings", "findings", "job_id"),
   ],
   { keyField: "number" },

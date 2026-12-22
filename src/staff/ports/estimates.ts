@@ -6,7 +6,7 @@
  * the second is refused, and a press sent twice is one answer.
  */
 import { addDays, dayIn } from "../../i18n/format.ts";
-import { byId, groupBy, idOf, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
+import { byId, dueOf, groupBy, idOf, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { jobOf } from "../find.ts";
 import { refusalOf, type Condition, type StaffPort } from "../port.ts";
 
@@ -214,8 +214,8 @@ export async function keepNewLines(port: StaffPort, read: EstimateRead, draft: R
 // ── sending ──────────────────────────────────────────────────────────────────
 /** Something else happened to these estimates than the screen shows; nothing was sent. */
 export class Moved extends Error {
-  readonly why: "answered" | "changed" | "sent" | "old" | "unsafe";
-  constructor(why: "answered" | "changed" | "sent" | "old" | "unsafe") {
+  readonly why: "answered" | "changed" | "sent" | "old" | "other" | "limit" | "unsafe";
+  constructor(why: "answered" | "changed" | "sent" | "old" | "other" | "limit" | "unsafe") {
     super(why);
     this.why = why;
   }
@@ -228,7 +228,8 @@ async function waits(port: StaffPort, jobId: string): Promise<void> {
 }
 /**
  * A draft goes out as the screen shows it, or not at all: a line somebody changed, an answer that came first and a version
- * sent meanwhile all stop it. Sent twice after a lost answer, it finds itself sent.
+ * sent meanwhile all stop it. Sent twice after a lost answer, it finds itself sent. Adminium takes back the version it
+ * replaces in the same save, and lets one wait for an answer at a time, an EU form aside: of two sent at once, one is out.
  */
 export async function sendEstimate(port: StaffPort, shown: { read: EstimateRead; draft: Row }): Promise<Row> {
   const { draft, read } = shown;
@@ -247,7 +248,7 @@ export async function sendEstimate(port: StaffPort, shown: { read: EstimateRead;
   const before = replacedBy(read, draft);
   const first = now.get(String(mine["replaces_id"] ?? "")) ?? (before === null ? undefined : now.get(String(before["id"])));
   if (first?.["state"] === "answered") throw new Moved("answered");
-  const [last, ...older] = open(estimates, id);
+  const [last] = open(estimates, id);
   if (!same || String(last?.["id"] ?? "") !== String(before?.["id"] ?? "")) throw new Moved("changed");
   if (str(mine["valid_until"]) !== null && String(mine["valid_until"]).slice(0, 10) <= todayAt(port)) throw new Moved("old");
   const extra = hasWork(read) ? "extra" : "first";
@@ -260,15 +261,9 @@ export async function sendEstimate(port: StaffPort, shown: { read: EstimateRead;
   } catch (error) {
     const r = refusalOf(error);
     if (r?.code === "ROW_CHANGED") throw new Moved("changed");
+    if (r?.code === "BALANCE_EXCEEDED") throw new Moved("other");
     if (r !== null && last !== undefined && (await port.row("estimates", String(last["id"])))?.["state"] === "answered") throw new Moved("answered");
     throw error;
-  }
-  // Never two that wait at once, whichever of them somebody would answer. This one is out, whatever happens to the others:
-  // the newest is the one that is asked for.
-  for (const e of [last, ...older]) {
-    if (e === undefined) continue;
-    const row = await port.row("estimates", String(e["id"])).catch(() => null);
-    if (row?.["state"] === "sent") await port.update("estimates", String(e["id"]), { state: "taken_back" }).catch(() => undefined);
   }
   // The estimate is out, whatever happens to this: the next page that needs it does it again.
   await waits(port, jobId).catch(() => undefined);
@@ -288,6 +283,17 @@ export interface Said {
   /** The signature's file, once it was sent. */
   signature: string | null;
 }
+/** They did not answer yet: they want to be called, or they asked something. The estimate stays open, and it stands first on Waiting. */
+export const noteAsked = (port: StaffPort, asked: { estimate: Row; how: How | null; name: string; staffId: string | null; words: string }, key: string): Promise<Row> =>
+  port.save("approvals", {
+    job_id: asked.estimate["job_id"], kind: asked.words.trim() === "" ? "call_me" : "question", channel: asked.how ?? "phone", customer_name: asked.name, said_at: new Date(port.now()).toISOString(), noted_by_staff: asked.staffId,
+    ...(asked.words.trim() === "" ? {} : { question: asked.words.trim() }),
+  }, { clientKey: key });
+/** The shop's own reminder of an estimate that is out: Adminium writes it, with the lines and their prices. */
+export const remindAgain = (port: StaffPort, estimate: Row): Promise<Row> => port.update("estimates", String(estimate["id"]), { remind_again_at: new Date(port.now()).toISOString() });
+/** How long a draft holds once it is out: as long as Adminium gives a new one. */
+export const newLastDay = (port: StaffPort, draft: Row): string => addDays(todayAt(port), isEu(draft) ? 30 : 21);
+
 /** The words of one answer: another choice is another press, so a second try never passes for the first one. */
 export const saidAs = (said: Said): string => JSON.stringify([said.estimate["id"], [...said.chosen], said.how, said.name, said.staffId, said.message, said.signature]);
 export async function noteAnswer(port: StaffPort, said: Said, key: string): Promise<Row> {
@@ -330,7 +336,7 @@ export interface Asking {
   asks: "question" | "call" | null;
   /** The question or the wish for a call. */
   approval: Row | null;
-  /** They were written to today: when, and whether by Adminium's own reminder. */
+  /** They were written to today: when, and whether by the reminder that goes by itself. */
   reminded: { at: string; own: boolean } | null;
   /** What the shop last noted since it went out. */
   note: Row | null;
@@ -385,11 +391,11 @@ export async function readWaiting(port: StaffPort): Promise<WaitingRead> {
     const call = said[0]?.["kind"] === "call_me" ? said[0] : undefined;
     const since = newest(of.notes.get(id) ?? [], "created_at").filter((n) => String(n["created_at"]) >= at);
     const own = newest(of.mails.get(id) ?? [], "sent_at").find((m) => isToday(m["sent_at"]));
-    const wrote = since.find((n) => yes(n["to_customer"]) && idOf(n["answers_id"]) === null && isToday(n["created_at"]));
+    const wrote = since.find((n) => yes(n["to_customer"]) && idOf(n["answers_id"]) === null && isToday(n["created_at"]))?.["created_at"] ?? (isToday(out["remind_again_at"]) ? out["remind_again_at"] : undefined);
     answers.push({
       job, person, estimate: out, at, stand: state === "sent" ? "open" : declined ? "declined" : "expired",
       asks: question !== undefined ? "question" : call !== undefined ? "call" : null, approval: question ?? call ?? null,
-      reminded: wrote !== undefined ? { at: String(wrote["created_at"]), own: false } : own !== undefined ? { at: String(own["sent_at"]), own: true } : null,
+      reminded: wrote !== undefined ? { at: String(wrote), own: false } : own !== undefined ? { at: String(own["sent_at"]), own: true } : null,
       note: since.find((n) => !yes(n["to_customer"])) ?? null,
     });
   }
@@ -422,7 +428,7 @@ export type Place =
 export function placeOf(part: Row, today: string): Place {
   if (part["state"] === "given_back") return { at: "back" };
   if (part["state"] === "fitted") return { at: "fitted" };
-  const due = str(part["part_due"])?.slice(0, 10) ?? null;
+  const due = dueOf(part);
   const expected = (): Place | null => (due === null ? null : { at: "expected", day: due, late: Math.max(0, Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${due}T12:00:00Z`)) / 86_400_000)) });
   const [got, all] = [num(part["part_got"]) ?? 0, num(part["qty"]) ?? 1];
   switch (part["part_state"]) {
@@ -449,8 +455,8 @@ export interface PartsRead {
   lines: Map<string, Row>;
   /** Parts among the work whose place on this list Adminium has yet to write. */
   coming: Row[];
-  /** Whoever writes work on a job by hand, and whoever only tells them. */
-  writes: boolean;
+  /** Whoever tells the customer, and whoever tells the counter. */
+  tells: boolean;
   prices: boolean;
   shop: Row;
 }
@@ -461,24 +467,17 @@ export async function readParts(port: StaffPort, rest: string | null): Promise<P
   const [person, parts, lines, settings] = await Promise.all([reads ? port.row("people", String(job["person_id"])) : null, port.rows("job_parts", { where: [eq("job_id", job["id"])] }), port.rows("job_lines", { where: [eq("job_id", job["id"])] }), port.rows("settings", { limit: 1 })]);
   const listed = new Set(ids(parts, "job_line_id"));
   return {
-    job, person, parts, lines: byId(lines), writes: port.me().can("job_lines", "create"), prices: "work_total" in job, shop: settings[0] ?? {},
-    coming: lines.filter((l) => l["type"] === "part" && str(l["dropped_at"]) === null && !yes(job["ended"]) && !listed.has(String(l["id"]))),
+    job, person, parts, lines: byId(lines), tells: maySend(port), prices: "work_total" in job, shop: settings[0] ?? {},
+    coming: lines.filter((l) => l["type"] === "part" && num(l["live"]) === 1 && !yes(job["ended"]) && !listed.has(String(l["id"]))),
   };
 }
 export const setHere = (port: StaffPort, id: string, here: boolean): Promise<Row> => port.update("job_parts", id, { here });
 export const fitPart = (port: StaffPort, id: string): Promise<Row> => port.update("job_parts", id, { state: "fitted" });
 export const oldPart = (port: StaffPort, id: string, what: string): Promise<Row> => port.update("job_parts", id, { old_part: what });
-/**
- * A part nobody needs after all is not billed either: whoever may takes its line off the job first; from the bench the
- * counter is told, in `words`.
- */
-export async function notNeeded(port: StaffPort, read: PartsRead, part: Row, words: string): Promise<void> {
-  const line = read.lines.get(String(part["job_line_id"] ?? ""));
-  const billed = line !== undefined && str(line["dropped_at"]) === null;
-  if (billed && read.writes) await port.update("job_lines", String(line["id"]), { dropped_at: new Date(port.now()).toISOString() });
-  if (part["state"] !== "given_back") await port.update("job_parts", String(part["id"]), { state: "given_back" });
-  if (billed && !read.writes) await addNote(port, read.job["id"], words);
-}
+/** Who brings a part that is not here, and when. */
+export const partComes = (port: StaffPort, id: string, patch: { supplier?: string | null; expected_on?: string | null }): Promise<Row> => port.update("job_parts", id, patch);
+/** A part nobody needs after all: Adminium takes its line off the job with it, so it is not billed either. */
+export const notNeeded = (port: StaffPort, id: string): Promise<Row> => port.update("job_parts", id, { state: "given_back" });
 /** Room left of what the customer lets the shop spend without asking: used, all, and whether this fits. */
 export function limitWith(job: Row, gross: number): { used: number; all: number; fits: boolean } | null {
   const all = num(job["limit_amount"]);
@@ -492,15 +491,20 @@ export interface NewPart {
   price: number;
   way: "within_limit" | "warranty";
 }
-/** A part the customer did not approve by an estimate: within what they let the shop spend, or at the shop's own cost. */
+/**
+ * A part the customer did not approve by an estimate: within what they let the shop spend, or at the shop's own cost.
+ * Adminium holds the limit, for whoever does not see what is left of it too.
+ */
 export async function addPart(port: StaffPort, read: PartsRead, part: NewPart): Promise<Row> {
-  if (part.way === "within_limit") {
+  if (part.way === "within_limit" && read.prices) {
     const job = await port.row("jobs", String(read.job["id"]));
     const withTax = yes(read.shop["prices_with_tax"] ?? true);
     const gross = moneyOf({ quantity: part.qty, price: part.price, tax_rate: read.shop["tax_rate"] }, withTax).total;
-    if (job === null || limitWith(job, gross)?.fits !== true) throw new Moved("changed");
+    if (job === null || limitWith(job, gross)?.fits !== true) throw new Moved("limit");
   }
-  return saveOnce(port, "job_lines", { job_id: read.job["id"], source: part.way, type: "part", title: part.title.trim(), quantity: part.qty, price: part.way === "warranty" ? 0 : part.price, part_state: "new" }, "job_id");
+  return saveOnce(port, "job_lines", { job_id: read.job["id"], source: part.way, type: "part", title: part.title.trim(), quantity: part.qty, price: part.way === "warranty" ? 0 : part.price, part_state: "new" }, "job_id").catch((error: unknown) => {
+    throw refusalOf(error)?.code === "BALANCE_EXCEEDED" ? new Moved("limit") : error;
+  });
 }
 /** The customer is asked: the part goes on the draft, which the counter sends. */
 export async function askFor(port: StaffPort, job: Row, line: Omit<NewLine, "position" | "type">, key: string): Promise<Row> {

@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { Failed, useEvery, useLast, useSaving } from "../../components/saving.tsx";
+import { SignaturePad, type Written } from "../../components/SignaturePad.tsx";
 import { Faces, Money, UrgencyChip } from "../../components/job.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Choose, Empty, Icon, Pick, Say, TextArea, TextField } from "../../components/ui.tsx";
@@ -14,10 +16,9 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
-import { addNote, answerTo, askedOf, isPlainYes, limitOf, linesOf, mention, noteAnswer, readEstimates, saidAs, standOf, sumOf, todayAt, whoMay, type EstimateRead, type How, type Said } from "../../staff/ports/estimates.ts";
+import { addNote, answerTo, askedOf, isPlainYes, limitOf, linesOf, mention, noteAnswer, noteAsked, readEstimates, saidAs, standOf, sumOf, todayAt, whoMay, type EstimateRead, type How, type Said } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, staff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Failed, SignaturePad, useEvery, useLast, useSaving, type Written } from "../counter/parts.tsx";
 import { daysAgo, firstOf, itemOf, JobTitle, nameOf, onThePhone, Since, Told, toReady, useTheirWords, WriteSheet } from "./shared.tsx";
 
 const HOW = [["phone", "phone"], ["counter", "store"], ["message", "message-square"]] as const;
@@ -103,6 +104,7 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
   const [otherName, setOtherName] = useState("");
   const [message, setMessage] = useState("");
   const [back, setBack] = useState(false);
+  const [asked_, setAsked] = useState("");
   const [writing, setWriting] = useState(false);
   const [tried, setTried] = useState(false);
   const [signed, setSigned] = useState(false);
@@ -160,7 +162,10 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
   };
   const note = () =>
     void saving.run(async () => {
-      await addNote(port, read.job["id"], t("estimates.answer.backNote", { who: name === "" ? customer : name, n: String(estimate["version"]) }));
+      const asks = { estimate, how, name: name === "" ? customer : name, staffId: who, words: asked_ };
+      const words = JSON.stringify([asks.how, asks.name, asks.staffId, asks.words]);
+      if (press.current?.words !== words) press.current = { words, key: newKey() };
+      await noteAsked(port, asks, press.current.key);
       tell(t("estimates.answer.backDone"));
       changed();
       goStaff("waiting");
@@ -262,9 +267,9 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
         </Card>
         <Card>
           <div className="col es-side">
-            <Faces team={team} value={who} onPick={setWho} />
+            <Faces counter team={team} value={who} onPick={setWho} />
             <Choose label={t("estimates.answer.how")} value={how} onPick={setHow} list={HOW.map(([value, icon]) => ({ value, icon, label: t(`estimates.answer.how.${value}`) }))} />
-            {how === "message" ? <TextArea label={t("estimates.answer.message")} rows={2} maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)} /> : null}
+            {back ? <TextArea label={t("estimates.answer.question")} hint={t("estimates.answer.questionHint")} rows={2} maxLength={500} value={asked_} onChange={(e) => setAsked(e.target.value)} /> : how === "message" ? <TextArea label={t("estimates.answer.message")} rows={2} maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)} /> : null}
             <Choose label={t("estimates.answer.whoSaid")} value={other ? "other" : "customer"} onPick={(v) => setOther(v === "other")} list={[{ value: "customer", icon: "user", label: <bdi>{customer}</bdi> }, { value: "other", icon: "users", label: t("estimates.answer.somebody") }]} />
             {other ? <TextField label={t("estimates.answer.otherName")} value={otherName} maxLength={160} onChange={(e) => setOtherName(e.target.value)} /> : null}
             {how === "counter" ? <div className="fld"><SignaturePad height={132} onWritten={setSigned} hold={hold} /><span className="hint">{t("estimates.answer.signHint")}</span></div> : null}

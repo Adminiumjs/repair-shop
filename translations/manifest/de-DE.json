@@ -675,5 +675,21 @@
   "Not safe after the work, and the customer does not know": "Nach der Arbeit nicht sicher, und der Kunde weiß es nicht",
   "Not safe after the work": "Nach der Arbeit nicht sicher",
   "Goes back not safe": "Geht nicht sicher zurück",
-  "Goes back not safe, and the customer does not know": "Geht nicht sicher zurück, und der Kunde weiß es nicht"
+  "Goes back not safe, and the customer does not know": "Geht nicht sicher zurück, und der Kunde weiß es nicht",
+  "Begun by": "Begonnen von",
+  "Estimates out": "Offene Kostenvoranschläge",
+  "Estimates out at a time": "Kostenvoranschläge, die zugleich offen sein dürfen",
+  "Estimates that may still go out": "Kostenvoranschläge, die noch hinausgehen dürfen",
+  "Expected on, says the stock": "Erwartet am, laut Lager",
+  "Fitted on": "Eingebaut am",
+  "Its part is not needed": "Teil nicht gebraucht",
+  "Left of the limit": "Rest des Limits",
+  "Let go as its job was over": "Freigegeben, weil der Auftrag zu Ende war",
+  "May be given back": "Darf zurückgegeben werden",
+  "Reminded by the shop": "Von der Werkstatt erinnert",
+  "Reminded by the shop on": "Von der Werkstatt erinnert am",
+  "Supplier": "Lieferant",
+  "Text: reminded by the shop": "SMS: von der Werkstatt erinnert",
+  "Waits for an answer": "Wartet auf eine Antwort",
+  "Works at the counter": "Arbeitet an der Theke"
 }

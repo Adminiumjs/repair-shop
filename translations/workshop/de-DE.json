@@ -241,5 +241,7 @@
   "workshop.secondFirstSub": "Das dauert eine Minute.",
   "workshop.setUp": "Einrichten",
   "workshop.whoLooked": "Wer nachgesehen hat",
-  "workshop.managersOnly": "nur für die Leitung"
+  "workshop.managersOnly": "nur für die Leitung",
+  "workshop.estimate": "Kostenvoranschlag",
+  "workshop.noteAnswer": "Antwort notieren"
 }

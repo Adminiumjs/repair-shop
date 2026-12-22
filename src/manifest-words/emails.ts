@@ -27,7 +27,7 @@ interface Layout {
 const COMMON: Marks = { "{SHOP}": "{{appName}}", "{FIRST}": "{{recipient.first_name}}", "{HOURS}": "{{practice.hours_text|}}", "{PHONE}": "{{practice.phone|}}" };
 const SLOT: Layout = { marks: { "{DAY}": "{{drop_off.slot_at.date}}" } };
 const JOB: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.public_title}}", "{DAY}": "{{job.promised_at.date}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"]] };
-const ESTIMATE: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.public_title}}", "{TOTAL}": "{{estimate.total.money}}", "{UNTIL}": "{{estimate.valid_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["total", "{TOTAL}"], ["valid", "{UNTIL}"]] };
+const ESTIMATE: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.public_title}}", "{TOTAL}": "{{estimate.total.money}}", "{UNTIL}": "{{estimate.valid_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["total", "{TOTAL}"], ["valid", "{UNTIL}"]], rows: { link: "estimate", table: "estimate_lines", via: "estimate_id", title: "{{row.title}}", meta: "{{row.note|}}", amount: "{{row.gross.money}}", orderBy: "position" } };
 
 export const LAYOUTS: Record<string, Layout> = {
   slot_requested: SLOT,
@@ -37,6 +37,7 @@ export const LAYOUTS: Record<string, Layout> = {
   received: { marks: { "{N}": "{{drop_off.number}}" }, facts: [["dropOff", "{N}"]], rows: { link: "drop_off", table: "jobs", via: "drop_off_id", title: "{{row.public_title}}", meta: "{{row.number}}", amount: "{{row.promised_at.date}}" } },
   approve: ESTIMATE,
   approve_reminder: ESTIMATE,
+  approve_again: ESTIMATE,
   answer_receipt: {
     marks: { "{N}": "{{job.number}}", "{TOTAL}": "{{answer.approved_total.money}}", "{HOW}": "{{answer.channel.label}}", "{WHEN}": "{{answer.created_at.date}}, {{answer.created_at.time}}" },
     facts: [["job", "{N}"], ["how", "{HOW}"], ["when", "{WHEN}"], ["approved", "{TOTAL}"]],
