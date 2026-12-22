@@ -205,6 +205,9 @@ describe("taking a job", () => {
     expect(await takeJob(portOf(w, "aylin"), id, staffOf(w, "Aylin"))).toBe("Timo Brandt");
     expect(await takeJob(portOf(w, "timo"), id, staffOf(w, "Timo"))).toBeNull();
     expect(jobNo(w, "R-1045")["technician_id"]).toBe(staffOf(w, "Timo"));
+    // Just come in and taken: it stays in sight, on the list of whoever took it.
+    expect(jobNo(w, "R-1045")["state"]).toBe("received");
+    expect((await readMine(portOf(w, "timo"))).next.map((j) => j["number"])).toContain("R-1045");
   });
 });
 
@@ -285,7 +288,7 @@ describe("Ready, taken back", () => {
   it("is the counter's to do", async () => {
     const w = sampleWorld();
     const ready = jobNo(w, "R-1033");
-    await expect(moveJob(portOf(w, "timo"), ready, "in_work")).rejects.toMatchObject({ code: "STATE_MOVE_FORBIDDEN" });
+    await expect(moveJob(portOf(w, "timo"), ready, "in_work")).rejects.toMatchObject({ code: "STATE_MOVE_REFUSED", details: { roles: expect.anything() } });
     await moveJob(portOf(w, "miriam"), ready, "in_work");
     expect(jobNo(w, "R-1033")["state"]).toBe("in_work");
   });

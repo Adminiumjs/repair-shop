@@ -17177,8 +17177,7 @@
             "minutes",
             "dropped_at",
             "part_off",
-            "live",
-            "billed"
+            "live"
           ],
           "creatable": [
             "job_id",

@@ -367,7 +367,7 @@ export class World {
     const move = (states.moves[now] ?? []).map((m): Move => (typeof m === "string" ? { to: m } : m)).find((m) => m.to === to);
     const details = { column: states.column, from: now, to };
     if (move === undefined) return refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row does not go from ${now} to ${String(to)}.`, details);
-    if (move.roles !== undefined && who.roles.length > 0 && !move.roles.some((r) => who.roles.includes(r))) refuse(403, "STATE_MOVE_FORBIDDEN", "Your role may not make this move.", details);
+    if (move.roles !== undefined && who.roles.length > 0 && !move.roles.some((r) => who.roles.includes(r))) refuse(409, "STATE_MOVE_REFUSED", "Only some roles may make this move.", { ...details, roles: move.roles });
     if (move.undo === true && from?.[states.column] !== now) refuse(409, "STATE_MOVE_REFUSED", "Taking a step back says what it takes back.", details);
     return move;
   }

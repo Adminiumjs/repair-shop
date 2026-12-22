@@ -311,7 +311,7 @@ export async function readMine(port: StaffPort): Promise<MineRead> {
     me,
     clock: row === null ? null : { row, job: onClock },
     now,
-    next: mine.filter((j) => ["to_do", "checking", "in_work"].includes(stateOf(j)) && idOf(j["id"]) !== inHand && j !== job),
+    next: mine.filter((j) => ["received", "to_do", "checking", "in_work"].includes(stateOf(j)) && idOf(j["id"]) !== inHand && j !== job),
     free,
     back: job === undefined ? null : { job, part: str(arrived[0]?.["title"]) },
     running: groupBy(running, "job_id"),

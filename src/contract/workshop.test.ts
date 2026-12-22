@@ -75,7 +75,7 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
         });
         it("nor taken away in a file", async () => {
           for (const table of ["jobs", "job_lines", "estimate_lines", "estimates"]) {
-            const asked = await as("bench").post("/api/v1/exports", { connectionId: shop.connection(), source: { kind: "table", ref: shop.ids()[table], query: {} }, format: "csv" });
+            const asked = await as("bench").post("/api/v1/exports", { connectionId: shop.connection(), source: { kind: "table", table: shop.ids()[table] }, format: "csv" });
             expect([401, 403], `${table}: ${JSON.stringify(asked.body).slice(0, 300)}`).toContain(asked.status);
           }
         });
@@ -142,7 +142,7 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           const png = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), (c) => c.charCodeAt(0));
           await sendPhoto(ports.bench, id, new Blob([png], { type: "image/png" }), "disc.png", { findingId: String(finding["id"]) });
           await addNote(ports.bench, id, "Bell is loose");
-          const part = await shop.make("job_parts", { job_id: id, title: "Brake pads", qty: 1, state: "reserved", here: true }, undefined, as("bench"));
+          const part = await shop.make("job_parts", { job_id: id, title: "Brake pads", qty: 1, here: true }, undefined, as("bench"));
           await fitPart(ports.bench, String(part["id"]));
           const read = await open(ports.bench, id);
           expect(read.findings.map((f) => [f["body"], f["urgency"]])).toEqual([["Brake disc below 1.8 mm", "safety"]]);
@@ -208,7 +208,7 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           await startWork(ports.priced, String(job["id"]), { clock: false, staffId: null });
           await makeReady(ports.priced, String(job["id"]), "returned_as_is");
           const ready = (await ports.counter.row("jobs", String(job["id"])))!;
-          expect(await status(moveJob(ports.priced, ready, "in_work"))).toBe(403);
+          expect(await status(moveJob(ports.priced, ready, "in_work"))).toBe(409);
           await moveJob(ports.counter, ready, "in_work");
           expect((await shop.row("jobs", job["id"]))["state"]).toBe("in_work");
         });
