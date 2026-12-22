@@ -5036,7 +5036,7 @@
             }
           },
           {
-            "ref": "unsafe_checks",
+            "ref": "unsafe_all",
             "type": "int",
             "default": 0,
             "label": {
@@ -5056,7 +5056,27 @@
             }
           },
           {
-            "ref": "untold_checks",
+            "ref": "unsafe_after",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Safety checks not all right after the work",
+              "de-DE": "Sicherheitsprüfungen nach der Arbeit nicht in Ordnung"
+            },
+            "rules": {
+              "rollup": {
+                "from": "job_checks",
+                "via": "job_id",
+                "count": true,
+                "where": {
+                  "column": "unsafe_after",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "untold_all",
             "type": "int",
             "default": 0,
             "label": {
@@ -5072,6 +5092,92 @@
                   "column": "untold",
                   "eq": 1
                 }
+              }
+            }
+          },
+          {
+            "ref": "untold_after",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Not safe after the work, and the customer does not know",
+              "de-DE": "Nach der Arbeit nicht sicher, und der Kunde weiß es nicht"
+            },
+            "rules": {
+              "rollup": {
+                "from": "job_checks",
+                "via": "job_id",
+                "count": true,
+                "where": {
+                  "column": "untold_after",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "unsafe_checks",
+            "type": "int",
+            "label": {
+              "en-US": "Goes back not safe",
+              "de-DE": "Geht nicht sicher zurück"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "outcome",
+                      "repaired"
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "unsafe_after",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "unsafe_all",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "untold_checks",
+            "type": "int",
+            "label": {
+              "en-US": "Goes back not safe, and the customer does not know",
+              "de-DE": "Geht nicht sicher zurück, und der Kunde weiß es nicht"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "outcome",
+                      "repaired"
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "untold_after",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "untold_all",
+                      0
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -5283,31 +5389,35 @@
               "formula": {
                 "if": [
                   {
-                    "or": [
+                    "and": [
                       {
-                        "neq": [
-                          "outcome",
-                          "repaired"
+                        "lte": [
+                          "untold_checks",
+                          0
                         ]
                       },
                       {
-                        "and": [
+                        "or": [
                           {
-                            "lte": [
-                              "parts_missing",
-                              0
+                            "neq": [
+                              "outcome",
+                              "repaired"
                             ]
                           },
                           {
-                            "lte": [
-                              "open_checks",
-                              0
-                            ]
-                          },
-                          {
-                            "lte": [
-                              "untold_checks",
-                              0
+                            "and": [
+                              {
+                                "lte": [
+                                  "parts_missing",
+                                  0
+                                ]
+                              },
+                              {
+                                "lte": [
+                                  "open_checks",
+                                  0
+                                ]
+                              }
                             ]
                           }
                         ]
@@ -6618,14 +6728,41 @@
                       },
                       {
                         "eq": [
-                          "when",
-                          "after"
+                          "result",
+                          "not_ok"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "unsafe_after",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Not safe after the work",
+              "de-DE": "Nach der Arbeit nicht sicher"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          "unsafe",
+                          0
                         ]
                       },
                       {
                         "eq": [
-                          "result",
-                          "not_ok"
+                          "when",
+                          "after"
                         ]
                       }
                     ]
@@ -6659,6 +6796,39 @@
                         "neq": [
                           "told",
                           true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "untold_after",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Not safe after the work, and the customer does not know",
+              "de-DE": "Nach der Arbeit nicht sicher, und der Kunde weiß es nicht"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          "untold",
+                          0
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "when",
+                          "after"
                         ]
                       }
                     ]
@@ -16276,6 +16446,10 @@
             "live_lines",
             "parts_missing",
             "open_checks",
+            "unsafe_all",
+            "unsafe_after",
+            "untold_all",
+            "untold_after",
             "unsafe_checks",
             "untold_checks",
             "left_closed",

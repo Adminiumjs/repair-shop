@@ -104,6 +104,21 @@ describe.skipIf(why !== null)(`the port of the screens${why === null ? "" : `, s
         await handOver(counter, h, { jobs: h.jobs, way: null, receipt: "", reason: "", staffId: null, isCustomer: true, collectedBy: "", proof: "slip", oldParts: "none", signature: null, feeTitle: "", back: [], told: new Map([[id, [words]]]) }, newProgress());
         expect((await readHanding(counter, id))!.handover).toMatchObject({ safety_note: words });
       });
+      it("an item that goes back as it came asks for the checks on arrival too, however it ended", async () => {
+        const [item] = (await shop.rows("checklist_items")).filter((i) => i["key"] === "brakes");
+        const { jobs } = await shop.dropOff(null, [{ children: { job_checks: [{ checklist_item_id: item!["id"], when: "before" }] } }]);
+        const id = String(jobs[0]!["id"]);
+        const bench = await portOf("bench");
+        await bench.update("jobs", id, { state: "checking" });
+        const [check] = await bench.rows("job_checks", { where: [{ column: "job_id", op: "eq", value: id }] });
+        await bench.update("job_checks", String(check!["id"]), { result: "not_ok" });
+        for (const outcome of ["declined", "not_repairable", "returned_as_is"]) expect(await refusal(bench.update("jobs", id, { state: "ready", outcome })), outcome).toBe("STATE_MOVE_REFUSED");
+        await bench.update("job_checks", String(check!["id"]), { told: true, note: "By phone" });
+        expect((await bench.update("jobs", id, { state: "ready", outcome: "declined" }))["state"]).toBe("ready");
+        const counter = await portOf("counter");
+        expect((await readHanding(counter, id))!.unsafe.get(id)).toMatchObject([{ note: "By phone" }]);
+        expect(await refusal(counter.save("handovers", { job_id: id, proof: "slip", old_parts: "none" }))).toBeTruthy();
+      });
       it("the same press sent again makes one customer and one item", async () => {
         const counter = await portOf("counter");
         const key = crypto.randomUUID();

@@ -254,6 +254,17 @@ describe("a handover", () => {
     const lines = await desk.rows("invoice_lines", { where: [{ column: "invoice_id", op: "eq", value: after.invoices[0]!["id"] }] });
     expect(lines.filter((l) => l["kind"] === "note").map((l) => [l["title"], num(l["gross"])])).toEqual([["Not safe: brakes", 0]]);
   });
+  it("does not go back as it came with a check on arrival that is not safe, before the customer is told", async () => {
+    const { world, port } = at("timo");
+    const rowOf = (table: string, id: unknown) => world.rows.get(table)!.find((r) => r["id"] === id)!;
+    const check = world.rows.get("job_checks")!.find((c) => c["when"] === "before" && ["checking", "to_do", "in_work"].includes(String(rowOf("jobs", c["job_id"])["state"])) && yes(rowOf("checklist_items", c["checklist_item_id"])["safety"]))!;
+    const id = String(check["job_id"]);
+    await port.update("job_checks", String(check["id"]), { result: "not_ok" });
+    for (const outcome of ["declined", "not_repairable", "returned_as_is"]) await expect(port.update("jobs", id, { state: "ready", outcome }), outcome).rejects.toMatchObject({ details: { requires: "may_be_ready" } });
+    await port.update("job_checks", String(check["id"]), { told: true, note: "Told by phone" });
+    expect((await port.update("jobs", id, { state: "ready", outcome: "declined" }))["state"]).toBe("ready");
+    expect(num((await port.row("jobs", id))!["unsafe_checks"])).toBe(1);
+  });
   it("goes out unpaid only with a reason and a name", async () => {
     const { port } = at("jonas");
     const h = await handing(port, "R-1033");

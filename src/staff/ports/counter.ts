@@ -587,10 +587,12 @@ export interface Handing {
   handover: Row | null;
   /** Agreed for a declined estimate and not billed yet, by the job's id. */
   fees: Map<string, number>;
-  /** The safety checks that are not all right after the work, by the job's id: what is checked, and what the customer was told. */
+  /** The safety checks it goes back with not all right, by the job's id: what is checked, and what the customer was told. */
   unsafe: Map<string, Unsafe[]>;
 }
 export interface Unsafe {
+  /** The check on its job. */
+  id: string;
   /** The check's name, in the shop's languages. */
   what: unknown;
   note: string | null;
@@ -615,7 +617,9 @@ export async function readHanding(port: StaffPort, id: string): Promise<Handing 
     port.rows("job_checks", { where: [among("job_id", ids(jobs)), eq("unsafe", 1)], order: "id.asc" }),
   ]);
   const named = byId(failed.length === 0 ? [] : await port.rows("checklist_items", { where: [among("id", ids(failed, "checklist_item_id"))] }));
-  const unsafe = new Map([...groupBy(failed, "job_id")].map(([id, list]) => [id, list.map((c) => ({ what: named.get(String(c["checklist_item_id"]))?.["text"], note: str(c["note"]) }))]));
+  const repaired = new Set(jobs.filter((j) => j["outcome"] === "repaired").map((j) => String(j["id"])));
+  const left = failed.filter((c) => c["when"] === "after" || !repaired.has(String(c["job_id"])));
+  const unsafe = new Map([...groupBy(left, "job_id")].map(([id, list]) => [id, list.map((c) => ({ id: String(c["id"]), what: named.get(String(c["checklist_item_id"]))?.["text"], note: str(c["note"]) }))]));
   const fees = new Map<string, number>();
   for (const j of jobs) if (j["outcome"] === "declined" && cents(j["check_fee_agreed"]) > 0 && billed.length === 0) fees.set(String(j["id"]), num(j["check_fee_agreed"])!);
   return { job, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees, unsafe };

@@ -4,14 +4,14 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Faces, StateChip, Tag, type JobState } from "../../components/job.tsx";
 import { ScanField } from "../../components/Scan.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
-import { Btn, classes, Empty, Icon, Mono, Pick, Say, TextField, Tick, type IconName } from "../../components/ui.tsx";
+import { Btn, classes, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
 import { byId, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
-import { cents, handOver, newProgress, openLines, owedBy, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Way } from "../../staff/ports/counter.ts";
+import { cents, handOver, newProgress, openLines, owedBy, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Unsafe, type Way } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Failed, ItemPicture, paintIn, scanned, SignaturePad, useSaving, type Written } from "./parts.tsx";
@@ -123,6 +123,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
   const [old, setOld] = useState<HandPlan["oldParts"] | null>(null);
   const [way, setWay] = useState<Way | null>(null);
   const [receipt, setReceipt] = useState("");
+  const [words, setWords] = useState<Record<string, string>>({});
   const [used, setUsed] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [who, setWho] = useState<string | null>(person);
@@ -149,11 +150,15 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
   const email = str(h.person?.["email"]);
   const all = jobs.flatMap((j) => (h.stays.get(String(j["id"])) ?? []).filter((a) => str(a["given_back_at"]) === null));
 
-  const toldOf = (j: Row): string[] => (h.unsafe.get(String(j["id"])) ?? []).map((u) => t(u.note === null ? "counter.hand.unsafe" : "counter.hand.unsafeNote", { x: wordsIn(u.what, locale), note: u.note ?? "" }));
+  // The words begin with what the bench wrote; whoever hands it over may say more.
+  const wordsOf = (u: Unsafe): string => words[u.id] ?? t(u.note === null ? "counter.hand.unsafe" : "counter.hand.unsafeNote", { x: wordsIn(u.what, locale), note: u.note ?? "" });
+  const unsafe = jobs.flatMap((j) => h.unsafe.get(String(j["id"])) ?? []);
+  const toldOf = (j: Row): string[] => (h.unsafe.get(String(j["id"])) ?? []).map((u) => wordsOf(u).trim());
   const loose = all.filter((a) => back[String(a["id"])] !== false);
 
   const lacks: string[] = [];
   if (jobs.length === 0) lacks.push(t("counter.hand.lackItem"));
+  if (unsafe.some((u) => wordsOf(u).trim() === "")) lacks.push(t("counter.hand.lackSafety"));
   if (other && name.trim() === "") lacks.push(t("counter.hand.lackName"));
   if (!declined && old === null) lacks.push(t("counter.hand.lackOld"));
   if (!nothing && way === null) lacks.push(t("counter.hand.lackWay"));
@@ -216,7 +221,12 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
         </>
       )}
       {all.map((a) => <Tick key={String(a["id"])} on={back[String(a["id"])] !== false} onChange={(on) => setBack({ ...back, [String(a["id"])]: on })} label={str(a["what"])} sub={t("counter.hand.giveBack")} />)}
-      {jobs.flatMap(toldOf).map((said) => <div key={said} className="c-gap"><Say tone="warn" icon="shield-alert" title={said}>{t("counter.hand.unsafeSub")}</Say></div>)}
+      {unsafe.map((u) => (
+        <div key={u.id} className="c-gap col tight_">
+          <Say tone="warn" icon="shield-alert" title={t("counter.hand.unsafeTitle", { x: wordsIn(u.what, locale) })}>{t("counter.hand.unsafeSub")}</Say>
+          <TextArea label={t("counter.hand.unsafeSay")} maxLength={300} value={wordsOf(u)} onChange={(e) => setWords({ ...words, [u.id]: e.target.value })} />
+        </div>
+      ))}
       {declined ? (
         <div className="c-gap"><Say tone="n" icon="undo-2" title={t("counter.hand.notRepaired")}>{jobs.some((j) => j["outcome"] === "declined") ? t("counter.hand.allDeclined") : null}</Say></div>
       ) : (
