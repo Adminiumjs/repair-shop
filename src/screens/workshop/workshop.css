@@ -289,6 +289,9 @@
   align-items: center;
   gap: 0 12px;
 }
+.rs .ws-ways .btn .grow {
+  flex: 1 0 auto;
+}
 .rs .ws-why {
   font-size: 14px;
   font-weight: 400;
