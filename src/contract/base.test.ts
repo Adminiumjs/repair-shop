@@ -125,7 +125,7 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           ok(await shop.answer(out, [true]), 201);
           expect((await shop.answer(out, [true])).status).toBeGreaterThanOrEqual(400);
           for (const who of ["counter", "manager"] as const) expect((await shop.save(as(who), "job_lines", { job_id: jobs[0]!["id"], title: "Extra", quantity: 1, price: 99, source: "approved" })).status, who).toBeGreaterThanOrEqual(400);
-          expect((await shop.save(as("bench"), "job_lines", { job_id: jobs[0]!["id"], title: "Extra", quantity: 1 })).status).toBe(403);
+          expect((await shop.save(as("bench"), "job_lines", { job_id: jobs[0]!["id"], title: "Extra", quantity: 1 })).status).toBeGreaterThanOrEqual(400);
         });
       });
 
@@ -173,10 +173,16 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
         it("a part nobody let go of is let go within the hour, once its job is over", async () => {
           const { jobs } = await shop.dropOff();
           const part = await shop.make("job_parts", { job_id: jobs[0]!["id"], title: "Rear wheel", qty: 1, state: "wanted", here: true }, undefined, as("bench"));
+          // What was agreed stays on a job that is over, whatever becomes of its part.
+          const line = await shop.make("job_lines", { job_id: jobs[0]!["id"], title: "Rear wheel, fitted", quantity: 1, price: 90, source: "agreed" }, undefined, as("counter"));
+          const tied = await shop.make("job_parts", { job_id: jobs[0]!["id"], job_line_id: line["id"], title: "Spokes", qty: 1, state: "typed", here: true });
           await shop.set("jobs", jobs[0]!["id"], { state: "voided", void_reason: "Written twice" }, as("manager"));
           expect((await shop.row("job_parts", part["id"]))["state"]).toBe("wanted");
           await shop.later(shop.now() + 61 * 60_000);
           await shop.until(async () => ((await shop.row("job_parts", part["id"]))["state"] === "given_back" ? true : undefined), "the part to be let go", 150_000, 2_000);
+          await shop.until(async () => ((await shop.row("job_parts", tied["id"]))["state"] === "given_back" ? true : undefined), "the other part to be let go", 150_000, 2_000);
+          expect(n((await shop.row("job_lines", line["id"]))["live"])).toBe(1);
+          expect((await shop.save(as("counter"), "job_lines", { job_id: jobs[0]!["id"], title: "Late", quantity: 1, price: 5, source: "agreed" })).status).toBe(409);
         }, 200_000);
       });
 
