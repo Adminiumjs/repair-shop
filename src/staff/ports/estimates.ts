@@ -130,12 +130,15 @@ export async function readEstimates(port: StaffPort, rest: string | null, locale
 }
 export const linesOf = (read: EstimateRead, estimate: Row | null): Row[] => (estimate === null ? [] : (read.lines.get(String(estimate["id"])) ?? []));
 export const answerTo = (read: EstimateRead, estimate: Row | null): Row | null => (estimate === null ? null : (read.answers.get(String(estimate["id"])) ?? null));
+const isEu = (e: Row): boolean => e["price_type"] === "eu_form";
+/** Those that wait for an answer, the newest first. */
+const open = (estimates: readonly Row[], but: unknown): Row[] => estimates.filter((e) => e["state"] === "sent" && !isEu(e) && String(e["id"]) !== String(but ?? "")).sort((a, b) => (num(b["version"]) ?? 0) - (num(a["version"]) ?? 0));
 export function standOf(read: EstimateRead, estimate: Row): Stand {
+  // An EU form stays an offer beside a newer version; any other is replaced by it.
+  if (estimate["state"] === "sent" && !isEu(estimate) && open(read.estimates, null)[0] !== estimate) return "superseded";
   if (estimate["state"] !== "answered") return estimate["state"] as Stand;
   return (num(answerTo(read, estimate)?.["lines_yes"]) ?? 0) > 0 ? "approved" : "declined";
 }
-const isEu = (e: Row): boolean => e["price_type"] === "eu_form";
-const open = (estimates: readonly Row[], but: unknown): Row[] => estimates.filter((e) => e["state"] === "sent" && !isEu(e) && String(e["id"]) !== String(but ?? "")).sort((a, b) => (num(b["version"]) ?? 0) - (num(a["version"]) ?? 0));
 /** The version nobody has answered that this one takes the place of. */
 export const replacedBy = (read: Pick<EstimateRead, "estimates">, draft: Row | null): Row | null => open(read.estimates, draft?.["id"])[0] ?? null;
 /** An EU form that still binds the shop: it stays valid beside whatever is sent after it. */
@@ -260,8 +263,13 @@ export async function sendEstimate(port: StaffPort, shown: { read: EstimateRead;
     if (r !== null && last !== undefined && (await port.row("estimates", String(last["id"])))?.["state"] === "answered") throw new Moved("answered");
     throw error;
   }
-  // Never two that wait at once, whichever of them somebody would answer.
-  for (const e of [last, ...older]) if (e !== undefined && (await port.row("estimates", String(e["id"])))?.["state"] === "sent") await port.update("estimates", String(e["id"]), { state: "taken_back" });
+  // Never two that wait at once, whichever of them somebody would answer. This one is out, whatever happens to the others:
+  // the newest is the one that is asked for.
+  for (const e of [last, ...older]) {
+    if (e === undefined) continue;
+    const row = await port.row("estimates", String(e["id"])).catch(() => null);
+    if (row?.["state"] === "sent") await port.update("estimates", String(e["id"]), { state: "taken_back" }).catch(() => undefined);
+  }
   // The estimate is out, whatever happens to this: the next page that needs it does it again.
   await waits(port, jobId).catch(() => undefined);
   return sent;

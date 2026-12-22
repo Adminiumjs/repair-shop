@@ -18,7 +18,7 @@
   display: none;
 }
 .rs .es-own {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
 }
@@ -302,14 +302,14 @@
   font-size: 17px;
   font-weight: 600;
 }
-.rs .es-edit :is(.q, .p_) {
+.rs .es-edit :is(.qty, .amt) {
   font: 500 17px/1 var(--font-mono);
   text-align: end;
 }
-.rs .es-edit .q {
+.rs .es-edit .qty {
   width: 60px;
 }
-.rs .es-edit .p_ {
+.rs .es-edit .amt {
   width: 108px;
 }
 .rs .es-edit textarea {
@@ -448,7 +448,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 14px;
 }
-.rs :is(.es-xp, .es-paper) .top {
+.rs :is(.es-xp, .es-paper) .about_ {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -491,6 +491,10 @@
 }
 .rs .es-xp .tell svg {
   flex-shrink: 0;
+}
+
+.rs .es-seen > .es-hint {
+  margin-top: 10px;
 }
 
 /* ── waiting ── */
@@ -550,6 +554,9 @@
 .rs .es-job > span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.rs .es-job .mut {
+  font-weight: 400;
 }
 .rs .es-wait.parts .es-job {
   flex-direction: column;
@@ -649,17 +656,17 @@
   border: 2px solid var(--accent);
   padding: 15px;
 }
-.rs .es-finding .top {
+.rs .es-finding .about_ {
   display: flex;
   align-items: flex-start;
   gap: 14px;
 }
-.rs .es-finding .top .col {
+.rs .es-finding .about_ .col {
   gap: 5px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.rs .es-finding .top .row {
+.rs .es-finding .about_ .row {
   gap: 4px 8px;
 }
 .rs .es-finding .name {
@@ -693,6 +700,12 @@
   display: block;
 }
 
+@media (min-width: 900px) {
+  /* Nothing in the foot is for a page this wide. */
+  .rs .es-page > .p-foot:not(:has(> :not(.es-narrow))) {
+    display: none;
+  }
+}
 @media (max-width: 1199px) {
   .rs .es-cols {
     gap: 16px;
@@ -721,10 +734,10 @@
   .rs .es-xp h3 {
     font-size: 20px;
   }
-  .rs .es-edit .q {
+  .rs .es-edit .qty {
     width: 52px;
   }
-  .rs .es-edit .p_ {
+  .rs .es-edit .amt {
     width: 92px;
   }
   .rs .es-write > .head {
@@ -754,6 +767,19 @@
   }
   .rs .es-title {
     gap: 4px 10px;
+  }
+  /* The name and the versions have a line of their own under the title. */
+  .rs .es-page > .p-head .sub-line {
+    order: 1;
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+  .rs .es-page > .p-head .sub-line:has(> .es-wide:only-child) {
+    display: none;
+  }
+  .rs .es-page > .p-head .es-tabs {
+    order: 2;
+    flex-basis: 100%;
   }
   .rs .es-say {
     flex-wrap: wrap;
@@ -845,5 +871,15 @@
   }
   .rs .es-print li {
     break-inside: avoid;
+  }
+  .rs .es-print svg {
+    display: none;
+  }
+  .rs .es-print .in {
+    padding: 0;
+  }
+  .rs .es-paper ol > li {
+    padding-bottom: 8px;
+    border-bottom: 1px solid #999;
   }
 }

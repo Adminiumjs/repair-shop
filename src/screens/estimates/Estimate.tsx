@@ -36,6 +36,7 @@ export default function Estimate({ port, rest }: ScreenProps) {
   useEvery(15_000, read.reload);
   const last = useLast(read.status === "ready" ? read.value : null);
   const [open, setOpen] = useState<string | null>(null);
+  const [justSent, setJustSent] = useState<string | null>(null);
   if (last === null) {
     return (
       <Page title={t("estimates.estimate.title")} onBack={() => goStaff("job", rest)}>
@@ -50,11 +51,19 @@ export default function Estimate({ port, rest }: ScreenProps) {
   const shown = at === "new" ? draft : (last.estimates.find((e) => String(e["id"]) === at) ?? null);
   const writing = at === "new" || shown?.["state"] === "draft";
   const tabs = [...last.estimates.filter((e) => e["state"] !== "draft"), ...(draft !== null || writing ? [draft] : [])];
+  const over = yes(last.job["ended"]);
   const props = { port, read: last, trouble: read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : null };
   const bar = (
     <Tabs read={last} now={port.now()} list={tabs} on={writing ? "new" : at} onOpen={setOpen} />
   );
-  return writing ? <Write key="write" {...props} draft={draft} tabs={bar} onSent={(id) => setOpen(id)} /> : <Out key={at} {...props} estimate={shown!} tabs={bar} hasDraft={draft !== null} onNew={() => setOpen("new")} />;
+  if (over && writing) {
+    return (
+      <Head port={port} read={last} tabs={bar} act={undefined}>
+        <Card><Empty act={<Btn size="big" icon="arrow-right" onClick={() => goStaff("job", String(last.job["id"]))}>{t("estimates.toJob")}</Btn>}>{t("estimates.jobOver")}</Empty></Card>
+      </Head>
+    );
+  }
+  return writing ? <Write key="write" {...props} draft={draft} tabs={bar} onSent={(id) => { setJustSent(id); setOpen(id); }} /> : <Out key={at} {...props} estimate={shown!} justSent={justSent === at} tabs={bar} hasDraft={draft !== null || over} onNew={() => setOpen("new")} />;
 }
 
 function Tabs({ read, now, list, on, onOpen }: { read: EstimateRead; now: number; list: (Row | null)[]; on: string; onOpen: (id: string) => void }) {
@@ -95,7 +104,7 @@ function Head({ port, read, tabs, act, className, children }: { port: StaffPort;
 }
 
 // ── a version that went out ──────────────────────────────────────────────────
-function Out({ port, read, trouble, estimate, tabs, hasDraft, onNew }: { port: StaffPort; read: EstimateRead; trouble: ReactNode; estimate: Row; tabs: ReactNode; hasDraft: boolean; onNew: () => void }) {
+function Out({ port, read, trouble, estimate, justSent, tabs, hasDraft, onNew }: { port: StaffPort; read: EstimateRead; trouble: ReactNode; estimate: Row; justSent: boolean; tabs: ReactNode; hasDraft: boolean; onNew: () => void }) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const saving = useSaving();
@@ -139,7 +148,7 @@ function Out({ port, read, trouble, estimate, tabs, hasDraft, onNew }: { port: S
       {stand === "sent" && sends ? (
         mail !== undefined && ["failed", "skipped"].includes(String(mail["state"])) ? (
           <Say tone="danger" icon="mail-x" title={t("estimates.mailFailed")}>{t("estimates.mailFailedSub")}</Say>
-        ) : "mail" in reach ? null : <Say tone="warn" icon="phone" title={t("estimates.noMailGoes")}>{t(`estimates.noMail.${reach.none}`)}</Say>
+        ) : "mail" in reach ? justSent ? <Say tone="pos" icon="check">{t("estimates.sentTo", { mail: veiled(reach.mail) })}</Say> : null : <Say tone="warn" icon="phone" title={t("estimates.noMailGoes")}>{t(`estimates.noMail.${reach.none}`)}</Say>
       ) : stand === "superseded" ? <Say tone="n" icon="refresh-cw">{t("estimates.wasReplaced")}</Say> : stand === "expired" ? <Say tone="warn" icon="calendar-x" title={until === null ? t("estimates.answer.ranOut") : rich("estimates.ranOutOn", { day: <span className="d">{f.day(until)}</span> })}>{t("estimates.answer.ranOutSub")}</Say> : null}
       <Failed saving={saving} />
       <div className="es-cols editor">
@@ -173,6 +182,7 @@ function Seen({ children }: { children: ReactNode }) {
       <h2 className="es-wide">{t("estimates.preview.title")}</h2>
       <Btn className="es-narrow" icon={open ? "eye-off" : "eye"} aria-expanded={open} onClick={() => setOpen(!open)}>{t("estimates.preview.title")}</Btn>
       {children}
+      {answersOnline() ? null : <p className="mut sm es-hint">{t("estimates.preview.mailOnly")}</p>}
     </section>
   );
 }
@@ -244,7 +254,6 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
         if (error instanceof Moved || refusalOf(error) !== null) changed();
         throw error;
       }
-      tell("mail" in reach ? t("estimates.sentTo", { mail: veiled(reach.mail) }) : t("estimates.sentCall"));
       onSent(String(mine["id"]));
       changed();
     }).then((done) => { if (!done) changed(); });
@@ -402,8 +411,8 @@ function Lines({ port, editor, tight, money, withTax, focus, tried, removes, onD
             <div className="fields">
               <div className="first">
                 <input id={`t-${line.key}`} className="t" aria-label={t("estimates.titleOf")} placeholder={t(`estimates.type.${type as "work"}`)} maxLength={200} {...field(line, "title")} {...(tried && title.trim() === "" ? { "aria-invalid": true } : {})} />
-                {isNote ? null : <input className="q" aria-label={t("estimates.quantityOf", { line: about })} title={t("estimates.quantity")} inputMode="decimal" {...field(line, "quantity")} />}
-                {isNote || !money ? null : <input id={`p-${line.key}`} className="p_" aria-label={t(withTax ? "estimates.priceOf" : "estimates.priceOfNet", { line: about })} title={t(withTax ? "estimates.priceWith" : "estimates.priceWithout")} placeholder="0" inputMode="decimal" {...field(line, "price")} {...(noPrice ? { "aria-invalid": true } : {})} />}
+                {isNote ? null : <input className="qty" aria-label={t("estimates.quantityOf", { line: about })} title={t("estimates.quantity")} inputMode="decimal" {...field(line, "quantity")} />}
+                {isNote || !money ? null : <input id={`p-${line.key}`} className="amt" aria-label={t(withTax ? "estimates.priceOf" : "estimates.priceOfNet", { line: about })} title={t(withTax ? "estimates.priceWith" : "estimates.priceWithout")} placeholder="0" inputMode="decimal" {...field(line, "price")} {...(noPrice ? { "aria-invalid": true } : {})} />}
                 {tight ? <IconBtn icon="pencil" quiet label={t("estimates.detailsOf", { line: about })} onClick={() => onDetail(line.key)} /> : null}
                 {removes || line.id === null ? <IconBtn icon="trash-2" quiet label={t("estimates.removeLine", { line: about })} onClick={() => editor.remove(line)} /> : null}
               </div>

@@ -154,7 +154,6 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
       }
       onThePhone.job = null;
       onDone(mail === null);
-      tell(t("estimates.answer.done"));
       changed();
     });
   };

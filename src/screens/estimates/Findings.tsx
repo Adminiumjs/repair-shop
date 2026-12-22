@@ -10,7 +10,6 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, Say, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { num, shortName, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
-import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf } from "../../staff/port.ts";
 import { addNote, draftOf, linesFor, linesOf, maySend, putOnEstimate, readFindings, sumTyped, titleFrom, type FindingsRead, type Need } from "../../staff/ports/estimates.ts";
@@ -30,7 +29,6 @@ const start = (finding: Row): Ticked => ({ title: titleFrom(str(finding["body"])
 
 export default function Findings({ port, rest }: ScreenProps) {
   const { t, rich, locale } = useI18n();
-  const f = useFormat();
   const version = useStaff((s) => s.version);
   const read = useAsync(() => readFindings(port, rest, locale), [port, rest, version, locale]);
   const last = useLast(read.status === "ready" ? read.value : null);
@@ -63,7 +61,8 @@ export default function Findings({ port, rest }: ScreenProps) {
   const sends = maySend(port);
   const counter = last.takenInBy === null ? null : firstOf(last.takenInBy);
   const none = last.findings.length === 0;
-  const allOn = !none && free.length === 0;
+  // Nothing is left to give: every finding went out with a version that was sent.
+  const allOn = !none && free.length === 0 && held.length === 0;
   const set = (finding: Row, patch: Partial<Ticked> | null) => {
     const key = String(finding["id"]);
     const next = new Map(ticked);
@@ -132,7 +131,6 @@ export default function Findings({ port, rest }: ScreenProps) {
                 {coming.some((l) => l.price == null) ? <Say tone="n" icon="info">{t("estimates.findings.openPrices")}</Say> : null}
                 <p className="sm mut">{t("estimates.findings.readsOnce")}</p>
                 {giveBtn("es-wide")}
-                <p className="mut sm">{f.money(sum.total) === "" ? null : who}</p>
               </div>
             </Card>
           ) : null}
@@ -174,7 +172,7 @@ function Finding({ port, read, finding, ticked, tried, over, onSet }: { port: Sc
   }
   return (
     <section className={classes("card es-finding", ticked !== null && "on")}>
-      <div className="top">
+      <div className="about_">
         <Picture port={port} photos={finding["photos"]} type="check" label={title} className="big" />
         <div className="grow col">
           <div className="row wrap between"><b className="name">{title}</b>{str(finding["urgency"]) !== null ? <UrgencyChip urgency={finding["urgency"] as "safety"} /> : null}</div>

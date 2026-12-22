@@ -14,7 +14,7 @@ import { matchLanguage } from "../../i18n/locale.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { photosIn, promise, writeTo } from "../../staff/ports/estimates.ts";
-import { changed, tell } from "../../staff/state.ts";
+import { changed, staff, tell } from "../../staff/state.ts";
 import { Failed, useSaving } from "../counter/parts.tsx";
 
 const OWN = { "sticky-note": StickyNote, "book-open": BookOpen } satisfies Record<string, LucideIcon>;
@@ -108,7 +108,8 @@ export function useTheirWords(job: Row | null): { t: T; locale: string } {
 export function reaches(job: Row, person: Row | null, on: unknown): boolean {
   if (!yes(on ?? true)) return false;
   const channel = str(job["channel"]) ?? "mail";
-  const [mail, phone] = [str(person?.["email"]) !== null, str(person?.["phone"]) !== null];
+  // Texts go out only where a provider is connected.
+  const [mail, phone] = [str(person?.["email"]) !== null, str(person?.["phone"]) !== null && staff.get().texts];
   return channel === "both" ? mail || phone : channel === "text" ? phone : mail;
 }
 /** Words of the shop to one customer, read once more before they go. */
@@ -195,7 +196,7 @@ export function amountIn(text: string): number | null {
   const last = Math.max(s.lastIndexOf(","), s.lastIndexOf("."));
   const after = last === -1 ? 0 : s.length - last - 1;
   // Three digits after the only mark could be either; nobody writes a tenth of a cent, so it is a thousand.
-  const plain = last === -1 ? s : after === 1 || after === 2 ? `${s.slice(0, last).replace(/[.,]/g, "")}.${s.slice(last + 1)}` : /^\d{1,3}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, "") : "";
+  const plain = last === -1 ? s : (after === 1 || after === 2) && /^(\d*|\d{1,3}([.,]\d{3})+)$/.test(s.slice(0, last)) ? `${s.slice(0, last).replace(/[.,]/g, "")}.${s.slice(last + 1)}` : /^\d{1,3}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, "") : "";
   return /^\d{1,8}(\.\d{1,2})?$/.test(plain) ? Number(plain) : null;
 }
 const latin = (locale: string) => (locale.startsWith("ar") ? "ar-u-nu-latn" : locale);

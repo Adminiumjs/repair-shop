@@ -31,7 +31,7 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
         <ol>
           {lines.map((l, i) => (
             <li key={str(l["id"]) ?? String(i)}>
-              <div className="top">
+              <div className="about_">
                 {str(l["urgency"]) !== null && !paper ? <Chip {...URGENT[l["urgency"] as "safety"]}>{t(`job.urgency.${l["urgency"] as "safety"}`)}</Chip> : null}
                 {l["type"] === "part" ? <span className="mut">{partWord(t, l["part_state"])}</span> : null}
                 {(num(l["quantity"]) ?? 1) === 1 ? null : <span className="mut">{t("estimates.pieces", { n: countText(num(l["quantity"]) ?? 1, locale) })}</span>}
