@@ -160,7 +160,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
       {without ? (
         <>
           <Say tone="n" icon="signature" title={t("counter.sign.without")}>{t("counter.sign.noted")}</Say>
-          <div ref={faces}><Faces team={team} value={who} onPick={setWho} /></div>
+          <div ref={faces}><Faces counter team={team} value={who} onPick={setWho} /></div>
           {tried && who === null ? <span className="err" role="alert"><Icon name="circle-alert" />{t("counter.sign.whoMissing")}</span> : null}
           <Btn kind="quiet" onClick={() => { setWithout(false); setWritten(false); }}>{t("counter.sign.after")}</Btn>
         </>

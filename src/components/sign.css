@@ -1,0 +1,33 @@
+.rs .sign-title {
+  font: 600 22px/1.2 var(--font-heading);
+  color: var(--fg);
+}
+.rs .c-sign {
+  position: relative;
+  border: 2px dashed var(--border-control);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.rs .c-sign.bad {
+  border-color: var(--danger);
+}
+.rs .c-sign canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--fg);
+  touch-action: none;
+  cursor: crosshair;
+}
+.rs .c-sign .line {
+  position: absolute;
+  inset-inline: 24px;
+  bottom: 44px;
+  border-bottom: 2px solid var(--border-strong);
+  pointer-events: none;
+}
+.rs .c-sign .btn {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 4px;
+}

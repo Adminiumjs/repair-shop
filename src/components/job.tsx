@@ -110,13 +110,16 @@ export function SumBox({ row, rate, label }: { row: Row; rate?: number; label?: 
 }
 
 /** Whoever stands at a shared tablet says who they are: one press on their face. */
-export function Faces({ team, value, onPick }: { team: readonly Row[]; value: string | null; onPick: (id: string) => void }) {
+/** Who stands here. `counter`: only those marked as working there, and whoever is picked already; all of them while nobody is marked. */
+export function Faces({ team, value, onPick, counter = false }: { team: readonly Row[]; value: string | null; onPick: (id: string) => void; counter?: boolean }) {
   const { t } = useI18n();
+  const active = team.filter((p) => yes(p["active"]));
+  const marked = counter && active.some((p) => yes(p["at_counter"]));
   return (
     <fieldset>
       <legend className="lbl">{t("staff.who")}</legend>
       <div className="faces">
-        {team.filter((p) => yes(p["active"])).map((p) => {
+        {active.filter((p) => !marked || yes(p["at_counter"]) || String(p["id"]) === value).map((p) => {
           const id = String(p["id"]);
           const name = str(p["name"]) ?? "";
           return (

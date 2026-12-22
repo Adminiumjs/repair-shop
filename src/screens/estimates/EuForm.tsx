@@ -5,6 +5,7 @@
 import { useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { Failed, useLast, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Empty, Say, TextArea, TextField, YesNo } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
@@ -16,7 +17,6 @@ import type { StaffPort } from "../../staff/port.ts";
 import { besideOf, draftOf, euUntil, linesOf, maySend, readEstimates, sumOf, todayAt, type EstimateRead } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Failed, useLast, useSaving } from "../counter/parts.tsx";
 import { amountIn, amountText, itemOf, JobTitle, nameOf, useTheirWords } from "./shared.tsx";
 
 export default function EuForm({ port, rest }: ScreenProps) {

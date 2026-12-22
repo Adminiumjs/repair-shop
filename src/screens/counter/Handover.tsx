@@ -298,7 +298,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
           {way === "not" ? (
             <div className="col c-gap">
               <TextField label={t("counter.hand.why")} value={reason} autoFocus onChange={(e) => setReason(e.target.value)} />
-              <Faces team={team} value={who} onPick={setWho} />
+              <Faces counter team={team} value={who} onPick={setWho} />
               <Say tone="warn" icon="triangle-alert">{t("counter.hand.lien")}</Say>
             </div>
           ) : way === "bank_transfer" ? <div className="c-gap"><Say tone="n" icon="landmark">{t("counter.hand.transferSub")}</Say></div> : null}

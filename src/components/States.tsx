@@ -26,7 +26,7 @@ export function Offline({ onRetry }: { onRetry?: () => void }) {
 export function wordsFor(t: T, r: Refusal): string {
   if (r.status === 401) return t("refused.signedOut");
   if (r.status === 404) return t("refused.gone");
-  if (r.code === "STATE_ROW_LOCKED") return t("refused.locked");
+  if (r.code === "RECORD_LOCKED") return t("refused.locked");
   if (r.code.startsWith("CAPACITY")) return t("refused.full");
   if (r.code.startsWith("STATE_") && r.status !== 403) return t("refused.state");
   if (r.status === 403) return t("refused.role");

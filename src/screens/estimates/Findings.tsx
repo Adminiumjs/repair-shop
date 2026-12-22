@@ -5,6 +5,7 @@
 import { useRef, useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { Failed, useLast, useSaving } from "../../components/saving.tsx";
 import { Money, StateChip, SumBox, UrgencyChip, type JobState } from "../../components/job.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, Say, SelectField, TextField, Tick } from "../../components/ui.tsx";
@@ -15,7 +16,6 @@ import { newKey, refusalOf } from "../../staff/port.ts";
 import { addNote, draftOf, linesFor, linesOf, maySend, putOnEstimate, readFindings, sumTyped, titleFrom, type FindingsRead, type Need } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Failed, useLast, useSaving } from "../counter/parts.tsx";
 import { amountIn, firstOf, itemOf, JobTitle, Picture, Since } from "./shared.tsx";
 
 interface Ticked {
