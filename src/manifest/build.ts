@@ -1,6 +1,6 @@
 /**
  * `manifest.json`, assembled from the modules beside this file: the tables and their rules, the pages, the roles and the
- * public doors. The file is checked in; `manifest-drift.test.ts` fails when it and the modules disagree.
+ * public doors. The file is checked in; `drift.test.ts` fails when it and the modules disagree.
  */
 import { SAMPLE_FILE } from "../data/sample/file.ts";
 import { TEAM } from "../data/sample/team.ts";

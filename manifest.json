@@ -16048,7 +16048,6 @@
             "quantity",
             "unit",
             "no_price",
-            "net_price",
             "minutes",
             "inventory_item_id",
             "part_state",
@@ -16146,7 +16145,6 @@
             "warranty_months",
             "part_state",
             "minutes",
-            "net_price",
             "dropped_at",
             "live",
             "billed"

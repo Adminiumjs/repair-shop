@@ -25,7 +25,7 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           const seen = (await shop.rows("jobs", as("bench"))).find((r) => r["id"] === jobs[0]!["id"]);
           expect(seen?.["customer_short"]).toMatch(/^Customer \S/);
           for (const hidden of ["limit_amount", "approved_total", "work_total", "to_bill", "price_type"]) expect(keysOf(seen), hidden).not.toContain(hidden);
-          for (const [table, hidden] of [["estimates", ["net", "tax", "total"]], ["estimate_lines", ["price", "gross"]], ["drop_offs", ["new_phone", "signature", "billed", "person_id"]]] as const) {
+          for (const [table, hidden] of [["estimates", ["net", "tax", "total"]], ["estimate_lines", ["price", "gross", "net_price"]], ["drop_offs", ["new_phone", "signature", "billed", "person_id"]]] as const) {
             const row = (await shop.rows(table, as("bench")))[0];
             expect(row, table).toBeDefined();
             for (const column of hidden) expect(keysOf(row), `${table}.${column}`).not.toContain(column);

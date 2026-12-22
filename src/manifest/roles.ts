@@ -68,7 +68,7 @@ const ESTIMATE_MOVES = { state: ["draft", "sent", "taken_back"] };
 
 // ── money a technician without prices never sees ─────────────────────────────
 const JOB_MONEY = ["price_type", "limit_amount", "check_fee_agreed", "check_fee_agreed_at", "approved_total", "limit_total", "work_total", "to_bill", "covered", "over", "over_pct", "over_fixed"];
-const LINE_MONEY = ["price", "tax_rate", "with_tax", "amount", "net", "tax", "gross"];
+const LINE_MONEY = ["price", "tax_rate", "with_tax", "amount", "net", "tax", "gross", "net_price"];
 const JOB_LINE_MONEY = [...LINE_MONEY, "approved_gross", "live_gross", "agreed_gross", "limit_gross", "open_gross"];
 const ESTIMATE_MONEY = ["price_type", "max_price", "loan_cost", "check_fee", "with_tax", "net", "tax", "total"];
 const APPROVAL_MONEY = ["approved_net", "approved_tax", "approved_total"];
