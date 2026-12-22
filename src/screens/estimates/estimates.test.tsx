@@ -149,6 +149,12 @@ describe("an answer on the phone", () => {
     await press(control(page, "Ready", "main button"));
     expect([jobOf(world, "R-1027")["state"], jobOf(world, "R-1027")["outcome"]]).toEqual(["ready", "declined"]);
   });
+  it("of no to everything on an unsafe item goes to the job first, where the customer is told", async () => {
+    const { page, world } = await openStaff("waiting", { prepare: (w) => { const job = jobOf(w, "R-1030"); w.save({ id: "x", name: "Timo Brandt", roles: [] }, "job_checks", { job_id: job["id"], checklist_item_id: all(w, "checklist_items").find((c) => c["safety"] === true)!["id"], when: "before", result: "not_ok" }); } });
+    const row = [...page.querySelectorAll<HTMLElement>(".es-wait > li")].find((li) => textOf(li).includes("R-1030"))!;
+    await press(control(row, "Ready"));
+    expect([jobOf(world, "R-1030")["state"], staff.get().view]).toEqual(["waiting_approval", "job"]);
+  });
   it("without a mail address prints the receipt", async () => {
     const print = vi.fn();
     window.print = print;

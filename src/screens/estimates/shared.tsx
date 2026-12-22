@@ -13,8 +13,8 @@ import { translator, useI18n, type T } from "../../i18n/index.tsx";
 import { matchLanguage } from "../../i18n/locale.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
-import { photosIn, promise, writeTo } from "../../staff/ports/estimates.ts";
-import { changed, staff, tell } from "../../staff/state.ts";
+import { giveBack, Moved, photosIn, promise, writeTo } from "../../staff/ports/estimates.ts";
+import { changed, goStaff, staff, tell } from "../../staff/state.ts";
 import { Failed, useSaving } from "../counter/parts.tsx";
 
 const OWN = { "sticky-note": StickyNote, "book-open": BookOpen } satisfies Record<string, LucideIcon>;
@@ -210,4 +210,19 @@ export function Told({ now, children }: { now: boolean; children: ReactNode }) {
     if (now && (document.activeElement === null || document.activeElement === document.body)) at.current?.focus();
   }, [now]);
   return <div ref={at} className="es-told" role="status" tabIndex={-1}>{children}</div>;
+}
+
+/** An item nobody wants repaired goes to Ready; false when it is not safe and nobody has told the customer: the job's page asks for that. */
+export async function toReady(port: StaffPort, job: Row, say: (key: "estimates.waiting.readyDone" | "estimates.unsafe") => string): Promise<boolean> {
+  try {
+    await giveBack(port, job);
+  } catch (error) {
+    if (!(error instanceof Moved && error.why === "unsafe")) throw error;
+    tell(say("estimates.unsafe"));
+    goStaff("job", String(job["id"]));
+    return false;
+  }
+  tell(say("estimates.waiting.readyDone"));
+  changed();
+  return true;
 }

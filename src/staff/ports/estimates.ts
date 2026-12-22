@@ -214,8 +214,8 @@ export async function keepNewLines(port: StaffPort, read: EstimateRead, draft: R
 // ── sending ──────────────────────────────────────────────────────────────────
 /** Something else happened to these estimates than the screen shows; nothing was sent. */
 export class Moved extends Error {
-  readonly why: "answered" | "changed" | "sent" | "old";
-  constructor(why: "answered" | "changed" | "sent" | "old") {
+  readonly why: "answered" | "changed" | "sent" | "old" | "unsafe";
+  constructor(why: "answered" | "changed" | "sent" | "old" | "unsafe") {
     super(why);
     this.why = why;
   }
@@ -402,7 +402,11 @@ export async function readWaiting(port: StaffPort): Promise<WaitingRead> {
   };
 }
 /** They said no to everything: the item goes back as it came, and the customer is told that it is ready. */
-export const giveBack = (port: StaffPort, job: Row): Promise<Row> => port.update("jobs", String(job["id"]), { state: "ready", outcome: "declined" });
+export async function giveBack(port: StaffPort, job: Row): Promise<Row> {
+  const now = await port.row("jobs", String(job["id"]));
+  if ((num(now?.["untold_checks"]) ?? 0) > 0) throw new Moved("unsafe");
+  return port.update("jobs", String(job["id"]), { state: "ready", outcome: "declined" });
+}
 /** Another day is promised: Adminium tells the customer by itself. */
 export const promise = (port: StaffPort, job: Row, at: string): Promise<Row> => port.update("jobs", String(job["id"]), { promised_at: at });
 

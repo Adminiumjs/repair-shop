@@ -13,11 +13,11 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, type StaffPort } from "../../staff/port.ts";
-import { addNote, copyDraft, draftOf, giveBack, readEstimates, readWaiting, writeTo, type Asking, type Lacking } from "../../staff/ports/estimates.ts";
+import { addNote, copyDraft, draftOf, readEstimates, readWaiting, writeTo, type Asking, type Lacking } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Failed, useEvery, useLast, useSaving } from "../counter/parts.tsx";
-import { daysAgo, inside, itemOf, JobCell, LaterSheet, nameOf, onThePhone, reaches, Since, useTheirWords, WriteSheet } from "./shared.tsx";
+import { daysAgo, inside, itemOf, JobCell, LaterSheet, nameOf, onThePhone, reaches, Since, toReady, useTheirWords, WriteSheet } from "./shared.tsx";
 
 /** From here on a list is set tight. */
 const MANY = 12;
@@ -129,9 +129,7 @@ function Asked({ port, row, today, now, tight, onOpen }: { port: StaffPort; row:
     });
   const ready = () =>
     void saving.run(async () => {
-      await giveBack(port, job);
-      tell(t("estimates.waiting.readyDone"));
-      changed();
+      await toReady(port, job, t);
     });
   const status =
     row.stand === "declined" ? <Said tone="danger" icon="circle-x">{t("estimates.declinedAll")}</Said>

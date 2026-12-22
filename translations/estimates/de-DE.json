@@ -279,6 +279,7 @@
   "estimates.waiting.tell": "Bescheid geben",
   "estimates.waiting.nothing": "Nichts wartet.",
   "estimates.waiting.nothingSub": "Jeder Kostenvoranschlag ist beantwortet und jedes Teil ist da.",
+  "estimates.unsafe": "Etwas daran ist nicht sicher. Sag es zuerst dem Kunden und setz es dann hier auf „Bereit“.",
   "estimates.waiting.goReady": "Zu „Bereit“",
   "estimates.waiting.noAnswers": "Niemand muss etwas beantworten.",
   "estimates.waiting.noParts": "Kein Teil fehlt.",

@@ -14,11 +14,11 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
-import { addNote, answerTo, askedOf, giveBack, isPlainYes, limitOf, linesOf, mention, noteAnswer, readEstimates, saidAs, standOf, sumOf, todayAt, whoMay, type EstimateRead, type How, type Said } from "../../staff/ports/estimates.ts";
+import { addNote, answerTo, askedOf, isPlainYes, limitOf, linesOf, mention, noteAnswer, readEstimates, saidAs, standOf, sumOf, todayAt, whoMay, type EstimateRead, type How, type Said } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, staff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Failed, SignaturePad, useEvery, useLast, useSaving, type Written } from "../counter/parts.tsx";
-import { daysAgo, firstOf, itemOf, JobTitle, nameOf, onThePhone, Since, Told, useTheirWords, WriteSheet } from "./shared.tsx";
+import { daysAgo, firstOf, itemOf, JobTitle, nameOf, onThePhone, Since, Told, toReady, useTheirWords, WriteSheet } from "./shared.tsx";
 
 const HOW = [["phone", "phone"], ["counter", "store"], ["message", "message-square"]] as const;
 
@@ -346,10 +346,7 @@ function Given({ port, read, trouble, estimate, print, onPrinted }: { port: Staf
   );
   const ready = () =>
     void saving.run(async () => {
-      await giveBack(port, job);
-      tell(t("estimates.waiting.readyDone"));
-      changed();
-      goStaff("waiting");
+      if (await toReady(port, job, t)) goStaff("waiting");
     });
   return (
     <Head

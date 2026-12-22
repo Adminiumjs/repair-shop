@@ -279,6 +279,7 @@
   "estimates.waiting.tell": "Tell them",
   "estimates.waiting.nothing": "Nothing waits.",
   "estimates.waiting.nothingSub": "Every estimate is answered and every part is here.",
+  "estimates.unsafe": "Something on it is not safe. Tell the customer first, then set it Ready here.",
   "estimates.waiting.goReady": "Go to Ready",
   "estimates.waiting.noAnswers": "Nobody has to answer anything.",
   "estimates.waiting.noParts": "No part is missing.",
