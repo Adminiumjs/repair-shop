@@ -2,6 +2,7 @@
 import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/staff";
 
 import type { ChildRows, Condition, Row, RowsQuery, StaffMe, StaffPort, TableAction } from "./port.ts";
+import { payDesk } from "./ports/money.ts";
 import { rolesOf } from "./roles.ts";
 
 /** Adminium's data route answers at most this many rows at once. */
@@ -83,11 +84,13 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
   const below = (children: ChildRows): Tree =>
     Object.fromEntries(Object.entries(children).map(([ref, list]) => [ref, list.map(({ children: more, ...values }) => ({ values, ...(more === undefined ? {} : { children: below(more) }) }))]));
 
+  const now = () => Date.now() + offset;
+  const zone = () => config.timezone ?? config.serverTimezone ?? "UTC";
   return {
     source: "live",
     me: () => me,
-    now: () => Date.now() + offset,
-    zone: () => config.timezone ?? config.serverTimezone ?? "UTC",
+    now,
+    zone,
     currency: () => config.currency ?? "EUR",
     addOns: () => Object.keys(config.addOns ?? {}),
     rows,
@@ -109,6 +112,8 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const reply = await (fetchImpl ?? fetch)("/api/v1/texts/ready", { credentials: "same-origin" }).catch(() => null);
       return reply?.ok === true && ((await reply.json().catch(() => null)) as { data?: { ready?: unknown } } | null)?.data?.ready === true;
     },
+    ...(tables["invoices"] === undefined ? {} : { desk: payDesk((where, body) => send(where, "POST", body), async () => ({ connectionId: await transport.connection(), table: tables["invoices"]! }), now, zone) }),
+    paper: async (kind, table, id, locale) => (await send<{ data: { printUrl: string } }>("/api/v1/apps/repairs/documents/render", "POST", { kind, ref: table, pk: { id }, locale })).data.printUrl,
     signOut: async () => {
       await send("/api/v1/auth/logout", "POST").catch(() => undefined);
       // The whole window, when Adminium frames the page: signing out ends that page's sign-in too.

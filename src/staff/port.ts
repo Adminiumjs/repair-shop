@@ -8,6 +8,7 @@
 import type { TableAction } from "@adminiumjs/app-kit/staff";
 
 import type { Row } from "../data/rows.ts";
+import type { DrawPaper, PayDesk } from "./ports/money.ts";
 
 export type { Row, TableAction };
 /** `owner` holds the whole Adminium and none of the app's roles. */
@@ -75,6 +76,10 @@ export interface StaffPort {
   terms(): Promise<Terms | null>;
   /** Whether a text can go out at all: a provider is connected and not switched off. When it can't be asked: no. */
   texts(): Promise<boolean>;
+  /** Pay links and money that goes back: Adminium's own payments. */
+  readonly desk?: PayDesk;
+  /** A paper drawn by Invoices & Receipts: where it opens. */
+  readonly paper?: DrawPaper;
   signOut(): Promise<void>;
 }
 /** Adminium itself notes the version a drop-off was made under (`terms_version`); a screen writes the one that was signed. */

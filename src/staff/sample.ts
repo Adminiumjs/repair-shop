@@ -1,6 +1,7 @@
 /** The staff port on the made-up shop: its rows in memory, under the manifest's own rules and the rights of whoever is at it. */
 import type { Row } from "../data/rows.ts";
 import { World, type Who } from "../data/world.ts";
+import { sampleDesk } from "../screens/money/desk.sample.ts";
 import type { Condition, RowsQuery, StaffPort } from "./port.ts";
 import { rolesOf } from "./roles.ts";
 
@@ -62,6 +63,7 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = ["inv
     fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : (files.get(ref) ?? `${import.meta.env.BASE_URL}${ref}`)),
     terms: async () => ({ version: "1", language: "en-US", body: Array.from({ length: 7 }, (_, i) => `${String(i + 1)}. SAMPLE. The text of the shop stands here and scrolls. It is kept in the version you sign.`).join("\n\n") }),
     texts: async () => true,
+    desk: sampleDesk(world, person),
     signOut: async () => undefined,
   };
 }

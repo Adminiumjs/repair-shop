@@ -9,6 +9,7 @@ import { addDays, dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
 import { byId, groupBy, idOf, num, shortName, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { askedFor } from "../find.ts";
 import { newKey, type ChildRows, type Condition, type StaffPort } from "../port.ts";
+import { moneyTill } from "./money.ts";
 
 export type { StaffPort } from "../port.ts";
 
@@ -635,22 +636,6 @@ export interface Till {
   bill(port: StaffPort, what: { jobs: readonly Row[]; lines: readonly Row[]; fees: ReadonlyMap<string, number>; feeTitle: string; drop: Row | null; person: Row | null; key: string; notes?: readonly string[] }): Promise<Row>;
   pay(port: StaffPort, what: { invoice: Row; amount: number; way: Exclude<Way, "not">; receipt: string; key: string }): Promise<Row>;
 }
-export const till: Till = {
-  bill: (port, { jobs, lines, fees, feeTitle, drop, person, key, notes = [] }) => {
-    const [first] = jobs;
-    const address = [str(person?.["street"]), [str(person?.["zip"]), str(person?.["city"])].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(", ");
-    const days = jobs.map((j) => str(j["received_at"])).filter((x): x is string => x !== null).sort();
-    return port.save(
-      "invoices",
-      clean({
-        drop_off_id: idOf(drop?.["id"]) ?? undefined, job_id: jobs.length === 1 ? first!["id"] : undefined, person_id: idOf(person?.["id"]) ?? undefined, buyer_name: str(person?.["company"]) ?? str(person?.["name"]) ?? "", buyer_address: address || undefined,
-        business: yes(person?.["business"]) || undefined, buyer_tax_id: str(person?.["tax_id"]) ?? undefined, service_from: days[0] === undefined ? today(port) : dayIn(days[0], port.zone()), service_to: today(port),
-      }),
-      { clientKey: key, children: { invoice_lines: [...lines.map((l, i) => ({ kind: "line", job_line_id: l["id"], position: i + 1 })), ...[...fees.values()].map((price, i) => ({ kind: "check_fee", title: feeTitle, quantity: 1, price, position: lines.length + i + 1 })), ...notes.map((title, i) => ({ kind: "note", title: title.slice(0, 300), quantity: 1, price: 0, position: lines.length + fees.size + i + 1 }))] } },
-    );
-  },
-  pay: (port, { invoice, amount, way, receipt, key }) => port.save("payments", clean({ invoice_id: invoice["id"], amount, way, till_receipt_no: way === "till_receipt" ? receipt.trim() : undefined, paid_at: nowIso(port) }), { clientKey: key }),
-};
 /** The invoice a till receipt's number is on already; null when it is free. */
 export async function receiptUsed(port: StaffPort, receipt: string): Promise<string | null> {
   const [hit] = await port.rows("payments", { where: [eq("till_receipt_no", receipt.trim())], limit: 1 });
@@ -686,7 +671,7 @@ export interface HandProgress {
 }
 export const newProgress = (): HandProgress => ({ keys: { invoice: newKey(), payment: newKey() } });
 /** The invoice, then the payment, then the item: nothing is open any more when the item goes. */
-export async function handOver(port: StaffPort, h: Handing, plan: HandPlan, progress: HandProgress, by: Till = till): Promise<Row[]> {
+export async function handOver(port: StaffPort, h: Handing, plan: HandPlan, progress: HandProgress, by: Till = moneyTill): Promise<Row[]> {
   const lines = plan.jobs.flatMap((j) => openLines(h.lines.get(String(j["id"]))));
   const fees = new Map([...h.fees].filter(([id]) => plan.jobs.some((j) => String(j["id"]) === id)));
   progress.step = "invoice";
@@ -748,7 +733,7 @@ export interface QuickProgress {
 }
 export const newQuick = (): QuickProgress => ({ keys: { job: newKey(), invoice: newKey(), payment: newKey() } });
 /** Two saves and the payment: the work that is done and handed over already, its invoice, then what was paid for it. */
-export async function doQuick(port: StaffPort, plan: QuickPlan, progress: QuickProgress, by: Till = till): Promise<Row> {
+export async function doQuick(port: StaffPort, plan: QuickPlan, progress: QuickProgress, by: Till = moneyTill): Promise<Row> {
   const { pack } = plan;
   progress.job ??= await port.save(
     "jobs",

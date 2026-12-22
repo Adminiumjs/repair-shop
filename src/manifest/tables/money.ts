@@ -103,6 +103,8 @@ export const PAYMENTS_TABLE: Table = table(
     choice("way", "Paid by", WAYS, { default: "bank_transfer" }),
     text("till_receipt_no", 40, "Till receipt number", { ...opt, unique: true, rules: { personal: false, requiredWhen: { column: "way", in: ["till_receipt"] } } }),
     text("reference", 120, "Reference", { ...opt, unique: true, rules: { personal: false } }),
+    // `reference` is Adminium's own, for what is paid online.
+    text("transfer_reference", 120, "Reference on the transfer", { ...opt, unique: true, rules: { personal: false } }),
     text("provider", 40, "Payment service", opt),
     text("approval_code", 40, "Approval code", { ...opt, rules: { personal: false } }),
     text("last4", 4, "Last four digits", { ...opt, rules: { personal: false } }),
