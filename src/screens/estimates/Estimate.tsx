@@ -22,7 +22,7 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Failed, useEvery, useLast, useSaving } from "../counter/parts.tsx";
 import { sameLines, useEditor, type Editor, type Line } from "./draft.ts";
-import { firstOf, inside, itemOf, nameOf, Over, OwnBtn, PART_STATES, partWord, Picture, Since, TYPE_ICON } from "./shared.tsx";
+import { firstOf, inside, itemOf, nameOf, Over, OwnBtn, PART_STATES, partWord, Picture, Since, Told, TYPE_ICON } from "./shared.tsx";
 import { Preview } from "./Preview.tsx";
 
 /** From here on the lines are set tight, and their words are opened one at a time. */
@@ -148,7 +148,7 @@ function Out({ port, read, trouble, estimate, justSent, tabs, hasDraft, onNew }:
       {stand === "sent" && sends ? (
         mail !== undefined && ["failed", "skipped"].includes(String(mail["state"])) ? (
           <Say tone="danger" icon="mail-x" title={t("estimates.mailFailed")}>{t("estimates.mailFailedSub")}</Say>
-        ) : "mail" in reach ? justSent ? <Say tone="pos" icon="check">{t("estimates.sentTo", { mail: veiled(reach.mail) })}</Say> : null : <Say tone="warn" icon="phone" title={t("estimates.noMailGoes")}>{t(`estimates.noMail.${reach.none}`)}</Say>
+        ) : "mail" in reach ? justSent ? <Told now><Say tone="pos" icon="check">{t("estimates.sentTo", { mail: veiled(reach.mail) })}</Say></Told> : null : <Say tone="warn" icon="phone" title={t("estimates.noMailGoes")}>{t(`estimates.noMail.${reach.none}`)}</Say>
       ) : stand === "superseded" ? <Say tone="n" icon="refresh-cw">{t("estimates.wasReplaced")}</Say> : stand === "expired" ? <Say tone="warn" icon="calendar-x" title={until === null ? t("estimates.answer.ranOut") : rich("estimates.ranOutOn", { day: <span className="d">{f.day(until)}</span> })}>{t("estimates.answer.ranOutSub")}</Say> : null}
       <Failed saving={saving} />
       <div className="es-cols editor">

@@ -18,7 +18,7 @@ import { addNote, answerTo, askedOf, giveBack, isPlainYes, limitOf, linesOf, men
 import { changed, goStaff, staff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Failed, SignaturePad, useEvery, useLast, useSaving, type Written } from "../counter/parts.tsx";
-import { daysAgo, firstOf, itemOf, JobTitle, nameOf, onThePhone, Since, useTheirWords, WriteSheet } from "./shared.tsx";
+import { daysAgo, firstOf, itemOf, JobTitle, nameOf, onThePhone, Since, Told, useTheirWords, WriteSheet } from "./shared.tsx";
 
 const HOW = [["phone", "phone"], ["counter", "store"], ["message", "message-square"]] as const;
 
@@ -366,11 +366,13 @@ function Given({ port, read, trouble, estimate, print, onPrinted }: { port: Staf
       }
     >
       {trouble}
+      <Told now={port.now() - Date.parse(String(said["created_at"])) < 10_000}>
       {stand === "declined" ? (
         <Say tone="n" icon="circle-x" title={t("estimates.declinedAll")}>{!over ? t("estimates.given.goesOn") : fee > 0 ? rich("estimates.given.fee", { sum: <Money of={fee} /> }) : t("estimates.given.noFee")}</Say>
       ) : (
         <Say tone="pos" icon="check" title={rich("estimates.given.yes", { who: <bdi>{firstOf(name)}</bdi>, sum: <Money of={total} /> })}>{port.now() - Date.parse(String(said["created_at"])) < 180_000 ? t("estimates.given.soon") : null}</Say>
       )}
+      </Told>
       <Failed saving={saving} />
       <div className="es-cols answer">
         <Card title={t("estimates.given.title")} sub={t("estimates.given.titleSub")}>{list(false)}{sums}</Card>

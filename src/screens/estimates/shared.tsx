@@ -202,3 +202,12 @@ export function amountIn(text: string): number | null {
 const latin = (locale: string) => (locale.startsWith("ar") ? "ar-u-nu-latn" : locale);
 export const amountText = (n: number | null, locale: string): string => (n === null ? "" : new Intl.NumberFormat(latin(locale), { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(n));
 export const countText = (n: number, locale: string): string => new Intl.NumberFormat(latin(locale), { maximumFractionDigits: 2, useGrouping: false }).format(n);
+
+/** What a press just did, in the place of the button that is gone: read out, and the keyboard goes on from here. */
+export function Told({ now, children }: { now: boolean; children: ReactNode }) {
+  const at = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (now && (document.activeElement === null || document.activeElement === document.body)) at.current?.focus();
+  }, [now]);
+  return <div ref={at} className="es-told" role="status" tabIndex={-1}>{children}</div>;
+}
