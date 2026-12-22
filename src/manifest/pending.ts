@@ -47,7 +47,9 @@ export const PENDING: Pending[] = [
     id: "parts-from-stock",
     what: "A part asks Inventory by itself, waits there, and Inventory answers with what it has and when it comes",
     where: [
-      "tables/work.ts, JOB_PARTS: `postings` to Inventory's `hold-item` (reserve on wanted, post on fitted, reverse on given_back; item, quantity, place, batch, for = job_number, wait = yes, heldUntil = hold_until) with `hears` part_state, part_got, part_due",
+      "tables/work.ts, JOB_PARTS, in the table's options beside `keyField`: `postings: [{ id: 'part', into: { addOn: 'inventory', ledger: 'stock', action: 'hold-item' }, reserve on state wanted, post on fitted, reverse on given_back, map: { item: 'inventory_item_id', quantity: 'qty', place: 'place_id', batch: 'batch_id', for: 'job_number', wait: { value: true } }, heldUntil: 'hold_until', hears: { part_state: 'state', part_got: 'got', part_due: 'expected_on' } }]`",
+      "roles.ts, ANSWERED.job_parts: stays as it is, since what a posting hears is Adminium's alone to write",
+      "a mapped column left to its database default counts as not given: the row is refused, and for a row of `issues` only the log says so. issues.ts gives `qty`, and `qty` has no default; `job_number` is a copy and `hold_until` a stamp, so try a row that starts as `wanted` first",
       "tables/work.ts: the formula column `ask` (typed, and an item of Inventory named)",
       "automations.ts: the rule `ask`, state to `wanted`",
       "roles.ts: the roles' reach into Inventory's stock (`tables`)",

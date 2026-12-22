@@ -58,14 +58,15 @@ export const JOB_PARTS: Table = table(
     text("job_number", 16, "Job number", { ...opt, rules: { personal: false, copy: { via: "job_id", from: "number", mode: "always" } } }),
     text("title", 200, "Title"),
     addOnLink("inventory_item_id", "inventory", "items", "Item in stock"),
-    decimal("qty", "Quantity", 2, { default: 1, rules: { validation: { min: 0 } } }),
+    // No default: a stock ledger reads a quantity left to one as not given, so whoever makes the row says how many.
+    decimal("qty", "Quantity", 2, { rules: { validation: { min: 0 } } }),
     addOnLink("place_id", "inventory", "places", "Place"),
     addOnLink("batch_id", "inventory", "batches", "Batch"),
     choice("state", "State", { typed: "Noted", wanted: "Wanted", fitted: "Fitted", given_back: "Given back" }, { default: "typed", tones: { typed: "neutral", wanted: "warn", fitted: "pos", given_back: "neutral" } }),
     // A hold cannot be moved, so it is asked for five years; the end of the job lets go of it.
     date("hold_until", "Set aside until", { ...opt, rules: { stamp: { set: { addDays: { date: "created_at", days: 1826 } }, on: "create" } } }),
     choice("part_state", "In stock", { waiting: "Waiting", ordered: "Ordered", held: "Set aside", fulfilled: "Used", released: "Let go" }, { ...opt, tones: { waiting: "warn", ordered: "info", held: "pos", fulfilled: "neutral", released: "neutral" } }),
-    decimal("part_got", "Got so far", 2, opt),
+    decimal("part_got", "Got so far", 3, opt),
     date("part_due", "Expected on", opt),
     bool("here", "Is here", true),
     at("arrived_at", "Arrived on", { ...opt, rules: { stamp: { set: "now", on: { column: "here", values: [true] } } } }),

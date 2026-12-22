@@ -110,10 +110,15 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           await shop.until(async () => ((await stateOf(id)) === "to_do" ? true : undefined), "the job to wake", 150_000, 2_000);
         }, 500_000);
         it("a part that came in with its job is looked for, once", async () => {
-          const { jobs } = await shop.dropOff(null, [{ children: { job_lines: [{ type: "part", title: "Inner tube", quantity: 1, price: 8, source: "package" }] } }]);
+          const { jobs } = await shop.dropOff(null, [{ children: { job_lines: [{ type: "part", title: "Inner tube", quantity: 2, price: 8, source: "package" }] } }]);
           const wanted = async () => (await shop.rows("job_parts")).filter((r) => r["job_id"] === jobs[0]!["id"]);
-          expect((await shop.until(async () => { const found = await wanted(); return found.length > 0 ? found : undefined; }, "the part to find", 150_000, 1_000)).map((r) => [r["title"], r["state"]])).toEqual([["Inner tube", "wanted"]]);
+          expect((await shop.until(async () => { const found = await wanted(); return found.length > 0 ? found : undefined; }, "the part to find", 150_000, 1_000)).map((r) => [r["title"], r["state"], n(r["qty"])])).toEqual([["Inner tube", "typed", 2]]);
         }, 200_000);
+        it("a part says how many: one that does not is refused, and not left out in silence", async () => {
+          const { jobs } = await shop.dropOff();
+          const tried = await shop.save(as("bench"), "job_parts", { job_id: jobs[0]!["id"], title: "Chain" });
+          expect([400, 409, 422], JSON.stringify(tried.body)).toContain(tried.status);
+        });
         it("a second answer to the same estimate is refused, and nobody writes approved work by hand", async () => {
           const { jobs } = await shop.dropOff();
           const out = await shop.estimate(jobs[0]!, [{ title: "Chain", price: 42 }]);

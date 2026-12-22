@@ -10393,7 +10393,6 @@
               "en-US": "Quantity",
               "de-DE": "Menge"
             },
-            "default": 1,
             "rules": {
               "validation": {
                 "min": 0
@@ -10545,7 +10544,7 @@
           {
             "ref": "part_got",
             "type": "decimal",
-            "scale": 2,
+            "scale": 3,
             "label": {
               "en-US": "Got so far",
               "de-DE": "Bisher erhalten"
