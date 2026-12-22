@@ -21,7 +21,7 @@ describe.skipIf(cannot !== null)(`paper${cannot === null ? "" : `, skipped: ${ca
         const row = await shop.row("invoices", invoice["id"], counter);
         expect([row["net"], row["tax"], row["total"]].map(Number)).toEqual([98.31, 18.69, 117]);
 
-        const drawn = ok(await counter.post<{ contentUrl: string; printUrl: string }>("/api/v1/apps/repairs/documents/render", { kind: "invoice", ref: "invoices", pk: { id: invoice["id"] }, locale: "en-US" }));
+        const drawn = ok(await counter.post<{ contentUrl: string; printUrl: string }>("/api/v1/apps/repairs/documents/render", { kind: "invoice", ref: "invoices", pk: { id: invoice["id"] }, locale: "en-US" }), 201);
         const page = await counter.get<string>(drawn.printUrl);
         const text = (typeof page.body === "string" ? page.body : JSON.stringify(page.body)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
         for (const sum of ["98.31", "18.69", "117.00"]) expect(text, sum).toContain(sum);

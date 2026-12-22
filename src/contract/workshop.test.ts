@@ -30,7 +30,7 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
       const clocksOf = async (id: unknown) => (await shop.rows("times")).filter((t) => String(t["job_id"]) === String(id));
       /** A job that may be worked on. */
       const workable = async (): Promise<Row> => {
-        const { jobs } = await shop.dropOff(null, [{ price_type: "warranty", children: { job_lines: [{ type: "work", title: "Large service", quantity: 1, price: 89, source: "package" }] } }]);
+        const { jobs } = await shop.dropOff(null, [{ price_type: "list", children: { job_lines: [{ type: "work", title: "Large service", quantity: 1, price: 89, source: "package" }] } }]);
         return jobs[0]!;
       };
 

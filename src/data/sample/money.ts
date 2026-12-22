@@ -6,7 +6,7 @@ const PAID_BY = ["card", "till_receipt", "bank_transfer", "card", "online"];
 export function moneyRows(s: Sample): void {
   const buyer = (who: string): Made => ({ person_id: link(`person:${who}`), buyer_name: who, buyer_address: "04229 Leipzig" });
   // One invoice for each job that is over, numbered by its day; the last ones before the clock are the stories' own.
-  const billed = OVER.filter((j) => !j.quick && ["bike", "phone"].includes(j.kind)).sort((a, b) => a.collected.localeCompare(b.collected));
+  const billed = OVER.filter((j) => !j.quick).sort((a, b) => a.collected.localeCompare(b.collected));
   let no = 208 - (billed.length - 1) + 1;
   for (const [i, j] of billed.entries()) {
     const number = j.no === "R-0987" ? "SP-2027-0121" : `SP-2027-${String(no++).padStart(4, "0")}`;

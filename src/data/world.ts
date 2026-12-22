@@ -329,6 +329,22 @@ export class World {
       default: throw new Error(`the sample does not stamp "${kind}"`);
     }
   }
+  /** What Adminium would refuse of these rows, put in one table after the other as a sample file is, over what is here. */
+  refused(rows: Rows): string[] {
+    for (const t of TABLES) this.rows.set(t.ref, []);
+    return [...rows].flatMap(([ref, list]) => {
+      this.rows.set(ref, list);
+      workOut(TABLES, this.rows);
+      return list.flatMap((row) => {
+        try {
+          this.complete(table(ref), row);
+          return [];
+        } catch (error) {
+          return [`${ref} ${String(row["id"])}: ${JSON.stringify((error as { details?: unknown }).details)}`];
+        }
+      });
+    });
+  }
   /** What a row must hold: the columns that may not be empty, and those another value asks for. */
   private complete(t: Table, row: Row): void {
     for (const c of t.columns) {

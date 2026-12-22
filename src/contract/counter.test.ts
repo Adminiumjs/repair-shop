@@ -37,7 +37,7 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
       const bike = () => desk.kinds.find((k) => k.key === "bike")!;
       const pack = (name: string) => bike().packages.find((p) => p.name === name)!;
       const item = (colour: string, over: Partial<DraftItem> = {}): DraftItem => emptyItem({ kindId: bike().id, colour, fault: "The brakes squeak.", ...over });
-      const somebody = () => emptyPerson({ name: `Nora Counter ${String((made += 1))}`, email: `nora.counter.${String(made)}@example.com`, language: "en-US" });
+      const somebody = () => emptyPerson({ name: `Nora ${String((made += 1))} Counter`, email: `nora.counter.${String(made)}@example.com`, language: "en-US" });
       const mine = async (table: string, column: string, id: unknown) => (await shop.rows(table)).filter((r) => String(r[column]) === String(id));
       /** One item taken in with a package, its work ready to be done. */
       const packed = async (name = "Small service") => {

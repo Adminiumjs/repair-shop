@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { num, str, type Row } from "../rows.ts";
-import { buildSample, SAMPLE_FILE, sampleWorld } from "./index.ts";
+import { buildSample, memoryRows, SAMPLE_FILE, sampleWorld } from "./index.ts";
 import { stories } from "./maker.ts";
 
 const world = sampleWorld();
@@ -40,6 +40,9 @@ describe("the made-up shop", () => {
     const open = rows("invoices").filter((i) => i["state"] === "sent" && num(i["balance"])! > 0);
     expect(open).toEqual([]);
     expect(num(job("R-0934")["to_bill"])).toBe(79);
+  });
+  it("holds no row Adminium would refuse", () => {
+    expect(sampleWorld().refused(memoryRows())).toEqual([]);
   });
   it("numbers are used once", () => {
     for (const ref of ["drop_offs", "jobs", "invoices"]) {
