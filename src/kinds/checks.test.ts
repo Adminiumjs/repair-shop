@@ -10,7 +10,7 @@ describe("the checks of a new job", () => {
     const world = sampleWorld();
     const port = sampleStaff(world, SAMPLE_PEOPLE.find((p) => p.id === "miriam")!);
     const kind = (key: string) => world.rows.get("kinds")!.find((k) => k["key"] === key)!["id"];
-    const off = world.rows.get("checklist_items")!.find((i) => i["key"] === "touch")!;
+    const off = world.rows.get("checklist_items")!.filter((i) => i["key"] === "touch").at(-1)!;
     off["active"] = false;
     const checks = await checksByKind(port);
     const phone = checks(kind("phone"));

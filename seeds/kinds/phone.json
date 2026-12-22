@@ -168,42 +168,42 @@
       "when": "before",
       "items": [
         {
-          "key": "screen_in",
+          "key": "screen",
           "text": {
             "en-US": "Screen",
             "de-DE": "Display"
           }
         },
         {
-          "key": "touch_in",
+          "key": "touch",
           "text": {
             "en-US": "Touch",
             "de-DE": "Touch"
           }
         },
         {
-          "key": "cameras_in",
+          "key": "cameras",
           "text": {
             "en-US": "Cameras",
             "de-DE": "Kameras"
           }
         },
         {
-          "key": "charging_in",
+          "key": "charging",
           "text": {
             "en-US": "Charging",
             "de-DE": "Laden"
           }
         },
         {
-          "key": "buttons_in",
+          "key": "buttons",
           "text": {
             "en-US": "Buttons",
             "de-DE": "Tasten"
           }
         },
         {
-          "key": "sound_in",
+          "key": "sound",
           "text": {
             "en-US": "Sound",
             "de-DE": "Ton"
