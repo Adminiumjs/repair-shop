@@ -16,7 +16,7 @@ describe("the made-up shop", () => {
   it("has the jobs of the boards, state by state", () => {
     const states = count(rows("jobs"), "state");
     expect(states).toMatchObject({ received: 5, checking: 4, waiting_approval: 5, waiting_parts: 4, to_do: 6, in_work: 4, ready: 3 });
-    expect(states["collected"]).toBe(stories.closed.length);
+    expect(states["collected"]).toBe(stories.closed.length + stories.history.jobs.length);
     expect(rows("drop_offs").filter((d) => d["state"] === "booked")).toHaveLength(14);
     expect(rows("drop_offs").filter((d) => d["state"] === "requested")).toHaveLength(3);
   });
