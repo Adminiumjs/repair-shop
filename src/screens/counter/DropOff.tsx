@@ -16,7 +16,7 @@ import { emptyPerson, findPeople, isMail, isPhone, personOf, readToday, tooShort
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { dropDraft, useUnsent } from "./drafts.ts";
-import { DropSteps } from "./parts.tsx";
+import { DropSteps, shortMonth } from "./parts.tsx";
 import { begin, from, itemFrom, personFrom, startFrom } from "./start.ts";
 
 /** What most customers of a shop there speak. */
@@ -150,7 +150,7 @@ export default function DropOff({ port }: ScreenProps) {
                       </span>
                       <span>
                         {h.item === null ? null : <span>{str(h.item["public_name"])}</span>}
-                        {h.last === null ? null : <span className="sm mut">{t("counter.lastHere", { d: f.month(h.last) })}</span>}
+                        {h.last === null ? null : <span className="sm mut">{t("counter.lastHere", { d: shortMonth(locale, f.dayOf(h.last)) })}</span>}
                       </span>
                       <span className="mut n">{t(h.jobs === 1 ? "counter.job1" : "counter.jobs", { n: h.jobs })}</span>
                       <Icon name="chevron-right" size={22} />

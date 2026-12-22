@@ -109,4 +109,6 @@ export function counterRows(s: Sample): void {
   for (const [no, kind, question, answer] of said) s.add("job_answers", { job_id: link(jobLabel(no)), question_id: link(`question:${kind}:${question}`), answer });
   const { note } = stories.r1042;
   s.add("job_notes", { job_id: link(jobLabel("R-1042")), body: both(note.text), by_name: "Miriam Roth", created_at: note.at });
+  // Who rang the shop's bell instead of answering: "please call" is an answer to an estimate too.
+  for (const j of OPEN) if (j.call !== undefined) s.add("approvals", { job_id: link(jobLabel(j.no)), estimate_id: link(`estimate:${j.no}:1`), kind: "call_me", channel: "link", said_at: j.call, created_at: j.call }, `call:${j.no}`);
 }

@@ -13,7 +13,7 @@ import { refusalOf } from "../../staff/port.ts";
 import { cents, emptyItem, newDraft, personOf, readKinds, readPast, saveDropOff, sumOf, today, warrantyEnd, type Kind, type Past, type StaffPort } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Failed, ItemPicture, paintIn, saveWords, useSaving } from "./parts.tsx";
+import { Failed, ItemPicture, paintIn, saveWords, shortMonth, useSaving } from "./parts.tsx";
 import { begin } from "./start.ts";
 
 export default function Comeback({ port, rest }: ScreenProps) {
@@ -67,7 +67,7 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
     });
   };
   const open = cents(invoice?.["balance"]) > 0;
-  const month = collected === null ? "" : f.month(collected);
+  const month = collected === null ? "" : shortMonth(locale, collected);
   const offline = saving.failed && refusalOf(saving.error) === null;
   return (
     <Page

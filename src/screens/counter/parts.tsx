@@ -84,6 +84,7 @@ export function useSaving(): { busy: boolean; error: unknown; failed: boolean; r
       if (here.current) setState({ busy: false, error: null, failed: false });
       return true;
     } catch (error) {
+      if (import.meta.env.DEV) console.error(error);
       if (here.current) setState({ busy: false, error, failed: true });
       return false;
     } finally {
@@ -145,6 +146,8 @@ export async function openScanned(port: StaffPort, text: string): Promise<void> 
 /** The same, from a field: without a connection it says so and stays. */
 export const scanned = (port: StaffPort, t: T) => (text: string) => void openScanned(port, text).catch(() => tell(`${t("state.offline")} ${t("counter.scanAgain")}`));
 
+/** "Oct 2026": short enough for a line in a list. */
+export const shortMonth = (locale: string, day: string): string => new Intl.DateTimeFormat(locale.startsWith("ar") ? "ar-u-nu-latn" : locale, { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
 /** "Tuesday 9 March". */
 export const longDay = (locale: string, day: string): string => new Intl.DateTimeFormat(locale.startsWith("en") ? "en-GB" : locale.startsWith("ar") ? "ar-u-nu-latn" : locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`)).replace(",", locale.startsWith("en") ? "" : ",");
 
@@ -271,5 +274,5 @@ function stroke(ctx: CanvasRenderingContext2D, lines: readonly (readonly [number
 
 /** Which of the day's rooms a proposal stands in, in words. */
 export const minutesSince = (port: StaffPort, at: string): number => Math.max(0, Math.round((port.now() - Date.parse(at)) / 60_000));
-export const daysSince = (port: StaffPort, at: string): number => Math.max(0, Math.floor((port.now() - Date.parse(at)) / 86_400_000));
+export const daysSince = (at: string, day: string): number => Math.max(0, Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${at}T12:00:00Z`)) / 86_400_000));
 export const amount = (v: unknown): number => num(v) ?? 0;

@@ -88,7 +88,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
   const list = (rows: readonly string[]) => new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(rows);
   const about = (j: Row, i: number) => {
     const key = String(j["id"]);
-    const marks = (taken.marks.get(key) ?? []).map((m) => t("counter.promise.mark", { what: t(`counter.damage.${m["what"] as Damage}`).toLowerCase(), place: String(m["place"]) }));
+    const marks = (taken.marks.get(key) ?? []).map((m) => t("counter.promise.mark", { what: t(`counter.damage.${m["what"] as Damage}`), place: String(m["place"]) }));
     const stays = (taken.stays.get(key) ?? []).map((s) => String(s["what"]));
     return (
       <li key={key} className="row top_">

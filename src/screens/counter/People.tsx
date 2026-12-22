@@ -13,14 +13,14 @@ import { Page } from "../../staff/Frame.tsx";
 import { findPeople, isMail, isPhone, personOf, tooShort, withHistory, type Channel, type Hit, type StaffPort } from "../../staff/ports/counter.ts";
 import { changed, goStaff, staff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Failed, ItemPicture, paintIn, useSaving } from "./parts.tsx";
+import { Failed, ItemPicture, paintIn, shortMonth, useSaving } from "./parts.tsx";
 import { begin } from "./start.ts";
 
 export default function People({ port, rest }: ScreenProps) {
   return rest === null ? <All port={port} /> : <One port={port} id={rest} />;
 }
 function All({ port }: { port: StaffPort }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const f = useFormat();
   // What was looked for on the page that finds jobs is looked for here too.
   const [text, setText] = useState(() => staff.get().find);
@@ -41,7 +41,7 @@ function All({ port }: { port: StaffPort }) {
                 <li key={String(h.person["id"])}>
                   <button type="button" className="c-hit" onClick={() => goStaff("people", String(h.person["id"]))}>
                     <span><b className="who"><bdi>{str(h.person["name"])}</bdi></b><span className="mut">{str(h.person["street"]) ?? str(h.person["phone"]) ?? str(h.person["email"])}</span></span>
-                    <span>{h.item === null ? null : <span>{str(h.item["public_name"])}</span>}{h.last === null ? null : <span className="sm mut">{t("counter.lastHere", { d: f.month(h.last) })}</span>}</span>
+                    <span>{h.item === null ? null : <span>{str(h.item["public_name"])}</span>}{h.last === null ? null : <span className="sm mut">{t("counter.lastHere", { d: shortMonth(locale, f.dayOf(h.last)) })}</span>}</span>
                     <span className="mut n">{t(h.jobs === 1 ? "counter.job1" : "counter.jobs", { n: h.jobs })}</span>
                     <Icon name="chevron-right" size={22} />
                   </button>

@@ -12,7 +12,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { emptyItem, findItems, personOf, readHistory, warrantyEnd, type History, type StaffPort } from "../../staff/ports/counter.ts";
 import { goStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { ItemPicture, paintIn } from "./parts.tsx";
+import { ItemPicture, paintIn, shortMonth } from "./parts.tsx";
 import { begin } from "./start.ts";
 
 /** From here on the past is a table, not a page of cards. */
@@ -70,7 +70,7 @@ function One({ port, id }: { port: StaffPort; id: string }) {
   return <Past port={port} h={read.value} icon={str(kinds.status === "ready" ? kinds.value.get(String(read.value.item["kind_id"]))?.["icon"] : null)} />;
 }
 function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | null }) {
-  const { t, rich } = useI18n();
+  const { t, rich, locale } = useI18n();
   const f = useFormat();
   const { item, person, jobs, before } = h;
   const counter = port.me().can("people", "read");
@@ -158,7 +158,7 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
                   {[str(item["make"]), str(item["model"])].some((x) => x !== null) ? <><br />{[str(item["make"]), str(item["model"])].filter((x) => x !== null).join(" ")}</> : null}
                   {serial === null ? null : <><br />{rich("counter.history.serial", { n: serial.slice(-4) })}</>}
                   <br />
-                  {f.dayOf(String(since)) === today ? t("counter.history.today") : t("counter.history.since", { d: f.month(String(since)) })}
+                  {f.dayOf(String(since)) === today ? t("counter.history.today") : t("counter.history.since", { d: shortMonth(locale, f.dayOf(String(since))) })}
                 </p>
               </div>
               {counter && person !== null ? <Btn kind="main" size="big" wide icon="plus" onClick={() => begin(port, personOf(person, jobs.length), [emptyItem({ itemId: String(item["id"]), title: str(item["public_name"]), kindId: String(item["kind_id"]), colour: str(item["colour"]) })])}>{t("counter.history.dropOff")}</Btn> : null}

@@ -15,7 +15,7 @@ import { draftOf, emptyItem, missingOf, readKinds, readTaken, saveDropOff, withH
 import { changed, goStaff, staff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { draftAt, keepDraft, useDraft } from "./drafts.ts";
-import { COLOURS, DropSteps, Failed, isColour, ItemPicture, paintIn, saveWords, Swatch, titleOf, useSaving } from "./parts.tsx";
+import { COLOURS, DropSteps, Failed, isColour, ItemPicture, paintIn, saveWords, shortMonth, Swatch, titleOf, useSaving } from "./parts.tsx";
 
 export default function Intake({ port, rest }: ScreenProps) {
   const { t, locale } = useI18n();
@@ -167,7 +167,7 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
                     <ItemPicture src={port.fileUrl(o["photo"])} icon={str(icons.get(String(o["kind_id"]))?.["icon"]) ?? undefined} colour={str(o["colour"]) ?? paintIn(t, o["public_name"])} w={76} h={58} />
                     <span className="grow">
                       <b>{str(o["public_name"])}</b>
-                      {last === null ? null : <span className="sm mut">{t("counter.lastHere", { d: f.month(o === own[0] ? (known.status === "ready" ? (known.value?.last ?? last) : last) : last) })}</span>}
+                      {last === null ? null : <span className="sm mut">{t("counter.lastHere", { d: shortMonth(locale, f.dayOf(o === own[0] ? (known.status === "ready" ? (known.value?.last ?? last) : last) : last)) })}</span>}
                     </span>
                     {on ? <Icon name="circle-check" size={24} className="c-on" /> : null}
                   </button>

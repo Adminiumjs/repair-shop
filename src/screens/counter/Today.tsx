@@ -116,7 +116,7 @@ export default function Today({ port }: ScreenProps) {
           <Tag no={String(n.job["number"])} />
         </div>
         <p>
-          <Icon name={n.kind === "question" ? "message-square" : n.kind === "call" ? "phone-call" : "circle-x"} size={16} className="c-in" /> {n.kind === "question" ? str(n.approval["question"]) : rich(n.kind === "call" ? "counter.today.callAsked" : "counter.today.allDeclined", { t: f.time(n.at) })}
+          <Icon name={n.kind === "question" ? "message-square" : n.kind === "call" ? "phone-call" : "circle-x"} size={16} className="c-in" style={{ display: "inline-block" }} /> {n.kind === "question" ? str(n.approval["question"]) : rich(n.kind === "call" ? "counter.today.callAsked" : "counter.today.allDeclined", { t: f.time(n.at) })}
         </p>
         {failed(`ready-${id}`)}
         {n.kind === "question" ? (
@@ -132,7 +132,7 @@ export default function Today({ port }: ScreenProps) {
   const readyAll = lists?.ready ?? [];
   const ready = (all ? readyAll : readyAll.slice(0, FEW)).map(({ job, toPay }) => {
     const at = str(job["ready_at"]);
-    const days = at === null ? 0 : daysSince(port, at);
+    const days = at === null ? 0 : daysSince(f.dayOf(at), day);
     return (
       <li key={String(job["id"])}>
         <button type="button" className="c-row stackd" onClick={() => goStaff("handover", String(job["id"]))}>

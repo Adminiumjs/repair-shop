@@ -156,7 +156,9 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
   const take = (list: FileList | null) => {
     if (list === null) return;
     setRefusal(null);
-    setShots((before) => [...before, ...[...list].slice(0, Math.max(0, free)).map((file) => ({ key: crypto.randomUUID(), file, name: file.name || "photo.jpg", url: typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "", state: "waits" as const }))]);
+    // Read now: the field is emptied at once, so the same picture can be taken again.
+    const chosen = [...list].slice(0, Math.max(0, free));
+    setShots((before) => [...before, ...chosen.map((file) => ({ key: crypto.randomUUID(), file, name: file.name || "photo.jpg", url: typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "", state: "waits" as const }))]);
   };
   const mark = (what: Damage) => {
     if (tap === null) return;
@@ -249,7 +251,7 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
       actions={
         <>
           <DropSteps at={2} />
-          <Btn kind="quiet" icon="arrow-left" className="c-all" onClick={() => goStaff("photos")}>{t("counter.photos.all")}</Btn>
+          <Btn kind="quiet" icon="arrow-left" className="c-all" aria-label={t("counter.photos.all")} onClick={() => goStaff("photos")}><span>{t("counter.photos.all")}</span></Btn>
         </>
       }
       act={

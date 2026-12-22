@@ -257,7 +257,7 @@
   "counter.promise.item": "Your item",
   "counter.promise.items": "Your items",
   "counter.promise.damage": "Damage noted: {x}",
-  "counter.promise.mark": "{what}, {place}",
+  "counter.promise.mark": "{what} · {place}",
   "counter.promise.none": "none",
   "counter.promise.stays": "Stays here: {x}",
   "counter.promise.nothingStays": "Nothing stays here with it",
