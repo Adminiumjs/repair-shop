@@ -2,6 +2,7 @@
 import { euSettingsColumns } from "@adminiumjs/legal-kit/manifest";
 
 import { addOnLink, at, bool, choice, count, createdAt, date, decimal, fk, hhmm, id, int, longText, money, opt, personal, photo, stampNow, staffUser, table, text, WEEKDAYS, words, type Column, type Table } from "../columns.ts";
+import { clientKey } from "./shared.ts";
 
 /** Each message staff may switch off, and how it starts. The receipt of an answer has no switch. */
 export const SWITCHES: Record<string, { label: string; on: boolean }> = {
@@ -243,6 +244,7 @@ export const PEOPLE_TABLE: Table = table(
   [
     id,
     createdAt,
+    clientKey,
     // Not masked: a technician has no access to this table at all. An erasure clears it like the rest.
     text("name", 160, "Name", { semantic: "name", rules: { personal: false } }),
     text("company", 160, "Company", opt),
@@ -268,6 +270,7 @@ export const ITEMS: Table = table(
   [
     id,
     createdAt,
+    clientKey,
     fk("person_id", "people", "Customer"),
     fk("kind_id", "kinds", "Kind"),
     text("make", 80, "Make", opt),

@@ -71,7 +71,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
   /** One save: a row, with the rows under it when there are any. */
   const save = (caller: Caller, ref: string, values: Row, children?: Record<string, readonly Child[]>, clientKey?: string): Promise<Reply<{ data: Row }>> =>
     caller.post<{ data: Row }>(url(ref), { values, ...(children === undefined ? {} : { children: named(children) }), ...(clientKey === undefined ? {} : { clientKey }) });
-  const change = (caller: Caller, ref: string, id: unknown, values: Row, from?: Row): Promise<Reply<{ data: Row }>> => caller.patch<{ data: Row }>(`${url(ref)}/${String(id)}`, { values, ...(from === undefined ? {} : { from }) });
+  const change = (caller: Caller, ref: string, id: unknown, values: Row, from?: string): Promise<Reply<{ data: Row }>> => caller.patch<{ data: Row }>(`${url(ref)}/${String(id)}`, { values, ...(from === undefined ? {} : { from }) });
   const make = async (ref: string, values: Row, children?: Record<string, readonly Child[]>, caller: Caller = owner): Promise<Row> => ok(await save(caller, ref, values, children), 201).data;
   const set = async (ref: string, id: unknown, values: Row, caller: Caller = owner): Promise<Row> => ok(await change(caller, ref, id, values)).data;
 

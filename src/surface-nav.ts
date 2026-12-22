@@ -38,10 +38,11 @@ export const SURFACE_NAV = [
   // ── the staff side: a row is offered in Adminium's sidebar to whoever holds its `requires` ──
   { id: "today", path: "today", view: "today", side: "staff", icon: "house", labelKey: "nav.today", requires: FRONT },
   { id: "dropoff", path: "drop-off", view: "dropoff", side: "staff", icon: "inbox", labelKey: "nav.dropoff", requires: FRONT },
+  { id: "photos", path: "drop-off/photos", view: "photos", side: "staff", icon: "camera", labelKey: "nav.photos", requires: FRONT },
   { id: "quick", path: "quick-job", view: "quick", side: "staff", icon: "zap", labelKey: "nav.quick", requires: FRONT },
   { id: "myjobs", path: "my-jobs", view: "myjobs", side: "staff", icon: "wrench", labelKey: "nav.myjobs", requires: "table:@times:create" },
   { id: "board", path: "board", view: "board", side: "staff", icon: "columns-3", labelKey: "nav.board", requires: "table:@times:create" },
-  { id: "jobs", path: "jobs", view: "jobs", side: "staff", icon: "search", labelKey: "nav.jobs", requires: FRONT },
+  { id: "jobs", path: "jobs", view: "jobs", side: "staff", icon: "search", labelKey: "nav.jobs", requires: "table:@times:create" },
   { id: "waiting", path: "waiting", view: "waiting", side: "staff", icon: "hourglass", labelKey: "nav.waiting", requires: FRONT },
   { id: "ready", path: "ready", view: "ready", side: "staff", icon: "circle-check", labelKey: "nav.ready", requires: FRONT },
   { id: "messages", path: "messages", view: "messages", side: "staff", icon: "message-square", labelKey: "nav.messages", requires: FRONT },

@@ -160,6 +160,58 @@
   ],
   "checklists": [
     {
+      "key": "before",
+      "name": {
+        "en-US": "Before the repair",
+        "de-DE": "Vor der Reparatur"
+      },
+      "when": "before",
+      "items": [
+        {
+          "key": "screen_in",
+          "text": {
+            "en-US": "Screen",
+            "de-DE": "Display"
+          }
+        },
+        {
+          "key": "touch_in",
+          "text": {
+            "en-US": "Touch",
+            "de-DE": "Touch"
+          }
+        },
+        {
+          "key": "cameras_in",
+          "text": {
+            "en-US": "Cameras",
+            "de-DE": "Kameras"
+          }
+        },
+        {
+          "key": "charging_in",
+          "text": {
+            "en-US": "Charging",
+            "de-DE": "Laden"
+          }
+        },
+        {
+          "key": "buttons_in",
+          "text": {
+            "en-US": "Buttons",
+            "de-DE": "Tasten"
+          }
+        },
+        {
+          "key": "sound_in",
+          "text": {
+            "en-US": "Sound",
+            "de-DE": "Ton"
+          }
+        }
+      ]
+    },
+    {
       "key": "after",
       "name": {
         "en-US": "After the work",

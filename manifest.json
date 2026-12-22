@@ -2399,6 +2399,20 @@
             }
           },
           {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Schlüssel der Aktion"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          },
+          {
             "ref": "name",
             "type": "text",
             "maxLength": 160,
@@ -2619,6 +2633,20 @@
             "label": {
               "en-US": "Created",
               "de-DE": "Angelegt"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Schlüssel der Aktion"
+            },
+            "rules": {
+              "retryKey": true
             }
           },
           {
@@ -3296,6 +3324,23 @@
               "de-DE": "Sprache"
             },
             "nullable": true
+          },
+          {
+            "ref": "taken_in_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Taken in by",
+              "de-DE": "Angenommen von"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              },
+              "personal": false
+            }
           },
           {
             "ref": "has_person",
@@ -4114,6 +4159,16 @@
             }
           },
           {
+            "ref": "not_covered_reason",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Why it is not under warranty",
+              "de-DE": "Warum es nicht unter die Gewährleistung fällt"
+            },
+            "nullable": true
+          },
+          {
             "ref": "technician_id",
             "type": "fk",
             "references": "staff",
@@ -4258,6 +4313,26 @@
                   "column": "check_fee_agreed",
                   "filled": true
                 }
+              }
+            }
+          },
+          {
+            "ref": "photos",
+            "type": "json",
+            "nullable": true,
+            "label": {
+              "en-US": "Photos at the drop-off",
+              "de-DE": "Fotos bei der Annahme"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "jpeg",
+                  "png",
+                  "webp"
+                ],
+                "maxBytes": 10485760,
+                "maxCount": 6
               }
             }
           },
@@ -6102,6 +6177,38 @@
             }
           },
           {
+            "ref": "x",
+            "type": "decimal",
+            "scale": 1,
+            "label": {
+              "en-US": "From the left (%)",
+              "de-DE": "Von links (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0,
+                "max": 100
+              }
+            }
+          },
+          {
+            "ref": "y",
+            "type": "decimal",
+            "scale": 1,
+            "label": {
+              "en-US": "From the top (%)",
+              "de-DE": "Von oben (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0,
+                "max": 100
+              }
+            }
+          },
+          {
             "ref": "what",
             "type": "enum",
             "enum": [
@@ -7081,6 +7188,20 @@
             "label": {
               "en-US": "Created",
               "de-DE": "Angelegt"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Schlüssel der Aktion"
+            },
+            "rules": {
+              "retryKey": true
             }
           },
           {
@@ -15130,6 +15251,7 @@
             "public_title",
             "comeback_of",
             "warranty_case",
+            "not_covered_reason",
             "technician_id",
             "priority",
             "planned_minutes",
@@ -15137,6 +15259,7 @@
             "price_type",
             "limit_amount",
             "check_fee_agreed",
+            "photos",
             "code_refused",
             "language",
             "channel",
@@ -15165,6 +15288,7 @@
             "public_title",
             "comeback_of",
             "warranty_case",
+            "not_covered_reason",
             "technician_id",
             "priority",
             "planned_minutes",
@@ -15172,6 +15296,7 @@
             "price_type",
             "limit_amount",
             "check_fee_agreed",
+            "photos",
             "code_refused",
             "language",
             "channel",
@@ -15364,6 +15489,7 @@
         },
         "people": {
           "creatable": [
+            "client_key",
             "name",
             "company",
             "email",
@@ -15379,6 +15505,7 @@
             "note"
           ],
           "writable": [
+            "client_key",
             "name",
             "company",
             "email",
@@ -15396,6 +15523,7 @@
         },
         "items": {
           "creatable": [
+            "client_key",
             "person_id",
             "kind_id",
             "make",
@@ -15409,6 +15537,7 @@
             "archived"
           ],
           "writable": [
+            "client_key",
             "person_id",
             "kind_id",
             "make",
@@ -15522,6 +15651,8 @@
           "creatable": [
             "job_id",
             "place",
+            "x",
+            "y",
             "what",
             "note",
             "photo"
@@ -15529,6 +15660,8 @@
           "writable": [
             "job_id",
             "place",
+            "x",
+            "y",
             "what",
             "note",
             "photo"
@@ -15586,6 +15719,7 @@
         },
         "handovers": {
           "creatable": [
+            "client_key",
             "job_id",
             "collected_by",
             "is_customer",
@@ -15787,6 +15921,7 @@
             "intake_done_at",
             "channel",
             "language",
+            "taken_in_by",
             "has_person",
             "may_start",
             "jobs_count",
@@ -15835,10 +15970,12 @@
             "public_title",
             "comeback_of",
             "warranty_case",
+            "not_covered_reason",
             "technician_id",
             "priority",
             "planned_minutes",
             "promised_at",
+            "photos",
             "code_refused",
             "language",
             "channel",
@@ -16201,6 +16338,7 @@
           "readable": [
             "id",
             "created_at",
+            "client_key",
             "job_id",
             "person_id",
             "drop_off_id",
@@ -16272,6 +16410,8 @@
           "creatable": [
             "job_id",
             "place",
+            "x",
+            "y",
             "what",
             "note",
             "photo"
@@ -16279,6 +16419,8 @@
           "writable": [
             "job_id",
             "place",
+            "x",
+            "y",
             "what",
             "note",
             "photo"
@@ -16425,6 +16567,7 @@
             "intake_done_at",
             "channel",
             "language",
+            "taken_in_by",
             "has_person",
             "may_start",
             "jobs_count",
@@ -16654,6 +16797,7 @@
           "readable": [
             "id",
             "created_at",
+            "client_key",
             "job_id",
             "person_id",
             "drop_off_id",
@@ -16730,6 +16874,8 @@
           "creatable": [
             "job_id",
             "place",
+            "x",
+            "y",
             "what",
             "note",
             "photo"
@@ -16737,6 +16883,8 @@
           "writable": [
             "job_id",
             "place",
+            "x",
+            "y",
             "what",
             "note",
             "photo"
@@ -17491,6 +17639,7 @@
         },
         "people": {
           "creatable": [
+            "client_key",
             "name",
             "company",
             "email",
@@ -17506,6 +17655,7 @@
             "note"
           ],
           "writable": [
+            "client_key",
             "name",
             "company",
             "email",
@@ -17523,6 +17673,7 @@
         },
         "items": {
           "creatable": [
+            "client_key",
             "person_id",
             "kind_id",
             "make",
@@ -17536,6 +17687,7 @@
             "archived"
           ],
           "writable": [
+            "client_key",
             "person_id",
             "kind_id",
             "make",
@@ -17617,6 +17769,7 @@
             "public_title",
             "comeback_of",
             "warranty_case",
+            "not_covered_reason",
             "technician_id",
             "priority",
             "planned_minutes",
@@ -17624,6 +17777,7 @@
             "price_type",
             "limit_amount",
             "check_fee_agreed",
+            "photos",
             "code_refused",
             "language",
             "channel",
@@ -17643,6 +17797,7 @@
             "public_title",
             "comeback_of",
             "warranty_case",
+            "not_covered_reason",
             "technician_id",
             "priority",
             "planned_minutes",
@@ -17650,6 +17805,7 @@
             "price_type",
             "limit_amount",
             "check_fee_agreed",
+            "photos",
             "code_refused",
             "language",
             "channel",
@@ -17703,6 +17859,8 @@
           "creatable": [
             "job_id",
             "place",
+            "x",
+            "y",
             "what",
             "note",
             "photo"
@@ -17710,6 +17868,8 @@
           "writable": [
             "job_id",
             "place",
+            "x",
+            "y",
             "what",
             "note",
             "photo"
@@ -17767,6 +17927,7 @@
         },
         "handovers": {
           "creatable": [
+            "client_key",
             "job_id",
             "collected_by",
             "is_customer",
@@ -18522,6 +18683,30 @@
         ]
       },
       "then": "delete"
+    },
+    {
+      "key": "photos",
+      "label": {
+        "en-US": "Photos at the drop-off",
+        "de-DE": "Fotos bei der Annahme"
+      },
+      "tables": [
+        "jobs"
+      ],
+      "person": {
+        "jobs": "person_id"
+      },
+      "keep": {
+        "n": 30,
+        "unit": "months",
+        "from": [
+          "ended_at"
+        ]
+      },
+      "then": "empty",
+      "empties": [
+        "photos"
+      ]
     },
     {
       "key": "drop-offs",

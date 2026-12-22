@@ -43,17 +43,19 @@ export function underOf(role: StaffRole | null, view: StaffView): StaffView {
   if (role === null) return view;
   const bench = role === "technician" || role === "technician-prices";
   if (OF_A_JOB.includes(view)) return bench ? "myjobs" : "jobs";
-  return bench && (view === "estimate" || view === "items") ? "myjobs" : (UNDER[view] ?? view);
+  return bench && (view === "estimate" || view === "items" || view === "jobs") ? "myjobs" : (UNDER[view] ?? view);
 }
 /** In a small shop whoever stands at the counter repairs too: the bench is theirs from Adminium's sidebar, not a word of their top bar. */
 const COUNTER: readonly StaffView[] = [...FRONT, ...BENCH, ...OF_A_JOB, "intake", "photos", "promise", "slip", "quick", "comeback", "items", "people", "invoice", "payment", "handover", "answer", "estimate", "euform", "load", "notcollected", "leftitem"];
+/** Whoever repairs looks a job up too, by its number or its item; customers they never read. */
+const AT_THE_BENCH: readonly StaffView[] = [...BENCH, ...OF_A_JOB, "jobs", "estimate", "items"];
 const SET_UP: readonly StaffView[] = ["setup", "kinds", "packages", "hours", "settings"];
 const OPENS: Record<StaffRole, ReadonlySet<StaffView> | "all"> = {
   owner: "all",
   manager: "all",
   counter: new Set(COUNTER),
-  "technician-prices": new Set([...BENCH, ...OF_A_JOB, "estimate", "items"]),
-  technician: new Set([...BENCH, ...OF_A_JOB, "estimate", "items"]),
+  "technician-prices": new Set(AT_THE_BENCH),
+  technician: new Set(AT_THE_BENCH),
   "set-up": new Set(SET_UP),
 };
 export const roleOpens = (role: StaffRole, view: StaffView): boolean => OPENS[role] === "all" || OPENS[role].has(view);
