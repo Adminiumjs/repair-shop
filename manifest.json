@@ -2832,7 +2832,8 @@
               "personal": false,
               "format": {
                 "from": "number_seq",
-                "prefix": "D-"
+                "prefix": "D-",
+                "pad": 4
               }
             }
           },
@@ -3823,7 +3824,8 @@
               "personal": false,
               "format": {
                 "from": "number_seq",
-                "prefix": "R-"
+                "prefix": "R-",
+                "pad": 4
               }
             }
           },
@@ -23921,5 +23923,52 @@
         ]
       }
     }
-  ]
+  ],
+  "sampleData": {
+    "file": "seeds/repairs.sample.json",
+    "people": [
+      {
+        "key": "miriam",
+        "name": "Miriam Roth",
+        "email": "miriam.roth@example.com",
+        "role": "counter"
+      },
+      {
+        "key": "jonas",
+        "name": "Jonas Weber",
+        "email": "jonas.weber@example.com",
+        "role": "counter"
+      },
+      {
+        "key": "timo",
+        "name": "Timo Brandt",
+        "email": "timo.brandt@example.com",
+        "role": "technician"
+      },
+      {
+        "key": "aylin",
+        "name": "Aylin Demir",
+        "email": "aylin.demir@example.com",
+        "role": "technician"
+      },
+      {
+        "key": "henrik",
+        "name": "Henrik Lund",
+        "email": "henrik.lund@example.com",
+        "role": "technician"
+      },
+      {
+        "key": "sofia",
+        "name": "Sofia Marek",
+        "email": "sofia.marek@example.com",
+        "role": "technician-prices"
+      },
+      {
+        "key": "katja",
+        "name": "Katja Vogel",
+        "email": "katja.vogel@example.com",
+        "role": "manager"
+      }
+    ]
+  }
 }

@@ -3,10 +3,6 @@ import { KIND_SEEDS, rowsOf } from "../../kinds/seeds.ts";
 import { link, packageOf, Person, stories, words, both, euros, type Made, type Sample } from "./maker.ts";
 
 const { shop, staff } = stories;
-const ROLE: Record<string, string> = { counter: "counter", technician: "technician", "technician with prices": "technician-prices", manager: "manager" };
-const mailOf = (name: string) => `${name.toLowerCase().split(" ").join(".")}@example.com`;
-/** Who works there: people of the sample, each with a role of the app. */
-export const TEAM = staff.map((s) => ({ key: s.id, name: s.name, email: mailOf(s.name), role: ROLE[s.role]! }));
 const COLOURS = ["#0b5c63", "#8f4f00", "#1f55b5", "#0b6e4f", "#7a3b8f", "#b3261e", "#3f5053"];
 /** The other three kinds are switched on in set-up. */
 const IN_USE = new Set(["bike", "phone"]);

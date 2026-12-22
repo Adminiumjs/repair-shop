@@ -2,6 +2,8 @@
  * `manifest.json`, assembled from the modules beside this file: the tables and their rules, the pages, the roles and the
  * public doors. The file is checked in; `manifest-drift.test.ts` fails when it and the modules disagree.
  */
+import { SAMPLE_FILE } from "../data/sample/file.ts";
+import { TEAM } from "../data/sample/team.ts";
 import { emailTemplates } from "../manifest-words/emails.ts";
 import { textTemplates } from "../manifest-words/texts.ts";
 import { ADD_ONS } from "./add-ons.ts";
@@ -71,6 +73,7 @@ export function buildManifest(): Record<string, unknown> {
     textTemplates: textTemplates(l),
     textReplies: "on",
     automations: AUTOMATIONS,
+    sampleData: { file: SAMPLE_FILE, people: TEAM },
   };
 }
 

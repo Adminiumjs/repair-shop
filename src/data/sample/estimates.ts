@@ -12,14 +12,15 @@ interface Asked {
   answer?: { at: string; way: string; yes: boolean[] };
   state?: string;
 }
-const lineRow = (kind: string, l: Line): Made => ({
-  type: l.type, title: both(l.title), quantity: 1, price: euros(l.gross), tax_rate: 19, with_tax: true, warranty_months: l.months ?? 24, ...(l.type === "part" ? { part_state: l.used === true ? "refurbished" : "new" } : {}), ...(l.package === undefined ? {} : { package_id: link(`package:${kind}:${l.package}`) }),
+/** A line as the job and the estimate both have it. */
+const workRow = (l: Line): Made => ({
+  type: l.type, title: both(l.title), quantity: 1, price: euros(l.gross), tax_rate: 19, with_tax: true, warranty_months: l.months ?? 24, ...(l.type === "part" ? { part_state: l.used === true ? "refurbished" : "new" } : {}),
 });
+const lineRow = (kind: string, l: Line): Made => ({ ...workRow(l), ...(l.package === undefined ? {} : { package_id: link(`package:${kind}:${l.package}`) }) });
 
 export function estimateRows(s: Sample): void {
-  const wrote = (no: string, kind: string, l: Line, source: string, at: string, more: Made = {}) => {
-    const { package_id: _, ...row } = lineRow(kind, l);
-    return s.add("job_lines", { ...row, job_id: link(jobLabel(no)), source, created_at: at, ...more });
+  const wrote = (no: string, l: Line, source: string, at: string, more: Made = {}) => {
+    return s.add("job_lines", { ...workRow(l), job_id: link(jobLabel(no)), source, created_at: at, ...more });
   };
   /** An estimate with its lines and its answer; a line that was wanted becomes work on the job. */
   const asked = (a: Asked) => {
@@ -33,7 +34,7 @@ export function estimateRows(s: Sample): void {
     const said = s.add("approvals", { job_id: link(jobLabel(a.no)), estimate_id: link(label), kind: "answered", channel: way, said_at: at, created_at: at, ...(a.no === "R-1042" ? { link_copied_at: stories.r1042.v1.copied.at, link_copied_by: "Miriam Roth" } : {}) });
     a.lines.forEach((l, i) => {
       const line = s.add("approval_lines", { approval_id: said, estimate_line_id: link(`line:${a.no}:${String(a.version)}:${String(i + 1)}`), chosen: yes[i] === true, created_at: at });
-      if (yes[i] === true) wrote(a.no, a.kind, l, "approved", at, { approval_line_id: line });
+      if (yes[i] === true) wrote(a.no, l, "approved", at, { approval_line_id: line });
     });
   };
   const part = (title: Both, gross: number): Line => ({ type: "part", title, gross });
@@ -65,8 +66,8 @@ export function estimateRows(s: Sample): void {
   for (const j of OPEN) {
     if (["R-1031", "R-1042", "R-1040"].includes(j.no) || ["waiting_approval", "waiting_parts", "checking"].includes(j.state)) continue;
     const own: Line[] = j.lines ?? [j.no === "R-0934" ? part(["Battery, new, fitted", "Akku, neu, eingebaut"], 7900) : packageLine("small")];
-    for (const l of own) wrote(j.no, j.kind, l, l.source ?? (l.package === undefined ? "agreed" : "package"), j.received);
+    for (const l of own) wrote(j.no, l, l.source ?? (l.package === undefined ? "agreed" : "package"), j.received);
   }
-  for (const j of OVER) for (const [i, l] of j.lines.entries()) s.add("job_lines", { ...lineRow("", { ...l, package: undefined as never }), package_id: undefined, job_id: link(jobLabel(j.no)), source: l.package === undefined ? "agreed" : "package", created_at: j.received }, `done:${j.no}:${String(i + 1)}`);
+  for (const j of OVER) for (const [i, l] of j.lines.entries()) s.add("job_lines", { ...workRow(l), job_id: link(jobLabel(j.no)), source: l.package === undefined ? "agreed" : "package", created_at: j.received }, `done:${j.no}:${String(i + 1)}`);
   s.add("approvals", { job_id: link(jobLabel("R-1040")), estimate_id: link("estimate:R-1040:2"), kind: "question", channel: "link", question: both(OPEN.find((j) => j.no === "R-1040")!.question!), said_at: "2027-03-09 10:07", created_at: "2027-03-09 10:07" });
 }

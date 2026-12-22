@@ -18,12 +18,13 @@ import { counterRows } from "./counter.ts";
 import { estimateRows } from "./estimates.ts";
 import { CLOCK, daysTo, Link, Person, Sample, SAMPLE_ZONE, type Value } from "./maker.ts";
 import { moneyRows } from "./money.ts";
-import { shopRows, TEAM } from "./shop.ts";
+import { shopRows } from "./shop.ts";
+import { TEAM } from "./team.ts";
 import { workshopRows } from "./workshop.ts";
 
 export { SAMPLE_ZONE };
+export { SAMPLE_FILE } from "./file.ts";
 export const SAMPLE_FORMAT = "adminium.sample/1";
-export const SAMPLE_FILE = "seeds/repairs.sample.json";
 export const SAMPLE_MOMENT = Date.parse(instantIn(CLOCK.slice(0, 10), CLOCK.slice(11), SAMPLE_ZONE));
 /** Who may be at the screen: the team, the counter first. An app's own role is what each holds. */
 export const SAMPLE_PEOPLE: readonly SamplePerson[] = TEAM.map((p) => ({ id: p.key, name: p.name, email: p.email, roles: p.role === "manager" ? [p.role, "codes"] : [p.role] }));
@@ -82,6 +83,8 @@ export interface SampleBundle {
   assets: Record<string, never>;
   tables: { ref: string; rows: Record<string, unknown>[] }[];
 }
+/** The most days a sample may count. */
+const FAR = 366;
 /** A series the law counts takes no number from a sample. */
 const COUNTED = (ref: string, column: string) => (columnOf(ref, column).rules?.["sequence"] as { sample?: true } | undefined)?.sample !== true;
 export function buildSample(): SampleBundle {
@@ -99,7 +102,8 @@ export function buildSample(): SampleBundle {
         else if (v instanceof Person) out[key] = { "@person": v.key };
         else if (isBoth(v)) out[key] = { "@t": { "en-US": v[0], "de-DE": v[1] } };
         else if (c.type === "timestamptz") out[key] = { "@day": daysTo(String(v).slice(0, 10)), "@week": true, "@time": String(v).slice(11, 16) };
-        else if (c.type === "date") out[key] = { "@day": daysTo(String(v)), "@week": true };
+        // A day more than a year off (the end of a warranty) cannot be counted from the day the sample is added.
+        else if (c.type === "date") out[key] = Math.abs(daysTo(String(v))) > FAR ? v : { "@day": daysTo(String(v)), "@week": true };
         else out[key] = v;
       }
       return out;

@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { LANGUAGES } from "./locale.ts";
+import { LANGUAGES } from "./languages.ts";
 import { PARTS, type Part } from "./parts.ts";
 
 type Words = Record<string, string>;

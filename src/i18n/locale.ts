@@ -4,9 +4,10 @@
  * eight by its language and, for Chinese, by its script or region.
  */
 import { createStore, useStore } from "../state/store.ts";
+import { LANGUAGES, type Language } from "./languages.ts";
 
-export const LANGUAGES = ["en-US", "de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"] as const;
-export type Language = (typeof LANGUAGES)[number];
+export { LANGUAGES };
+export type { Language };
 
 /** Each language in its own words, for the menu. */
 export const NATIVE: Record<Language, string> = {
