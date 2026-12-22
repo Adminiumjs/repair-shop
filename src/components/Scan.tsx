@@ -15,7 +15,8 @@ export function ScanField({ value, onChange, onEnter, big = false, listen = fals
     if (!listen) return;
     const key = (e: KeyboardEvent) => {
       const at = document.activeElement;
-      if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || (at !== null && at.matches(TYPED_INTO)) || document.querySelector('[role="dialog"]') !== null) return;
+      // The space bar presses the button it is on, and no code begins with one.
+      if (e.key.length !== 1 || e.key === " " || e.ctrlKey || e.metaKey || e.altKey || (at !== null && at.matches(TYPED_INTO)) || document.querySelector('[role="dialog"]') !== null) return;
       // The key that arrives now still lands in the field it finds itself in.
       field.current?.focus();
     };

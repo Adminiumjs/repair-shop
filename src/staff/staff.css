@@ -86,6 +86,9 @@
   align-self: center;
   width: 270px;
 }
+.rs:has(.page.scans) .top .scan {
+  display: none;
+}
 .rs .me {
   display: flex;
   align-items: center;
@@ -146,6 +149,9 @@
   z-index: 4;
 }
 @media (max-width: 1199px) {
+  .rs:has(.page.whole) > .top {
+    display: none;
+  }
   .rs .page {
     --pad: 20px;
   }

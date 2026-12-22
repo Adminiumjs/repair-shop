@@ -13,7 +13,7 @@ import { str } from "../data/rows.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { LANGUAGES, NATIVE, setLanguage, type Language } from "../i18n/locale.ts";
 import { hrefOf } from "../app/address.ts";
-import { jobOf } from "./find.ts";
+import { leadsTo } from "./find.ts";
 import { menuOf, mayOpen, underOf, type StaffItem } from "./nav.ts";
 import type { StaffMe } from "./port.ts";
 import { goStaff, staff, useStaff } from "./state.ts";
@@ -73,13 +73,13 @@ function Office({ items, at }: { items: readonly StaffItem[]; at: string }) {
     </div>
   );
 }
-/** A scan in the top bar opens the job it names; anything else is looked for on the page that finds jobs. */
+/** A scan in the top bar opens what it names; anything else is looked for on the page that finds jobs. */
 async function lookUp(text: string, nothing: string): Promise<void> {
   const { port } = staff.get();
   if (port === null) return;
   const me = port.me();
-  const job = await jobOf(port, text).catch(() => null);
-  if (job !== null && mayOpen(me, "job")) goStaff("job", String(job["id"]));
+  const found = await leadsTo(port, text, (view) => mayOpen(me, view)).catch(() => null);
+  if (found !== null) goStaff(found.view, found.rest);
   else if (mayOpen(me, "jobs")) goStaff("jobs");
   else staff.set({ toast: nothing });
 }
@@ -155,6 +155,8 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
 
 /** The page somebody lands on takes no focus; the ones they go on to do, where the button they pressed is gone. */
 let landed: string | null = null;
+/** Where the heading was given the focus: a page that puts its loaded self in place of "Loading" gives it again. */
+let placed: string | null = null;
 export interface PageProps {
   title: ReactNode;
   sub?: ReactNode;
@@ -164,21 +166,28 @@ export interface PageProps {
   onBack?: () => void;
   /** The main act, always at hand at the bottom. */
   act?: ReactNode;
+  /** The page of a tablet that lies on the counter: under 1200 pixels nothing of the shop's menu is on it. */
+  whole?: boolean;
+  /** The page has a scan field of its own, so the top bar shows none. */
+  scans?: boolean;
   className?: string;
   children: ReactNode;
 }
-export function Page({ title, sub, actions, onBack, act, className, children }: PageProps) {
+export function Page({ title, sub, actions, onBack, act, whole = false, scans = false, className, children }: PageProps) {
   const { t } = useI18n();
   const { port, view, rest } = useStaff((s) => s);
   const head = useRef<HTMLHeadingElement>(null);
   const name = port?.me().name ?? "";
   useEffect(() => {
     const here = `${view}/${rest ?? ""}`;
-    if (landed !== null && landed !== here && document.activeElement === document.body) head.current?.focus();
+    if (landed !== null && (landed !== here || placed === here) && document.activeElement === document.body) {
+      head.current?.focus();
+      placed = here;
+    }
     landed = here;
   }, [view, rest]);
   return (
-    <main id="main" className={classes("page", className)} tabIndex={-1}>
+    <main id="main" className={classes("page", whole && "whole", scans && "scans", className)} tabIndex={-1}>
       <header className="p-head">
         {onBack !== undefined ? <IconBtn icon="arrow-left" size={24} quiet label={t("common.back")} onClick={onBack} /> : <span className="narrow"><Logo /></span>}
         <h1 ref={head} tabIndex={-1}>

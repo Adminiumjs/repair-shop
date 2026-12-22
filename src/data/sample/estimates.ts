@@ -19,9 +19,7 @@ const workRow = (l: Line): Made => ({
 const lineRow = (kind: string, l: Line): Made => ({ ...workRow(l), ...(l.package === undefined ? {} : { package_id: link(`package:${kind}:${l.package}`) }) });
 
 export function estimateRows(s: Sample): void {
-  const wrote = (no: string, l: Line, source: string, at: string, more: Made = {}) => {
-    return s.add("job_lines", { ...workRow(l), job_id: link(jobLabel(no)), source, created_at: at, ...more });
-  };
+  const wrote = (no: string, l: Line, source: string, at: string, more: Made = {}, label?: string) => s.add("job_lines", { ...workRow(l), job_id: link(jobLabel(no)), source, created_at: at, ...more }, label);
   /** An estimate with its lines and its answer; a line that was wanted becomes work on the job. */
   const asked = (a: Asked) => {
     const label = `estimate:${a.no}:${String(a.version)}`;
@@ -34,7 +32,7 @@ export function estimateRows(s: Sample): void {
     const said = s.add("approvals", { job_id: link(jobLabel(a.no)), estimate_id: link(label), kind: "answered", channel: way, said_at: at, created_at: at, ...(a.no === "R-1042" ? { link_copied_at: stories.r1042.v1.copied.at, link_copied_by: "Miriam Roth" } : {}) });
     a.lines.forEach((l, i) => {
       const line = s.add("approval_lines", { approval_id: said, estimate_line_id: link(`line:${a.no}:${String(a.version)}:${String(i + 1)}`), chosen: yes[i] === true, created_at: at });
-      if (yes[i] === true) wrote(a.no, l, "approved", at, { approval_line_id: line });
+      if (yes[i] === true) wrote(a.no, l, "approved", at, { approval_line_id: line }, `work:${a.no}:${String(a.version)}:${String(i + 1)}`);
     });
   };
   const part = (title: Both, gross: number): Line => ({ type: "part", title, gross });
@@ -57,16 +55,14 @@ export function estimateRows(s: Sample): void {
   for (const j of OPEN.filter((o) => o.state === "waiting_parts")) {
     const more: Line[] = j.no === "R-1036" ? [part(["Brake pads, set", "Bremsbeläge, Satz"], 3800)] : [];
     asked({ no: j.no, kind: j.kind, version: 1, lines: [{ type: "part", title: both(j.part!.name), gross: prices[j.no]! }, ...more], sent: later(j.since!, -120), answer: { at: j.since!, way: "link", yes: [true, true] } });
-    s.add("job_parts", { job_id: link(jobLabel(j.no)), title: both(j.part!.name), qty: 1, state: "typed", here: false, part_due: j.part!.due, created_at: j.since });
-    for (const m of more) s.add("job_parts", { job_id: link(jobLabel(j.no)), title: m.title, qty: 1, state: "typed", here: true, arrived_at: j.since, created_at: j.since });
+    s.add("job_parts", { job_id: link(jobLabel(j.no)), job_line_id: link(`work:${j.no}:1:1`), title: both(j.part!.name), qty: 1, state: "typed", here: false, part_due: j.part!.due, created_at: j.since });
   }
-  s.add("job_parts", { job_id: link(jobLabel("R-1042")), title: both(r1042.parts[0]!.name), qty: 1, state: "typed", here: true, arrived_at: r1042.v1.answered, created_at: r1042.v1.answered });
 
   // Agreed at the counter: no estimate.
   for (const j of OPEN) {
     if (["R-1031", "R-1042", "R-1040"].includes(j.no) || ["waiting_approval", "waiting_parts", "checking"].includes(j.state)) continue;
     const own: Line[] = j.lines ?? [j.no === "R-0934" ? part(["Battery, new, fitted", "Akku, neu, eingebaut"], 7900) : packageLine("small")];
-    for (const l of own) wrote(j.no, l, l.source ?? (l.package === undefined ? "agreed" : "package"), j.received);
+    for (const [i, l] of own.entries()) wrote(j.no, l, l.source ?? (l.package === undefined ? "agreed" : "package"), j.received, {}, `agreed:${j.no}:${String(i + 1)}`);
   }
   for (const j of OVER) for (const [i, l] of j.lines.entries()) s.add("job_lines", { ...workRow(l), job_id: link(jobLabel(j.no)), source: l.package === undefined ? "agreed" : "package", created_at: j.received }, `done:${j.no}:${String(i + 1)}`);
   s.add("approvals", { job_id: link(jobLabel("R-1040")), estimate_id: link("estimate:R-1040:2"), kind: "question", channel: "link", question: both(OPEN.find((j) => j.no === "R-1040")!.question!), said_at: "2027-03-09 10:07", created_at: "2027-03-09 10:07" });

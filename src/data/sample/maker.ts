@@ -108,6 +108,8 @@ export interface Story {
   declinedAt?: string;
   question?: Both;
   questionAt?: string;
+  /** When the customer asked to be called instead of answering. */
+  call?: string;
   accessories?: Both[];
 }
 export const OPEN = stories.open as unknown as Story[];
@@ -134,6 +136,7 @@ const LOOKS: Record<string, Both[]> = {
   garage: [["Grey small car", "Grauer Kleinwagen"], ["Blue van", "Blauer Transporter"], ["Red estate car", "Roter Kombi"], ["White small car", "Weißer Kleinwagen"]],
   tailor: [["Winter coat", "Wintermantel"], ["Trousers", "Hose"], ["Leather boots", "Lederstiefel"], ["Summer dress", "Sommerkleid"]],
 };
+const FRIEDA = "Frieda Lorenz";
 /** Who had something repaired in the last weeks, beside those whose item is here now. */
 export const REGULARS = ["Frieda Lorenz", "Karl Lorenzen", "Lore Lorbeer", "Anna Winter", "Jan Brühl", "Bernd Kruse", "Carla Voss", "Deniz Polat", "Elif Sahin", "Felix Ahrens", "Gesa Thiel", "Holger Dietz", "Irina Wolkow", "Jonna Riek", "Kai Lindemann", "Lotte Brandner", "Milan Novak", "Nele Harms", "Omar Khalil", "Pia Sander", "Quirin Moll", "Renate Fink", "Sven Olsen", "Tilda Krone", "Umut Yildiz", "Vera Stahl", "Wim Jansen", "Xenia Papadakis", "Yusuf Demirel", "Zoe Martens"];
 const PACKS: Record<string, string[]> = { bike: ["city", "flat", "small", "large", "city", "ebike"], phone: ["battery", "protector", "display", "battery", "water"] };
@@ -150,14 +153,16 @@ export const OVER: Over[] = stories.closed.map((c, i) => {
   const hour = String(9 + (nth % 8 + 8) % 8).padStart(2, "0");
   const lines: Line[] = c.no === "R-0987" ? (stories.r0987.lines as unknown as Line[]) : quick ? [packageLine("flat")] : packs === undefined ? [OTHER_PRICES[c.kind]!] : [packageLine(packs[i % packs.length]!)];
   const looks = LOOKS[c.kind]!;
+  const regular = REGULARS[(nth * 7) % REGULARS.length]!;
+  // Frieda Lorenz has two bikes and no phone.
+  const who = c.who ?? (quick ? "" : regular === FRIEDA && c.kind !== "bike" ? REGULARS[1]! : regular);
   return {
-    no: c.no, kind: c.kind, quick, lines,
-    who: c.who ?? (quick ? "" : REGULARS[(nth * 7) % REGULARS.length]!),
+    no: c.no, kind: c.kind, quick, lines, who,
     tech: c.kind === "phone" ? (i % 2 === 0 ? "henrik" : "sofia") : i % 2 === 0 ? "timo" : "aylin",
     received: `${received} ${quick ? "10:02" : `${hour}:${nth % 2 === 0 ? "10" : "40"}`}`,
     ready: quick ? stories.r1048.at : `${collected > openDay(received, 1) ? openDay(received, 1) : collected} 09:20`,
     collected: quick ? stories.r1048.at : `${collected} ${String(11 + (i % 6))}:${i % 2 === 0 ? "05" : "35"}`,
-    title: c.no === "R-0987" ? ["Red city bike", "Rotes Stadtrad"] : looks[i % looks.length]!,
+    title: c.no === "R-0987" ? ["Red city bike", "Rotes Stadtrad"] : who === FRIEDA ? ["Blue e-bike", "Blaues E-Bike"] : looks[i % looks.length]!,
   };
 });
 /** Every job of the sample by its number, over or not. */
