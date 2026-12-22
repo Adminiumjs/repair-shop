@@ -9,7 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { refusalOf } from "../staff/port.ts";
 import { liveStaff } from "../staff/live.ts";
 import type { StaffPort } from "../staff/port.ts";
-import { addFinding, addNote, codeOf, firstOpen, fitPart, makeReady, moveJob, myClock, openChecks, readBoard, readJob, readMine, sendPhoto, setCheck, showCode, startWork, stopClock, takeJob, workedMinutes } from "../staff/ports/workshop.ts";
+import { addFinding, addNote, codeOf, firstOpen, fitPart, makeReady, myClock, openChecks, readBoard, readJob, readMine, sendPhoto, setCheck, showCode, startWork, stopClock, takeJob, workedMinutes } from "../staff/ports/workshop.ts";
 import { ENGINES, ok, type Caller, type Engine } from "../testing/contract-harness.ts";
 import { MINUTE, PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing/shop.ts";
 
@@ -172,12 +172,14 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           await makeReady(ports.priced, String(job["id"]), "not_repairable");
           expect((await shop.row("jobs", job["id"]))["state"]).toBe("ready");
         });
-        it("is taken back by the counter", async () => {
+        it("is taken back by the counter, who names the state they saw, and by no technician", async () => {
           const job = await workable();
           await shop.set("jobs", job["id"], { state: "to_do" }, as("counter"));
           await startWork(ports.priced, String(job["id"]), { clock: false, staffId: null });
           await makeReady(ports.priced, String(job["id"]), "returned_as_is");
-          await moveJob(ports.counter, (await ports.counter.row("jobs", String(job["id"])))!, "in_work");
+          const back = (who: StaffKey) => as(who).patch(`${shop.url("jobs")}/${String(job["id"])}`, { values: { state: "in_work" }, from: "ready" });
+          expect((await back("priced")).status).toBe(403);
+          ok(await back("counter"));
           expect((await shop.row("jobs", job["id"]))["state"]).toBe("in_work");
         });
         it("answers one check once, however often it is pressed", async () => {
