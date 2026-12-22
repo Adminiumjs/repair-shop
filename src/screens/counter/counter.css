@@ -1076,6 +1076,9 @@
     display: none;
   }
   /* The main act over the full width, the quiet ones side by side above it. */
+  .rs .c-limits {
+    grid-template-columns: 1fr 1fr;
+  }
   .rs :is(.c-flow, .c-agree, .c-pictures) .p-foot {
     flex-flow: row wrap;
     gap: 6px 10px;
@@ -1095,9 +1098,6 @@
   }
   .rs :is(.c-firsts, .c-pair.wide) {
     grid-template-columns: 1fr;
-  }
-  .rs .c-limits {
-    grid-template-columns: 1fr 1fr;
   }
   .rs .c-days .btn {
     min-height: 92px;
