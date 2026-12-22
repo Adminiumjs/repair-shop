@@ -14,7 +14,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { mayOpen, underOf } from "../../staff/nav.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import {
-  codeOf, firstOpen, fitPart, forgotten, giveJob, makeReady, measures, moveJob, myClock, openChecks, pastOf, readJob, runs, sendPhoto, stateOf, stopClock, waysOf, workedMinutes, type JobRead, type KeptCode, type Outcome, type Past, type Result, type Urgency, type Way,
+  codeOf, firstOpen, fitPart, forgotten, giveJob, isDone, makeReady, measures, moveJob, myClock, openChecks, pastOf, phaseOf, readJob, runs, sendPhoto, stateOf, stopClock, twice, unsafe, waysOf, workedMinutes, type JobRead, type KeptCode, type Outcome, type Past, type Result, type Urgency, type Way,
 } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { clockNow, press, useKept, useSending, withKept } from "./kept.ts";
@@ -67,6 +67,8 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
   const undo = me.role === "owner" || me.role === "manager" || me.role === "counter";
   const checks = withKept(read.checks, waiting, id);
   const left = openChecks(checks);
+  const { now: phase } = phaseOf(state, checks);
+  const listed = phase.filter((c) => showDone || !isDone(c));
   const missing = read.parts.filter((p) => num(p["missing"]) === 1);
   const photos = usePhotos(async (file, name) => {
     await sendPhoto(port, id, file, name, { body: t("workshop.photoBody") });
@@ -184,7 +186,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
   return (
     <Page
       className="ws-job"
-      onBack={undefined}
+      onBack={onBack}
       title={
         <span className="ws-title">
           <span><Tag no={no} big /> <StateChip state={state} /></span>
@@ -198,11 +200,10 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           {state === "in_work" && left.length > 0 ? <span className="mut sm">{t(left.length === 1 ? "workshop.why.checks1" : "workshop.why.checks", { n: left.length })}</span> : null}
         </div>
       }
-      act={more === null && main === null ? undefined : <span className="row">{main === null ? null : <span className="grow ws-fill">{main}</span>}{more}</span>}
+      act={more === null && main === null ? undefined : <span className="row"><span className="grow ws-fill">{main ?? more}</span>{main === null ? null : more}</span>}
     >
       <div className="ws-under">
         <div className="ws-only-narrow">
-          <Go className="ws-act" style={{ margin: 0, alignSelf: "flex-start" }} href={hrefOf(underOf(me.role, "job"))} onGo={onBack}><Icon name="arrow-left" />{t("common.back")}</Go>
           <p className="hd" style={{ fontSize: 26 }}>{titleOf(job)}</p>
           <p className="row wrap mut" style={{ gap: "4px 14px" }}>{facts}</p>
         </div>
@@ -316,11 +317,9 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           </Card>
         </div>
         <div>
-          {checks.length > 0 ? (
-            <Card title={t("workshop.checksOf", { a: checks.length - left.length - checks.filter((c) => c.result === "not_ok").length, b: checks.length })} right={<Go className="ws-act" href={hrefOf("checks", id)} onGo={() => goStaff("checks", id)}>{t("workshop.allChecks")}</Go>}>
-              {checks
-                .filter((c) => showDone || c.result === null || c.result === "not_ok")
-                .map((c) => {
+          {phase.length > 0 ? (
+            <Card title={t("workshop.checksOf", { a: phase.filter(isDone).length, b: phase.length })} right={<Go className="ws-act" href={hrefOf("checks", id)} onGo={() => goStaff("checks", id)}>{t("workshop.allChecks")}</Go>}>
+              {listed.map((c) => {
                   const text = textOfCheck(c, locale);
                   const item = String(c.item["id"]);
                   const put = (result: Result) => {
@@ -335,6 +334,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
                     <div key={item} className={isHeld && c === first ? "ws-check ws-mine" : "ws-check"} role="group" aria-label={text}>
                       <span className="grow">
                         {text}
+                        {twice(listed, c) ? <span className="mut sm" style={{ display: "block" }}>{t(c.when === "before" ? "workshop.before" : "workshop.after")}</span> : null}
                         {c.safety ? <span className="ws-safety">{t("job.urgency.safety")}</span> : null}
                       </span>
                       <CheckBtn on={c.result === "ok"} disabled={!writes} onPress={() => put("ok")}>{t("workshop.ok")}</CheckBtn>
@@ -342,7 +342,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
                     </div>
                   );
                 })}
-              <Done checks={checks} open={showDone} onOpen={() => setShowDone(!showDone)} />
+              <Done checks={phase} open={showDone} onOpen={() => setShowDone(!showDone)} />
             </Card>
           ) : null}
           {priced ? <Parts port={port} read={read} writes={writes} /> : null}
@@ -354,9 +354,9 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           <div>
             <Card title={t("workshop.money")}>
               <SumBox row={{ net: sumOf(read.lines, "net"), tax: sumOf(read.lines, "tax"), total: sumOf(read.lines, "gross") }} rate={oneRate(read.lines)} label={yes(job["warranty_case"]) ? t("workshop.warranty") : t("workshop.agreed")} />
-              {extra.map((e) => (
+              {extra.filter((e) => (num(e["total"]) ?? 0) > 0).map((e) => (
                 <p key={String(e["id"])} className="mut sm" style={{ borderTop: "1px solid var(--border)", marginTop: 14, paddingTop: 14 }}>
-                  {rich("workshop.withExtra", { n: <>{linesOf.get(String(e["id"]))?.length ?? 0}</>, sum: f.money(sumOf(read.lines, "gross") + (num(e["total"]) ?? 0)) })}
+                  {e["kind"] !== "extra" ? rich("workshop.askedSum", { sum: f.money(num(e["total"]) ?? 0) }) : rich((linesOf.get(String(e["id"]))?.length ?? 0) === 1 ? "workshop.withExtra1" : "workshop.withExtra", { n: <>{linesOf.get(String(e["id"]))?.length ?? 0}</>, sum: f.money(sumOf(read.lines, "gross") + (num(e["total"]) ?? 0)) })}
                 </p>
               ))}
             </Card>
@@ -403,7 +403,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           only={only}
           busy={act.busy}
           error={act.error}
-          warn={only === undefined && checks.some((c) => c.safety && c.result === "not_ok") ? <Say tone="danger" icon="shield-alert" title={t("workshop.safetyNotOk", { check: textOfCheck(checks.find((c) => c.safety && c.result === "not_ok")!, locale) })} /> : null}
+          warn={only === undefined && unsafe(checks) !== null ? <Say tone="danger" icon="shield-alert" title={t("workshop.safetyNotOk", { check: textOfCheck(unsafe(checks)!, locale) })} /> : null}
           onPick={(o) => void end(o)}
           onClose={() => { act.clear(); setOpen(null); }}
         />

@@ -26,6 +26,7 @@ const FEW = 6;
 /** Ready for longer than this, the days here say more than the date. */
 const LONG_HERE = 30;
 const HOLD = 260;
+const daysBetween = (from: string, to: string): number => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 interface Drag {
   card: BoardCard;
@@ -229,7 +230,7 @@ export default function Board({ port }: ScreenProps) {
   const [toMove, toEnd] = [cardAt(moving), cardAt(ending)];
 
   const face = (card: BoardCard): ReactNode => {
-    const days = card.step === "ready" && card.since !== null ? Math.floor((now - Date.parse(card.since)) / 86_400_000) : 0;
+    const days = card.step === "ready" && card.since !== null ? daysBetween(f.dayOf(card.since), f.dayOf(new Date(now).toISOString())) : 0;
     const mark = card.mark;
     return (
       <>

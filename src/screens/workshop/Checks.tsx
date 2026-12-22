@@ -9,7 +9,7 @@ import { str, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
-import { addFinding, changeFinding, codeOf, firstOpen, makeReady, openChecks, readJob, sendPhoto, setValue, stateOf, type Check, type JobRead, type Outcome, type Result, type Urgency } from "../../staff/ports/workshop.ts";
+import { addFinding, changeFinding, codeOf, firstOpen, isDone, makeReady, openChecks, phaseOf, readJob, sendPhoto, setValue, stateOf, twice, unsafe, type Check, type JobRead, type Outcome, type Result, type Urgency } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { press, useKept, useSending, withKept } from "./kept.ts";
 import { CheckBtn, isDevice, KeptBar, NeverScreen, okWords, OutcomeSheet, PhotoButton, PhotosSent, sayRefused, Strip, textOfCheck, titleOf, usePhotos } from "./parts.tsx";
@@ -115,7 +115,7 @@ function TheChecks({ port, read, noCode }: { port: StaffPort; read: JobRead; noC
   const row = (check: Check, mine = false) => (
     <div key={String(check.item["id"])} className={mine ? "ws-three ws-mine" : "ws-three"}>
       <div className="row">
-        <span className="grow">{textOfCheck(check, locale)}</span>
+        <span className="grow">{textOfCheck(check, locale)}{later.length === 0 && twice(checks, check) ? <span className="mut sm"> · {t(check.when === "before" ? "workshop.before" : "workshop.after")}</span> : null}</span>
         {check.safety ? <span className="ws-late"><Icon name="shield-alert" size={17} />{t("job.urgency.safety")}</span> : null}
       </div>
       {buttons(check)}
@@ -125,22 +125,17 @@ function TheChecks({ port, read, noCode }: { port: StaffPort; read: JobRead; noC
   );
 
   // ── which of them now ──
-  const state = stateOf(job);
-  const early = state === "received" || state === "checking";
-  const before = checks.filter((c) => c.when === "before");
-  const now = early && before.length > 0 ? before : checks;
-  const later = early && before.length > 0 ? checks.filter((c) => c.when === "after") : [];
-  const after = checks.filter((c) => c.when === "after");
-  const pairs = !early && isDevice(kind) && !noCode && before.length > 0 && openChecks(before).length === 0 ? after.map((c) => ({ after: c, before: before.find((b) => b.item["key"] === c.item["key"]) ?? null })) : null;
+  const { now, later } = phaseOf(stateOf(job), checks);
+  const [before, after] = [checks.filter((c) => c.when === "before"), checks.filter((c) => c.when === "after")];
+  const pairs = later.length === 0 && isDevice(kind) && !noCode && before.length > 0 && openChecks(before).length === 0 ? after.map((c) => ({ after: c, before: before.find((b) => b.item["key"] === c.item["key"]) ?? null })) : null;
   // A phone's six stay where they are; a bike's nine fold away as they are done.
   const whole = isDevice(kind);
-  const isDone = (c: Check) => c.result === "ok" || c.result === "not_applicable";
   const listed = now.filter((c) => (whole || !isDone(c)) && String(c.item["id"]) !== finding);
   const done = now.filter(isDone);
   const left = openChecks(checks);
   const first = firstOpen(checks);
-  const all = left.length === 0 && checks.length > 0 && !checks.some((c) => c.result === "not_ok");
-  const canEnd = !over && state === "in_work" && left.length === 0;
+  const all = left.length === 0 && checks.length > 0 && checks.every(isDone);
+  const canEnd = !over && stateOf(job) === "in_work" && left.length === 0;
   const found = finding === null ? undefined : itemOf(finding);
 
   const end = (outcome: Outcome) =>
@@ -244,7 +239,7 @@ function TheChecks({ port, read, noCode }: { port: StaffPort; read: JobRead; noC
           job={job}
           busy={act.busy}
           error={act.error}
-          warn={checks.some((c) => c.safety && c.result === "not_ok") ? <Say tone="danger" icon="shield-alert" title={t("workshop.safetyNotOk", { check: textOfCheck(checks.find((c) => c.safety && c.result === "not_ok")!, locale) })} /> : null}
+          warn={unsafe(checks) !== null ? <Say tone="danger" icon="shield-alert" title={t("workshop.safetyNotOk", { check: textOfCheck(unsafe(checks)!, locale) })} /> : null}
           onPick={(o) => void end(o)}
           onClose={() => setEnding(false)}
         />

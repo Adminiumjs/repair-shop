@@ -295,9 +295,11 @@ export async function readMine(port: StaffPort): Promise<MineRead> {
   const wokeToday = mine.filter((j) => stateOf(j) === "to_do" && idOf(j["id"]) !== inHand && str(j["parts_waited_at"]) !== null && str(j["to_do_at"]) !== null && String(j["to_do_at"]) > String(j["parts_waited_at"]) && dayIn(String(j["to_do_at"]), port.zone()) === today && n0(j["parts_missing"]) < 1);
   const job = wokeToday.sort((a, b) => String(b["to_do_at"]).localeCompare(String(a["to_do_at"])))[0];
   const arrived = job === undefined ? [] : (await port.rows("job_parts", { where: [{ column: "job_id", op: "eq", value: String(job["id"]) }] })).filter(cameLater).sort((a, b) => String(b["arrived_at"]).localeCompare(String(a["arrived_at"])));
-  // Their own bench first: somebody who has only phones is not offered a bike before a phone.
+  // What is free on their own bench; all that is free for somebody who has none yet, or whose bench has nothing left.
   const bench = new Set(mine.map((j) => idOf(j["kind_id"])));
-  const free = jobs.filter((j) => idOf(j["technician_id"]) === null && ["received", "checking", "to_do"].includes(stateOf(j))).sort((a, b) => Number(bench.has(idOf(b["kind_id"]))) - Number(bench.has(idOf(a["kind_id"]))) || byPromise(a, b));
+  const anybodys = jobs.filter((j) => idOf(j["technician_id"]) === null && ["received", "checking", "to_do"].includes(stateOf(j))).sort(byPromise);
+  const theirs = anybodys.filter((j) => bench.has(idOf(j["kind_id"])));
+  const free = theirs.length > 0 ? theirs : anybodys;
   return {
     me,
     clock: row === null ? null : { row, job: onClock },
@@ -344,6 +346,18 @@ export function checksOf(kindId: string | null, lists: readonly Row[], items: re
     .map((x) => x.check);
 }
 export const openChecks = (checks: readonly Check[]): Check[] => checks.filter((c) => c.result === null);
+/** A check nobody has to come back to. Before the work any answer is one; after it, what is not OK is not done. */
+export const isDone = (check: Check): boolean => check.result !== null && (check.when === "before" || check.result !== "not_ok");
+/** The safety check that did not pass after the work: whoever ends the job is asked once more. */
+export const unsafe = (checks: readonly Check[]): Check | null => checks.find((c) => c.safety && c.when === "after" && c.result === "not_ok") ?? null;
+/** The checks that are due now: those before the work until something is agreed, and all of them from then on. */
+export function phaseOf(state: JobState, checks: readonly Check[]): { now: Check[]; later: Check[] } {
+  const before = checks.filter((c) => c.when === "before");
+  const early = ["received", "checking", "waiting_approval", "waiting_parts"].includes(state) && before.length > 0;
+  return early ? { now: before, later: checks.filter((c) => c.when === "after") } : { now: [...checks], later: [] };
+}
+/** The same thing is looked at before and after: its row says which of the two it is. */
+export const twice = (checks: readonly Check[], check: Check): boolean => checks.some((c) => c !== check && c.when !== check.when && c.item["key"] === check.item["key"]);
 /** The check to do first when Ready waits: a safety one before any other. */
 export const firstOpen = (checks: readonly Check[]): Check | null => openChecks(checks).find((c) => c.safety) ?? openChecks(checks)[0] ?? null;
 async function readChecks(port: StaffPort, job: Row): Promise<Check[]> {

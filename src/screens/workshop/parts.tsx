@@ -15,7 +15,7 @@ import { useI18n, type T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { jobOf } from "../../staff/find.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
-import { endAt, likelyEnd, OUTCOMES, type Check, type Outcome, type Way, type Why } from "../../staff/ports/workshop.ts";
+import { endAt, isDone, likelyEnd, OUTCOMES, type Check, type Outcome, type Way, type Why } from "../../staff/ports/workshop.ts";
 import { goStaff, tell } from "../../staff/state.ts";
 import { useScanner } from "../../staff/useScanner.ts";
 import { send, useKept } from "./kept.ts";
@@ -408,10 +408,12 @@ export function CheckBtn({ on, onPress, disabled, children }: { on: boolean; onP
     </Btn>
   );
 }
+/** "6 are OK", "All 9 are OK", "4 are OK, 1 is not, 1 does not apply": the answers nobody has to come back to. */
 export function okWords(t: T, checks: readonly Check[]): string | null {
-  const [ok, none] = [checks.filter((c) => c.result === "ok").length, checks.filter((c) => c.result === "not_applicable").length];
-  if (ok + none === 0) return null;
-  if (ok === checks.length) return t("workshop.allOk", { n: ok });
-  const said = [ok > 0 ? t(ok === 1 ? "workshop.okCount1" : "workshop.okCount", { n: ok }) : null, none > 0 ? t(none === 1 ? "workshop.naCount1" : "workshop.naCount", { n: none }) : null];
-  return said.filter((s) => s !== null).join(", ");
+  const done = checks.filter(isDone);
+  const n = (result: Check["result"]) => done.filter((c) => c.result === result).length;
+  if (done.length === 0) return null;
+  if (n("ok") === checks.length) return t("workshop.allOk", { n: checks.length });
+  const said = [["workshop.okCount", n("ok")], ["workshop.notOkCount", n("not_ok")], ["workshop.naCount", n("not_applicable")]] as const;
+  return said.filter(([, many]) => many > 0).map(([key, many]) => t(many === 1 ? `${key}1` : key, { n: many })).join(", ");
 }
