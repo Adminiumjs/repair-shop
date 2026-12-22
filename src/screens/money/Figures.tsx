@@ -85,7 +85,7 @@ function Counts({ here, last, owed, now, lastName, until }: { here: Counted; las
           </>
         ), t("money.fig.timeSub"), here.time === null || weak || last.time === null ? null : <span className="mut mo-was">{t("money.fig.right", { m: lastName })}</span>)}
         {tile(t("money.fig.comebacks"), <span className="mo-fig"><b>{here.comebacks}</b></span>, t("money.fig.comebacksSub"), was(String(last.comebacks)))}
-        {tile(t("money.fig.billed"), <span className="mo-fig money"><b>{f.money(here.billed)}</b></span>, <>{t("money.fig.paid")} <b className="mo-fg"><Mono>{f.money(here.paid)}</Mono></b><br />{t("money.fig.open")} <Mono>{f.money(here.open)}</Mono><br />{t("money.fig.billedSub")}</>, was(f.money(last.billed)))}
+        {tile(t("money.fig.billed"), <span className="mo-fig money"><b>{f.money(here.billed)}</b></span>, <>{t("money.fig.paid")} <b className="mo-fg"><Mono>{f.money(here.paid)}</Mono></b><br />{t("money.fig.open")} <Mono>{f.money(here.open)}</Mono><br />{here.toGive > 0 ? <>{t("money.ready.goesBack")}: <Mono>{f.money(here.toGive)}</Mono><br /></> : null}{t("money.fig.billedSub")}</>, was(f.money(last.billed)))}
         {tile(t("money.fig.shelf"), <span className="mo-fig"><b>{here.shelf}</b> {t("money.fig.notCollected")}</span>, owed === null ? t("money.fig.shelfSub") : <>{t("money.left.owed")}: <b className="mo-fg"><Mono>{f.money(owed)}</Mono></b><br />{t("money.fig.shelfNow")}</>, <span className="mut mo-was">{lastName}: {last.shelf}</span>)}
       </div>
       <div className="mo-cols even">

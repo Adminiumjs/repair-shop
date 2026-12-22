@@ -247,11 +247,20 @@ describe("the payment's page", () => {
     expect(main()).toContain("The shop manager gives money back.");
     expect(document.querySelectorAll("main input")).toHaveLength(0);
   });
-  it("without a connection to the payments it writes no credit note that money cannot follow", async () => {
+  it("without online payments it goes back by hand, and what was paid online waits for them", async () => {
     const world = sampleWorld();
     const id = await billed(world, "R-1033", 64);
     await open("payment", { as: "katja", rest: `${id}-back`, world, desk: false });
-    expect(main()).toContain("Money cannot be given back from here just now.");
+    await type(field(document, /^Amount/), "10");
+    await type(field(document, /^Reason/), "Late");
+    expect(main()).not.toContain("gets a mail");
+    await twice(document.querySelector<HTMLButtonElement>("button.mo-go")!);
+    expect(main()).toContain("€10.00 is written down as given back.");
+    expect(num(all(world, "payments").find((p) => String(p["invoice_id"]) === id)!["refunded"])).toBe(10);
+    await clean();
+    const online = all(world, "payments").find((p) => p["way"] === "online")!;
+    await open("payment", { as: "katja", rest: `${String(online["invoice_id"])}-back`, world, desk: false });
+    expect(main()).toContain("online payments are switched off");
     expect(document.querySelectorAll("main input")).toHaveLength(0);
   });
 });

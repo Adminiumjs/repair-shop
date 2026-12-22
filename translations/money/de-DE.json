@@ -210,7 +210,7 @@
   "money.back.nothing": "Es gibt nichts zurückzugeben.",
   "money.back.nothingSub": "Auf dieser Rechnung wurde nichts bezahlt, oder alles ging zurück.",
   "money.back.none": "Von hier lässt sich gerade kein Geld zurückgeben.",
-  "money.back.noneSub": "Diese Seite ist nicht mit den Zahlungen in Adminium verbunden. Öffne die Rechnung in Adminium.",
+  "money.back.offSub": "Es wurde online bezahlt, und Online-Zahlungen sind ausgeschaltet. Schalte sie in Adminium unter Zahlungen ein.",
   "money.back.manager": "Geld zurück gibt die Ladenleitung.",
   "money.back.managerSub": "Nenne die Nummer der Rechnung und den Grund.",
   "money.paper.title": "Rechnung {n}",

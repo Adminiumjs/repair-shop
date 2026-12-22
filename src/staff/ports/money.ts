@@ -232,7 +232,7 @@ export async function takePayment(port: StaffPort, invoiceId: string, plan: PayP
   press.tried = true;
   const payment = await port.save(
     "payments",
-    clean({ invoice_id: invoiceId, amount: plan.amount, way: plan.way, till_receipt_no: plan.way === "till_receipt" ? plan.receipt.trim() : undefined, reference: plan.way === "bank_transfer" ? (str(plan.reference.trim()) ?? undefined) : undefined, paid_at: momentOf(port, plan.day) }),
+    clean({ invoice_id: invoiceId, amount: plan.amount, way: plan.way, till_receipt_no: plan.way === "till_receipt" ? plan.receipt.trim() : undefined, transfer_reference: plan.way === "bank_transfer" ? (str(plan.reference.trim()) ?? undefined) : undefined, paid_at: momentOf(port, plan.day) }),
     { clientKey: press.key },
   );
   return { payment };
@@ -260,6 +260,8 @@ export interface GivenBack {
   key: string;
 }
 export interface Underway {
+  /** The shop takes payments through Adminium; else what goes back is written on the payment itself. */
+  on: boolean;
   /** A customer can reach the page to pay on. */
   reachable: boolean;
   /** A payment was begun and has not arrived. */
@@ -269,8 +271,8 @@ export interface Underway {
 }
 /** Pay links and money that goes back: Adminium's own, with the shop's payment provider behind it. */
 export interface PayDesk {
-  /** What the shop's payment provider has to do with this invoice now; null when it can't say. */
-  look(invoiceId: string): Promise<Underway | null>;
+  /** What the shop's payment provider has to do with this invoice now. */
+  look(invoiceId: string): Promise<Underway>;
   /** The link this invoice has now, for whoever may send one. */
   link(invoiceId: string): Promise<PayLink | null>;
   /** Makes a link when there is none that works, and mails it to the customer: the address it goes to. */
@@ -310,9 +312,9 @@ export function payDesk(ask: <T>(path: string, body: unknown) => Promise<T>, whe
   return {
     look: async (id) => {
       const panel = await panelOf(id);
-      if (panel === null) return null;
+      if (panel === null) return { on: false, reachable: false, paying: false, back: [] };
       const back = panel.payments.flatMap((p) => p.refunds.filter((r) => r.state !== "cancelled").map((r) => ({ payment: p.id.replace(/^row:/, ""), amount: num(r.amount) ?? 0, at: r.createdAt, state: r.state === "succeeded" ? ("done" as const) : r.state === "failed" ? ("failed" as const) : ("asked" as const) })));
-      return { reachable: panel.links.on, paying: panel.waiting.length > 0, back: back.sort((a, b) => b.at - a.at) };
+      return { on: true, reachable: panel.links.on, paying: panel.waiting.length > 0, back: back.sort((a, b) => b.at - a.at) };
     },
     link: async (id) => {
       const link = await current(id);
@@ -342,7 +344,7 @@ export function payDesk(ask: <T>(path: string, body: unknown) => Promise<T>, whe
 // ── money that goes back ─────────────────────────────────────────────────────
 /** The invoice a reference is on already; null when it is on none. */
 export async function referenceUsed(port: StaffPort, reference: string): Promise<string | null> {
-  const [there] = await port.rows("payments", { where: [eq("reference", reference.trim())], limit: 1 });
+  const [there] = await port.rows("payments", { where: [eq("transfer_reference", reference.trim())], limit: 1 });
   return there === undefined ? null : (str((await port.row("invoices", String(there["invoice_id"])))?.["number"]) ?? "");
 }
 /** A payment that was written down by mistake counts no more; it stays, with the reason. One that came online never does. */
@@ -366,9 +368,13 @@ export interface BackPress {
   before?: number;
 }
 export const newBack = (): BackPress => ({ credit: newPress(), back: newPress() });
-/** The credit note first, then the money: whatever breaks in between, the invoice says what is still to be given back. */
-export async function giveBack(port: StaffPort, desk: PayDesk, what: Omit<GivenBack, "key">, press: BackPress): Promise<"asked" | "done"> {
+/**
+ * The credit note first, then the money: whatever breaks in between, the invoice says what is still to be given back. Without
+ * a desk, in a shop that takes no payments through Adminium, what went back by hand is written on the payment itself.
+ */
+export async function giveBack(port: StaffPort, desk: PayDesk | null, what: Omit<GivenBack, "key">, press: BackPress): Promise<"asked" | "done"> {
   const { invoiceId, payment, amount, reason } = what;
+  if (desk === null && payment["way"] === "online") throw new Error("what was paid online goes back online");
   press.before ??= cents(payment["given_back"]);
   if (press.note === undefined) {
     const now = await port.row("invoices", invoiceId);
@@ -382,6 +388,10 @@ export async function giveBack(port: StaffPort, desk: PayDesk, what: Omit<GivenB
     if (now !== null && cents(now["given_back"]) >= press.before + cents(amount)) return "done";
   }
   press.back.tried = true;
+  if (desk === null) {
+    await port.update("payments", String(payment["id"]), { refunded: (press.before + cents(amount)) / 100 }, undefined, { refunded: payment["refunded"] ?? null });
+    return "done";
+  }
   return desk.back({ ...what, key: press.back.key });
 }
 
@@ -706,6 +716,8 @@ export interface Figures {
   billed: number;
   paid: number;
   open: number;
+  /** Paid or credited too much: still to go back. */
+  toGive: number;
   /** Not collected on the period's last day; what is owed for it only as of now. */
   shelf: number;
   kinds: { kind: Row; cameIn: number; wentOut: number; days: number | null; late: { n: number; of: number } | null; billed: number }[];
@@ -794,7 +806,7 @@ export async function readFigures(port: StaffPort, shop: Row, { from, to }: Peri
     finished: done.length, cameIn: came.length, wentOut: over.length, days: daysOf(long), late: lateOf(long),
     approved: asked === 0 ? null : { got: answers.reduce((n, a) => n + cents(a["approved_total"]), 0) / 100, of: asked / 100 },
     time: long.length < ENOUGH ? null : { customer: mean("asked_at"), parts: mean("parts_waited_at"), bench: mean("in_work_at") },
-    comebacks: back.length, billed: billed / 100, paid: invoices.reduce((n, i) => n + cents(i["paid"]) - cents(i["refunded"]), 0) / 100, open: invoices.reduce((n, i) => n + Math.max(0, cents(i["balance"])), 0) / 100,
+    comebacks: back.length, billed: billed / 100, paid: invoices.reduce((n, i) => n + cents(i["paid"]) - cents(i["refunded"]), 0) / 100, open: invoices.reduce((n, i) => n + Math.max(0, cents(i["balance"])), 0) / 100, toGive: invoices.reduce((n, i) => n + cents(i["to_give_back"]), 0) / 100,
     shelf: left.filter(stillThere).length,
     kinds: perKind.filter((k) => yes(k.kind["active"]) || k.cameIn + k.wentOut > 0 || cents(k.billed) !== 0),
     restBilled: (billed - perKind.reduce((n, k) => n + cents(k.billed), 0)) / 100,

@@ -189,6 +189,21 @@ describe("money that goes back", () => {
     await giveBack(thin, deskOf(port)!, what, press);
     expect((await readIssued(port, id))!.credits).toHaveLength(1);
   });
+  it("in a shop that takes no payments through Adminium it is written on the payment, once", async () => {
+    const { world, port, id, payment } = await paidOne();
+    const press = newBack();
+    const what = { invoiceId: id, payment: { ...payment }, amount: 10, reason: "x", way: "card" as const, receipt: "" };
+    const thin = broken(port, "update", "payments", "lost");
+    await expect(giveBack(thin, null, what, press)).rejects.toThrow();
+    expect(await giveBack(thin, null, what, press)).toBe("done");
+    const v = (await readIssued(port, id))!;
+    expect([v.credits.length, num(v.payments[0]!["given_back"]), toGiveBack(v.invoice), openOf(v.invoice)]).toEqual([1, 10, 0, 0]);
+    // Somebody else gave something back since this page was read.
+    expect(await code(giveBack(port, null, what, newBack()))).toBe("ROW_CHANGED");
+    expect(await code(giveBack(at("miriam", world).port, null, { ...what, payment: v.payments[0]! }, newBack()))).toBe("FORBIDDEN");
+    const online = all(world, "payments").find((p) => p["way"] === "online")!;
+    await expect(giveBack(port, null, { ...what, invoiceId: String(online["invoice_id"]), payment: online }, newBack())).rejects.toThrow("online");
+  });
   it("is the manager's alone", async () => {
     const { world, id, payment } = await paidOne();
     const { port } = at("miriam", world);
@@ -247,7 +262,7 @@ describe("Adminium's own payments", () => {
     const { desk, sent } = ask({ "/api/v1/payments/panel": panel, "/api/v1/payments/refunds": { refund: { state: "pending" } } });
     expect(await desk.back({ invoiceId: "5", payment: { id: "9", way: "online" }, amount: 10, reason: "x", way: "card", receipt: "", key: "k" })).toBe("asked");
     expect(sent[1]!.body).toMatchObject({ attemptId: "a1", amount: "10.00", key: "k" });
-    expect(await desk.look("5")).toEqual({ reachable: true, paying: true, back: [{ payment: "9", amount: 2, at: 2, state: "asked" }, { payment: "9", amount: 3, at: 1, state: "failed" }] });
+    expect(await desk.look("5")).toEqual({ on: true, reachable: true, paying: true, back: [{ payment: "9", amount: 2, at: 2, state: "asked" }, { payment: "9", amount: 3, at: 1, state: "failed" }] });
     await expect(desk.back({ invoiceId: "5", payment: { id: "8", way: "online" }, amount: 1, reason: "x", way: "card", receipt: "", key: "k" })).rejects.toThrow("not known");
   });
   it("draws papers only where the add-on is on", () => {
@@ -389,7 +404,7 @@ describe("figures", () => {
     for (const p of [periodOf("month", "2027-02-10"), periodOf("month", "2027-03-09"), periodOf("quarter", "2027-03-09")]) {
       const f = await readFigures(port, shop, p);
       expect(cents(f.kinds.reduce((n, k) => n + k.billed, 0) + f.restBilled)).toBe(cents(f.billed));
-      expect(cents(f.paid) + cents(f.open)).toBe(cents(f.billed));
+      expect(cents(f.paid) + cents(f.open) - cents(f.toGive)).toBe(cents(f.billed));
     }
     expect((await readFigures(port, shop, periodOf("month", "2027-03-09"))).restBilled).toBe(-4);
   });

@@ -27,7 +27,7 @@ export function sampleDesk(world: World, person: SamplePerson, { arrives = 6_000
         a.done = true;
         arrive(a.payment, a.amount, a.key);
       }
-      return { reachable: true, paying: false, back: asked.filter((a) => a.invoiceId === invoiceId).map((a) => ({ payment: a.payment, amount: a.amount, at: a.at, state: a.done ? ("done" as const) : ("asked" as const) })).reverse() };
+      return { on: true, reachable: true, paying: false, back: asked.filter((a) => a.invoiceId === invoiceId).map((a) => ({ payment: a.payment, amount: a.amount, at: a.at, state: a.done ? ("done" as const) : ("asked" as const) })).reverse() };
     },
     link: async (invoiceId) => links.get(invoiceId) ?? null,
     send: async (invoiceId) => {

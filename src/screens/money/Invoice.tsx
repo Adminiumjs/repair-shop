@@ -278,7 +278,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
                       <span className={classes("grow", dead && "mut")}>
                         {dead ? <s>{t(`money.way.${way}`)}</s> : t(`money.way.${way}`)}, {f.day(String(p["paid_at"]))}
                         <span className="sm sub mo-under">
-                          {dead ? rich("money.out.undone", { x: <bdi>{str(p["void_reason"])}</bdi> }) : [str(p["till_receipt_no"]) === null ? null : t("money.out.receipt", { n: str(p["till_receipt_no"])! }), str(p["reference"]), str(p["last4"]) === null ? null : `•••• ${str(p["last4"])!}`, wayOf(p) === "online" ? null : str(p["by_name"])].filter((x) => x !== null).join(" · ")}
+                          {dead ? rich("money.out.undone", { x: <bdi>{str(p["void_reason"])}</bdi> }) : [str(p["transfer_reference"]), str(p["till_receipt_no"]) === null ? null : t("money.out.receipt", { n: str(p["till_receipt_no"])! }), str(p["last4"]) === null ? null : `•••• ${str(p["last4"])!}`, wayOf(p) === "online" ? null : str(p["by_name"])].filter((x) => x !== null).join(" · ")}
                           {gaveBack > 0 && !dead ? <><br />{rich("money.out.gaveBack", { x: f.money(gaveBack) })}</> : null}
                         </span>
                       </span>

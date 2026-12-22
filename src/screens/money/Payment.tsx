@@ -36,7 +36,7 @@ function Read({ port, id, back, paymentId }: { port: StaffPort; id: string; back
   const version = useStaff((s) => s.version);
   const desk = deskOf(port);
   const read = useKept(useAsync(async () => {
-    const [v, now] = await Promise.all([readIssued(port, id), desk === null ? null : desk.look(id).catch(() => null)]);
+    const [v, now] = await Promise.all([readIssued(port, id), desk === null ? OFF : desk.look(id).catch(() => null)]);
     return { v, now };
   }, [port, id, version]));
   // What was paid with a link arrives while this page is open.
@@ -50,6 +50,9 @@ function Read({ port, id, back, paymentId }: { port: StaffPort; id: string; back
   const view: View = { port, v, desk, now, onBack };
   return back ? <Back {...view} paymentId={paymentId} /> : <Take {...view} />;
 }
+
+/** No payments through Adminium: nothing is under way, and no link can be made. */
+const OFF: Underway = { on: false, reachable: false, paying: false, back: [] };
 
 /** The left card: which item, whose, and how much it is about. */
 function About({ port, v, label, sum, children }: { port: StaffPort; v: Issued; label: ReactNode; sum: number; children?: ReactNode }) {
@@ -199,8 +202,8 @@ function LinkPart({ port, v, desk, now }: Omit<View, "onBack">) {
   const saving = useSavingHere();
   const [sent, setSent] = useState<{ link: PayLink; to: string } | null>(null);
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
-  const read = useAsync(async () => (desk === null || !may ? null : desk.link(id)), [desk, id, may, version]);
-  if (desk === null) return <Say tone="n" icon="link" title={t("money.link.none")}>{t("money.link.noneSub")}</Say>;
+  const read = useAsync(async () => (desk === null || now?.on !== true || !may ? null : desk.link(id)), [desk, id, may, version, now?.on]);
+  if (desk === null || now?.on === false) return <Say tone="n" icon="link" title={t("money.link.none")}>{t("money.link.noneSub")}</Say>;
   if (!may) return <Say tone="n" icon="link" title={t("money.link.manager")}>{t("money.link.managerSub")}</Say>;
   if (now === null) return <Say tone="warn" icon="link" title={t("money.link.unknown")}>{t("money.link.unknownSub")}</Say>;
   if (!now.reachable) return <Say tone="n" icon="link" title={t("money.link.unreachable")}>{t("money.link.noneSub")}</Say>;
@@ -257,6 +260,8 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
   const [chosen, setChosen] = useState(paymentId);
   const payment = could.find((p) => String(p["id"]) === chosen) ?? could[0] ?? null;
   const online = payment !== null && wayOf(payment) === "online";
+  // By hand, in a shop that takes no payments through Adminium.
+  const plain = now?.on === false;
   const waiting = toGiveBack(invoice);
   const most = payment === null ? 0 : Math.max(0, cents(mostBack(invoice, payment)) - cents(under(payment))) / 100;
   const toDo = Math.max(0, Math.min(cents(most), cents(waiting) - cents(v.payments.reduce((n, p) => n + under(p), 0)))) / 100;
@@ -271,13 +276,13 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
   const sum = priceIn(text);
   const tooMuch = sum !== null && cents(sum) > cents(most);
   const byHand: HandWay = way ?? (payment === null || online ? "bank_transfer" : (wayOf(payment) as HandWay));
-  const lacks = [...(sum === null || sum <= 0 || tooMuch ? [t("money.pay.lackAmount")] : []), ...(reason.trim() === "" ? [t("money.back.lackReason")] : []), ...(!online && byHand === "till_receipt" && receipt.trim() === "" ? [t("money.pay.lackReceipt")] : [])];
+  const lacks = [...(sum === null || sum <= 0 || tooMuch ? [t("money.pay.lackAmount")] : []), ...(reason.trim() === "" ? [t("money.back.lackReason")] : []), ...(!online && !plain && byHand === "till_receipt" && receipt.trim() === "" ? [t("money.pay.lackReceipt")] : [])];
   const go = () => {
-    if (desk === null || payment === null || sum === null) return;
+    if (payment === null || sum === null) return;
     void held.run(
       () => ({ what: { invoiceId: id, payment, amount: sum, reason, way: byHand, receipt }, press: newBack() }),
       async ({ what, press }) => {
-        const how = await giveBack(port, desk, what, press);
+        const how = await giveBack(port, plain ? null : desk, what, press);
         setDone({ how, amount: what.amount, note: str(press.note?.["number"]), at: new Date(port.now()).toISOString() });
         changed();
       },
@@ -317,7 +322,7 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
     );
   }
   if (payment === null) return page(<Card>{asked.length > 0 ? <Say tone="info" icon="clock" title={rich("money.back.onWay", { x: f.money(asked.reduce((n, b) => n + b.amount, 0)) })}>{rich("money.back.onWaySub", { t: <>{f.when(new Date(asked[0]!.at).toISOString())}</> })}</Say> : <Say tone="n" icon="info" title={t("money.back.nothing")}>{t("money.back.nothingSub")}</Say>}<div className="mo-past">{past}</div></Card>, toInvoice);
-  if (desk === null || now === null) return page(<Card><Say tone="warn" icon="undo-2" title={t("money.back.none")}>{t(desk === null ? "money.back.noneSub" : "money.link.unknownSub")}</Say></Card>, toInvoice);
+  if (now === null || (online && plain)) return page(<Card><Say tone="warn" icon="undo-2" title={t("money.back.none")}>{t(now === null ? "money.link.unknownSub" : "money.back.offSub")}</Say></Card>, toInvoice);
   return (
     <Page
       className="mo-page"
@@ -341,13 +346,13 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
             {could.length > 1 ? <Choose stack label={t("money.back.which")} list={could.map((p) => ({ value: String(p["id"]), label: `${t(`money.way.${wayOf(p)}`)}, ${f.day(String(p["paid_at"]))}`, sub: f.money(num(p["amount"]) ?? 0), icon: wayIcon(wayOf(p)) }))} value={String(payment["id"])} onPick={(p) => { setChosen(p); setAmount(null); setWay(null); }} /> : null}
             <div className="mo-amount"><TextField mono inputMode="decimal" autoFocus autoComplete="off" label={t("money.amount")} value={text} hint={rich("money.upTo", { x: f.money(most) })} error={tooMuch ? rich("money.back.most", { x: f.money(most) }) : text.trim() !== "" && sum === null ? t("money.pay.notSum") : undefined} onChange={(e) => setAmount(e.target.value)} /></div>
             <TextField label={t("money.reason")} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
-            {online ? null : (
+            {online || plain ? null : (
               <>
                 <Choose label={t("money.back.way")} list={[{ value: "bank_transfer", label: t("money.way.bank_transfer"), icon: "landmark" }, ...(yes(shop["till_receipts_on"] ?? true) ? [{ value: "till_receipt", label: t("money.way.till_receipt"), icon: "receipt" } as const] : []), { value: "card", label: t("money.way.card"), icon: "credit-card" }] satisfies readonly { value: HandWay; label: string; icon: IconName }[]} value={byHand} onPick={setWay} />
                 {byHand === "till_receipt" ? <TextField mono label={t("money.pay.receipt")} hint={t("money.back.receiptHint")} autoComplete="off" maxLength={40} value={receipt} onChange={(e) => setReceipt(e.target.value)} /> : null}
               </>
             )}
-            <p className="mut">{t(online ? "money.back.sameWay" : "money.back.byHand")} {yes(shop["refund_on"] ?? true) && str(invoice["buyer_email"]) !== null ? rich("money.back.mail", { who: <bdi>{who}</bdi> }) : null}</p>
+            <p className="mut">{t(online ? "money.back.sameWay" : "money.back.byHand")} {!plain && yes(shop["refund_on"] ?? true) && str(invoice["buyer_email"]) !== null ? rich("money.back.mail", { who: <bdi>{who}</bdi> }) : null}</p>
           </fieldset>
         </Card>
       </div>

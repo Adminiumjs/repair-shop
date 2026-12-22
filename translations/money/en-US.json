@@ -210,7 +210,7 @@
   "money.back.nothing": "There is nothing to give back.",
   "money.back.nothingSub": "Nothing was paid on this invoice, or all of it went back.",
   "money.back.none": "Money cannot be given back from here just now.",
-  "money.back.noneSub": "This page is not connected to Adminium's payments. Open the invoice in Adminium.",
+  "money.back.offSub": "It was paid online, and online payments are switched off. Switch them on in Adminium, under Payments.",
   "money.back.manager": "The shop manager gives money back.",
   "money.back.managerSub": "Tell them the invoice's number and the reason.",
   "money.paper.title": "Invoice {n}",
