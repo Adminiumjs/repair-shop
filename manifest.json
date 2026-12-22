@@ -8339,26 +8339,6 @@
             }
           },
           {
-            "ref": "answers",
-            "type": "int",
-            "default": 0,
-            "label": {
-              "en-US": "Answers",
-              "de-DE": "Antworten"
-            },
-            "rules": {
-              "rollup": {
-                "from": "approvals",
-                "via": "estimate_id",
-                "count": true,
-                "where": {
-                  "column": "kind",
-                  "eq": "answered"
-                }
-              }
-            }
-          },
-          {
             "ref": "intro",
             "type": "text",
             "maxLength": 1000,
@@ -8890,12 +8870,6 @@
                   "children": {
                     "approvals": 1
                   },
-                  "where": [
-                    {
-                      "column": "answers",
-                      "gte": 1
-                    }
-                  ],
                   "notPast": "valid_until"
                 }
               },
@@ -17035,7 +17009,6 @@
             "kind",
             "replaces_id",
             "state",
-            "answers",
             "intro",
             "days",
             "loan_item",

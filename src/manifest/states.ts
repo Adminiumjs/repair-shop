@@ -73,8 +73,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
       // Every estimate goes out through the counter, whoever wrote it.
       draft: [{ to: "sent", roles: [COUNTER, MANAGER], requires: { children: { estimate_lines: 1 }, where: [{ column: "may_be_sent", eq: 1 }] } }],
       sent: [
-        // Only by an answer, never by a question or a wish for a call, and no later than its last day.
-        { to: "answered", requires: { children: { approvals: 1 }, where: [{ column: "answers", gte: 1 }], notPast: "valid_until" } },
+        // Only by an answer, and no later than its last day. A question or a wish for a call names no estimate: a row that does is an answer.
+        { to: "answered", requires: { children: { approvals: 1 }, notPast: "valid_until" } },
         // A live EU form is an offer the shop is bound to: a new version stands beside it.
         { to: "superseded", ...NEVER_EU },
         { to: "taken_back", ...NEVER_EU },

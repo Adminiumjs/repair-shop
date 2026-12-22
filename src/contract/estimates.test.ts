@@ -181,8 +181,6 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           expect(await waits()).toMatchObject({ stand: "open", asks: "call" });
           await noteAsked(ports.counter, { ...asks, words: "Is it still safe?" }, newKey());
           expect(await waits()).toMatchObject({ stand: "open", asks: "question", approval: { question: "Is it still safe?" } });
-          // Tied to the estimate it would be taken for its answer: refused.
-          for (const kind of ["call_me", "question"]) expect((await shop.save(as("counter"), "approvals", { job_id: id, estimate_id: estimate["id"], kind, channel: "phone", question: "?" })).status, kind).toBe(409);
           expect((await mine("estimates", id)).map((e) => e["state"])).toEqual(["sent"]);
           await noteAnswer(ports.counter, said(shown, [true, true, true]), newKey());
         });

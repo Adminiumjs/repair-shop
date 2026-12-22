@@ -34,7 +34,6 @@ export const ESTIMATES: Table = table(
     fk("replaces_id", "estimates", "Replaces", true),
     choice("price_type", "Kind of price", PRICE_TYPES, { ...opt, rules: copied("job_id", "price_type") }),
     choice("state", "State", { draft: "Draft", sent: "Sent", answered: "Answered", superseded: "Replaced", taken_back: "Taken back", expired: "Ran out" }, { default: "draft", tones: { draft: "neutral", sent: "warn", answered: "pos", superseded: "neutral", taken_back: "neutral", expired: "danger" } }),
-    count("answers", "Answers", "approvals", "estimate_id", { where: { column: "kind", eq: "answered" } }),
     text("intro", 1000, "Words above the lines", opt),
     money("max_price", "Most it can cost", { ...opt, rules: { validation: { min: 0 }, requiredWhen: { column: "price_type", in: ["eu_form"] } } }),
     int("days", "Takes this many days", { ...opt, rules: { validation: { min: 0, max: 365 } } }),

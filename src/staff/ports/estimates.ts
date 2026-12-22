@@ -283,7 +283,7 @@ export interface Said {
   /** The signature's file, once it was sent. */
   signature: string | null;
 }
-/** They did not answer yet: they want to be called, or they asked something. The estimate stays open, and it stands first on Waiting. */
+/** They did not answer yet: they want to be called, or they asked something. It names the job alone, so the estimate stays open. */
 export const noteAsked = (port: StaffPort, asked: { estimate: Row; how: How | null; name: string; staffId: string | null; words: string }, key: string): Promise<Row> =>
   port.save("approvals", {
     job_id: asked.estimate["job_id"], kind: asked.words.trim() === "" ? "call_me" : "question", channel: asked.how ?? "phone", customer_name: asked.name, said_at: new Date(port.now()).toISOString(), noted_by_staff: asked.staffId,
