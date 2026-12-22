@@ -1,0 +1,99 @@
+/**
+ * The staff screens' own port on a real Adminium, as the people who use it: a screen is built on the sample, so what the port
+ * sends must be what Adminium takes.
+ */
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { loadStaffConfig } from "@adminiumjs/app-kit/staff";
+
+import { checksByKind } from "../kinds/checks.ts";
+import { enter } from "../staff/enter.ts";
+import { liveStaff } from "../staff/live.ts";
+import { refusalOf, type StaffPort } from "../staff/port.ts";
+import { staff } from "../staff/state.ts";
+import { termsOf } from "../staff/terms.ts";
+import { ENGINES, ok, type Engine } from "../testing/contract-harness.ts";
+import { PORT_BASE, shopOn, why, type StaffKey } from "../testing/shop.ts";
+
+const refusal = (what: Promise<unknown>) => what.then(() => null, (error: unknown) => refusalOf(error)?.code ?? String(error));
+
+describe.skipIf(why !== null)(`the port of the screens${why === null ? "" : `, skipped: ${why}`}`, () => {
+  ENGINES.forEach(([engine, available], i) => {
+    describe.skipIf(!available)(`on ${engine}`, () => {
+      const shop = shopOn(engine as Engine, "port", PORT_BASE + 144 + i * 4);
+      const portOf = async (who: StaffKey): Promise<StaffPort> => {
+        const fetchImpl = shop.staff[who].caller.fetcher();
+        const load = () => loadStaffConfig({ hosted: true, base: "/apps/repairs/staff/", pathname: "/apps/repairs/staff/", fetch: fetchImpl });
+        const config = await load();
+        if (config === null) throw new Error("no staff config");
+        return liveStaff(config, async () => (await load())?.csrfToken ?? null, fetchImpl);
+      };
+      afterEach(() => vi.unstubAllGlobals());
+
+      it("knows the team by name as soon as somebody comes in", async () => {
+        await enter(await portOf("bench"));
+        expect(staff.get().team).toHaveLength(5);
+        expect(staff.get().person).toBe(String(shop.staff.bench.row["id"]));
+      });
+      it("takes a job once: whoever is second is told", async () => {
+        const { jobs } = await shop.dropOff();
+        const id = String(jobs[0]!["id"]);
+        const [one, two] = [await portOf("bench"), await portOf("priced")];
+        const free = { technician_id: null };
+        const both = await Promise.all([refusal(one.update("jobs", id, { technician_id: shop.staff.bench.row["id"] }, undefined, free)), refusal(two.update("jobs", id, { technician_id: shop.staff.priced.row["id"] }, undefined, free))]);
+        expect(both.filter((r) => r === null)).toHaveLength(1);
+        expect(both.filter((r) => r !== null)).toEqual(["ROW_CHANGED"]);
+      });
+      it("takes a job back from Ready at the counter, saying what it takes back", async () => {
+        const { jobs } = await shop.dropOff();
+        const id = String(jobs[0]!["id"]);
+        const counter = await portOf("counter");
+        const ready = await counter.update("jobs", id, { state: "ready", outcome: "not_repairable" });
+        expect(ready["state"]).toBe("ready");
+        expect(await refusal(counter.update("jobs", id, { state: "in_work" }))).not.toBe(null);
+        expect((await counter.update("jobs", id, { state: "in_work" }, ready))["state"]).toBe("in_work");
+      });
+      it("saves a job with its checks, and Repaired waits for them", async () => {
+        const list = await shop.make("checklists", { kind_id: shop.at.phone["id"], key: "after", name: { "en-US": "After" }, when: "after" }, { checklist_items: [{ key: "screen", text: { "en-US": "Screen" } }] });
+        expect(list["id"]).toBeDefined();
+        const counter = await portOf("counter");
+        const checks = (await checksByKind(counter))(String(shop.at.phone["id"]));
+        expect(checks).toHaveLength(1);
+        const someone = await shop.person();
+        const taken = await counter.save("drop_offs", { person_id: someone["id"], state: "arrived", source: "counter" }, { children: { jobs: [{ kind_id: shop.at.phone["id"], fault: "It is dark", public_title: "Phone", children: { job_checks: checks } }] }, clientKey: crypto.randomUUID() });
+        expect(taken["taken_in_by"]).toBe("Counter person");
+        const [job] = await counter.rows("jobs", { where: [{ column: "drop_off_id", op: "eq", value: taken["id"] }] });
+        expect(Number(job!["open_checks"])).toBe(1);
+        const bench = await portOf("bench");
+        await bench.update("jobs", String(job!["id"]), { state: "in_work" }).catch(() => undefined);
+        expect(await refusal(bench.update("jobs", String(job!["id"]), { state: "ready", outcome: "repaired" }))).toBe("STATE_MOVE_REFUSED");
+        const [check] = await bench.rows("job_checks", { where: [{ column: "job_id", op: "eq", value: job!["id"] }] });
+        await bench.update("job_checks", String(check!["id"]), { result: "ok" });
+        const now = (await bench.row("jobs", String(job!["id"])))!;
+        expect(Number(now["open_checks"])).toBe(0);
+        expect((await bench.update("jobs", String(job!["id"]), { state: "ready", outcome: "repaired" }))["state"]).toBe("ready");
+      });
+      it("the same press sent again makes one customer and one item", async () => {
+        const counter = await portOf("counter");
+        const key = crypto.randomUUID();
+        const send = () => counter.save("people", { name: "Twice Pressed", email: `twice.${engine}@example.com` }, { clientKey: key });
+        const [first, second] = [await send(), await send()];
+        expect(second["id"]).toBe(first["id"]);
+        const itemKey = crypto.randomUUID();
+        const item = () => counter.save("items", { person_id: first["id"], kind_id: shop.at.bike["id"], public_name: "Bike" }, { clientKey: itemKey });
+        expect((await item())["id"]).toBe((await item())["id"]);
+      });
+      it("reads the shop's terms as its customers do, and notes their version on a drop-off", async () => {
+        const fetchImpl = shop.staff.counter.caller.fetcher();
+        vi.stubGlobal("location", { origin: shop.base, pathname: "/apps/repairs/staff/today" });
+        const read = () => termsOf("/apps/repairs/staff/", "/apps/repairs/staff/today", fetchImpl);
+        expect(await read()).toBeNull();
+        ok(await shop.owner.put("/api/v1/legal/apps/repairs/drafts/terms", { body: "SAMPLE terms of the shop.", language: "en-US" }));
+        const { data } = ok(await shop.owner.post<{ data: { number: number } }>("/api/v1/legal/apps/repairs/publish"));
+        expect(await read()).toEqual({ version: String(data.number), body: "SAMPLE terms of the shop.", language: "en-US" });
+        const { dropOff } = await shop.dropOff();
+        expect((await shop.row("drop_offs", dropOff["id"]))["terms_version"]).toBeTruthy();
+      });
+    });
+  });
+});

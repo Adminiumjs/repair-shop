@@ -23,7 +23,9 @@ export function shopRows(s: Sample): void {
     for (const q of questions) s.add("kind_questions", { ...(q as Made), kind_id: at }, `question:${seed.key}:${String(q["key"])}`);
     for (const { row, items } of checklists) {
       const list = s.add("checklists", { ...(row as Made), kind_id: at }, `checklist:${seed.key}:${String(row["key"])}`);
-      for (const c of items) s.add("checklist_items", { ...(c as Made), checklist_id: list }, `check:${seed.key}:${String(c["key"])}`);
+      // What is looked at before and after has one key in both lists.
+      const twice = (key: unknown) => row["key"] === "before" && checklists.some((l) => l.row !== row && l.items.some((i) => i["key"] === key));
+      for (const c of items) s.add("checklist_items", { ...(c as Made), checklist_id: list }, `check:${seed.key}:${twice(c["key"]) ? "before:" : ""}${String(c["key"])}`);
     }
     for (const p of packages) {
       const price = IN_USE.has(seed.key) ? euros(packageOf(String(p["key"])).price) : null;

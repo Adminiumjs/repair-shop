@@ -90,9 +90,12 @@ export const weekFrom = (monday: string): string[] => [0, 1, 2, 3, 4, 5, 6].map(
 
 /** The instant a wall-clock time on a day has in a zone ("2026-10-15", "18:00", Berlin → 16:00Z). */
 export function instantIn(day: string, time: string, zone: string): string {
-  const guess = Date.parse(`${day}T${time.slice(0, 5)}:00Z`);
-  const shown = Date.parse(`${dayIn(new Date(guess).toISOString(), zone)}T${timeIn(new Date(guess).toISOString(), zone)}:00Z`);
-  return new Date(guess - (shown - guess)).toISOString();
+  const wanted = Date.parse(`${day}T${time.slice(0, 5)}:00Z`);
+  const shown = (at: number) => Date.parse(`${dayIn(new Date(at).toISOString(), zone)}T${timeIn(new Date(at).toISOString(), zone)}:00Z`);
+  const near = wanted - (shown(wanted) - wanted);
+  // In the hours before the clocks change, the first look is taken on the other side of the change.
+  const again = wanted - (shown(near) - near);
+  return new Date(shown(near) !== wanted && shown(again) === wanted ? again : near).toISOString();
 }
 
 /** The formats bound to a language, a zone and a currency: what a screen holds. */

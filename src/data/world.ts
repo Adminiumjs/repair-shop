@@ -26,7 +26,7 @@ export interface Who {
 type Limit = { readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
 type Where = { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gte?: number; lte?: number; gt?: number };
 interface Move { to: string; roles?: string[]; undo?: true; requires?: { where: Where[] } }
-interface States { column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn: string[]; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
+interface States { column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; lock?: boolean; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
 
 const table = (ref: string): Table => {
   const found = TABLES.find((t) => t.ref === ref);
@@ -85,8 +85,10 @@ export class World {
     return lists.some((l) => l === undefined) ? null : new Set(lists.flatMap((l) => l!));
   }
   private values(who: Who, ref: string, what: "creatableValues" | "writableValues"): Record<string, unknown[]> {
-    const held = ROLES.filter((r) => who.roles.includes(r.key));
-    return held.length === 1 ? ((held[0]!.limits as Record<string, Limit> | undefined)?.[ref]?.[what] ?? {}) : {};
+    const held = ROLES.filter((r) => who.roles.includes(r.key) && r.permissions.includes(`table:@${ref}:${what === "creatableValues" ? "create" : "update"}`));
+    const each = held.map((r) => (r.limits as Record<string, Limit> | undefined)?.[ref]?.[what] ?? {});
+    const columns = Object.keys(each[0] ?? {}).filter((c) => each.every((v) => v[c] !== undefined));
+    return Object.fromEntries(columns.map((c) => [c, [...new Set(each.flatMap((v) => v[c]!))]]));
   }
   private need(who: Who, ref: string, action: Action): void {
     if (!this.can(who, ref, action)) refuse(403, "FORBIDDEN", "Your role may not do this.", { table: ref, action });
@@ -114,7 +116,8 @@ export class World {
       throw error;
     }
   }
-  update(who: Who, ref: string, id: string, patch: Row, from?: Row): Row {
+  /** `seen` is what the screen showed of the row: moved on since, the change is refused. */
+  update(who: Who, ref: string, id: string, patch: Row, from?: Row, seen?: Row): Row {
     this.need(who, ref, "update");
     this.mayWrite(who, ref, "writable", patch);
     const kept = this.copy();
@@ -122,10 +125,13 @@ export class World {
       const row = this.one(ref, id);
       const before = { ...row };
       const states = table(ref).states as unknown as States | undefined;
-      if (states !== undefined) this.move(who, ref, states, before, patch, from);
+      for (const [column, was] of Object.entries(seen ?? {})) if (String(before[column] ?? "") !== String(was ?? "")) refuse(409, "ROW_CHANGED", "The row changed while you were changing it; look again.", { column });
+      const move = states === undefined ? null : this.move(who, ref, states, before, patch, from);
       Object.assign(row, patch);
       this.stamp(who, table(ref), row, before);
       this.settle();
+      // Asked of the row as it will stand, with its sums worked out again.
+      if (states !== undefined && move !== null) this.allows(ref, states, String(before[states.column]), move, row);
       this.complete(table(ref), row);
       this.afterwards();
       return { ...row };
@@ -173,6 +179,12 @@ export class World {
     list.push(row);
     this.sequence(t, row);
     this.stamp(who, t, row, null);
+    // Asked of the row as it is made, before what comes with it moves it on.
+    const create = (t.states as unknown as States | undefined)?.create?.requires.where ?? [];
+    if (!system && create.length > 0) {
+      workOut(TABLES, this.rows);
+      for (const w of create) if (!meets(row, w)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row is made only when ${w.column} allows it.`, { requires: w.column });
+    }
     for (const [child, below] of Object.entries(children)) {
       const via = table(child).columns.find((c) => c.references === ref && c.rules?.["copy"] === undefined)?.ref ?? refuse(422, "VALIDATION_FAILED", `This table has no relation called "${child}".`);
       for (const { children: more, ...one } of below) this.insert(who, child, { ...one, [via]: row["id"] }, more ?? {}, system);
@@ -185,7 +197,6 @@ export class World {
       const state = String(row[states.column]);
       const moved = Object.values(states.children ?? {}).some((c) => c.moveOnCreate === state);
       if (state !== states.initial && !(states.starts ?? []).includes(state) && !moved) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row does not start as ${state}.`, { column: states.column, to: state });
-      for (const w of states.create?.requires.where ?? []) if (!meets(row, w)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row is made only when ${w.column} allows it.`, { column: states.column, requires: w.column });
     }
     this.moveParent(t, row);
     return row;
@@ -201,7 +212,8 @@ export class World {
     for (const c of t.columns) {
       const seq = c.rules?.["sequence"] as { start?: number; startSetting?: { column: string }; scope?: string } | undefined;
       if (seq !== undefined) {
-        const others = this.rows.get(t.ref)!.filter((r) => r !== row && (seq.scope === undefined || r[seq.scope] === row[seq.scope])).map((r) => Number(r[c.ref] ?? 0));
+        // A row of the sample may carry a number of its own and none of the series.
+        const others = this.rows.get(t.ref)!.filter((r) => r !== row && !empty(r[c.ref]) && (seq.scope === undefined || r[seq.scope] === row[seq.scope])).map((r) => Number(r[c.ref]));
         row[c.ref] = others.length === 0 ? Number(seq.startSetting === undefined ? (seq.start ?? 1) : (settings[seq.startSetting.column] ?? 1)) : Math.max(...others) + 1;
       }
     }
@@ -218,6 +230,9 @@ export class World {
       const on = rule.on;
       const changed = (column: string) => (before === null ? !empty(row[column]) : (before[column] ?? null) !== (row[column] ?? null));
       const hit = on === "create" ? before === null : on.columns !== undefined ? on.columns.some(changed) : on.filled === true ? !empty(row[on.column!]) && (before === null || empty(before[on.column!])) : changed(on.column!) && on.values!.some((v) => v === row[on.column!] || (typeof v === "boolean" && v === yes(row[on.column!])));
+      // A day counted from what is still to be worked out waits for it.
+      const days = (rule.set as { addDays?: { days?: unknown } }).addDays?.days;
+      if (hit && !again && on === "create" && typeof days === "string" && t.columns.find((x) => x.ref === days)?.rules?.["formula"] !== undefined) continue;
       if (!hit) {
         if (rule.clearOnBack === true && on !== "create" && on.values !== undefined && changed(on.column!)) row[c.ref] = null;
         continue;
@@ -261,19 +276,24 @@ export class World {
       const linkable = c.rules?.["linkable"] as { where: Where[] } | undefined;
       if (linkable !== undefined && !empty(row[c.ref]) && !linkable.where.every((w) => meets(this.one(c.references!, String(row[c.ref])), w))) invalid(c.ref, "not-allowed");
     }
+    // Several columns that name one row between them; a row that leaves one of them empty names none.
+    for (const set of t.unique ?? []) if (!set.some((c) => empty(row[c])) && this.rows.get(t.ref)!.some((r) => r !== row && set.every((c) => String(r[c] ?? "") === String(row[c])))) invalid(set.at(-1)!, "taken");
   }
-  private move(who: Who, ref: string, states: States, before: Row, patch: Row, from?: Row): void {
+  /** Whether this person may take this step at all, and the step; null when the state stays. */
+  private move(who: Who, ref: string, states: States, before: Row, patch: Row, from?: Row): Move | null {
     const now = String(before[states.column]);
     if (states.lock?.when.includes(now) === true) for (const column of Object.keys(patch)) if (!(states.lock.except ?? []).includes(column)) refuse(409, "STATE_ROW_LOCKED", `A ${ref} row is no longer changed once it is ${now}.`, { column });
     const to = patch[states.column];
-    if (to === undefined || to === now) return;
+    if (to === undefined || to === now) return null;
     const move = (states.moves[now] ?? []).map((m): Move => (typeof m === "string" ? { to: m } : m)).find((m) => m.to === to);
     const details = { column: states.column, from: now, to };
     if (move === undefined) return refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row does not go from ${now} to ${String(to)}.`, details);
     if (move.roles !== undefined && who.roles.length > 0 && !move.roles.some((r) => who.roles.includes(r))) refuse(403, "STATE_MOVE_FORBIDDEN", "Your role may not make this move.", details);
     if (move.undo === true && from?.[states.column] !== now) refuse(409, "STATE_MOVE_REFUSED", "Taking a step back says what it takes back.", details);
-    const after = { ...before, ...patch };
-    for (const w of move.requires?.where ?? []) if (!meets(after, w)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row goes from ${now} to ${String(to)} only when ${w.column} allows it.`, { ...details, requires: w.column });
+    return move;
+  }
+  private allows(ref: string, states: States, now: string, move: Move, after: Row): void {
+    for (const w of move.requires?.where ?? []) if (!meets(after, w)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row goes from ${now} to ${move.to} only when ${w.column} allows it.`, { column: states.column, from: now, to: move.to, requires: w.column });
   }
   /** A row that moves the one above it, by being made (a handover makes its job collected). */
   private moveParent(t: Table, row: Row): void {
@@ -282,7 +302,7 @@ export class World {
       const rule = states?.children?.[t.ref];
       if (states === undefined || rule === undefined || empty(row[rule.via])) continue;
       const above = this.one(parent.ref, String(row[rule.via]));
-      if (!rule.createIn.includes(String(above[states.column]))) refuse(409, "STATE_CHILD_REFUSED", `A ${parent.ref} row takes no ${t.ref} while it is ${String(above[states.column])}.`, { column: rule.via });
+      if (rule.createIn !== undefined && !rule.createIn.includes(String(above[states.column]))) refuse(409, "STATE_CHILD_REFUSED", `A ${parent.ref} row takes no ${t.ref} while it is ${String(above[states.column])}.`, { column: rule.via });
       if (rule.moveOnCreate === undefined) continue;
       const before = { ...above };
       above[states.column] = rule.moveOnCreate;
@@ -325,8 +345,9 @@ export class World {
         for (const one of this.rows.get(t.ref)!) {
           if (!rule.trigger.when!.every((w) => one[w.left.field] === w.right)) continue;
           const before = { ...one };
-          this.move(adminium, t.ref, states, before, action.values!);
+          const move = this.move(adminium, t.ref, states, before, action.values!);
           Object.assign(one, action.values);
+          if (move !== null) this.allows(t.ref, states, String(before[states.column]), move, one);
           this.stamp(adminium, t, one, before);
           made = true;
         }

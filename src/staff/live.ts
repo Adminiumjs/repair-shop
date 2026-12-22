@@ -78,7 +78,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     row: async (table, id) => (await rows(table, { where: [{ column: "id", op: "eq", value: id }], limit: 1 }))[0] ?? null,
     save: async (table, values, { children, clientKey } = {}) =>
       keyed((await send<{ data: Row }>(await path(table), "POST", { values, ...(children === undefined ? {} : { children: below(children) }), ...(clientKey === undefined ? {} : { clientKey }) })).data),
-    update: async (table, id, patch, from) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch, ...(from === undefined ? {} : { from }) })).data),
+    update: async (table, id, patch, from, seen) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch, ...(typeof from?.["state"] === "string" ? { from: from["state"] } : {}), ...(seen === undefined ? {} : { seen }) })).data),
     remove: async (table, id) => {
       await send(`${await path(table)}/${encodeURIComponent(id)}`, "DELETE");
     },
@@ -88,6 +88,11 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       return sent.ref ?? sent.file.id;
     },
     fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : ref.startsWith("/") ? ref : `/api/v1/files/${encodeURIComponent(ref)}/content`),
+    terms: async () => (await import("./terms.ts")).termsOf(import.meta.env.BASE_URL, window.location.pathname, fetchImpl),
+    texts: async () => {
+      const reply = await (fetchImpl ?? fetch)("/api/v1/texts/ready", { credentials: "same-origin" }).catch(() => null);
+      return reply?.ok === true && ((await reply.json().catch(() => null)) as { data?: { ready?: unknown } } | null)?.data?.ready === true;
+    },
     signOut: async () => {
       await send("/api/v1/auth/logout", "POST").catch(() => undefined);
       // The whole window, when Adminium frames the page: signing out ends that page's sign-in too.

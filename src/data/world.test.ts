@@ -57,4 +57,45 @@ describe("the shop in memory", () => {
     expect(code(() => w.update(counter, "jobs", id, { state: "voided" }))).toBe("COLUMN_FORBIDDEN");
     expect(w.update(manager, "jobs", id, { state: "voided", void_reason: "Written twice" })["state"]).toBe("voided");
   });
+  it("makes an invoice, numbered after the last one a real shop would count", () => {
+    const w = sampleWorld();
+    const ready = job(w, "R-1033");
+    const line = w.rows.get("job_lines")!.find((l) => l["job_id"] === ready["id"])!;
+    const made = w.save(counter, "invoices", { drop_off_id: ready["drop_off_id"], job_id: ready["id"], buyer_name: "Eva Brühl" }, { invoice_lines: [{ title: line["title"], quantity: 1, price: line["price"], tax_rate: 19, with_tax: true, job_line_id: line["id"] }] });
+    expect(made["number"]).toBe("SP-2027-0213");
+  });
+  it("takes a quick job with its handover in one save, and works the warranty out from its work", () => {
+    const w = sampleWorld();
+    const kind = w.rows.get("kinds")![0]!["id"];
+    const made = w.save(counter, "jobs", { quick: true, state: "ready", outcome: "repaired", kind_id: kind, public_title: "Bike" }, { job_lines: [{ type: "work", title: "Flat tyre", quantity: 1, price: 12, source: "agreed", warranty_months: 12 }], handovers: [{ proof: "known" }] });
+    expect(made["state"]).toBe("collected");
+    expect(w.rows.get("handovers")!.at(-1)!["warranty_until"]).toBe("2028-03-09");
+  });
+  it("has every part of the work already: a first save makes none", () => {
+    const w = sampleWorld();
+    const before = w.rows.get("job_parts")!.length;
+    w.save(counter, "people", { name: "Somebody" });
+    expect(w.rows.get("job_parts")!).toHaveLength(before);
+  });
+  it("two never get the same job, and one person has one clock", () => {
+    const w = sampleWorld();
+    const id = String(job(w, "R-1041")["id"]);
+    const [timo, aylin] = w.rows.get("staff")!.filter((p) => p["role_note"] === "technician").map((p) => p["id"]);
+    const was = { technician_id: job(w, "R-1041")["technician_id"] };
+    const next = was.technician_id === timo ? aylin : timo;
+    w.update(bench, "jobs", id, { technician_id: next }, undefined, was);
+    expect(code(() => w.update(bench, "jobs", id, { technician_id: was.technician_id }, undefined, was))).toBe("ROW_CHANGED");
+    const start = () => w.save(bench, "times", { job_id: id, started_at: "2027-03-09T09:15:00.000Z" });
+    const running = w.rows.get("times")!.find((t) => t["user_id"] === "timo" && t["stopped_at"] === null);
+    if (running === undefined) start();
+    expect(code(start)).toBe("VALIDATION_FAILED");
+  });
+  it("a job is not Repaired while a check is open, and is once the same save closes nothing more", () => {
+    const w = sampleWorld();
+    const one = job(w, "R-1042");
+    expect(num(one["open_checks"])).toBeGreaterThan(0);
+    expect(code(() => w.update(bench, "jobs", String(one["id"]), { state: "ready", outcome: "repaired" }))).toBe("STATE_MOVE_REFUSED");
+    // It cannot be repaired: nobody waits for the rest of the checks.
+    expect(w.update(bench, "jobs", String(one["id"]), { state: "ready", outcome: "not_repairable" })["state"]).toBe("ready");
+  });
 });

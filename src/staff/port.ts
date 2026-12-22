@@ -61,14 +61,28 @@ export interface StaffPort {
   rows(table: string, query?: RowsQuery): Promise<Row[]>;
   row(table: string, id: string): Promise<Row | null>;
   save(table: string, values: Row, options?: SaveOptions): Promise<Row>;
-  /** `from` says what a step back takes back: the state as the screen shows it. */
-  update(table: string, id: string, patch: Row, from?: Row): Promise<Row>;
+  /**
+   * `from` says what a step back takes back: the state as the screen shows it. `seen` holds columns as the screen shows
+   * them: refused (`ROW_CHANGED`) when somebody else was quicker, so two people never both get the same job.
+   */
+  update(table: string, id: string, patch: Row, from?: Row, seen?: Row): Promise<Row>;
   remove(table: string, id: string): Promise<void>;
   /** A photo or a signature sent for a file column: what the column then holds. */
   upload(table: string, column: string, file: Blob, name: string, recordId?: string): Promise<string>;
   /** Where a file column's file is shown from; null when it holds none. */
   fileUrl(ref: unknown): string | null;
+  /** The shop's terms as its customers read them today; null while none are published, or its pages are switched off. */
+  terms(): Promise<Terms | null>;
+  /** Whether a text can go out at all: a provider is connected and not switched off. When it can't be asked: no. */
+  texts(): Promise<boolean>;
   signOut(): Promise<void>;
+}
+/** Adminium itself notes the version a drop-off was made under (`terms_version`); a screen writes the one that was signed. */
+export interface Terms {
+  version: string;
+  body: string;
+  /** The language the text is written in. */
+  language: string;
 }
 
 /** A key for one press of a save button. Keep it until the save has answered, so a second try is the same press. */

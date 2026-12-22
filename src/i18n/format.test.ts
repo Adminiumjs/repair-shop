@@ -13,6 +13,11 @@ describe("a moment", () => {
     expect(dayIn("2026-10-15T22:30:00Z", ZONE)).toBe("2026-10-16");
     // The night the clocks go back: 09:00 is winter time already.
     expect(instantIn("2026-10-25", "09:00", ZONE)).toBe("2026-10-25T08:00:00.000Z");
+    // And in the hours before it, summer time still; the same on the night they go forward.
+    expect(instantIn("2026-10-25", "01:30", ZONE)).toBe("2026-10-24T23:30:00.000Z");
+    expect(instantIn("2027-03-28", "01:30", ZONE)).toBe("2027-03-28T00:30:00.000Z");
+    expect(instantIn("2027-03-28", "09:00", ZONE)).toBe("2027-03-28T07:00:00.000Z");
+    expect(instantIn("2026-10-31", "23:30", "America/New_York")).toBe("2026-11-01T03:30:00.000Z");
   });
   it("reads as the boards write it", () => {
     const en = formatFor("en-US", ZONE, "EUR");

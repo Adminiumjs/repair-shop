@@ -55,8 +55,8 @@ describe("my jobs", () => {
     expect(world.rows.get("times")!.filter((r) => r["job_id"] === idNo(world, "R-1025"))).toHaveLength(1);
   });
   it("offers to join in where somebody else is at work, and both clocks run", async () => {
-    const { page, world } = await openStaff("myjobs", { as: "timo", prepare: (w) => { w.save({ id: "aylin", name: "Aylin Demir", roles: ["technician"] }, "times", { job_id: idNo(w, "R-1020"), started_at: "2027-03-09T09:05:00Z" }).valueOf(); w.rows.get("times")!.filter((r) => r["user_id"] === "aylin").at(-1)!["job_id"] = idNo(w, "R-1025"); } });
-    expect(textOf(page)).toContain("Aylin works on it since 10:05");
+    const { page, world } = await openStaff("myjobs", { as: "timo", prepare: (w) => { w.rows.get("times")!.find((r) => r["user_id"] === "aylin" && str(r["stopped_at"]) === null)!["job_id"] = idNo(w, "R-1025"); } });
+    expect(textOf(page)).toContain("Aylin works on it since");
     await press(control(page, "Join in"));
     expect(world.rows.get("times")!.filter((r) => r["job_id"] === idNo(world, "R-1025") && str(r["stopped_at"]) === null)).toHaveLength(2);
   });

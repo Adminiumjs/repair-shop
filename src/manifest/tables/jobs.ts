@@ -1,6 +1,6 @@
 /** The drop-off, the job, and everything written about it at the counter and on the bench. */
 import {
-  among, at, bool, choice, copied, count, createdAt, date, eq, fk, flag, heard, id, int, longText, money, opt, personal, personVia, photo, photos, setting, signature, staffUser, stampNow, stampWho,
+  among, at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, heard, id, int, longText, money, opt, personal, personVia, photo, photos, setting, signature, staffUser, stampNow, stampWho,
   sum, table, text, worked, zero, type Table,
 } from "../columns.ts";
 import { aboutJob, always, by, CHANNELS, clientKey, DROP_OFF_STATES, ENDED, JOB_CHANNEL, JOB_STATES, JOB_TONES, PRICE_TYPES, RELATIONS, URGENCY, URGENCY_TONES } from "./shared.ts";
@@ -37,12 +37,15 @@ export const DROP_OFFS: Table = table(
     text("terms_version", 40, "Terms shown", { ...opt, rules: { legalVersion: true } }),
     signature(),
     text("signed_name", 160, "Signed by", { ...opt, rules: personal }),
+    // What the customer read as they signed: `terms_version` is what stood when the drop-off was made, or was booked.
+    text("signed_terms", 40, "Terms signed for (version)", opt),
     at("signed_at", "Signed", { ...opt, rules: { stamp: { set: "now", on: { column: "signed_name", filled: true } } } }),
     at("slip_printed_at", "Slip printed", opt),
     bool("intake_done", "Intake finished", false),
     at("intake_done_at", "Intake finished on", { ...opt, rules: stampNow("intake_done", [true]) }),
     choice("channel", "Wants to hear by", CHANNELS, { default: "mail" }),
     text("language", 16, "Language", opt),
+    text("taken_in_by", 120, "Taken in by", { ...opt, rules: { ...stampWho, personal: false } }),
     int("has_person", "Customer linked", { default: 0, rules: { formula: { if: [{ isNull: "person_id" }, 0, 1] } } }),
     flag("may_start", "May be made", { or: [{ neq: ["state", "arrived"] }, { gt: ["has_person", 0] }] }),
     count("jobs_count", "Jobs", "jobs", "drop_off_id"),
@@ -112,6 +115,7 @@ export const JOBS: Table = table(
     text("public_title", 160, "What the customer's page calls it", opt),
     fk("comeback_of", "jobs", "Comes back from", true),
     bool("warranty_case", "Under warranty", false),
+    text("not_covered_reason", 300, "Why it is not under warranty", opt),
     fk("technician_id", "staff", "Technician", true),
     choice("priority", "Priority", { normal: "Normal", urgent: "Urgent" }, { default: "normal", tones: { normal: "neutral", urgent: "danger" } }),
     int("planned_minutes", "Planned minutes", { default: 0, rules: { validation: { min: 0, max: 60000 } } }),
@@ -120,6 +124,8 @@ export const JOBS: Table = table(
     money("limit_amount", "May spend without asking", { ...opt, rules: { validation: { min: 0 } } }),
     money("check_fee_agreed", "Check fee agreed", { ...opt, rules: { validation: { min: 0 } } }),
     at("check_fee_agreed_at", "Check fee agreed on", { ...opt, rules: { stamp: { set: "now", on: { column: "check_fee_agreed", filled: true } } } }),
+    // As it came in; the bench's own pictures are its findings'.
+    photos("photos", "Photos at the drop-off", 6),
     bool("code_refused", "No code given: full test not possible", false),
     text("language", 16, "Language", { ...opt, rules: copied("drop_off_id", "language") }),
     choice("channel", "Wants to hear by", CHANNELS, { default: "mail" }),
@@ -186,7 +192,7 @@ export const ITEM_VALUES: Table = table(
 );
 export const JOB_ANSWERS: Table = table("job_answers", "Answer at drop-off", "Answers at drop-off", aboutJob(fk("question_id", "kind_questions", "Question"), text("answer", 500, "Answer", opt), bool("warned", "Warned", false)), { unique: [["job_id", "question_id"]] });
 export const ACCESSORIES: Table = table("accessories", "Accessory", "Accessories", aboutJob(text("what", 120, "What"), int("count", "How many", { default: 1, rules: { validation: { min: 1, max: 999 } } }), at("given_back_at", "Given back", opt)), { keyField: "what" });
-export const MARKS: Table = table("marks", "Mark on the item", "Marks on the item", aboutJob(text("place", 120, "Where"), choice("what", "What", { scratch: "Scratch", dent: "Dent", crack: "Crack", missing: "Missing", other: "Other" }, { default: "scratch" }), text("note", 300, "Note", opt), photo("photo", "Photo")), { keyField: "place" });
+export const MARKS: Table = table("marks", "Mark on the item", "Marks on the item", aboutJob(text("place", 120, "Where"), ...(["x", "y"] as const).map((way) => decimal(way, way === "x" ? "From the left (%)" : "From the top (%)", 1, { ...opt, rules: { validation: { min: 0, max: 100 } } })), choice("what", "What", { scratch: "Scratch", dent: "Dent", crack: "Crack", missing: "Missing", other: "Other" }, { default: "scratch" }), text("note", 300, "Note", opt), photo("photo", "Photo")), { keyField: "place" });
 
 export const JOB_CHECKS: Table = table(
   "job_checks",
@@ -254,6 +260,7 @@ export const HANDOVERS: Table = table(
   [
     id,
     createdAt,
+    clientKey,
     fk("job_id", "jobs", "Job", false, { unique: true }),
     personVia("job_id"),
     { ...fk("drop_off_id", "drop_offs", "Drop-off", true), rules: always("job_id", "drop_off_id") },

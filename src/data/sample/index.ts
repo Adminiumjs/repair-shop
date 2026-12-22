@@ -19,7 +19,7 @@ import { estimateRows } from "./estimates.ts";
 import { CLOCK, daysTo, Link, Person, Sample, SAMPLE_ZONE, type Value } from "./maker.ts";
 import { moneyRows } from "./money.ts";
 import { shopRows } from "./shop.ts";
-import { TEAM } from "./team.ts";
+import { mayShowCodes, TEAM } from "./team.ts";
 import { workshopRows } from "./workshop.ts";
 
 export { SAMPLE_ZONE };
@@ -27,7 +27,7 @@ export { SAMPLE_FILE } from "./file.ts";
 export const SAMPLE_FORMAT = "adminium.sample/1";
 export const SAMPLE_MOMENT = Date.parse(instantIn(CLOCK.slice(0, 10), CLOCK.slice(11), SAMPLE_ZONE));
 /** Who may be at the screen: the team, the counter first. An app's own role is what each holds. */
-export const SAMPLE_PEOPLE: readonly SamplePerson[] = TEAM.map((p) => ({ id: p.key, name: p.name, email: p.email, roles: p.role === "manager" ? [p.role, "codes"] : [p.role] }));
+export const SAMPLE_PEOPLE: readonly SamplePerson[] = TEAM.map((p) => ({ id: p.key, name: p.name, email: p.email, roles: mayShowCodes(p.key) ? [p.role, "codes"] : [p.role] }));
 
 /** Tables in the order their rows can point at each other: whoever is named comes first. */
 const ORDER = ["settings", "staff", "closures", "opening_hours", "kinds", "kind_fields", "kind_questions", "checklists", "checklist_items", "packages", "package_lines", "people", "items", "drop_offs", "jobs", "item_values", "job_answers", "accessories", "marks", "job_checks", "times", "estimates", "estimate_lines", "findings", "approvals", "approval_lines", "job_notes", "job_lines", "job_parts", "handovers", "invoices", "invoice_lines", "payments", "credits", "left_items", "left_notices", "messages"];
@@ -38,8 +38,20 @@ export function sampleRows(): Sample {
   estimateRows(s);
   workshopRows(s);
   moneyRows(s);
+  partsOfWork(s);
   for (const ref of s.tables.keys()) if (!ORDER.includes(ref)) throw new Error(`"${ref}" has no place in the order of the sample`);
   return s;
+}
+/** What Adminium writes from a part among the work, so the first save on the sample does not find it missing: fitted once its job is done. */
+function partsOfWork(s: Sample): void {
+  const rowsOf = (ref: string) => s.tables.get(ref) ?? [];
+  const named = new Set(rowsOf("job_parts").flatMap(({ row }) => (row["job_line_id"] instanceof Link ? [row["job_line_id"].to] : [])));
+  const jobs = new Map(rowsOf("jobs").map(({ label, row }) => [label, row]));
+  for (const { label, row } of rowsOf("job_lines")) {
+    const job = jobs.get((row["job_id"] as Link).to)!;
+    if (row["type"] !== "part" || job["quick"] === true || named.has(label)) continue;
+    s.add("job_parts", { job_id: row["job_id"], job_line_id: new Link(label), title: row["title"], qty: row["quantity"], state: ["ready", "collected"].includes(String(job["state"])) ? "fitted" : "typed", here: true, arrived_at: row["created_at"], created_at: row["created_at"] });
+  }
 }
 const isBoth = (v: Value): v is readonly [string, string] => Array.isArray(v) && v.length === 2 && typeof v[0] === "string";
 const columnOf = (ref: string, column: string) => {

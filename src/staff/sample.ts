@@ -14,7 +14,8 @@ function fits(row: Row, { column, op, value }: Condition): boolean {
     case "eq": return v !== null && text(v) === text(value);
     case "neq": return v !== null && text(v) !== text(value);
     case "in": return v !== null && (value as unknown[]).some((x) => text(x) === text(v));
-    case "ilike": return v !== null && String(v).toLowerCase().includes(String(value).replace(/%/g, "").toLowerCase());
+    // As a database reads it: `%` stands for any text, `_` for one letter, and without them the whole value is meant.
+    case "ilike": return v !== null && new RegExp(`^${String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".")}$`, "isu").test(String(v));
     case "gt": return v !== null && order(v, value) > 0;
     case "gte": return v !== null && order(v, value) >= 0;
     case "lt": return v !== null && order(v, value) < 0;
@@ -50,7 +51,7 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = ["inv
     rows,
     row: async (table, id) => (await rows(table, { where: [{ column: "id", op: "eq", value: id }] }))[0] ?? null,
     save: (table, values, { children, clientKey } = {}) => later(() => world.save(person, table, values, children, clientKey)),
-    update: (table, id, patch, from) => later(() => world.update(person, table, id, patch, from)),
+    update: (table, id, patch, from, seen) => later(() => world.update(person, table, id, patch, from, seen)),
     remove: (table, id) => later(() => world.remove(person, table, id)),
     upload: (table, column, file, name) =>
       later(() => {
@@ -59,6 +60,8 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = ["inv
         return ref;
       }),
     fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : (files.get(ref) ?? `${import.meta.env.BASE_URL}${ref}`)),
+    terms: async () => ({ version: "1", language: "en-US", body: Array.from({ length: 7 }, (_, i) => `${String(i + 1)}. SAMPLE. The text of the shop stands here and scrolls. It is kept in the version you sign.`).join("\n\n") }),
+    texts: async () => true,
     signOut: async () => undefined,
   };
 }
