@@ -665,7 +665,7 @@ const slotMoment = async (port: StaffPort, day: string): Promise<string> => {
 export async function bookSlot(port: StaffPort, drop: Row, day: string | null): Promise<Row> {
   return port.update("drop_offs", String(drop["id"]), { ...(day === null ? {} : { slot_at: await slotMoment(port, day) }), ...(drop["state"] === "requested" ? { state: "booked" } : {}) }, undefined, { state: drop["state"] });
 }
-export const declineSlot = (port: StaffPort, drop: Row, reason: string): Promise<Row> => port.update("drop_offs", String(drop["id"]), { state: "declined", reason: reason.trim() });
+export const declineSlot = (port: StaffPort, drop: Row, reason: string): Promise<Row> => port.update("drop_offs", String(drop["id"]), { state: "declined", reason: reason.trim() }, undefined, { state: drop["state"] });
 
 // ── figures ──────────────────────────────────────────────────────────────────
 export type Span = "week" | "month" | "quarter";
