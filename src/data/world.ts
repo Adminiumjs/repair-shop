@@ -1,0 +1,338 @@
+/**
+ * The made-up shop in memory: the app's tables with their own rules. It works out totals, stamps and numbers, holds the
+ * states, keeps each role to what it may read and write, and writes work from an answer, all read from the manifest, so a
+ * screen on the sample meets the refusals it would meet on a real Adminium. Dashboards, mails and add-ons are not in it.
+ */
+import { SessionPortError } from "@adminiumjs/app-kit/staff";
+
+import { dayIn, instantIn, addDays } from "../i18n/format.ts";
+import { AUTOMATIONS } from "../manifest/automations.ts";
+import { ISSUES } from "../manifest/issues.ts";
+import { ROLES } from "../manifest/roles.ts";
+import { TABLES } from "../manifest/tables.ts";
+import type { Column, Table } from "../manifest/columns.ts";
+import { yes, type Row } from "./rows.ts";
+import { workOut, type Rows } from "./worked.ts";
+
+export type Action = "read" | "create" | "update" | "delete";
+/** The rows a save writes below its row, by their table's short name. */
+export type Children = Record<string, readonly (Row & { children?: Children })[]>;
+export interface Who {
+  id: string;
+  name: string;
+  /** The app's roles by their keys (`counter`); none for whoever owns the whole Adminium. */
+  roles: readonly string[];
+}
+type Limit = { readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
+type Where = { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gte?: number; lte?: number; gt?: number };
+interface Move { to: string; roles?: string[]; undo?: true; requires?: { where: Where[] } }
+interface States { column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn: string[]; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
+
+const table = (ref: string): Table => {
+  const found = TABLES.find((t) => t.ref === ref);
+  if (found === undefined) throw new Error(`the app has no table "${ref}"`);
+  return found;
+};
+const refuse = (status: number, code: string, message: string, details: Row = {}): never => {
+  throw new SessionPortError(message, status, code, details);
+};
+const invalid = (column: string, code: string): never => refuse(422, "VALIDATION_FAILED", "Some values were refused.", { fields: { [column]: { code } } });
+const empty = (v: unknown): boolean => v === null || v === undefined || v === "";
+const meets = (row: Row, w: Where): boolean => {
+  const v = row[w.column];
+  if (w.isNull !== undefined) return empty(v) === w.isNull;
+  if (w.in !== undefined) return w.in.some((x) => x === v || (typeof x === "boolean" && x === yes(v)));
+  if (w.eq !== undefined) return typeof w.eq === "boolean" ? yes(v) === w.eq : typeof w.eq === "number" ? Number(v ?? 0) === w.eq : v === w.eq;
+  const n = Number(v ?? Number.NaN);
+  return (w.gte === undefined || n >= w.gte) && (w.lte === undefined || n <= w.lte) && (w.gt === undefined || n > w.gt);
+};
+
+export class World {
+  readonly rows: Rows;
+  readonly zone: string;
+  private offset: number;
+  private readonly keys = new Map<string, string>();
+
+  constructor(rows: Rows, at: { now: number; zone: string }) {
+    this.rows = new Map(TABLES.map((t) => [t.ref, rows.get(t.ref) ?? []]));
+    this.zone = at.zone;
+    this.offset = at.now - Date.now();
+    workOut(TABLES, this.rows);
+  }
+  now(): number {
+    return Date.now() + this.offset;
+  }
+  setNow(at: number): void {
+    this.offset = at - Date.now();
+  }
+  private today(): string {
+    return dayIn(new Date(this.now()).toISOString(), this.zone);
+  }
+
+  // ── who may do what ──
+  private grants(who: Who): { permissions: Set<string>; limits: Limit[] } {
+    const held = ROLES.filter((r) => who.roles.includes(r.key));
+    return { permissions: new Set(held.flatMap((r) => r.permissions)), limits: held.map((r) => (r.limits ?? {}) as unknown as Limit) };
+  }
+  can(who: Who, ref: string, action: Action): boolean {
+    return who.roles.length === 0 || this.grants(who).permissions.has(`table:@${ref}:${action}`);
+  }
+  /** What this person's roles leave of a table's columns, or null for all of them. Two roles add up. */
+  private limited(who: Who, ref: string, action: Action, what: keyof Limit): Set<string> | null {
+    if (who.roles.length === 0) return null;
+    const held = ROLES.filter((r) => who.roles.includes(r.key) && r.permissions.includes(`table:@${ref}:${action}`));
+    const lists = held.map((r) => (r.limits as Record<string, Limit> | undefined)?.[ref]?.[what] as string[] | undefined);
+    return lists.some((l) => l === undefined) ? null : new Set(lists.flatMap((l) => l!));
+  }
+  private values(who: Who, ref: string, what: "creatableValues" | "writableValues"): Record<string, unknown[]> {
+    const held = ROLES.filter((r) => who.roles.includes(r.key));
+    return held.length === 1 ? ((held[0]!.limits as Record<string, Limit> | undefined)?.[ref]?.[what] ?? {}) : {};
+  }
+  private need(who: Who, ref: string, action: Action): void {
+    if (!this.can(who, ref, action)) refuse(403, "FORBIDDEN", "Your role may not do this.", { table: ref, action });
+  }
+
+  read(who: Who, ref: string): Row[] {
+    this.need(who, ref, "read");
+    const kept = this.limited(who, ref, "read", "readable");
+    const list = this.rows.get(ref) ?? [];
+    return list.map((row) => (kept === null ? { ...row } : Object.fromEntries(Object.entries(row).filter(([k]) => k === "id" || kept.has(k)))));
+  }
+
+  // ── a save ──
+  save(who: Who, ref: string, values: Row, children: Children = {}, clientKey?: string): Row {
+    if (clientKey !== undefined && this.keys.has(`${ref}/${clientKey}`)) return this.one(ref, this.keys.get(`${ref}/${clientKey}`)!);
+    const kept = this.copy();
+    try {
+      const row = this.insert(who, ref, values, children);
+      this.settle();
+      this.afterwards();
+      if (clientKey !== undefined) this.keys.set(`${ref}/${clientKey}`, String(row["id"]));
+      return { ...row };
+    } catch (error) {
+      this.back(kept);
+      throw error;
+    }
+  }
+  update(who: Who, ref: string, id: string, patch: Row, from?: Row): Row {
+    this.need(who, ref, "update");
+    this.mayWrite(who, ref, "writable", patch);
+    const kept = this.copy();
+    try {
+      const row = this.one(ref, id);
+      const before = { ...row };
+      const states = table(ref).states as unknown as States | undefined;
+      if (states !== undefined) this.move(who, ref, states, before, patch, from);
+      Object.assign(row, patch);
+      this.stamp(who, table(ref), row, before);
+      this.settle();
+      this.complete(table(ref), row);
+      this.afterwards();
+      return { ...row };
+    } catch (error) {
+      this.back(kept);
+      throw error;
+    }
+  }
+  remove(who: Who, ref: string, id: string): void {
+    this.need(who, ref, "delete");
+    const states = table(ref).states as unknown as States | undefined;
+    const row = this.one(ref, id);
+    if (states?.noDelete?.when.includes(String(row[states.column])) === true) refuse(409, "STATE_ROW_KEPT", "This row stays.", {});
+    this.rows.set(ref, this.rows.get(ref)!.filter((r) => r !== row));
+    this.settle();
+  }
+
+  private copy(): Map<string, Row[]> {
+    return new Map([...this.rows].map(([ref, list]) => [ref, list.map((r) => ({ ...r }))]));
+  }
+  private back(kept: Map<string, Row[]>): void {
+    for (const [ref, list] of kept) this.rows.set(ref, list);
+  }
+  private one(ref: string, id: string): Row {
+    return this.rows.get(ref)?.find((r) => String(r["id"]) === id) ?? refuse(404, "NOT_FOUND", "There is no such row.", { table: ref, id });
+  }
+  private mayWrite(who: Who, ref: string, what: "creatable" | "writable", values: Row): void {
+    const allowed = this.limited(who, ref, what === "creatable" ? "create" : "update", what);
+    for (const [column, v] of Object.entries(values)) {
+      if (!table(ref).columns.some((c) => c.ref === column)) refuse(422, "UNKNOWN_IDENTIFIER", `Unknown column "${column}" on ${ref}.`, { table: ref, column });
+      if (allowed !== null && !allowed.has(column) && !empty(v)) refuse(403, "COLUMN_FORBIDDEN", `Your role may not write ${column}.`, { table: ref, column });
+      const only = this.values(who, ref, what === "creatable" ? "creatableValues" : "writableValues")[column];
+      if (only !== undefined && !empty(v) && !only.includes(v)) refuse(403, "COLUMN_FORBIDDEN", `Your role may not write ${column} so.`, { table: ref, column });
+    }
+  }
+  private insert(who: Who, ref: string, values: Row, children: Children, system = false): Row {
+    if (!system) {
+      this.need(who, ref, "create");
+      this.mayWrite(who, ref, "creatable", values);
+    }
+    const t = table(ref);
+    const list = this.rows.get(ref)!;
+    const row: Row = { id: String(list.reduce((top, r) => Math.max(top, Number(r["id"])), 0) + 1), created_at: new Date(this.now()).toISOString() };
+    for (const c of t.columns) if (c.role === undefined) row[c.ref] = values[c.ref] ?? this.start(c);
+    list.push(row);
+    this.sequence(t, row);
+    this.stamp(who, t, row, null);
+    for (const [child, below] of Object.entries(children)) {
+      const via = table(child).columns.find((c) => c.references === ref && c.rules?.["copy"] === undefined)?.ref ?? refuse(422, "VALIDATION_FAILED", `This table has no relation called "${child}".`);
+      for (const { children: more, ...one } of below) this.insert(who, child, { ...one, [via]: row["id"] }, more ?? {}, system);
+    }
+    workOut(TABLES, this.rows);
+    this.stamp(who, t, row, null, true);
+    this.complete(t, row);
+    const states = t.states as unknown as States | undefined;
+    if (states !== undefined && !system) {
+      const state = String(row[states.column]);
+      const moved = Object.values(states.children ?? {}).some((c) => c.moveOnCreate === state);
+      if (state !== states.initial && !(states.starts ?? []).includes(state) && !moved) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row does not start as ${state}.`, { column: states.column, to: state });
+      for (const w of states.create?.requires.where ?? []) if (!meets(row, w)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row is made only when ${w.column} allows it.`, { column: states.column, requires: w.column });
+    }
+    this.moveParent(t, row);
+    return row;
+  }
+  private start(c: Column): unknown {
+    const from = (c.rules?.["default"] as { from?: string | { table: string; column: string } } | undefined)?.from;
+    if (from === undefined) return c.default === undefined || c.default === "now" ? null : c.default;
+    return typeof from === "string" ? "EUR" : (this.rows.get(from.table)?.[0]?.[from.column] ?? null);
+  }
+  /** Running numbers, and the number a person reads. */
+  private sequence(t: Table, row: Row): void {
+    const settings = this.rows.get("settings")?.[0] ?? {};
+    for (const c of t.columns) {
+      const seq = c.rules?.["sequence"] as { start?: number; startSetting?: { column: string }; scope?: string } | undefined;
+      if (seq !== undefined) {
+        const others = this.rows.get(t.ref)!.filter((r) => r !== row && (seq.scope === undefined || r[seq.scope] === row[seq.scope])).map((r) => Number(r[c.ref] ?? 0));
+        row[c.ref] = others.length === 0 ? Number(seq.startSetting === undefined ? (seq.start ?? 1) : (settings[seq.startSetting.column] ?? 1)) : Math.max(...others) + 1;
+      }
+    }
+    for (const c of t.columns) {
+      const format = c.rules?.["format"] as { from: string; prefix?: string; prefixSetting?: { column: string }; pad?: number } | undefined;
+      if (format !== undefined) row[c.ref] = `${format.prefix ?? String(settings[format.prefixSetting?.column ?? ""] ?? "")}${String(row[format.from]).padStart(format.pad ?? 0, "0")}`;
+    }
+  }
+  private stamp(who: Who, t: Table, row: Row, before: Row | null, again = false): void {
+    const setting = (v: unknown): unknown => (typeof v === "object" && v !== null && "table" in v ? this.rows.get("settings")?.[0]?.[(v as unknown as { column: string }).column] : v);
+    for (const c of t.columns) {
+      const rule = c.rules?.["stamp"] as { set: unknown; on: "create" | { column?: string; values?: unknown[]; filled?: true; columns?: string[] }; clearOnBack?: true } | undefined;
+      if (rule === undefined || (again && !empty(row[c.ref]))) continue;
+      const on = rule.on;
+      const changed = (column: string) => (before === null ? !empty(row[column]) : (before[column] ?? null) !== (row[column] ?? null));
+      const hit = on === "create" ? before === null : on.columns !== undefined ? on.columns.some(changed) : on.filled === true ? !empty(row[on.column!]) && (before === null || empty(before[on.column!])) : changed(on.column!) && on.values!.some((v) => v === row[on.column!] || (typeof v === "boolean" && v === yes(row[on.column!])));
+      if (!hit) {
+        if (rule.clearOnBack === true && on !== "create" && on.values !== undefined && changed(on.column!)) row[c.ref] = null;
+        continue;
+      }
+      row[c.ref] = this.stamped(who, rule.set, row, setting);
+    }
+  }
+  private stamped(who: Who, set: unknown, row: Row, setting: (v: unknown) => unknown): unknown {
+    if (set === "now") return new Date(this.now()).toISOString();
+    if (set === "today") return this.today();
+    if (set === "user-name") return who.name;
+    if (set === "user-id") return who.id;
+    const [kind, raw] = Object.entries(set as Record<string, Record<string, unknown>>)[0]!;
+    const at = (day: string, time: unknown) => instantIn(day, String(time), this.zone);
+    switch (kind) {
+      case "copy": return row[raw as unknown as string] ?? null;
+      case "addDays": {
+        const map = raw["map"] as Record<string, number> | undefined;
+        const days = map !== undefined ? map[String(row[raw["days"] as string])] : typeof raw["days"] === "string" ? row[raw["days"]] : setting(raw["days"]);
+        const from = row[raw["date"] as string];
+        return empty(days) || empty(from) ? null : addDays(dayIn(String(from), this.zone), Number(days));
+      }
+      case "deadline": return at(addDays(this.today(), Number(setting(raw["days"]) ?? 0)), raw["time"]);
+      case "moment": {
+        const from = row[raw["column"] as string];
+        return empty(from) ? null : at(addDays(dayIn(String(from), this.zone), -((raw["minus"] as { days?: number } | undefined)?.days ?? 0)), raw["time"]);
+      }
+      case "addMinutes": return new Date(this.now() + Number(setting(raw["hours"]) ?? 0) * 3_600_000 + Number(setting(raw["minutes"]) ?? 0) * 60_000).toISOString();
+      // The sample has no fingerprint to compare: any text that is the row's own will do.
+      case "hashOf": return `sample-${String(row["id"])}-${String(row["version"] ?? 1)}`;
+      default: throw new Error(`the sample does not stamp "${kind}"`);
+    }
+  }
+  /** What a row must hold: the columns that may not be empty, and those another value asks for. */
+  private complete(t: Table, row: Row): void {
+    for (const c of t.columns) {
+      const when = c.rules?.["requiredWhen"] as { column: string; in: unknown[] } | undefined;
+      if (when !== undefined && empty(row[c.ref]) && when.in.some((v) => v === row[when.column] || (typeof v === "boolean" && v === yes(row[when.column])))) invalid(c.ref, "required");
+      if (c.nullable !== true && c.role === undefined && empty(row[c.ref]) && c.rules?.["formula"] === undefined && c.rules?.["rollup"] === undefined) invalid(c.ref, "required");
+      if (c.unique === true && !empty(row[c.ref]) && this.rows.get(t.ref)!.some((r) => r !== row && r[c.ref] === row[c.ref])) invalid(c.ref, "taken");
+      const linkable = c.rules?.["linkable"] as { where: Where[] } | undefined;
+      if (linkable !== undefined && !empty(row[c.ref]) && !linkable.where.every((w) => meets(this.one(c.references!, String(row[c.ref])), w))) invalid(c.ref, "not-allowed");
+    }
+  }
+  private move(who: Who, ref: string, states: States, before: Row, patch: Row, from?: Row): void {
+    const now = String(before[states.column]);
+    if (states.lock?.when.includes(now) === true) for (const column of Object.keys(patch)) if (!(states.lock.except ?? []).includes(column)) refuse(409, "STATE_ROW_LOCKED", `A ${ref} row is no longer changed once it is ${now}.`, { column });
+    const to = patch[states.column];
+    if (to === undefined || to === now) return;
+    const move = (states.moves[now] ?? []).map((m): Move => (typeof m === "string" ? { to: m } : m)).find((m) => m.to === to);
+    const details = { column: states.column, from: now, to };
+    if (move === undefined) return refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row does not go from ${now} to ${String(to)}.`, details);
+    if (move.roles !== undefined && who.roles.length > 0 && !move.roles.some((r) => who.roles.includes(r))) refuse(403, "STATE_MOVE_FORBIDDEN", "Your role may not make this move.", details);
+    if (move.undo === true && from?.[states.column] !== now) refuse(409, "STATE_MOVE_REFUSED", "Taking a step back says what it takes back.", details);
+    const after = { ...before, ...patch };
+    for (const w of move.requires?.where ?? []) if (!meets(after, w)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row goes from ${now} to ${String(to)} only when ${w.column} allows it.`, { ...details, requires: w.column });
+  }
+  /** A row that moves the one above it, by being made (a handover makes its job collected). */
+  private moveParent(t: Table, row: Row): void {
+    for (const parent of TABLES) {
+      const states = parent.states as unknown as States | undefined;
+      const rule = states?.children?.[t.ref];
+      if (states === undefined || rule === undefined || empty(row[rule.via])) continue;
+      const above = this.one(parent.ref, String(row[rule.via]));
+      if (!rule.createIn.includes(String(above[states.column]))) refuse(409, "STATE_CHILD_REFUSED", `A ${parent.ref} row takes no ${t.ref} while it is ${String(above[states.column])}.`, { column: rule.via });
+      if (rule.moveOnCreate === undefined) continue;
+      const before = { ...above };
+      above[states.column] = rule.moveOnCreate;
+      this.stamp({ id: "", name: "", roles: [] }, parent, above, before);
+    }
+  }
+  private settle(): void {
+    workOut(TABLES, this.rows);
+  }
+  /** What Adminium does once a save is in: work written from an answer, parts from work, and the moves that make themselves. */
+  private afterwards(): void {
+    const adminium: Who = { id: "", name: "Adminium", roles: [] };
+    for (let i = 0; i < 6; i += 1) {
+      let made = false;
+      for (const issue of ISSUES as readonly { when: { table: string; column: string; to: unknown[] }; where?: { column: string; in: unknown[] }[]; make: string; link: string; values: Record<string, { from: string }> }[]) {
+        const links = table(issue.when.table);
+        // The mark a rule sets is what it stands for: a yes, or a part.
+        const column = issue.when.column === "work_due" ? "chosen" : issue.when.column === "part_due" ? "type" : issue.when.column;
+        const to = issue.when.column === "part_due" ? ["part"] : issue.when.to;
+        const at = (row: Row, path: string): unknown => {
+          const [first, second] = path.split(".") as [string, string | undefined];
+          if (second === undefined) return row[first] ?? null;
+          const target = links.columns.find((c) => c.ref === first)?.references;
+          return target === undefined || empty(row[first]) ? null : (this.one(target, String(row[first]))[second] ?? null);
+        };
+        for (const watched of [...this.rows.get(issue.when.table)!]) {
+          if (!to.some((v) => v === watched[column] || (typeof v === "boolean" && v === yes(watched[column])))) continue;
+          if (!(issue.where ?? []).every((w) => w.in.some((v) => v === at(watched, w.column) || (typeof v === "boolean" && v === yes(at(watched, w.column)))))) continue;
+          if (this.rows.get(issue.make)!.some((r) => String(r[issue.link] ?? "") === String(watched["id"]))) continue;
+          this.insert(adminium, issue.make, { ...Object.fromEntries(Object.entries(issue.values).map(([c, v]) => [c, at(watched, v.from)])), [issue.link]: watched["id"] }, {}, true);
+          made = true;
+        }
+      }
+      this.settle();
+      for (const rule of AUTOMATIONS as unknown as { trigger: { kind: string; event?: string; table?: string; when?: { left: { field: string }; right: unknown }[] }; graph: { nodes: { action?: { kind: string; values?: Row } }[] } }[]) {
+        const action = rule.graph.nodes[1]?.action;
+        if (rule.trigger.event !== "updated" || action?.kind !== "record.update") continue;
+        const t = table(rule.trigger.table!);
+        const states = t.states as unknown as States;
+        for (const one of this.rows.get(t.ref)!) {
+          if (!rule.trigger.when!.every((w) => one[w.left.field] === w.right)) continue;
+          const before = { ...one };
+          this.move(adminium, t.ref, states, before, action.values!);
+          Object.assign(one, action.values);
+          this.stamp(adminium, t, one, before);
+          made = true;
+        }
+      }
+      this.settle();
+      if (!made) return;
+    }
+  }
+}

@@ -1,0 +1,346 @@
+{
+  "key": "bike",
+  "name": {
+    "en-US": "Bikes",
+    "de-DE": "Fahrräder"
+  },
+  "item_word": {
+    "en-US": "Bike",
+    "de-DE": "Fahrrad"
+  },
+  "plural": {
+    "en-US": "Bikes",
+    "de-DE": "Fahrräder"
+  },
+  "icon": "bike",
+  "flags": {},
+  "fields": [
+    {
+      "key": "frame_number",
+      "label": {
+        "en-US": "Frame number",
+        "de-DE": "Rahmennummer"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "frame_size",
+      "label": {
+        "en-US": "Frame size",
+        "de-DE": "Rahmengröße"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "wheel_size",
+      "label": {
+        "en-US": "Wheel size",
+        "de-DE": "Laufradgröße"
+      },
+      "type": "choice",
+      "on": "item",
+      "choices": [
+        {
+          "key": "28",
+          "label": {
+            "en-US": "28\"",
+            "de-DE": "28 Zoll"
+          }
+        },
+        {
+          "key": "26",
+          "label": {
+            "en-US": "26\"",
+            "de-DE": "26 Zoll"
+          }
+        },
+        {
+          "key": "24",
+          "label": {
+            "en-US": "24\"",
+            "de-DE": "24 Zoll"
+          }
+        },
+        {
+          "key": "20",
+          "label": {
+            "en-US": "20\"",
+            "de-DE": "20 Zoll"
+          }
+        }
+      ]
+    },
+    {
+      "key": "motor",
+      "label": {
+        "en-US": "Motor system",
+        "de-DE": "Antrieb"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "battery_number",
+      "label": {
+        "en-US": "Battery number",
+        "de-DE": "Akkunummer"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "lease",
+      "label": {
+        "en-US": "Lease company",
+        "de-DE": "Leasinggesellschaft"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "mileage",
+      "label": {
+        "en-US": "Mileage",
+        "de-DE": "Kilometerstand"
+      },
+      "type": "number",
+      "on": "job"
+    },
+    {
+      "key": "battery_here",
+      "label": {
+        "en-US": "Battery left here",
+        "de-DE": "Akku hiergelassen"
+      },
+      "type": "yes_no",
+      "on": "job",
+      "on_slip": true
+    },
+    {
+      "key": "key_here",
+      "label": {
+        "en-US": "Key left here",
+        "de-DE": "Schlüssel hiergelassen"
+      },
+      "type": "yes_no",
+      "on": "job",
+      "on_slip": true
+    }
+  ],
+  "questions": [
+    {
+      "key": "usual",
+      "text": {
+        "en-US": "What is wrong?",
+        "de-DE": "Was ist los?"
+      },
+      "answer": "choice",
+      "online": true,
+      "choices": [
+        {
+          "key": "flat_tyre",
+          "label": {
+            "en-US": "Flat tyre",
+            "de-DE": "Platten"
+          }
+        },
+        {
+          "key": "brakes_squeak",
+          "label": {
+            "en-US": "Brakes squeak",
+            "de-DE": "Bremsen quietschen"
+          }
+        },
+        {
+          "key": "gears_jump",
+          "label": {
+            "en-US": "Gears jump",
+            "de-DE": "Schaltung springt"
+          }
+        },
+        {
+          "key": "makes_a_noise",
+          "label": {
+            "en-US": "Makes a noise",
+            "de-DE": "Macht Geräusche"
+          }
+        },
+        {
+          "key": "light_is_out",
+          "label": {
+            "en-US": "Light is out",
+            "de-DE": "Licht geht nicht"
+          }
+        }
+      ]
+    },
+    {
+      "key": "ebike",
+      "text": {
+        "en-US": "E-bike?",
+        "de-DE": "E-Bike?"
+      },
+      "answer": "yes_no",
+      "online": true
+    },
+    {
+      "key": "battery_key",
+      "text": {
+        "en-US": "Battery and key here?",
+        "de-DE": "Akku und Schlüssel da?"
+      },
+      "answer": "yes_no"
+    },
+    {
+      "key": "faster",
+      "text": {
+        "en-US": "Changed to go faster?",
+        "de-DE": "Schneller gemacht?"
+      },
+      "answer": "yes_no",
+      "warn_on": "yes",
+      "warning": {
+        "en-US": "Tell the technician. We may have to refuse the work.",
+        "de-DE": "Sag es der Werkstatt. Wir müssen die Arbeit vielleicht ablehnen."
+      }
+    }
+  ],
+  "checklists": [
+    {
+      "key": "before",
+      "name": {
+        "en-US": "Before the work",
+        "de-DE": "Vor der Arbeit"
+      },
+      "when": "before",
+      "items": [
+        {
+          "key": "frame",
+          "text": {
+            "en-US": "Frame and fork",
+            "de-DE": "Rahmen und Gabel"
+          },
+          "safety": true
+        },
+        {
+          "key": "brakes_in",
+          "text": {
+            "en-US": "Brakes on arrival",
+            "de-DE": "Bremsen bei Annahme"
+          },
+          "safety": true
+        },
+        {
+          "key": "lights_in",
+          "text": {
+            "en-US": "Lights on arrival",
+            "de-DE": "Licht bei Annahme"
+          }
+        }
+      ]
+    },
+    {
+      "key": "after",
+      "name": {
+        "en-US": "After the work",
+        "de-DE": "Nach der Arbeit"
+      },
+      "when": "after",
+      "items": [
+        {
+          "key": "torque",
+          "text": {
+            "en-US": "Bolts to torque",
+            "de-DE": "Schrauben mit Drehmoment"
+          },
+          "safety": true
+        },
+        {
+          "key": "gears",
+          "text": {
+            "en-US": "Gears",
+            "de-DE": "Schaltung"
+          }
+        },
+        {
+          "key": "lights",
+          "text": {
+            "en-US": "Lights",
+            "de-DE": "Licht"
+          }
+        },
+        {
+          "key": "brake_test",
+          "text": {
+            "en-US": "Brake test",
+            "de-DE": "Bremsprobe"
+          },
+          "safety": true
+        },
+        {
+          "key": "test_ride",
+          "text": {
+            "en-US": "Test ride",
+            "de-DE": "Probefahrt"
+          },
+          "safety": true
+        },
+        {
+          "key": "battery",
+          "text": {
+            "en-US": "Battery fitted and locked",
+            "de-DE": "Akku eingesetzt und verriegelt"
+          }
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "key": "flat",
+      "name": {
+        "en-US": "Flat tyre",
+        "de-DE": "Reifenpanne"
+      },
+      "minutes": 15,
+      "quick": true,
+      "warranty_months": 12
+    },
+    {
+      "key": "small",
+      "name": {
+        "en-US": "Small service",
+        "de-DE": "Kleine Inspektion"
+      },
+      "minutes": 40,
+      "warranty_months": 12
+    },
+    {
+      "key": "city",
+      "name": {
+        "en-US": "City bike service",
+        "de-DE": "Stadtrad-Inspektion"
+      },
+      "minutes": 50
+    },
+    {
+      "key": "large",
+      "name": {
+        "en-US": "Large service",
+        "de-DE": "Große Inspektion"
+      },
+      "minutes": 90
+    },
+    {
+      "key": "ebike",
+      "name": {
+        "en-US": "E-bike service",
+        "de-DE": "E-Bike-Inspektion"
+      },
+      "minutes": 110
+    }
+  ],
+  "position": 1
+}

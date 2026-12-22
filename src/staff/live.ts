@@ -1,0 +1,97 @@
+/** The staff port on a live install: the person's own Adminium session, so every read and write is held to their rights. */
+import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/staff";
+
+import type { ChildRows, Condition, Row, RowsQuery, StaffMe, StaffPort, TableAction } from "./port.ts";
+import { rolesOf } from "./roles.ts";
+
+/** Adminium's data route answers at most this many rows at once. */
+const PAGE = 200;
+/** The longest list of keys asked about in one question. */
+const ASK = 100;
+/** A press that gets no answer in this time is given up: its key makes the next try the same press. */
+const DEADLINE = 20_000;
+
+export function liveStaff(config: StaffConfig, refreshToken: () => Promise<string | null>, fetchImpl?: typeof fetch): StaffPort {
+  // An add-on's tables are read as the app's own, by `<key>/<table>`, under this person's rights.
+  const beside = Object.fromEntries(Object.entries(config.addOns ?? {}).flatMap(([key, addOn]) => Object.entries(addOn.tables).map(([short, real]) => [`${key}/${short}`, real] as const)));
+  const tables: Record<string, string> = { ...config.tables, ...beside };
+  const transport = createSessionTransport({
+    tableOfRef: tables,
+    connectionId: config.connectionId ?? undefined,
+    installId: config.installId,
+    staff: { csrfToken: config.csrfToken, timezone: config.timezone, timezoneSource: config.timezoneSource, serverTimezone: config.serverTimezone, currency: config.currency },
+    refreshToken,
+    ...(fetchImpl === undefined ? {} : { fetchImpl }),
+  });
+  const offset = config.now === null ? 0 : Date.parse(config.now) - Date.now();
+  // A write needs the session's token, which `config()` reads: asked once.
+  let ready: Promise<unknown> | null = null;
+  const send = async <T,>(path: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<T> => {
+    await (ready ??= transport.port.config());
+    return transport.mutate<T>(path, method, body, { deadlineMs: DEADLINE });
+  };
+  const path = async (table: string) => {
+    const real = tables[table];
+    if (real === undefined) throw new Error(`the app has no table "${table}" here`);
+    return `/api/v1/data/${encodeURIComponent(await transport.connection())}/${encodeURIComponent(real)}`;
+  };
+  const allowed = config.access?.tables;
+  const can = (table: string, action: TableAction) => (allowed === undefined ? tables[table] !== undefined : (allowed[table] ?? allowed[tables[table] ?? ""] ?? []).includes(action));
+  const me: StaffMe = {
+    id: config.user?.id ?? null, name: config.user?.name ?? "", email: config.user?.email ?? "", secondFactorNeeded: config.secondFactorNeeded, can,
+    ...rolesOf((config.access?.roles ?? []).map((r) => r.slug), can("settings", "update")),
+  };
+
+  // A key is text everywhere in this app, as it stands in an address; Adminium hands it out as a number.
+  const keyed = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === "number" && (k === "id" || k.endsWith("_id")) ? String(v) : v]));
+  const page = async (table: string, query: RowsQuery): Promise<Row[]> => {
+    const out: Row[] = [];
+    for (;;) {
+      const limit = Math.min(PAGE, (query.limit ?? Number.POSITIVE_INFINITY) - out.length);
+      const { data } = await transport.port.list<Row>(table, { limit, offset: out.length, order: query.order ?? "id.asc", ...(query.where === undefined || query.where.length === 0 ? {} : { where: { and: query.where } }) });
+      out.push(...data.map(keyed));
+      if (data.length < limit || out.length >= (query.limit ?? Number.POSITIVE_INFINITY)) return out;
+    }
+  };
+  const rows = async (table: string, query: RowsQuery = {}): Promise<Row[]> => {
+    const lists = (query.where ?? []).filter((w): w is Condition & { value: unknown[] } => w.op === "in");
+    if (lists.some((w) => w.value.length === 0)) return [];
+    // A long list of keys is asked about in parts.
+    const long = lists.find((w) => w.value.length > ASK);
+    if (long === undefined) return page(table, query);
+    const parts: Row[] = [];
+    for (let i = 0; i < long.value.length; i += ASK) parts.push(...(await page(table, { ...query, where: query.where!.map((w) => (w === long ? { ...w, value: long.value.slice(i, i + ASK) } : w)) })));
+    return parts;
+  };
+  interface Tree { [table: string]: { values: Row; children?: Tree }[] }
+  const below = (children: ChildRows): Tree =>
+    Object.fromEntries(Object.entries(children).map(([ref, list]) => [ref, list.map(({ children: more, ...values }) => ({ values, ...(more === undefined ? {} : { children: below(more) }) }))]));
+
+  return {
+    source: "live",
+    me: () => me,
+    now: () => Date.now() + offset,
+    zone: () => config.timezone ?? config.serverTimezone ?? "UTC",
+    currency: () => config.currency ?? "EUR",
+    addOns: () => Object.keys(config.addOns ?? {}),
+    rows,
+    row: async (table, id) => (await rows(table, { where: [{ column: "id", op: "eq", value: id }], limit: 1 }))[0] ?? null,
+    save: async (table, values, { children, clientKey } = {}) =>
+      keyed((await send<{ data: Row }>(await path(table), "POST", { values, ...(children === undefined ? {} : { children: below(children) }), ...(clientKey === undefined ? {} : { clientKey }) })).data),
+    update: async (table, id, patch, from) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch, ...(from === undefined ? {} : { from }) })).data),
+    remove: async (table, id) => {
+      await send(`${await path(table)}/${encodeURIComponent(id)}`, "DELETE");
+    },
+    upload: async (table, column, file, filename, recordId) => {
+      await (ready ??= transport.port.config());
+      const sent = await transport.upload(file, { filename, table: tables[table] ?? table, column, ...(recordId === undefined ? {} : { recordId }) });
+      return sent.ref ?? sent.file.id;
+    },
+    fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : ref.startsWith("/") ? ref : `/api/v1/files/${encodeURIComponent(ref)}/content`),
+    signOut: async () => {
+      await send("/api/v1/auth/logout", "POST").catch(() => undefined);
+      // The whole window, when Adminium frames the page: signing out ends that page's sign-in too.
+      (window.top ?? window).location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+    },
+  };
+}

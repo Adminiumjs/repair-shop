@@ -1,0 +1,209 @@
+/* The frame of the staff screens: a bar on top; on a phone the page's own short bar, and its main act at the bottom. */
+.rs .top {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  height: 64px;
+  padding: 0 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+}
+.rs .top nav {
+  display: flex;
+  gap: 2px;
+}
+.rs .top nav :is(a, .office > button) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 3px 13px 0;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: transparent;
+  color: var(--fg-muted);
+  font: 600 19px/1 var(--font-heading);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.rs .top nav :is(a[aria-current], .office > button[aria-current]) {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.rs .office {
+  position: relative;
+}
+.rs .office .menu {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% - 6px);
+  min-width: 200px;
+  padding: 6px;
+  z-index: 8;
+  box-shadow: var(--shadow-md);
+}
+.rs .menu a,
+.rs .menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--fg);
+  font: 600 16px/1.2 var(--font-text);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rs .menu a[aria-current] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.rs .logo {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: 600 20px/1 var(--font-heading);
+  white-space: nowrap;
+}
+.rs .top .scan {
+  align-self: center;
+  width: 270px;
+}
+.rs .me {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: 500 15px/1 var(--font-text);
+  cursor: pointer;
+}
+.rs .page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  --pad: 28px;
+}
+.rs .page:focus,
+.rs .page h1:focus {
+  outline: none;
+  box-shadow: none;
+}
+.rs .p-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 22px var(--pad) 0;
+}
+.rs .p-head .sub-line {
+  font-size: 17px;
+  color: var(--fg-muted);
+}
+.rs .p-head .narrow {
+  display: none;
+}
+.rs .p-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px var(--pad) 28px;
+}
+.rs .p-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 14px var(--pad);
+  background: var(--surface);
+  border-top: 1px solid var(--border-strong);
+  z-index: 4;
+}
+@media (max-width: 1199px) {
+  .rs .page {
+    --pad: 20px;
+  }
+  .rs .p-head {
+    padding-top: 16px;
+  }
+  .rs .top .scan {
+    width: 200px;
+  }
+  .rs .me > span:not(.ini) {
+    display: none;
+  }
+  .rs .top nav :is(a, .office > button) {
+    padding-inline: 9px;
+    font-size: 18px;
+  }
+}
+/* The full menu asks for this much; under it, the short bar and the menu behind the face. */
+@media (max-width: 899px) {
+  .rs .top {
+    display: none;
+  }
+  .rs .page {
+    --pad: 14px;
+  }
+  .rs .p-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    min-height: 64px;
+    padding: 10px 14px;
+    gap: 6px 10px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .rs .p-head h1 {
+    flex: 1;
+    min-width: 0;
+    font-size: 24px;
+  }
+  .rs .p-head .narrow {
+    display: inline-flex;
+  }
+  .rs .p-body {
+    gap: 14px;
+    padding-block: 14px;
+  }
+  .rs .p-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px 18px;
+  }
+}
+.rs[data-embedded="true"] .p-head :is(.logo, .me) {
+  display: none;
+}
+.rs[data-embedded="true"] .top :is(.logo, nav, .me) {
+  display: none;
+}
+@media print {
+  .rs :is(.top, .p-head, .p-foot, .toast) {
+    display: none;
+  }
+}

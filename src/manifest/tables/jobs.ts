@@ -14,7 +14,7 @@ export const DROP_OFFS: Table = table(
     createdAt,
     clientKey,
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1001, sample: true } } }),
-    text("number", 16, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "D-" } } }),
+    text("number", 16, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "D-", pad: 4 } } }),
     choice("source", "Came by", { counter: "Counter", phone: "Phone", online: "Slot page" }, { default: "counter" }),
     choice("state", "State", DROP_OFF_STATES, { default: "requested", tones: { requested: "warn", booked: "info", arrived: "accent", closed: "neutral", declined: "neutral", cancelled: "neutral", no_show: "danger" } }),
     text("reason", 300, "Reason", opt),
@@ -94,7 +94,7 @@ export const JOBS: Table = table(
     createdAt,
     clientKey,
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1001, sample: true } } }),
-    text("number", 16, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "R-" } } }),
+    text("number", 16, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "R-", pad: 4 } } }),
     // Empty only on a quick job.
     fk("drop_off_id", "drop_offs", "Drop-off", true),
     fk("item_id", "items", "Item", true),

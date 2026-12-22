@@ -1,0 +1,278 @@
+{
+  "key": "garage",
+  "name": {
+    "en-US": "Small garage",
+    "de-DE": "Kleine Autowerkstatt"
+  },
+  "item_word": {
+    "en-US": "Car",
+    "de-DE": "Auto"
+  },
+  "plural": {
+    "en-US": "Cars",
+    "de-DE": "Autos"
+  },
+  "icon": "car",
+  "flags": {},
+  "fields": [
+    {
+      "key": "plate",
+      "label": {
+        "en-US": "Plate",
+        "de-DE": "Kennzeichen"
+      },
+      "type": "text",
+      "on": "item",
+      "on_slip": true
+    },
+    {
+      "key": "vin",
+      "label": {
+        "en-US": "VIN",
+        "de-DE": "Fahrgestellnummer"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "type_key",
+      "label": {
+        "en-US": "HSN/TSN",
+        "de-DE": "HSN/TSN"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "registered",
+      "label": {
+        "en-US": "First registration",
+        "de-DE": "Erstzulassung"
+      },
+      "type": "date",
+      "on": "item"
+    },
+    {
+      "key": "fuel",
+      "label": {
+        "en-US": "Fuel",
+        "de-DE": "Kraftstoff"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "tyres",
+      "label": {
+        "en-US": "Tyre size",
+        "de-DE": "Reifengröße"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "inspection",
+      "label": {
+        "en-US": "Next inspection",
+        "de-DE": "Nächste HU"
+      },
+      "type": "date",
+      "on": "item"
+    },
+    {
+      "key": "mileage",
+      "label": {
+        "en-US": "Mileage",
+        "de-DE": "Kilometerstand"
+      },
+      "type": "number",
+      "on": "job",
+      "on_slip": true
+    },
+    {
+      "key": "level",
+      "label": {
+        "en-US": "Fuel or charge level",
+        "de-DE": "Tank- oder Ladestand"
+      },
+      "type": "text",
+      "on": "job"
+    },
+    {
+      "key": "keys",
+      "label": {
+        "en-US": "Keys left",
+        "de-DE": "Schlüssel hiergelassen"
+      },
+      "type": "number",
+      "on": "job",
+      "on_slip": true
+    },
+    {
+      "key": "papers",
+      "label": {
+        "en-US": "Papers left",
+        "de-DE": "Papiere hiergelassen"
+      },
+      "type": "yes_no",
+      "on": "job",
+      "on_slip": true
+    }
+  ],
+  "questions": [
+    {
+      "key": "hear_see",
+      "text": {
+        "en-US": "What do you hear or see?",
+        "de-DE": "Was hören oder sehen Sie?"
+      },
+      "answer": "text",
+      "online": true
+    },
+    {
+      "key": "valuables",
+      "text": {
+        "en-US": "Valuables taken out?",
+        "de-DE": "Wertsachen herausgenommen?"
+      },
+      "answer": "yes_no"
+    },
+    {
+      "key": "test_drive",
+      "text": {
+        "en-US": "Test drive allowed?",
+        "de-DE": "Probefahrt erlaubt?"
+      },
+      "answer": "yes_no"
+    }
+  ],
+  "checklists": [
+    {
+      "key": "before",
+      "name": {
+        "en-US": "Before the work",
+        "de-DE": "Vor der Arbeit"
+      },
+      "when": "before",
+      "items": [
+        {
+          "key": "lights_in",
+          "text": {
+            "en-US": "Lights on arrival",
+            "de-DE": "Licht bei Annahme"
+          }
+        },
+        {
+          "key": "tyres_in",
+          "text": {
+            "en-US": "Tyres on arrival",
+            "de-DE": "Reifen bei Annahme"
+          },
+          "safety": true
+        },
+        {
+          "key": "brakes_in",
+          "text": {
+            "en-US": "Brakes on arrival",
+            "de-DE": "Bremsen bei Annahme"
+          },
+          "safety": true
+        },
+        {
+          "key": "leaks",
+          "text": {
+            "en-US": "Leaks",
+            "de-DE": "Undichtigkeiten"
+          }
+        }
+      ]
+    },
+    {
+      "key": "after",
+      "name": {
+        "en-US": "After the work",
+        "de-DE": "Nach der Arbeit"
+      },
+      "when": "after",
+      "items": [
+        {
+          "key": "test_drive",
+          "text": {
+            "en-US": "Test drive",
+            "de-DE": "Probefahrt"
+          },
+          "safety": true
+        },
+        {
+          "key": "brakes",
+          "text": {
+            "en-US": "Brakes",
+            "de-DE": "Bremsen"
+          },
+          "safety": true
+        },
+        {
+          "key": "fluids",
+          "text": {
+            "en-US": "Fluids",
+            "de-DE": "Flüssigkeiten"
+          }
+        },
+        {
+          "key": "warnings",
+          "text": {
+            "en-US": "Warning lamps",
+            "de-DE": "Warnleuchten"
+          }
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "key": "oil",
+      "name": {
+        "en-US": "Oil and filter",
+        "de-DE": "Öl und Filter"
+      },
+      "minutes": 45
+    },
+    {
+      "key": "brakes_front",
+      "name": {
+        "en-US": "Brakes, front",
+        "de-DE": "Bremsen vorne"
+      },
+      "minutes": 90
+    },
+    {
+      "key": "tyre_change",
+      "name": {
+        "en-US": "Tyre change",
+        "de-DE": "Reifenwechsel"
+      },
+      "minutes": 30,
+      "quick": true,
+      "warranty_months": 0
+    },
+    {
+      "key": "battery",
+      "name": {
+        "en-US": "Battery",
+        "de-DE": "Batterie"
+      },
+      "minutes": 20,
+      "quick": true
+    },
+    {
+      "key": "inspection",
+      "name": {
+        "en-US": "Inspection check",
+        "de-DE": "HU-Vorabprüfung"
+      },
+      "minutes": 40,
+      "warranty_months": 0
+    }
+  ],
+  "position": 4
+}

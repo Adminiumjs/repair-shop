@@ -1,0 +1,254 @@
+{
+  "key": "phone",
+  "name": {
+    "en-US": "Phones and electronics",
+    "de-DE": "Telefone und Elektronik"
+  },
+  "item_word": {
+    "en-US": "Phone",
+    "de-DE": "Telefon"
+  },
+  "plural": {
+    "en-US": "Phones",
+    "de-DE": "Telefone"
+  },
+  "icon": "smartphone",
+  "flags": {
+    "clock_on": false,
+    "code_possible": true,
+    "asks_reach": true
+  },
+  "fields": [
+    {
+      "key": "imei",
+      "label": {
+        "en-US": "IMEI or serial number",
+        "de-DE": "IMEI oder Seriennummer"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "storage",
+      "label": {
+        "en-US": "Storage",
+        "de-DE": "Speicher"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "colour",
+      "label": {
+        "en-US": "Colour",
+        "de-DE": "Farbe"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "sim_out",
+      "label": {
+        "en-US": "SIM taken out",
+        "de-DE": "SIM entnommen"
+      },
+      "type": "yes_no",
+      "on": "job",
+      "on_slip": true
+    },
+    {
+      "key": "case_off",
+      "label": {
+        "en-US": "Case taken off",
+        "de-DE": "Hülle abgenommen"
+      },
+      "type": "yes_no",
+      "on": "job",
+      "on_slip": true
+    },
+    {
+      "key": "glass",
+      "label": {
+        "en-US": "Glass on arrival",
+        "de-DE": "Glas bei Annahme"
+      },
+      "type": "text",
+      "on": "job"
+    }
+  ],
+  "questions": [
+    {
+      "key": "usual",
+      "text": {
+        "en-US": "What is wrong?",
+        "de-DE": "Was ist los?"
+      },
+      "answer": "choice",
+      "online": true,
+      "choices": [
+        {
+          "key": "display_is_broken",
+          "label": {
+            "en-US": "Display is broken",
+            "de-DE": "Display kaputt"
+          }
+        },
+        {
+          "key": "battery_empties_fast",
+          "label": {
+            "en-US": "Battery empties fast",
+            "de-DE": "Akku schnell leer"
+          }
+        },
+        {
+          "key": "does_not_charge",
+          "label": {
+            "en-US": "Does not charge",
+            "de-DE": "Lädt nicht"
+          }
+        },
+        {
+          "key": "fell_into_water",
+          "label": {
+            "en-US": "Fell into water",
+            "de-DE": "Ins Wasser gefallen"
+          }
+        },
+        {
+          "key": "no_sound",
+          "label": {
+            "en-US": "No sound",
+            "de-DE": "Kein Ton"
+          }
+        }
+      ]
+    },
+    {
+      "key": "repair_mode",
+      "text": {
+        "en-US": "Repair mode on?",
+        "de-DE": "Reparaturmodus an?"
+      },
+      "answer": "yes_no",
+      "online": true
+    },
+    {
+      "key": "backup",
+      "text": {
+        "en-US": "Backup made?",
+        "de-DE": "Backup gemacht?"
+      },
+      "answer": "yes_no",
+      "online": true
+    },
+    {
+      "key": "water",
+      "text": {
+        "en-US": "Water?",
+        "de-DE": "Wasser?"
+      },
+      "answer": "yes_no"
+    },
+    {
+      "key": "test_ok",
+      "text": {
+        "en-US": "May we test functions?",
+        "de-DE": "Dürfen wir Funktionen testen?"
+      },
+      "answer": "yes_no"
+    }
+  ],
+  "checklists": [
+    {
+      "key": "after",
+      "name": {
+        "en-US": "After the work",
+        "de-DE": "Nach der Arbeit"
+      },
+      "when": "after",
+      "items": [
+        {
+          "key": "screen",
+          "text": {
+            "en-US": "Screen",
+            "de-DE": "Display"
+          }
+        },
+        {
+          "key": "touch",
+          "text": {
+            "en-US": "Touch",
+            "de-DE": "Touch"
+          }
+        },
+        {
+          "key": "cameras",
+          "text": {
+            "en-US": "Cameras",
+            "de-DE": "Kameras"
+          }
+        },
+        {
+          "key": "charging",
+          "text": {
+            "en-US": "Charging",
+            "de-DE": "Laden"
+          }
+        },
+        {
+          "key": "buttons",
+          "text": {
+            "en-US": "Buttons",
+            "de-DE": "Tasten"
+          }
+        },
+        {
+          "key": "sound",
+          "text": {
+            "en-US": "Sound",
+            "de-DE": "Ton"
+          }
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "key": "protector",
+      "name": {
+        "en-US": "Screen protector",
+        "de-DE": "Schutzfolie"
+      },
+      "minutes": 5,
+      "quick": true,
+      "warranty_months": 0
+    },
+    {
+      "key": "battery",
+      "name": {
+        "en-US": "Battery",
+        "de-DE": "Akku"
+      },
+      "minutes": 30
+    },
+    {
+      "key": "display",
+      "name": {
+        "en-US": "Display",
+        "de-DE": "Display"
+      },
+      "minutes": 45,
+      "price_from": true
+    },
+    {
+      "key": "water",
+      "name": {
+        "en-US": "Water check",
+        "de-DE": "Wasserschaden-Prüfung"
+      },
+      "minutes": 30,
+      "warranty_months": 0
+    }
+  ],
+  "position": 2
+}

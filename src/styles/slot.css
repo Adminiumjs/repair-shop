@@ -1,0 +1,9 @@
+/* The page for customers: one narrow column on a phone and on a desk. */
+.rs .s-main {
+  width: min(640px, 100%);
+  margin-inline: auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}

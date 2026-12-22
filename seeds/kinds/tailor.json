@@ -1,0 +1,161 @@
+{
+  "key": "tailor",
+  "name": {
+    "en-US": "Tailor and shoes",
+    "de-DE": "Schneiderei und Schuhe"
+  },
+  "item_word": {
+    "en-US": "Piece",
+    "de-DE": "Stück"
+  },
+  "plural": {
+    "en-US": "Pieces",
+    "de-DE": "Stücke"
+  },
+  "icon": "scissors",
+  "flags": {
+    "clock_on": false,
+    "keeps_items": false,
+    "has_check_step": false,
+    "has_approval_step": false,
+    "has_parts_step": false
+  },
+  "fields": [
+    {
+      "key": "measures",
+      "label": {
+        "en-US": "Measurements",
+        "de-DE": "Maße"
+      },
+      "type": "text",
+      "on": "job",
+      "on_slip": true
+    },
+    {
+      "key": "thread",
+      "label": {
+        "en-US": "Colour of thread",
+        "de-DE": "Garnfarbe"
+      },
+      "type": "text",
+      "on": "job"
+    },
+    {
+      "key": "wanted_by",
+      "label": {
+        "en-US": "Wanted by",
+        "de-DE": "Gewünscht bis"
+      },
+      "type": "date",
+      "on": "job",
+      "on_slip": true
+    }
+  ],
+  "questions": [
+    {
+      "key": "fitted",
+      "text": {
+        "en-US": "Fitted on?",
+        "de-DE": "Anprobiert?"
+      },
+      "answer": "yes_no"
+    },
+    {
+      "key": "pins",
+      "text": {
+        "en-US": "Pins set?",
+        "de-DE": "Abgesteckt?"
+      },
+      "answer": "yes_no"
+    }
+  ],
+  "checklists": [
+    {
+      "key": "before",
+      "name": {
+        "en-US": "Before the work",
+        "de-DE": "Vor der Arbeit"
+      },
+      "when": "before",
+      "items": [
+        {
+          "key": "stains",
+          "text": {
+            "en-US": "Stains",
+            "de-DE": "Flecken"
+          }
+        },
+        {
+          "key": "holes",
+          "text": {
+            "en-US": "Holes",
+            "de-DE": "Löcher"
+          }
+        }
+      ]
+    },
+    {
+      "key": "after",
+      "name": {
+        "en-US": "After the work",
+        "de-DE": "Nach der Arbeit"
+      },
+      "when": "after",
+      "items": [
+        {
+          "key": "fit",
+          "text": {
+            "en-US": "Fit",
+            "de-DE": "Sitz"
+          }
+        },
+        {
+          "key": "threads",
+          "text": {
+            "en-US": "Loose threads",
+            "de-DE": "Lose Fäden"
+          }
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "key": "hem",
+      "name": {
+        "en-US": "Hem",
+        "de-DE": "Saum"
+      },
+      "minutes": 15,
+      "quick": true,
+      "warranty_months": 0
+    },
+    {
+      "key": "zip",
+      "name": {
+        "en-US": "Zip",
+        "de-DE": "Reißverschluss"
+      },
+      "minutes": 40
+    },
+    {
+      "key": "sole",
+      "name": {
+        "en-US": "Sole",
+        "de-DE": "Sohle"
+      },
+      "minutes": 45
+    },
+    {
+      "key": "heel",
+      "name": {
+        "en-US": "Heel tip",
+        "de-DE": "Absatz"
+      },
+      "minutes": 10,
+      "quick": true,
+      "warranty_months": 0
+    }
+  ],
+  "position": 5
+}

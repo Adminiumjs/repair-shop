@@ -1,0 +1,194 @@
+{
+  "key": "appliance",
+  "name": {
+    "en-US": "Appliances and tools",
+    "de-DE": "Haushaltsgeräte und Werkzeug"
+  },
+  "item_word": {
+    "en-US": "Appliance",
+    "de-DE": "Gerät"
+  },
+  "plural": {
+    "en-US": "Appliances",
+    "de-DE": "Geräte"
+  },
+  "icon": "plug",
+  "flags": {},
+  "fields": [
+    {
+      "key": "model_number",
+      "label": {
+        "en-US": "Model number",
+        "de-DE": "Modellnummer"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "serial",
+      "label": {
+        "en-US": "Serial number",
+        "de-DE": "Seriennummer"
+      },
+      "type": "text",
+      "on": "item"
+    },
+    {
+      "key": "bought_on",
+      "label": {
+        "en-US": "Bought on",
+        "de-DE": "Gekauft am"
+      },
+      "type": "date",
+      "on": "item"
+    },
+    {
+      "key": "warranty_until",
+      "label": {
+        "en-US": "Maker's warranty until",
+        "de-DE": "Herstellergarantie bis"
+      },
+      "type": "date",
+      "on": "item"
+    },
+    {
+      "key": "receipt_here",
+      "label": {
+        "en-US": "Purchase receipt here",
+        "de-DE": "Kaufbeleg liegt vor"
+      },
+      "type": "yes_no",
+      "on": "job"
+    },
+    {
+      "key": "claim",
+      "label": {
+        "en-US": "Claim number",
+        "de-DE": "Schadennummer"
+      },
+      "type": "text",
+      "on": "job"
+    }
+  ],
+  "questions": [
+    {
+      "key": "maker_warranty",
+      "text": {
+        "en-US": "Under the maker's warranty?",
+        "de-DE": "Noch Herstellergarantie?"
+      },
+      "answer": "yes_no",
+      "online": true
+    },
+    {
+      "key": "plug_in",
+      "text": {
+        "en-US": "Safe to plug in?",
+        "de-DE": "Kann man es gefahrlos einstecken?"
+      },
+      "answer": "yes_no",
+      "warn_on": "no",
+      "warning": {
+        "en-US": "Do not plug it in. Tell the technician.",
+        "de-DE": "Nicht einstecken. Sag es der Werkstatt."
+      }
+    }
+  ],
+  "checklists": [
+    {
+      "key": "before",
+      "name": {
+        "en-US": "Before the work",
+        "de-DE": "Vor der Arbeit"
+      },
+      "when": "before",
+      "items": [
+        {
+          "key": "plug",
+          "text": {
+            "en-US": "Plug",
+            "de-DE": "Stecker"
+          },
+          "safety": true
+        },
+        {
+          "key": "cable",
+          "text": {
+            "en-US": "Cable",
+            "de-DE": "Kabel"
+          },
+          "safety": true
+        },
+        {
+          "key": "housing",
+          "text": {
+            "en-US": "Housing",
+            "de-DE": "Gehäuse"
+          }
+        }
+      ]
+    },
+    {
+      "key": "after",
+      "name": {
+        "en-US": "After the work",
+        "de-DE": "Nach der Arbeit"
+      },
+      "when": "after",
+      "items": [
+        {
+          "key": "works",
+          "text": {
+            "en-US": "It works",
+            "de-DE": "Es funktioniert"
+          }
+        },
+        {
+          "key": "electrical",
+          "text": {
+            "en-US": "Electrical safety test",
+            "de-DE": "Elektrische Sicherheitsprüfung"
+          },
+          "safety": true,
+          "needs_value": true
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "key": "check",
+      "name": {
+        "en-US": "Check",
+        "de-DE": "Prüfung"
+      },
+      "minutes": 30,
+      "warranty_months": 0
+    },
+    {
+      "key": "belt",
+      "name": {
+        "en-US": "Belt",
+        "de-DE": "Riemen"
+      },
+      "minutes": 30
+    },
+    {
+      "key": "pump",
+      "name": {
+        "en-US": "Pump",
+        "de-DE": "Pumpe"
+      },
+      "minutes": 60
+    },
+    {
+      "key": "brushes",
+      "name": {
+        "en-US": "Carbon brushes",
+        "de-DE": "Kohlebürsten"
+      },
+      "minutes": 40
+    }
+  ],
+  "position": 3
+}

@@ -1,0 +1,64 @@
+/** The staff port on the made-up shop: its rows in memory, under the manifest's own rules and the rights of whoever is at it. */
+import type { Row } from "../data/rows.ts";
+import { World, type Who } from "../data/world.ts";
+import type { Condition, RowsQuery, StaffPort } from "./port.ts";
+import { rolesOf } from "./roles.ts";
+
+const order = (a: unknown, b: unknown): number => (typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""), "en", { numeric: true }));
+function fits(row: Row, { column, op, value }: Condition): boolean {
+  const v = row[column] ?? null;
+  const text = (x: unknown) => (x === true ? "1" : x === false ? "0" : String(x));
+  switch (op) {
+    case "is_null": return v === null;
+    case "not_null": return v !== null;
+    case "eq": return v !== null && text(v) === text(value);
+    case "neq": return v !== null && text(v) !== text(value);
+    case "in": return v !== null && (value as unknown[]).some((x) => text(x) === text(v));
+    case "ilike": return v !== null && String(v).toLowerCase().includes(String(value).replace(/%/g, "").toLowerCase());
+    case "gt": return v !== null && order(v, value) > 0;
+    case "gte": return v !== null && order(v, value) >= 0;
+    case "lt": return v !== null && order(v, value) < 0;
+    case "lte": return v !== null && order(v, value) <= 0;
+  }
+}
+
+export interface SamplePerson extends Who {
+  email: string;
+  secondFactorNeeded?: boolean;
+}
+export function sampleStaff(world: World, person: SamplePerson, { addOns = ["invoices"] as readonly string[] } = {}): StaffPort {
+  const files = new Map<string, string>();
+  const me = { id: person.id, name: person.name, email: person.email, secondFactorNeeded: person.secondFactorNeeded === true, ...rolesOf(person.roles, person.roles.length === 0), can: (table: string, action: "read" | "create" | "update" | "delete") => world.can(person, table, action) };
+  // As a server answers: later, and never the rows themselves.
+  const later = async <T,>(run: () => T): Promise<T> => {
+    await Promise.resolve();
+    return run();
+  };
+  const rows = (table: string, query: RowsQuery = {}) =>
+    later(() => {
+      const [column = "id", way = "asc"] = (query.order ?? "id.asc").split(",")[0]!.split(".");
+      const found = (table.includes("/") ? [] : world.read(person, table)).filter((row) => (query.where ?? []).every((w) => fits(row, w))).sort((a, b) => (way === "desc" ? -1 : 1) * order(a[column], b[column]));
+      return query.limit === undefined ? found : found.slice(0, query.limit);
+    });
+  return {
+    source: "sample",
+    me: () => me,
+    now: () => world.now(),
+    zone: () => world.zone,
+    currency: () => "EUR",
+    addOns: () => addOns,
+    rows,
+    row: async (table, id) => (await rows(table, { where: [{ column: "id", op: "eq", value: id }] }))[0] ?? null,
+    save: (table, values, { children, clientKey } = {}) => later(() => world.save(person, table, values, children, clientKey)),
+    update: (table, id, patch, from) => later(() => world.update(person, table, id, patch, from)),
+    remove: (table, id) => later(() => world.remove(person, table, id)),
+    upload: (table, column, file, name) =>
+      later(() => {
+        const ref = `sample/${table}/${column}/${String(files.size + 1)}-${name}`;
+        files.set(ref, typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "");
+        return ref;
+      }),
+    fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : (files.get(ref) ?? `${import.meta.env.BASE_URL}${ref}`)),
+    signOut: async () => undefined,
+  };
+}

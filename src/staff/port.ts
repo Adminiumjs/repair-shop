@@ -1,0 +1,90 @@
+/**
+ * What a staff screen reads and writes, in one port: the signed-in person and what they may do, and the rows of the app's
+ * tables by their short names. `live.ts` is Adminium's own session, under that person's rights; `sample.ts` is the made-up
+ * shop in memory. A screen never knows which, and asks `can` instead of comparing the name of a role.
+ *
+ * What a part of the app needs beyond rows is a function over this port, in `ports/<part>.ts`.
+ */
+import type { TableAction } from "@adminiumjs/app-kit/staff";
+
+import type { Row } from "../data/rows.ts";
+
+export type { Row, TableAction };
+/** `owner` holds the whole Adminium and none of the app's roles. */
+export type StaffRole = "owner" | "manager" | "counter" | "technician-prices" | "technician" | "set-up";
+
+export interface StaffMe {
+  /** The person's id in Adminium. */
+  id: string | null;
+  name: string;
+  email: string;
+  /** Their first role in this app, or null when they hold none of it. */
+  role: StaffRole | null;
+  /** They may show a customer's code: a right beside any role. */
+  codes: boolean;
+  can: (table: string, action: TableAction) => boolean;
+  /** Their role needs a second factor and they have none yet: until then it opens nothing. */
+  secondFactorNeeded: boolean;
+}
+
+export interface Condition {
+  column: string;
+  op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "ilike" | "is_null" | "not_null";
+  value?: unknown;
+}
+export interface RowsQuery {
+  /** Every condition holds. */
+  where?: Condition[];
+  /** `column.desc`; by id when left out. */
+  order?: string;
+  /** At most so many rows; every one when left out. */
+  limit?: number;
+}
+/** Rows a save writes below its row, by their table's short name; two levels at most. All are written, or none. */
+export type ChildRows = Record<string, readonly (Row & { children?: ChildRows })[]>;
+export interface SaveOptions {
+  children?: ChildRows;
+  /** The press's own key (`newKey()`), on the tables that take one: sent again after a broken save, it finds the first one's row. */
+  clientKey?: string;
+}
+
+export interface StaffPort {
+  readonly source: "sample" | "live";
+  me(): StaffMe;
+  /** Now by the shop's server, in milliseconds. */
+  now(): number;
+  zone(): string;
+  currency(): string;
+  /** The add-ons attached and switched on, by key: their tables are read as `<key>/<table>` (`inventory/items`). */
+  addOns(): readonly string[];
+  /** The rows of a table this person may read, every page of them: narrow a long one with `where`. */
+  rows(table: string, query?: RowsQuery): Promise<Row[]>;
+  row(table: string, id: string): Promise<Row | null>;
+  save(table: string, values: Row, options?: SaveOptions): Promise<Row>;
+  /** `from` says what a step back takes back: the state as the screen shows it. */
+  update(table: string, id: string, patch: Row, from?: Row): Promise<Row>;
+  remove(table: string, id: string): Promise<void>;
+  /** A photo or a signature sent for a file column: what the column then holds. */
+  upload(table: string, column: string, file: Blob, name: string, recordId?: string): Promise<string>;
+  /** Where a file column's file is shown from; null when it holds none. */
+  fileUrl(ref: unknown): string | null;
+  signOut(): Promise<void>;
+}
+
+/** A key for one press of a save button. Keep it until the save has answered, so a second try is the same press. */
+export const newKey = (): string => crypto.randomUUID();
+
+/** Why a save was refused: Adminium's code, the column it was about, and what it said beside it. */
+export interface Refusal {
+  code: string;
+  status: number;
+  column: string | null;
+  /** What a move waits for (`may_be_ready`), or a column's own reason (`required`, `taken`). */
+  reason: string | null;
+}
+export function refusalOf(error: unknown): Refusal | null {
+  const e = error as { status?: unknown; code?: unknown; details?: { fields?: Record<string, { code?: string }>; column?: string; requires?: string; reason?: string } | null } | null;
+  if (typeof e?.status !== "number" || e.status < 400 || e.status >= 500 || typeof e.code !== "string") return null;
+  const [field] = Object.entries(e.details?.fields ?? {});
+  return { code: e.code, status: e.status, column: field?.[0] ?? e.details?.column ?? null, reason: e.details?.requires ?? field?.[1].code ?? e.details?.reason ?? null };
+}
