@@ -585,7 +585,10 @@ export async function copyPhotos(port: StaffPort, from: unknown, lineId: string,
   const refs = photosIn(from).slice(0, 6);
   try {
     const photos: string[] = [];
-    for (const [i, ref] of refs.entries()) photos.push(await port.upload("estimate_lines", "photos", await load(port.fileUrl(ref)!), `${String(i + 1)}.jpg`, lineId));
+    for (const [i, ref] of refs.entries()) {
+      const picture = await load(port.fileUrl(ref)!);
+      photos.push(await port.upload("estimate_lines", "photos", picture, `${String(i + 1)}.${/png|webp/.exec(picture.type)?.[0] ?? "jpg"}`, lineId));
+    }
     if (photos.length > 0) await port.update("estimate_lines", lineId, { photos });
     return true;
   } catch {
