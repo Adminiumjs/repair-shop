@@ -1,8 +1,13 @@
-/** What the bench writes: checks, findings and working time. */
-import { both, jobLabel, later, link, OVER, Person, stories, type Sample } from "./maker.ts";
+/** What the bench writes: checks, findings and working time, and the way to an unlock code, which the sample only plays. */
+import { instantIn } from "../../i18n/format.ts";
+import type { KeptCode, Look } from "../../staff/ports/workshop.ts";
+import type { Row } from "../rows.ts";
+import { both, jobLabel, later, link, OVER, Person, SAMPLE_ZONE, stories, words, type Both, type Sample } from "./maker.ts";
 
 const CHECKS = ["frame", "brakes_in", "lights_in", "torque", "gears", "lights", "brake_test", "test_ride", "battery"];
 const BEFORE = 3;
+/** The phone bench looks at the same six things before the work and after it. */
+const PHONE: readonly (readonly [key: string, text: Both])[] = [["screen", ["Screen", "Bildschirm"]], ["touch", ["Touch", "Touch"]], ["cameras", ["Cameras", "Kameras"]], ["charging", ["Charging", "Laden"]], ["buttons", ["Buttons", "Tasten"]], ["sound", ["Sound", "Ton"]]];
 
 export function workshopRows(s: Sample): void {
   const job = link(jobLabel("R-1042"));
@@ -18,4 +23,39 @@ export function workshopRows(s: Sample): void {
     s.add("findings", { job_id: job, body: both(l.note), urgency: l.urgency, estimate_line_id: link(`line:R-1042:2:${String(i + 1)}`), by_name: "Timo Brandt", created_at: "2027-03-09 09:58" }),
   );
   s.add("findings", { job_id: link(jobLabel("R-1038")), body: both(stories.r1038.lines[0]!.note!), urgency: "soon", by_name: "Sofia Marek", created_at: "2027-03-08 15:20" });
+  phoneChecks(s);
+}
+
+function phoneChecks(s: Sample): void {
+  if (!s.has("checklist:phone:before")) {
+    const list = s.add("checklists", { kind_id: link("kind:phone"), key: "before", name: words(["Before the repair", "Vor der Reparatur"]), when: "before" }, "checklist:phone:before");
+    PHONE.forEach(([key, text], i) => s.add("checklist_items", { checklist_id: list, key, text: words(text), safety: false, position: i }, `check:phone:before:${key}`));
+  }
+  const write = (no: string, label: string, when: string, results: Record<string, string>, by: string, on: string) => {
+    for (const [key, result] of Object.entries(results)) s.add("job_checks", { job_id: link(jobLabel(no)), checklist_item_id: link(`${label}:${key}`), when, result, by_name: by, checked_on: on });
+  };
+  write("R-1039", "check:phone:before", "before", { screen: "not_ok", touch: "ok", cameras: "ok", charging: "ok", buttons: "ok", sound: "ok" }, "Henrik Lund", "2027-03-08 14:10");
+  write("R-1039", "check:phone", "after", { screen: "ok", touch: "ok" }, "Henrik Lund", "2027-03-09 10:05");
+  // Without its code it cannot be tested in full.
+  write("R-1035", "check:phone:before", "before", { touch: "not_applicable", cameras: "not_applicable", charging: "ok", sound: "not_applicable" }, "Henrik Lund", "2027-03-09 09:50");
+}
+
+// ── an unlock code: what the sample plays, in memory alone, and never one that opens anything ──
+const at = (moment: string): string => instantIn(moment.slice(0, 10), moment.slice(11), SAMPLE_ZONE);
+const KEPT: Record<string, { reason: Both; given: string; until: string; deleted?: string }> = { "R-1039": { reason: ["Function test after the repair", "Funktionstest nach der Reparatur"], given: "2027-03-08 14:05", until: "2027-04-07" } };
+const looks = new Map<string, Look[]>([["R-1039", [{ name: "Sofia Marek", at: at("2027-03-08 14:06") }]]]);
+export function sampleCode(job: Row, locale: string, now: number): KeptCode {
+  const no = String(job["number"]);
+  const kept = KEPT[no];
+  if (kept === undefined) return { state: "none" };
+  const seen = (looks.get(no) ?? []).filter((l) => Date.parse(l.at) <= now);
+  const gone = ["collected", "left_behind", "voided"].includes(String(job["state"])) ? String(job["ended_at"] ?? new Date(now).toISOString()) : null;
+  return { state: gone === null ? "kept" : "deleted", reason: kept.reason[locale.startsWith("de") ? 1 : 0], givenAt: at(kept.given), until: kept.until, ...(gone === null ? {} : { deletedAt: gone }), looks: seen };
+}
+export function sampleLook(job: Row, by: string, now: number): { code: string; at: string } | null {
+  const no = String(job["number"]);
+  if (KEPT[no] === undefined) return null;
+  const seen = new Date(now).toISOString();
+  looks.set(no, [{ name: by, at: seen }, ...(looks.get(no) ?? [])]);
+  return { code: "SAMPLE-CODE", at: seen };
 }
