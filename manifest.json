@@ -13254,6 +13254,20 @@
             }
           },
           {
+            "ref": "transfer_reference",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Reference on the transfer",
+              "de-DE": "Verwendungszweck der Überweisung"
+            },
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
             "ref": "provider",
             "type": "text",
             "maxLength": 40,
@@ -16291,6 +16305,7 @@
             "way",
             "till_receipt_no",
             "reference",
+            "transfer_reference",
             "currency",
             "paid_at"
           ],
@@ -17922,6 +17937,7 @@
         "app:@:staff",
         "privacy:@:people",
         "legal:@:edit",
+        "payments:@:refund",
         "table:@settings:read",
         "table:@staff:read",
         "table:@closures:read",
@@ -18202,6 +18218,7 @@
             "way",
             "till_receipt_no",
             "reference",
+            "transfer_reference",
             "currency",
             "paid_at"
           ],
@@ -18214,7 +18231,8 @@
           },
           "writable": [
             "voided",
-            "void_reason"
+            "void_reason",
+            "refunded"
           ]
         },
         "invoices": {

@@ -162,6 +162,8 @@ const MANAGER_PERMISSIONS = [
   "app:@:staff",
   "privacy:@:people",
   "legal:@:edit",
+  // Money goes back only through whoever runs the shop.
+  "payments:@:refund",
   ...grant(EVERYTHING, "read"),
   ...grant(PERSONAL, "read_pii"),
   ...grant([...SHOP, "people", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "estimates", "estimate_lines", "job_lines", "job_parts", "left_items", "left_notices", "invoices", "payments"], "create", "update"),
@@ -178,7 +180,7 @@ const MANAGER_LIMITS: Record<string, Limit> = {
   approvals: NOTED,
   approval_lines: NOTED_LINES,
   job_lines: LINES_BY_HAND,
-  payments: { ...PAID_BY_HAND, writable: ["voided", "void_reason"] },
+  payments: { ...PAID_BY_HAND, writable: ["voided", "void_reason", "refunded"] },
   invoices: { writable: ["state", "void_reason"] },
   invoice_lines: { writable: ["job_line_id"] },
   times: { writable: ["started_at", "stopped_at", "corrected_by"] },
