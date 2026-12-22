@@ -164,6 +164,17 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
         });
       });
 
+      describe("what is left over", () => {
+        it("a part nobody let go of is let go within the hour, once its job is over", async () => {
+          const { jobs } = await shop.dropOff();
+          const part = await shop.make("job_parts", { job_id: jobs[0]!["id"], title: "Rear wheel", qty: 1, state: "wanted", here: true }, undefined, as("bench"));
+          await shop.set("jobs", jobs[0]!["id"], { state: "voided", void_reason: "Written twice" }, as("manager"));
+          expect((await shop.row("job_parts", part["id"]))["state"]).toBe("wanted");
+          await shop.later(shop.now() + 61 * 60_000);
+          await shop.until(async () => ((await shop.row("job_parts", part["id"]))["state"] === "given_back" ? true : undefined), "the part to be let go", 150_000, 2_000);
+        }, 200_000);
+      });
+
       describe("a customer who asks to be forgotten", () => {
         const forget = async (who: Row) => {
           const address = String(who["email"]);
