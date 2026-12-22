@@ -3763,8 +3763,12 @@
                 "requires": {
                   "where": [
                     {
-                      "column": "all_over",
-                      "eq": 1
+                      "column": "jobs_count",
+                      "gte": 1
+                    },
+                    {
+                      "column": "open_jobs",
+                      "lte": 0
                     }
                   ]
                 }

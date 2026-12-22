@@ -22,7 +22,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
       requested: [{ to: "booked", ...where({ column: "slot_at", isNull: false }) }, { to: "declined", ...where({ column: "reason", isNull: false }) }, "cancelled"],
       // The customer is on file, and nothing a stranger typed is left on the row.
       booked: [{ to: "arrived", ...where({ column: "person_id", isNull: false }, { column: "new_name", isNull: true }, { column: "new_email", isNull: true }, { column: "new_phone", isNull: true }) }, "cancelled", "no_show"],
-      arrived: [{ to: "closed", ...where({ column: "all_over", eq: 1 }) }],
+      // Judged on the row as it will be: `all_over` is about one that is open, so it cannot be asked here.
+      arrived: [{ to: "closed", ...where({ column: "jobs_count", gte: 1 }, { column: "open_jobs", lte: 0 }) }],
       closed: [],
       declined: [],
       cancelled: [],
