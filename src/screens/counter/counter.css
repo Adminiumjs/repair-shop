@@ -131,7 +131,7 @@
 }
 
 /* 1 · Today */
-.rs .c-today .p-head h1 {
+.rs :is(.c-today, .c-find) .p-head h1 {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -653,7 +653,7 @@
 }
 .rs .c-sign {
   position: relative;
-  border: 2px solid var(--border-control);
+  border: 2px dashed var(--border-control);
   border-radius: var(--radius-card);
   background: var(--surface);
 }
@@ -798,12 +798,14 @@
   max-width: 100%;
 }
 .rs .c-olds {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .rs .c-olds .btn {
-  padding-inline: 6px;
+  flex: 1 1 auto;
+  gap: 5px;
+  padding-inline: 10px;
 }
 .rs .c-line {
   align-items: baseline;
@@ -875,9 +877,39 @@
   margin-top: 22px;
 }
 
+/* 11 · Quick job: what, then how it is paid. */
+.rs .c-turned.q {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.rs .c-quick .c-packs .btn {
+  align-items: center;
+}
+.rs .c-quick .c-price {
+  font: 600 22px/1.1 var(--font-heading);
+}
+
 /* 12 · Comeback, 26 · History */
 .rs .c-headline {
-  font-size: 17px;
+  order: -1;
+  flex-basis: 100%;
+}
+.rs .c-did {
+  align-items: flex-start;
+  padding: 5px 0;
+}
+.rs .c-did > svg {
+  margin-top: 2px;
+  color: var(--fg-muted);
+}
+.rs .c-no[data-urgency="safety"] {
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+}
+.rs .c-no[data-urgency="soon"] {
+  background: color-mix(in srgb, var(--warn) 9%, var(--surface));
+}
+.rs .c-no[data-urgency="notice"] {
+  background: color-mix(in srgb, var(--info) 9%, var(--surface));
 }
 .rs .c-history .c-two {
   grid-template-columns: minmax(0, 1fr) 400px;
@@ -896,6 +928,9 @@
 }
 
 @media (min-width: 1200px) {
+  .rs .c-turned.q {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
   .rs .c-pc {
     display: block;
   }
@@ -985,6 +1020,7 @@
     margin-inline-start: 0;
     font-size: 15px;
   }
+  .rs .c-quick .p-head .sub-line,
   .rs .c-pictures .p-head :is(.sub-line, .c-all > span) {
     display: none;
   }
@@ -1011,8 +1047,12 @@
     grid-row: 2;
     grid-column: 1 / -1;
   }
-  .rs .c-headline {
+  .rs :is(.c-headline, .c-back .p-head .sub-line, .c-messages .p-head .seg) {
+    order: 9;
     flex-basis: 100%;
+  }
+  .rs .c-headline .c-pic {
+    display: none;
   }
   .rs .c-middle .p-head {
     padding-top: 10px;

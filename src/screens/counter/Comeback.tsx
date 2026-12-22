@@ -48,7 +48,7 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
   const covered = !other && again.some(runs);
   const isFree = free ?? covered;
   const until = again.map((id) => ends.get(id) ?? null).filter((x): x is string => x !== null).sort().at(-1) ?? [...ends.values()].filter((x): x is string => x !== null).sort().at(-1) ?? null;
-  const why = reason ?? (until === null ? t("counter.back.noWarranty") : t("counter.back.ended", { d: f.date(until) }));
+  const why = reason ?? (covered ? "" : until === null ? t("counter.back.noWarranty") : t("counter.back.ended", { d: f.date(until) }));
   const words = saveWords(t, locale);
   const known = person === null ? null : personOf(person, 1);
   const base = () => emptyItem({ itemId: item === null ? null : String(item["id"]), title: str(job["public_title"]) ?? str(item?.["public_name"]), kindId: String(job["kind_id"]), fault: fault.trim() });
@@ -73,12 +73,12 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
     <Page
       className="c-back"
       title={str(job["public_title"]) ?? t("counter.comeback.title")}
-      onBack={() => goStaff("jobs")}
+      sub={<>{person === null ? null : <><bdi>{str(person["name"])}</bdi>, </>}{collected === null ? null : t("counter.collected", { d: f.date(collected) })}</>}
       actions={
         <span className="row wrap c-headline">
+          <ItemPicture src={port.fileUrl(item?.["photo"])} icon={icon ?? undefined} colour={paintIn(t, job["public_title"])} w={110} h={82} />
           <Tag no={String(job["number"])} big />
           <StateChip state={job["state"] as JobState} />
-          <span className="mut">{person === null ? null : <bdi>{str(person["name"])}</bdi>}{collected === null ? null : <>, {t("counter.collected", { d: f.date(collected) })}</>}</span>
         </span>
       }
       act={
@@ -118,7 +118,6 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
               <Mono>{f.money(sumOf(lines, "gross"))}</Mono>
             </div>
           </Card>
-          <ItemPicture src={port.fileUrl(item?.["photo"])} icon={icon ?? undefined} colour={paintIn(t, job["public_title"])} h={150} />
         </div>
         <div className="col">
           <Card><TextArea label={t("counter.back.now")} rows={2} value={fault} error={tried && fault.trim() === "" ? t("counter.intake.noFault") : undefined} onChange={(e) => setFault(e.target.value)} /></Card>

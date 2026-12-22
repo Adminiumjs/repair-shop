@@ -125,7 +125,7 @@ export default function QuickJob({ port }: ScreenProps) {
         <Card title={t("counter.quick.what")}>
           <div className="c-packs">
             {shown.map(tile)}
-            {others.length > 0 && !more ? <Btn icon="ellipsis" onClick={() => setMore(true)}>{t("counter.quick.another")}</Btn> : null}
+            {others.length > 0 && !more ? <button type="button" className="btn" onClick={() => setMore(true)}><span className="row"><Icon name="ellipsis" size={22} />{t("counter.quick.another")}</span></button> : null}
           </div>
           {asks && pack !== null ? <div className="c-short c-gap"><TextField mono inputMode="decimal" autoFocus label={pack.price === null ? t("counter.first.price") : t("counter.quick.priceFrom", { s: f.money(pack.price) })} hint={low ? t("counter.quick.low") : undefined} value={price} error={tried && sum === null ? t("counter.first.noPrice") : undefined} onChange={(e) => setPrice(e.target.value)} /></div> : null}
         </Card>

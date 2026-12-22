@@ -46,7 +46,7 @@ export default function Messages({ port }: ScreenProps) {
     });
   };
   return (
-    <Page title={t("counter.messages.title")} actions={<Segments label={t("counter.messages.show")} value={show} onPick={setShow} list={[{ value: "all", label: t("counter.messages.all") }, { value: "trouble", label: t("counter.messages.trouble") }]} />}>
+    <Page className="c-messages" title={t("counter.messages.title")} actions={<Segments label={t("counter.messages.show")} value={show} onPick={setShow} list={[{ value: "all", label: t("counter.messages.all") }, { value: "trouble", label: t("counter.messages.trouble") }]} />}>
       {read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : read.status === "loading" ? <Loading /> : read.value.list.length === 0 ? <Empty>{t(show === "all" ? "counter.messages.none" : "counter.messages.noTrouble")}</Empty> : (
         <Card>
           <ul className="c-lines">

@@ -40,11 +40,11 @@ export default function FindJob({ port }: ScreenProps) {
   const phoneAsBench = !people && isPhone(asked) && asked.replace(/\D/g, "").length > 4;
   const strange = foreign(asked);
   const read = useAsync(async () => {
-    if (asked === "") return { open: await readRecent(port), older: [] as Row[], names: new Map<string, string>() };
-    if (phoneAsBench || strange) return { open: [], older: [], names: new Map<string, string>() };
+    if (asked === "") return { open: await readRecent(port), older: [] as Row[], names: new Map<string, string>(), did: new Map<string, string>() };
+    if (phoneAsBench || strange) return { open: [], older: [], names: new Map<string, string>(), did: new Map<string, string>() };
     if (askedFor(asked).kind === "job") {
       const hit = await jobOf(port, asked);
-      return { open: hit === null ? [] : [hit], older: [], names: new Map<string, string>() };
+      return { open: hit === null ? [] : [hit], older: [], names: new Map<string, string>(), did: new Map<string, string>() };
     }
     return findJobs(port, asked);
   }, [port, asked]);
@@ -71,7 +71,7 @@ export default function FindJob({ port }: ScreenProps) {
           <b className="who">{str(j["public_title"])}</b>
           <span className="mut"><bdi>{(people ? found?.names.get(String(j["person_id"])) : null) ?? str(j["customer_short"])}</bdi></span>
         </span>
-        {running ? <StateChip state={j["state"] as JobState} /> : <span className="mut c-late">{str(j["collected_at"]) === null ? t(`job.state.${j["state"] as JobState}`) : t("counter.collected", { d: f.date(String(j["collected_at"])) })}</span>}
+        {running ? <StateChip state={j["state"] as JobState} /> : <span className="mut c-late">{str(j["collected_at"]) === null ? t(`job.state.${j["state"] as JobState}`) : [found?.did.get(String(j["id"])) ?? "", t("counter.collected", { d: f.date(String(j["collected_at"])) })].filter((x) => x !== "").join(", ")}</span>}
         <Icon name="chevron-right" size={20} />
       </button>
     </li>

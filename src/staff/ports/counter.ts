@@ -6,6 +6,7 @@
  */
 import { addDays, dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
 import { byId, groupBy, idOf, num, shortName, str, wordsIn, yes, type Row } from "../../data/rows.ts";
+import { askedFor } from "../find.ts";
 import { newKey, type ChildRows, type Condition, type StaffPort } from "../port.ts";
 
 export type { StaffPort } from "../port.ts";
@@ -529,19 +530,29 @@ export async function finishIntake(port: StaffPort, taken: Taken, said: Promised
 export interface Found {
   open: Row[];
   older: Row[];
-  /** What the item is called, and its picture, by the item's id. */
+  /** Whose it is in full, by the person's id. */
   names: Map<string, string>;
+  /** What was done, by the job's id: its first line. */
+  did: Map<string, string>;
 }
 const ENDED = ["collected", "left_behind", "voided"];
 /** Jobs a line of words points at: by the item, by whose it is, or by their phone where the role may read it. */
 export async function findJobs(port: StaffPort, text: string): Promise<Found> {
   const typed = safe(text);
   const limit = 200;
+  const split = (all: Row[]) => ({ open: all.filter((j) => !ENDED.includes(String(j["state"]))), older: all.filter((j) => ENDED.includes(String(j["state"]))) });
+  // A slip's number: everything that came in with it.
+  const asked = askedFor(text);
+  if (asked.kind === "drop_off") {
+    const drops = await port.rows("drop_offs", { where: [eq("number", asked.number)], limit: 1 });
+    return { ...split(await port.rows("jobs", { where: [among("drop_off_id", ids(drops))], order: "id.asc" })), names: new Map(), did: new Map() };
+  }
   const people = port.me().can("people", "read") && typed.length >= 2 ? await findPeopleOnly(port, typed) : [];
   const like = (column: string): Promise<Row[]> => port.rows("jobs", { where: [{ column, op: "ilike", value: `%${typed}%` }], order: "id.desc", limit });
   const lists = await Promise.all([like("public_title"), like("customer_short"), like("number"), port.rows("jobs", { where: [among("person_id", ids(people))], order: "id.desc", limit })]);
   const all = [...byId(lists.flat()).values()].sort((a, b) => String(b["received_at"]).localeCompare(String(a["received_at"])));
-  return { open: all.filter((j) => !ENDED.includes(String(j["state"]))), older: all.filter((j) => ENDED.includes(String(j["state"]))), names: new Map(people.map((p) => [String(p["id"]), String(p["name"])])) };
+  const lines = await port.rows("job_lines", { where: [among("job_id", ids(all.filter((j) => ENDED.includes(String(j["state"]))).slice(0, 40)))], order: "id.desc" });
+  return { ...split(all), did: new Map(lines.map((l) => [String(l["job_id"]), str(l["title"]) ?? ""])), names: new Map(people.map((p) => [String(p["id"]), String(p["name"])])) };
 }
 /** Nothing is asked yet: the jobs that came in last. */
 export const readRecent = (port: StaffPort): Promise<Row[]> => port.rows("jobs", { where: [among("state", [...RUNNING, "ready"])], order: "id.desc", limit: 8 });
@@ -773,7 +784,7 @@ export async function readHistory(port: StaffPort, id: string): Promise<History 
   const all = await port.rows("jobs", { where: [eq("item_id", id)], order: "id.desc" });
   const owner = idOf(item["person_id"]);
   // Whoever may not read whose a job is sees them all: there is no name on any.
-  const mine = all.filter((j) => j["person_id"] === undefined || idOf(j["person_id"]) === owner);
+  const mine = all.filter((j) => j["person_id"] === undefined || idOf(j["person_id"]) === owner).sort((a, b) => String(b["received_at"]).localeCompare(String(a["received_at"])));
   const of = { where: [among("job_id", ids(mine))] };
   const [person, lines, asked, said, handovers] = await Promise.all([
     owner === null || !port.me().can("people", "read") ? null : port.row("people", owner), port.rows("job_lines", of), port.rows("estimate_lines", of), port.rows("approvals", of), port.rows("handovers", of),
@@ -783,7 +794,7 @@ export async function readHistory(port: StaffPort, id: string): Promise<History 
   const [byJob, askedOf] = [groupBy(lines, "job_id"), groupBy(asked.filter((l) => no.has(String(l["id"]))), "job_id")];
   return {
     item, person, before: all.length - mine.length,
-    jobs: mine.map((job) => ({ job, lines: (byJob.get(String(job["id"])) ?? []).filter((l) => yes(l["live"] ?? 1) && l["type"] !== "note"), declined: askedOf.get(String(job["id"])) ?? [], collected: str(handovers.find((h) => String(h["job_id"]) === String(job["id"]))?.["collected_on"]) })),
+    jobs: mine.map((job) => ({ job, lines: (byJob.get(String(job["id"])) ?? []).filter((l) => yes(l["live"] ?? 1) && l["type"] !== "note"), declined: askedOf.get(String(job["id"])) ?? [], collected: str(handovers.find((h) => String(h["job_id"]) === String(job["id"]))?.["collected_on"]) ?? (str(job["collected_at"]) === null ? null : dayIn(String(job["collected_at"]), port.zone())) })),
   };
 }
 /** Items by their name, their make, their number, or whose they are; the newest when nothing is asked. */

@@ -82,17 +82,18 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
   const line = (l: Row, collected: string | null) => {
     const end = warrantyEnd(collected, l["warranty_months"]);
     return (
-      <li key={String(l["id"])} className="row c-line">
+      <li key={String(l["id"])} className="row c-did">
+        <Icon name={l["type"] === "part" ? "package" : "wrench"} />
         <span className="grow">
           {str(l["title"])}
-          {end !== null && end >= today && l["type"] === "part" ? <span className="sm mut"> {t("counter.back.until", { d: f.date(end) })}</span> : null}
+          {end !== null && end >= today && l["type"] === "part" ? <span className="c-under mut">{t("counter.back.until", { d: f.date(end) })}</span> : null}
         </span>
         {prices ? <Mono>{f.money(num(l["gross"]) ?? 0)}</Mono> : null}
       </li>
     );
   };
   /** Work agreed on a later job under the same name: what was put off is done. */
-  const later = (title: unknown, than: Row) => jobs.find(({ job, lines }) => Number(job["id"]) > Number(than["id"]) && lines.some((l) => String(l["title"]).toLowerCase() === String(title).toLowerCase()))?.job ?? null;
+  const later = (title: unknown, than: Row) => jobs.find(({ job, lines }) => String(job["received_at"]) > String(than["received_at"]) && lines.some((l) => String(l["title"]).toLowerCase() === String(title).toLowerCase()))?.job ?? null;
   const no = (d: Row, job: Row) => {
     const done = later(d["title"], job);
     return (

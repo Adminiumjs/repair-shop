@@ -18,7 +18,7 @@ import { goStaff, staff, tell } from "../../staff/state.ts";
 // ── colours and names ──
 export const COLOURS = ["red", "blue", "green", "black", "white", "silver"] as const;
 export type Colour = (typeof COLOURS)[number];
-const PAINT: Record<string, string> = { red: "#b8382f", blue: "#2f64a8", green: "#2f7d52", black: "#23292b", white: "#eceeec", silver: "#c4cacd" };
+const PAINT: Record<string, string> = { red: "#b8382f", blue: "#2f64a8", green: "#2f7d52", black: "#23292b", white: "#eceeec", silver: "#8d979b" };
 export const isColour = (c: string | null): c is Colour => c !== null && (COLOURS as readonly string[]).includes(c);
 export const Swatch = ({ colour }: { colour: Colour }) => <span aria-hidden="true" className="c-swatch" style={{ background: PAINT[colour] }} />;
 /** English writes an item small in the middle of a name; other languages write it as the shop did. */
@@ -43,7 +43,7 @@ export function ItemPicture({ src, icon, colour, label = "", w, h }: { src?: str
   const name: IconName = iconOf(icon);
   return (
     <span className="c-pic none" style={size} {...(label === "" ? { "aria-hidden": true } : { role: "img", "aria-label": label })}>
-      <Icon name={name} size={typeof h === "number" ? Math.round(h * 0.56) : 56} style={{ color: PAINT[colour ?? ""] ?? "#eef4f4" }} />
+      <Icon name={name} size={typeof h === "number" ? Math.round(h * 0.56) : 56} style={{ color: PAINT[colour ?? ""] ?? "currentColor" }} />
     </span>
   );
 }

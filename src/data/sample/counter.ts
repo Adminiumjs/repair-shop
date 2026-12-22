@@ -1,6 +1,6 @@
 /** What the counter keeps: customers and their items, drop-offs, and the jobs with what was written at the drop-off. */
 import { shortName } from "../rows.ts";
-import { addDays, both, dayOf, jobLabel, later, link, OPEN, openDay, OVER, REGULARS, seqOf, stories, TODAY, type Both, type Made, type Sample, type Story } from "./maker.ts";
+import { addDays, both, dayOf, euros, jobLabel, later, link, OPEN, openDay, OVER, REGULARS, seqOf, stories, TODAY, type Both, type Made, type Sample, type Story } from "./maker.ts";
 
 const STREETS = ["Ahornweg", "Marktgasse", "Am Teich", "Birkenallee", "Hafenstraße", "Beispielweg", "Probestraße", "Am Muster", "Lindenhof", "Rosengang"];
 const fold = (text: string) => text.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]+/g, ".");
@@ -109,6 +109,34 @@ export function counterRows(s: Sample): void {
   for (const [no, kind, question, answer] of said) s.add("job_answers", { job_id: link(jobLabel(no)), question_id: link(`question:${kind}:${question}`), answer });
   const { note } = stories.r1042;
   s.add("job_notes", { job_id: link(jobLabel("R-1042")), body: both(note.text), by_name: "Miriam Roth", created_at: note.at });
+  // ── what was done to Lena Krause's e-bike before, and what was said no to ──
+  for (const h of stories.history.jobs) {
+    const [title, drop, asked] = [both(["Grey e-bike", "Graues E-Bike"]), `drop:${h.no}`, `estimate:${h.no}:1`];
+    const came = `${addDays(h.collected, -2)} 10:00`;
+    const said = `${h.declined.at} 12:00`;
+    const gone = `${h.collected} 16:30`;
+    const n = seqOf(h.no) - 700;
+    s.add("drop_offs", { ...arrived("Lena Krause", "bike", came, { state: "closed", closed_at: gone }), number_seq: n, number: `D-${String(n).padStart(4, "0")}`, created_at: came }, drop);
+    s.add("jobs", {
+      drop_off_id: link(drop), item_id: item("Lena Krause", "bike", ["Grey e-bike", "Graues E-Bike"], came), customer_short: "Lena K.", kind_id: link("kind:bike"), technician_id: link(`staff:${h.tech}`), state: "collected", public_title: title, outcome: "repaired", price_type: "rough", channel: "mail", language: "de-DE",
+      promised_at: `${h.collected} 17:00`, promised_at_ready: `${h.collected} 17:00`, created_at: came, received_at: came, checked_at: later(came, 60), asked_at: later(came, 90), to_do_at: said, in_work_at: said, first_ready_at: later(gone, -60), ready_at: later(gone, -60), collected_at: gone, ended_at: gone, number_seq: seqOf(h.no), number: h.no,
+    }, jobLabel(h.no));
+    const work = (l: { type: string; title: string[]; gross: number }): Made => ({ type: l.type, title: both(l.title as unknown as Both), quantity: 1, price: euros(l.gross), tax_rate: 19, with_tax: true, warranty_months: 24 });
+    s.add("estimates", { job_id: link(jobLabel(h.no)), version: 1, kind: "first", price_type: "rough", state: "answered", with_tax: true, valid_until: addDays(dayOf(came), 21), created_at: later(came, 80), sent_at: later(came, 90), answered_at: said, content_hash: `sample-${h.no}-1` }, asked);
+    const answer = s.add("approvals", { job_id: link(jobLabel(h.no)), estimate_id: link(asked), kind: "answered", channel: "link", said_at: said, created_at: said });
+    for (const [i, l] of [...h.lines, { type: "part", ...h.declined }].entries()) {
+      const no = `line:${h.no}:1:${String(i + 1)}`;
+      s.add("estimate_lines", { ...work(l), estimate_id: link(asked), position: i + 1, urgency: "urgency" in l ? l.urgency : "soon" }, no);
+      const chosen = s.add("approval_lines", { approval_id: answer, estimate_line_id: link(no), chosen: i < h.lines.length, created_at: said });
+      if (i < h.lines.length) s.add("job_lines", { ...work(l), job_id: link(jobLabel(h.no)), source: "approved", approval_line_id: chosen, created_at: said });
+    }
+  }
+  // ── what went out to customers; one of them did not arrive ──
+  const sent: [string, string, string, string?][] = [["received", "R-1033", "2027-03-05 10:12"], ["approve", "R-1042", stories.r1042.v1.sent], ["approve", "R-1032", "2027-03-08 15:10"], ["ready", "R-1033", "2027-03-08 16:30"], ["approve", "R-1028", "2027-03-08 17:05", "550 5.1.1 no such mailbox"], ["received", "R-1044", `${TODAY} 09:48`]];
+  for (const [kind, no, at, error] of sent) {
+    const { who, dropOff } = OPEN.find((j) => j.no === no)!;
+    s.add("messages", { kind, state: error === undefined ? "sent" : "failed", person_id: link(`person:${who}`), drop_off_id: link(`drop:${dropOff ?? no}`), job_id: link(jobLabel(no)), to_address: `${fold(who)}@example.com`, language: "de-DE", due_at: at, created_at: at, ...(error === undefined ? { sent_at: at } : { error }) });
+  }
   // Who rang the shop's bell instead of answering: "please call" is an answer to an estimate too.
-  for (const j of OPEN) if (j.call !== undefined) s.add("approvals", { job_id: link(jobLabel(j.no)), estimate_id: link(`estimate:${j.no}:1`), kind: "call_me", channel: "link", said_at: j.call, created_at: j.call }, `call:${j.no}`);
+  for (const j of OPEN as (Story & { call?: string })[]) if (j.call !== undefined) s.add("approvals", { job_id: link(jobLabel(j.no)), estimate_id: link(`estimate:${j.no}:1`), kind: "call_me", channel: "link", said_at: j.call, created_at: j.call }, `call:${j.no}`);
 }
