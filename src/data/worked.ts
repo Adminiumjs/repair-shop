@@ -50,7 +50,8 @@ export function holds(condition: Record<string, unknown>, row: Row): boolean {
   };
   switch (op) {
     case "eq": return same(row[raw[0]], raw[1]);
-    case "neq": return !same(row[raw[0]], raw[1]);
+    // An empty value is not "something else": Adminium answers no to both.
+    case "neq": return row[raw[0]] != null && !same(row[raw[0]], raw[1]);
     case "gt": return compare((a, b) => a > b);
     case "gte": return compare((a, b) => a >= b);
     case "lt": return compare((a, b) => a < b);
