@@ -1,9 +1,30 @@
 /** Handing over, invoices and what was paid, and what nobody came for. */
-import { addDays, both, dayOf, jobLabel, link, OVER, packageOf, stories, type Made, type Sample } from "./maker.ts";
+import { addDays, both, dayOf, jobLabel, later, Link, link, OVER, packageOf, stories, type Made, type Sample } from "./maker.ts";
 
 const PAID_BY = ["card", "till_receipt", "bank_transfer", "card", "online"];
 
+/** How long the jobs of the last weeks were planned for, and where they stood on the way: what the load and the figures count. */
+const PLANNED: Record<string, number> = { bike: 110, phone: 75, appliance: 60, garage: 120, tailor: 45 };
+function past(s: Sample): void {
+  const jobs = new Map((s.tables.get("jobs") ?? []).map(({ label, row }) => [label, row]));
+  for (const [i, j] of OVER.filter((o) => !o.quick).entries()) {
+    const row = jobs.get(jobLabel(j.no))!;
+    row["planned_minutes"] = PLANNED[j.kind] ?? 30;
+    // Every third customer was asked first, and every seventh waited for a part.
+    const wait = Math.max(0, (Date.parse(`${j.ready.replace(" ", "T")}Z`) - Date.parse(`${j.received.replace(" ", "T")}Z`)) / 60_000);
+    const at = (share: number) => later(j.received, Math.round(wait * share));
+    if (i % 3 === 0) row["asked_at"] = at(0.1);
+    if (i % 7 === 0) row["parts_waited_at"] = at(0.4);
+    row["to_do_at"] = at(i % 7 === 0 ? 0.75 : i % 3 === 0 ? 0.35 : 0.1);
+    row["in_work_at"] = at(0.85);
+    // A few were ready later than they were promised.
+    if (i % 11 === 5) row["promised_at_ready"] = later(j.ready, -90);
+    for (const { row: clock } of s.tables.get("times") ?? []) if ((clock["job_id"] as Link).to === jobLabel(j.no)) clock["started_at"] = later(j.ready, -(PLANNED[j.kind] ?? 30));
+  }
+}
+
 export function moneyRows(s: Sample): void {
+  past(s);
   const buyer = (who: string): Made => ({ person_id: link(`person:${who}`), buyer_name: who, buyer_address: "04229 Leipzig" });
   // One invoice for each job that is over, numbered by its day; the last ones before the clock are the stories' own.
   const billed = OVER.filter((j) => !j.quick).sort((a, b) => a.collected.localeCompare(b.collected));
