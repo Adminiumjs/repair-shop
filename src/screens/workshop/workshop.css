@@ -285,8 +285,9 @@
 .rs .ws-ways .btn > span:last-child {
   flex: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 0 12px;
 }
 .rs .ws-why {
   font-size: 14px;
