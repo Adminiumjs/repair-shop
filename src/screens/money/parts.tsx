@@ -10,6 +10,7 @@ import { num, str, type Row } from "../../data/rows.ts";
 import { translator, useI18n, type T } from "../../i18n/index.tsx";
 import { matchLanguage } from "../../i18n/locale.ts";
 import { refusalOf } from "../../staff/port.ts";
+import type { Async } from "../../state/useAsync.ts";
 import type { StaffPort } from "../../staff/ports/money.ts";
 import { ItemPicture, paintIn } from "../counter/parts.tsx";
 
@@ -83,4 +84,13 @@ export async function wordsFor(job: Row, here: string): Promise<{ t: T; locale: 
 export function rateOf(lines: readonly Row[]): number | undefined {
   const rates = new Set(lines.map((l) => num(l["tax_rate"]) ?? 0));
   return rates.size === 1 ? [...rates][0] : undefined;
+}
+
+/** Once something was read it stays on the page: a line that breaks never takes away a save that waits for its answer. */
+export function useKept<V>(read: Async<V> & { reload: () => void }): Async<V> & { reload: () => void } {
+  const last = useRef<{ value: V } | null>(null);
+  if (read.status === "ready") last.current = { value: read.value };
+  // Refused is not a broken line: what somebody may not see any more goes.
+  if (read.status === "error" && refusalOf(read.error) !== null) last.current = null;
+  return read.status !== "ready" && last.current !== null ? { status: "ready", value: last.current.value, reload: read.reload } : read;
 }

@@ -16,16 +16,16 @@ import { findInvoices, isVoid, openOf, readReady, toGiveBack } from "../../staff
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
-import { Picture } from "./parts.tsx";
+import { Picture, useKept } from "./parts.tsx";
 
 export default function Ready({ port }: ScreenProps) {
   const { t, rich } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
-  const read = useAsync(async () => {
+  const read = useKept(useAsync(async () => {
     const [lists, kinds] = await Promise.all([readReady(port), port.rows("kinds")]);
     return { ...lists, kinds: byId(kinds) };
-  }, [port, version]);
+  }, [port, version]));
   useEvery(60_000, read.reload);
   const title = t("money.ready.title");
   if (read.status === "error") return <Page title={title}><NotRead error={read.error} onRetry={read.reload} /></Page>;
@@ -34,7 +34,7 @@ export default function Ready({ port }: ScreenProps) {
   const day = today(port);
   const late = ready.filter((r) => r.left !== null).length;
   return (
-    <Page className="mo-page" title={title} sub={ready.length === 0 ? undefined : t(ready.length === 1 ? "money.ready.count1" : "money.ready.count", { n: ready.length })} actions={late === 0 ? undefined : <Btn icon="archive" onClick={() => goStaff("notcollected")}>{t("money.ready.late", { n: late })}</Btn>}>
+    <Page className="mo-page" title={title} sub={ready.length === 0 ? undefined : t(ready.length === 1 ? "money.ready.count1" : "money.ready.count", { n: ready.length })} actions={late === 0 ? undefined : <Btn icon="archive" className="mo-late" onClick={() => goStaff("notcollected")}>{t("money.ready.late", { n: late })}</Btn>}>
       {ready.length === 0 ? <Card><Empty>{t("money.ready.none")}</Empty></Card> : (
         <ul className="mo-shelf">
           {ready.map((r) => {

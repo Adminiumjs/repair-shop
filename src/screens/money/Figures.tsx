@@ -14,6 +14,7 @@ import { cents, today } from "../../staff/ports/counter.ts";
 import { ENOUGH, owedOnShelf, periodOf, readFigures, stepOf, type Figures as Counted, type Period } from "../../staff/ports/money.ts";
 import { useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import "./money.css";
 
 const SPANS = ["week", "month", "quarter"] as const;
 export default function Figures({ port }: ScreenProps) {
@@ -27,7 +28,7 @@ export default function Figures({ port }: ScreenProps) {
   const ahead = period.from > day;
   const read = useAsync(async () => {
     const [here, last, owed] = await Promise.all([readFigures(port, shop, period), readFigures(port, shop, before), now ? owedOnShelf(port, shop) : null]);
-    return { here, last, owed };
+    return { of: period, here, last, owed };
   }, [port, shop, period, before, now, version]);
   const nameOf = (p: Period): string => (p.span === "month" ? monthText(locale, p.from) : p.span === "quarter" ? t("money.fig.quarterOf", { q: Math.floor(Number(p.from.slice(5, 7)) / 3) + 1, y: p.from.slice(0, 4) }) : `${f.date(p.from)} – ${f.dayYear(p.to)}`);
   const head = (
@@ -42,7 +43,7 @@ export default function Figures({ port }: ScreenProps) {
   );
   const page = (inner: ReactNode) => <Page className="mo-page" title={t("money.figures.title")} actions={head}>{inner}</Page>;
   if (read.status === "error") return page(<NotRead error={read.error} onRetry={read.reload} />);
-  if (read.status === "loading") return page(<><Say tone="n" icon="loader-circle">{t("money.fig.loading")}</Say><div className="mo-tiles" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <div key={i} className="card pad mo-tile"><span className="sk" style={{ height: 16, width: "50%" }} /><span className="sk" style={{ height: 38, width: "60%" }} /><span className="sk" style={{ height: 16, width: "80%" }} /></div>)}</div></>);
+  if (read.status === "loading" || read.value.of !== period) return page(<><Say tone="n" icon="loader-circle">{t("money.fig.loading")}</Say><div className="mo-tiles" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <div key={i} className="card pad mo-tile"><span className="sk" style={{ height: 16, width: "50%" }} /><span className="sk" style={{ height: 38, width: "60%" }} /><span className="sk" style={{ height: 16, width: "80%" }} /></div>)}</div></>);
   const { here, last, owed } = read.value;
   if (here.finished + here.cameIn + here.wentOut === 0 && cents(here.billed) === 0) {
     const first = periodOf(period.span, day);
@@ -100,7 +101,7 @@ function Counts({ here, last, owed, now, lastName, until }: { here: Counted; las
           </Card>
         </div>
         <Card title={t("money.fig.byPackage")}>
-          {here.packages.length === 0 ? <p className="mut">{t("money.fig.noPackages")}</p> : <div className="mo-scroll"><Table label={t("money.fig.byPackage")} heads={[{ label: t("money.fig.package") }, { label: t("money.fig.jobs"), end: true }, { label: t("money.fig.comebacks"), end: true }, { label: t("money.fig.billedHead"), end: true }]} rows={here.packages.map((p) => ({ key: String(p.pack["id"]), cells: [wordsIn(p.pack["name"], locale), p.jobs, p.comebacks === 0 ? "–" : p.comebacks, <Money key="m" of={p.billed} />] }))} /></div>}
+          {here.packages.length === 0 ? <p className="mut">{t("money.fig.noPackages")}</p> : <><p className="sm mut mo-sub">{t("money.fig.packageSub")}</p><div className="mo-scroll"><Table label={t("money.fig.byPackage")} heads={[{ label: t("money.fig.package") }, { label: t("money.fig.jobs"), end: true }, { label: t("money.fig.comebacks"), end: true }, { label: t("money.fig.billedHead"), end: true }]} rows={here.packages.map((p) => ({ key: String(p.pack["id"]), cells: [wordsIn(p.pack["name"], locale), p.jobs, p.comebacks === 0 ? "–" : p.comebacks, <Money key="m" of={p.billed} />] }))} /></div></>}
         </Card>
       </div>
     </>

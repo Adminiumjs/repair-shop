@@ -14,13 +14,13 @@ import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { bookSlot, declineSlot, readLoad, roomOn, slotDay, type Load as Loaded, type LoadDay, type LoadKind } from "../../staff/ports/money.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { wordsFor } from "./parts.tsx";
+import { useKept, wordsFor } from "./parts.tsx";
 
 export default function Load({ port }: ScreenProps) {
   const { t, rich, locale } = useI18n();
   const f = useFormat();
   const { shop, version } = useStaff((s) => s);
-  const read = useAsync(() => readLoad(port, shop), [port, shop, version]);
+  const read = useKept(useAsync(() => readLoad(port, shop), [port, shop, version]));
   useEvery(60_000, read.reload);
   const title = t("money.load.title");
   if (read.status === "error") return <Page title={title}><NotRead error={read.error} onRetry={read.reload} /></Page>;
@@ -88,6 +88,7 @@ function Bar({ k }: { k: LoadKind }) {
   return (
     <span className={`mo-bar ${how}`}>
       <Icon name={iconOf(k.kind["icon"])} />
+      <span className="vh">{wordsIn(k.kind["name"], locale)}</span>
       {known ? <span className="mo-track" aria-hidden="true"><span style={{ width: `${String(Math.min(100, Math.round((k.minutes / k.usual!) * 100)))}%` }} /></span> : null}
       <span className="mo-hours">{known ? t("money.load.hours", { a: hours(k.minutes, locale), b: hours(k.usual!, locale) }) : t("money.load.only", { a: hours(k.minutes, locale) })}{how === "over" ? <span className="vh">, {t("money.load.overFull")}</span> : null}</span>
     </span>

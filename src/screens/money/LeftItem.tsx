@@ -14,22 +14,24 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { today } from "../../staff/ports/counter.ts";
-import { closeCase, deadlineOf, reachOf, readLeft, runsShop, saleDay, standOf, writeNotice, type Ending, type LeftCase, type Notice } from "../../staff/ports/money.ts";
+import { closeCase, deadlineOf, letterOf, reachOf, readLeft, runsShop, saleDay, standOf, writeNotice, type Ending, type LeftCase, type Notice } from "../../staff/ports/money.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
 import { deadlineFrom, letterFor, reminderFor, type LetterKind } from "./letters.ts";
-import { Marks } from "./NotCollected.tsx";
-import { Picture, useHeld, wordsFor } from "./parts.tsx";
+import { Picture, useHeld, useKept, wordsFor } from "./parts.tsx";
 
 type One = LeftCase & { notes: Row[] };
 export default function LeftItem({ port, rest }: ScreenProps) {
+  return <Read key={rest} port={port} rest={rest} />;
+}
+function Read({ port, rest }: ScreenProps) {
   const { t } = useI18n();
   const { shop, version } = useStaff((s) => s);
-  const read = useAsync(async () => {
+  const read = useKept(useAsync(async () => {
     const [c, kinds] = await Promise.all([rest === null ? null : readLeft(port, shop, rest), port.rows("kinds")]);
     return { c, kinds: byId(kinds) };
-  }, [port, shop, rest, version]);
+  }, [port, shop, rest, version]));
   const title = t("money.leftitem.title");
   const back = () => goStaff("notcollected");
   if (read.status === "error") return <Page title={title} onBack={back}><NotRead error={read.error} onRetry={read.reload} /></Page>;
@@ -69,8 +71,8 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
 
   const reminders = c.notices.filter((n) => n.kind === "reminder");
   const letters = c.notices.filter((n) => n.way === "letter" && n.row !== null);
-  const deadline = c.notices.find((n) => n.kind === "deadline") ?? null;
-  const warning = c.notices.find((n) => n.kind === "warning_of_sale") ?? null;
+  const deadline = letterOf(c, "deadline");
+  const warning = letterOf(c, "warning_of_sale");
   const until = deadlineOf(c);
   const passed = until !== null && until < day;
   const sale = saleDay(c, shop);
@@ -115,7 +117,7 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
   ];
   const stops: ReactNode = stand === "data" ? <><b>{t("money.stop.data")}</b> {t("money.stop.dataSub")}</> : stand === "not_theirs" ? <><b>{t(left["owner_is"] === "leased" ? "money.stop.leased" : "money.stop.other")}</b> {t("money.stop.notTheirs")}</> : stand === "nothing_owed" ? <><b>{t("money.stop.nothing")}</b> {t("money.stop.nothingSub")}</> : stand === "abroad" ? <><b>{t("money.stop.abroad")}</b> {t("money.stop.abroadSub")}</> : null;
 
-  const letterKind: LetterKind | null = over || stand === "disputed" ? null : stand === "own" && passed && warning === null ? "warning_of_sale" : deadline === null || deadline.row?.["result"] === "returned" ? "deadline" : null;
+  const letterKind: LetterKind | null = over || stand === "disputed" ? null : stand === "own" && passed && warning === null ? "warning_of_sale" : deadline === null ? "deadline" : null;
   return (
     <Page
       className="mo-page mo-one"
@@ -128,7 +130,6 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
       {asked !== null ? (
         <Say tone="info" icon="mail" title={t("money.letter.posted")} act={<span className="row wrap"><Btn onClick={() => setAsked(null)}>{t("money.letter.postedNo")}</Btn><Btn kind="main" busy={saving.busy} onClick={() => save(async () => { await writeNotice(port, id, { kind: asked.kind, way: "letter", body: asked.body, owed: c.owed }); setAsked(null); }, t("money.letter.kept"))}>{t("money.letter.postedYes")}</Btn></span>}>{t("money.letter.postedSub")}</Say>
       ) : null}
-      {over ? null : <div className="row wrap mo-marks"><Marks left={left} /></div>}
       <div className="mo-three">
         <Card className="mo-past" title={t("money.left.past")}>
           <Timeline moments={past} />
@@ -186,7 +187,7 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
           {over ? null : (
             <Card>
               <div className="col mo-fix">
-                <Btn kind="main" wide icon="handshake" onClick={() => goStaff("handover", String(job["id"]))}>{t("money.handOver")}</Btn>
+                <Btn wide icon="handshake" onClick={() => goStaff("handover", String(job["id"]))}>{t("money.handOver")}</Btn>
                 {stand !== "disputed" && mayWrite ? <Btn wide icon="scale" busy={saving.busy} onClick={() => set({ disputed: true })}>{rich("money.left.sayDisagrees", { who: <bdi>{first}</bdi> })}</Btn> : null}
                 {manager ? <Btn wide icon="archive" onClick={() => setEnding(true)}>{t("money.end.title")}</Btn> : null}
               </div>

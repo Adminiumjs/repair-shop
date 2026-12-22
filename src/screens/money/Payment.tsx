@@ -15,7 +15,7 @@ import { cents, priceIn, receiptUsed, today } from "../../staff/ports/counter.ts
 import { deskOf, giveBack, isVoid, leftOf, mostBack, newBack, newPress, openOf, readIssued, referenceUsed, takePayment, TestLink, toGiveBack, type BackPress, type HandWay, type Issued, type PayDesk, type PayLink, type PayPlan, type Press, type Underway } from "../../staff/ports/money.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Line, lineIcon, typed, useHeld, wayIcon, wayOf, Which } from "./parts.tsx";
+import { Line, lineIcon, typed, useHeld, useKept, wayIcon, wayOf, Which } from "./parts.tsx";
 
 export default function Payment({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -35,10 +35,10 @@ function Read({ port, id, back, paymentId }: { port: StaffPort; id: string; back
   const { t } = useI18n();
   const version = useStaff((s) => s.version);
   const desk = deskOf(port);
-  const read = useAsync(async () => {
+  const read = useKept(useAsync(async () => {
     const [v, now] = await Promise.all([readIssued(port, id), desk === null ? null : desk.look(id).catch(() => null)]);
     return { v, now };
-  }, [port, id, version]);
+  }, [port, id, version]));
   // What was paid with a link arrives while this page is open.
   useEvery(30_000, read.reload);
   const title = t(back ? "money.back.title" : "money.pay.title");
@@ -310,7 +310,7 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
   if (done !== null) {
     return page(
       <Card>
-        {done.how === "asked" ? <Say tone="info" icon="clock" title={rich("money.back.onWay", { x: f.money(done.amount) })}>{rich("money.back.onWaySub", { t: f.when(done.at) })}</Say> : <Say tone="pos" icon="circle-check" title={rich("money.back.done", { x: f.money(done.amount) })}>{t("money.back.doneSub")}</Say>}
+        {done.how === "asked" ? <Say tone="info" icon="clock" title={rich("money.back.onWay", { x: f.money(done.amount) })}>{rich("money.back.onWaySub", { t: f.when(done.at) })}</Say> : <Say tone="pos" icon="circle-check" title={rich("money.back.done", { x: f.money(done.amount) })}>{done.note === null ? null : t("money.back.doneSub")}</Say>}
         <div className="mo-past">{past}</div>
       </Card>,
       toInvoice,
@@ -327,7 +327,7 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
       act={
         <>
           <span className="grow mo-foot" aria-live="polite">{lacks.length > 0 ? <span className="mut">{t("money.lacks", { x: lacks.join(", ") })}</span> : rich("money.back.readback", { x: f.money(sum ?? 0), who: <bdi>{who}</bdi>, n: no })}</span>
-          <Btn kind="main" size="big" className="mo-go" busy={saving.busy} disabled={lacks.length > 0} onClick={go}>{held.frozen ? t("common.tryAgain") : online ? rich("money.back.give", { x: f.money(sum ?? 0) }) : t("money.back.write")}</Btn>
+          <Btn kind="main" size="big" className="mo-go" busy={saving.busy} disabled={lacks.length > 0} onClick={go}>{held.frozen ? t("common.tryAgain") : online ? (sum === null || sum <= 0 ? t("money.back.title") : rich("money.back.give", { x: f.money(sum) })) : t("money.back.write")}</Btn>
         </>
       }
     >

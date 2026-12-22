@@ -507,6 +507,8 @@ export async function readLeft(port: StaffPort, shop: Row, id: string): Promise<
 export const runsShop = (port: StaffPort): boolean => port.me().can("credits", "create");
 export type Reach = "mail" | "phone" | "none";
 export const reachOf = (person: Row | null): Reach => (str(person?.["email"]) !== null ? "mail" : str(person?.["phone"]) !== null ? "phone" : "none");
+/** The letter of a kind that counts: one that came back told nobody anything. */
+export const letterOf = (c: Pick<LeftCase, "notices">, kind: Notice["kind"]): Notice | null => c.notices.find((n) => n.kind === kind && n.row?.["result"] !== "returned") ?? null;
 export const returnedOf = (c: Pick<LeftCase, "notices">): Notice | null => c.notices.find((n) => n.row?.["result"] === "returned") ?? null;
 
 /** What may be done with an item nobody came for. Never more than this, and never by the app itself. */
@@ -520,11 +522,11 @@ export function standOf(c: Pick<LeftCase, "left" | "job" | "owed">, shop: Row): 
   return cents(c.owed) > 0 ? "own" : "nothing_owed";
 }
 /** The earliest day of a sale: shown for an item of their own, with a debt and no data, after a warning; else null. */
-export const saleDay = (c: LeftCase, shop: Row): string | null => (standOf(c, shop) !== "own" ? null : (str(c.notices.find((n) => n.kind === "warning_of_sale")?.row?.["earliest_sale_on"]) ?? null)?.slice(0, 10) ?? null);
+export const saleDay = (c: LeftCase, shop: Row): string | null => (standOf(c, shop) !== "own" ? null : (str(letterOf(c, "warning_of_sale")?.row?.["earliest_sale_on"]) ?? null)?.slice(0, 10) ?? null);
 /** A warning of a sale comes after a deadline that has passed. */
 export const deadlineOf = (c: Pick<LeftCase, "notices">): string | null => {
-  const letter = c.notices.find((n) => n.kind === "deadline");
-  return letter === undefined ? null : addDays(letter.at.slice(0, 10), DEADLINE_DAYS);
+  const letter = letterOf(c, "deadline");
+  return letter === null ? null : addDays(letter.at.slice(0, 10), DEADLINE_DAYS);
 };
 
 /**
@@ -535,7 +537,7 @@ export async function writeNotice(port: StaffPort, leftId: string, what: { kind:
   const day = today(port);
   const same = await port.rows("left_notices", { where: [eq("left_item_id", leftId), eq("kind", what.kind), eq("way", what.way), eq("sent_on", day)] });
   // Two letters on one day are two when they say something else: one to the customer, one to the firm that owns it.
-  const there = same.find((n) => what.way === "mail" || str(n["body"]) === what.body.trim());
+  const there = same.find((n) => what.way === "mail" || (str(n["body"]) === what.body.trim() && n["result"] !== "returned"));
   return there ?? port.save("left_notices", clean({ left_item_id: leftId, kind: what.kind, way: what.way, body: what.body.trim(), amount: cents(what.owed) > 0 ? what.owed : undefined, sent_on: day }));
 }
 export type Ending = "given_to_owner" | "disposed_agreed" | "sold_by_auction" | "other";
@@ -754,15 +756,15 @@ export async function readFigures(port: StaffPort, shop: Row, { from, to }: Peri
     port.rows("left_items", { where: [{ column: "opened_at", op: "lt", value: end }] }), port.rows("kinds", { order: "position.asc" }), port.rows("packages", { order: "position.asc" }), port.rows("package_lines"), port.rows("staff"),
   ]);
   const back = came.filter((j) => yes(j["warranty_case"]));
-  const [estimates, invoiceLines, doneLines, firstLines, first, leftJobs] = await Promise.all([
-    port.rows("estimates", { where: [among("id", ids(answers, "estimate_id"))] }), port.rows("invoice_lines", { where: [among("invoice_id", ids(invoices))] }), port.rows("job_lines", { where: [among("job_id", ids(done)), eq("live", 1)] }),
+  const [estimates, invoiceLines, firstLines, first, leftJobs] = await Promise.all([
+    port.rows("estimates", { where: [among("id", ids(answers, "estimate_id"))] }), port.rows("invoice_lines", { where: [among("invoice_id", ids(invoices))] }),
     port.rows("job_lines", { where: [among("job_id", ids(back, "comeback_of"))] }), port.rows("jobs", { where: [among("id", ids(back, "comeback_of"))] }), port.rows("jobs", { where: [among("id", ids(left, "job_id"))] }),
   ]);
   const work = byId(await port.rows("job_lines", { where: [among("id", ids(invoiceLines, "job_line_id"))] }));
   const billedJobs = byId(await port.rows("jobs", { where: [among("id", [...new Set([...ids([...work.values()], "job_id"), ...ids(invoices, "job_id")])])] }));
   const invoiceOf = byId(invoices);
   const kindOfLine = (l: Row): string | null => idOf(billedJobs.get(String(work.get(String(l["job_line_id"]))?.["job_id"] ?? invoiceOf.get(String(l["invoice_id"]))?.["job_id"]))?.["kind_id"]);
-  const packOfLine = await packsOf(port, [...work.values(), ...doneLines, ...firstLines], packages, packageLines);
+  const packOfLine = await packsOf(port, [...work.values(), ...firstLines], packages, packageLines);
   // Made while the customer waits: such a job has no promise, and no days worth counting.
   const long = done.filter((j) => !yes(j["quick"]));
   const lateOf = (jobs: readonly Row[]) => {
@@ -797,8 +799,9 @@ export async function readFigures(port: StaffPort, shop: Row, { from, to }: Peri
     packages: packages
       .map((pack) => {
         const id = String(pack["id"]);
+        const sold = invoiceLines.filter((l) => packOfLine(work.get(String(l["job_line_id"]))) === id);
         return {
-          pack, jobs: ids(doneLines.filter((l) => packOfLine(l) === id), "job_id").length, billed: grossOf(invoiceLines.filter((l) => packOfLine(work.get(String(l["job_line_id"]))) === id)) / 100,
+          pack, jobs: ids(sold.map((l) => work.get(String(l["job_line_id"]))!), "job_id").length, billed: grossOf(sold) / 100,
           comebacks: back.filter((j) => firstLines.some((l) => String(l["job_id"]) === String(j["comeback_of"]) && packOfLine(l) === id)).length,
         };
       })

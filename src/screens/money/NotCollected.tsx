@@ -16,16 +16,16 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
 import { reminderFor } from "./letters.ts";
-import { Picture, wordsFor } from "./parts.tsx";
+import { Picture, useKept, wordsFor } from "./parts.tsx";
 
 export default function NotCollected({ port }: ScreenProps) {
   const { t, rich, locale } = useI18n();
   const f = useFormat();
   const { shop, version } = useStaff((s) => s);
-  const read = useAsync(async () => {
+  const read = useKept(useAsync(async () => {
     const [shelf, kinds] = await Promise.all([readShelf(port, shop), port.rows("kinds")]);
     return { ...shelf, kinds: byId(kinds) };
-  }, [port, shop, version]);
+  }, [port, shop, version]));
   useEvery(120_000, read.reload);
   const saving = useSaving();
   const [at, setAt] = useState<string | null>(null);

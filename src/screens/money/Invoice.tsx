@@ -17,7 +17,7 @@ import { backToApproved, buyerOf, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTi
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Paper, usePaper } from "./Paper.tsx";
-import { Line, lineIcon, Picture, rateOf, useHeld, wayIcon, wayOf } from "./parts.tsx";
+import { Line, lineIcon, Picture, rateOf, useHeld, useKept, wayIcon, wayOf } from "./parts.tsx";
 
 export default function Invoice({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -30,7 +30,7 @@ export default function Invoice({ port, rest }: ScreenProps) {
 function Drafted({ port, jobId }: { port: StaffPort; jobId: string }) {
   const { t } = useI18n();
   const version = useStaff((s) => s.version);
-  const read = useAsync(() => readBilling(port, jobId), [port, jobId, version]);
+  const read = useKept(useAsync(() => readBilling(port, jobId), [port, jobId, version]));
   const back = () => goStaff("job", jobId);
   if (read.status === "error") return <Page title={t("money.invoice.title")} onBack={back}><NotRead error={read.error} onRetry={read.reload} /></Page>;
   if (read.status === "loading") return <Page title={t("money.invoice.title")} onBack={back}><Loading /></Page>;
@@ -198,7 +198,7 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
 function Out({ port, id }: { port: StaffPort; id: string }) {
   const { t } = useI18n();
   const version = useStaff((s) => s.version);
-  const read = useAsync(() => readIssued(port, id), [port, id, version]);
+  const read = useKept(useAsync(() => readIssued(port, id), [port, id, version]));
   useEvery(60_000, read.reload);
   const back = () => goStaff("ready");
   if (read.status === "error") return <Page title={t("money.invoice.title")} onBack={back}><NotRead error={read.error} onRetry={read.reload} /></Page>;
@@ -278,7 +278,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
                       <span className={classes("grow", dead && "mut")}>
                         {dead ? <s>{t(`money.way.${way}`)}</s> : t(`money.way.${way}`)}, {f.day(String(p["paid_at"]))}
                         <span className="sm sub mo-under">
-                          {dead ? rich("money.out.undone", { x: <bdi>{str(p["void_reason"])}</bdi> }) : [str(p["till_receipt_no"]) === null ? null : t("money.out.receipt", { n: str(p["till_receipt_no"])! }), str(p["reference"]), str(p["last4"]) === null ? null : `•••• ${str(p["last4"])!}`, str(p["by_name"])].filter((x) => x !== null).join(" · ")}
+                          {dead ? rich("money.out.undone", { x: <bdi>{str(p["void_reason"])}</bdi> }) : [str(p["till_receipt_no"]) === null ? null : t("money.out.receipt", { n: str(p["till_receipt_no"])! }), str(p["reference"]), str(p["last4"]) === null ? null : `•••• ${str(p["last4"])!}`, wayOf(p) === "online" ? null : str(p["by_name"])].filter((x) => x !== null).join(" · ")}
                           {gaveBack > 0 && !dead ? <><br />{rich("money.out.gaveBack", { x: f.money(gaveBack) })}</> : null}
                         </span>
                       </span>
@@ -300,7 +300,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
         <div className="col mo-side">
           <Card title={t("money.inv.buyer")}>
             <address className="mo-address"><b><bdi>{who}</bdi></b>{address.map((a) => <span key={a}><br /><bdi>{a}</bdi></span>)}{str(invoice["buyer_tax_id"]) === null ? null : <><br /><Mono>{str(invoice["buyer_tax_id"])}</Mono></>}</address>
-            {str(invoice["buyer_email"]) === null ? <p className="sm mut">{t("money.out.noMail")}</p> : <p className="sm mut">{yes(shop["invoice_sent_on"] ?? true) ? rich("money.out.mailed", { a: str(invoice["buyer_email"]) }) : t("money.inv.mailOff")}</p>}
+            {gone ? null : str(invoice["buyer_email"]) === null ? <p className="sm mut">{t("money.out.noMail")}</p> : <p className="sm mut">{yes(shop["invoice_sent_on"] ?? true) ? rich("money.out.mailed", { a: str(invoice["buyer_email"]) }) : t("money.inv.mailOff")}</p>}
           </Card>
           <Card title={t("money.inv.sum")}>
             <SumBox row={invoice} rate={rateOf(lines.filter((l) => l["kind"] !== "note"))} />
@@ -318,7 +318,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
               <p className="sm mut">{t("money.out.fixSub")}</p>
               <div className="col mo-fix">
                 {credits && open > 0 && mayTakeOff(invoice) > 0 ? <Btn wide icon="minus" onClick={() => setAsk({ what: "off" })}>{t("money.off.title")}</Btn> : null}
-                {manager && paid <= 0 && cents(invoice["credited"]) === 0 ? <Btn wide icon="undo-2" onClick={() => setAsk({ what: "void" })}>{t("money.void.do")}</Btn> : <p className="sm mut">{t("money.void.paid")}</p>}
+                {manager && paid <= 0 && cents(invoice["credited"]) === 0 ? <Btn wide icon="undo-2" onClick={() => setAsk({ what: "void" })}>{t("money.void.do")}</Btn> : <p className="sm mut">{t(paid > 0 ? "money.void.paid" : "money.void.credited")}</p>}
               </div>
             </Card>
           )}
