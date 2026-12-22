@@ -371,7 +371,13 @@ describe("the EU form", () => {
     await press(control(page, "Save"));
     expect(main()).toContain("The highest price is below the total.");
     await type(field(page, "Highest price"), "160");
+    const print = vi.fn();
+    window.print = print;
+    await press(control(page, "Print"));
+    expect(print).not.toHaveBeenCalled();
     await type(field(page, "Days until it is repaired"), "5");
+    await press(control(page, "Print"));
+    expect(print).toHaveBeenCalledTimes(1);
     await press(control(page, "Save"));
     expect(of(world, "estimates", "R-1038")[0]).toMatchObject({ price_type: "eu_form", days: 5 });
     expect(num(of(world, "estimates", "R-1038")[0]!["max_price"])).toBe(160);

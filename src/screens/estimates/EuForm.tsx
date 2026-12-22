@@ -67,11 +67,17 @@ function Form({ port, read, estimate, trouble }: { port: StaffPort; read: Estima
   const cost = loanCost.trim() === "" ? 0 : amountIn(loanCost);
   const until = euUntil(estimate, todayAt(port));
   const values: Row = { max_price: maxPrice, days: days === "" ? null : Number(days), loan_item: loan, loan_cost: loan ? cost : null, extras_text: extras.trim() || null, info_text: info.trim() || null };
-  const save = () => {
+  /** What is handed out on paper is what is kept: a form still being filled in is saved before it is printed. */
+  const save = (print = false) => {
     setTried(true);
     if (badMax !== undefined || badDays !== undefined || cost === null) return;
     void saving.run(async () => {
       await port.update("estimates", String(estimate["id"]), values);
+      if (print) {
+        changed();
+        window.print?.();
+        return;
+      }
       tell(t("estimates.euform.saved"));
       changed();
       goStaff("estimate", id);
@@ -88,8 +94,8 @@ function Form({ port, read, estimate, trouble }: { port: StaffPort; read: Estima
       act={
         <>
           <span className="grow" />
-          <Btn size="big" icon="printer" onClick={() => window.print?.()}>{t("estimates.given.print")}</Btn>
-          {writes ? <Btn kind="main" size="big" icon="check" className="es-act" busy={saving.busy} onClick={save}>{t("common.save")}</Btn> : null}
+          <Btn size="big" icon="printer" onClick={() => (writes ? save(true) : window.print?.())}>{t("estimates.given.print")}</Btn>
+          {writes ? <Btn kind="main" size="big" icon="check" className="es-act" busy={saving.busy} onClick={() => save()}>{t("common.save")}</Btn> : null}
         </>
       }
     >
@@ -132,7 +138,7 @@ function Paper({ port, read, values, total, until, facts }: { port: StaffPort; r
     [t("estimates.euform.name"), str(shop["shop_name"]) ?? "–"],
     [`${t("estimates.euform.address")}, ${t("estimates.euform.contact")}`, `${facts.address} · ${facts.contact}`],
     [t("estimates.euform.item"), itemOf(job)],
-    [`${t("estimates.euform.fault")}, ${t("estimates.euform.work")}`, [str(job["fault"]), facts.work].filter((x) => x !== null && x !== "").join(". ")],
+    [`${t("estimates.euform.fault")}, ${t("estimates.euform.work")}`, [str(job["fault"])?.replace(/[.\s]+$/, ""), facts.work].filter((x) => x != null && x !== "").join(". ")],
     [`${t("estimates.euform.price")}, ${t("estimates.euform.max")}`, `${f.money(total)}, ${t("estimates.euform.atMost", { sum: f.money(num(values["max_price"]) ?? total) })}`],
     [t("estimates.euform.days"), num(values["days"]) === null ? "–" : f.count(num(values["days"])!, "day")],
     [t("estimates.euform.loan"), yes(values["loan_item"]) ? `${t("common.yes")}, ${f.money(num(values["loan_cost"]) ?? 0)}` : t("common.no")],
