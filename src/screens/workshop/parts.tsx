@@ -1,5 +1,4 @@
 /** The pieces the bench screens share: days and durations in few words, faces, the clock, checks, photos, and two sheets. */
-import { Hand, Square, Upload, Users, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import "./workshop.css";
@@ -8,7 +7,7 @@ import { ScanField } from "../../components/Scan.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Refused, wordsFor } from "../../components/States.tsx";
 import { JOB_STATE, Tag } from "../../components/job.tsx";
-import { Btn, classes, Icon, Initials, Mono, Say, TextField, Tick, type BtnProps, type IconName } from "../../components/ui.tsx";
+import { Btn, classes, Icon, Initials, Mono, Say, TextField, Tick, type IconName } from "../../components/ui.tsx";
 import { num, shortName, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { addDays, weekdayText } from "../../i18n/format.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
@@ -19,22 +18,6 @@ import { checksOfJob, endAt, isDone, likelyEnd, OUTCOMES, untold, type Check, ty
 import { goStaff, tell } from "../../staff/state.ts";
 import { useScanner } from "../../staff/useScanner.ts";
 import { send, useKept } from "./kept.ts";
-
-const OWN = { square: Square, hand: Hand, users: Users, upload: Upload } satisfies Record<string, LucideIcon>;
-export type OwnIcon = keyof typeof OWN;
-export function Own({ name, size = 18 }: { name: OwnIcon; size?: number }) {
-  const Glyph = OWN[name];
-  return <Glyph size={size} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0, display: "block" }} />;
-}
-/** A button with an icon only the bench uses. */
-export const OwnBtn = ({ own, children, busy, ...rest }: { own: OwnIcon } & BtnProps) => (
-  <Btn busy={busy} {...rest}>
-    <span className="ws-own">
-      {busy === true ? null : <Own name={own} size={rest.size === "big" ? 22 : 18} />}
-      {children}
-    </span>
-  </Btn>
-);
 
 // ── few words ──
 /** "45 min", "1 h 05". */
@@ -384,7 +367,7 @@ export function PhotosSent({ list }: { list: readonly Sent[] }) {
     <>
       {waiting > 0 && list.some((p) => p.state === "waits") ? (
         <div className="say warn" role="status">
-          <Own name="upload" size={20} />
+          <Icon name="upload" size={20} />
           <div className="grow">
             <b>{t("workshop.sentOf", { a: list.length - refused - waiting, b: list.length - refused })}</b> {t(waiting === 1 ? "workshop.lastFollows" : "workshop.restFollows")}
           </div>

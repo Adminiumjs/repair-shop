@@ -7,7 +7,7 @@
  */
 import type { JobState } from "../../components/job.tsx";
 import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
-import { addDays, dayIn, timeIn } from "../../i18n/format.ts";
+import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
 import { SAMPLE } from "../../surface.ts";
 import { refusalOf, type StaffPort } from "../port.ts";
 
@@ -20,17 +20,6 @@ export const stateOf = (job: Row): JobState => job["state"] as JobState;
 const n0 = (v: unknown): number => num(v) ?? 0;
 
 // ── moments and time worked ──
-/**
- * The instant of a time on the shop's wall. A time that happens twice when the clocks go back is its first one; one that
- * is left out when they go forward is the moment after the gap.
- */
-export function momentAt(day: string, time: string, zone: string): string {
-  const wall = Date.parse(`${day}T${time.slice(0, 5)}:00Z`);
-  const shown = (at: number) => Date.parse(`${dayIn(new Date(at).toISOString(), zone)}T${timeIn(new Date(at).toISOString(), zone)}:00Z`);
-  const ahead = [wall - 86_400_000, wall + 86_400_000].map((at) => shown(at) - at);
-  const tries = ahead.map((by) => wall - by).sort((a, b) => a - b);
-  return new Date(tries.find((at) => shown(at) === wall) ?? wall - ahead[0]!).toISOString();
-}
 /** Whole minutes of one stretch. It runs between instants, so midnight and a change of clocks count for what they were. */
 export function minutesOf(time: Row, now: number): number {
   const from = Date.parse(String(time["started_at"]));
@@ -46,7 +35,7 @@ const WEEK = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 export function closingOn(hours: readonly Row[], day: string, zone: string): string | null {
   const row = hours.find((h) => h["weekday"] === WEEK[new Date(`${day}T12:00:00Z`).getUTCDay()]);
   const closes = str(row?.["closes"]);
-  return row === undefined || !yes(row["open"]) || closes === null ? null : momentAt(day, closes, zone);
+  return row === undefined || !yes(row["open"]) || closes === null ? null : instantIn(day, closes, zone);
 }
 /** Past this, a clock of an earlier day was forgotten, and nobody is still at it. */
 const LONG = 4 * 60;
@@ -63,8 +52,8 @@ export function endAt(time: Row, clock: string, now: number, zone: string): stri
   const day = dayIn(String(time["started_at"]), zone);
   const wall = clock.padStart(5, "0");
   const started = Date.parse(String(time["started_at"]));
-  const same = momentAt(day, wall, zone);
-  const end = Date.parse(same) > started ? same : momentAt(addDays(day, 1), wall, zone);
+  const same = instantIn(day, wall, zone);
+  const end = Date.parse(same) > started ? same : instantIn(addDays(day, 1), wall, zone);
   return Date.parse(end) > started && Date.parse(end) <= now ? end : null;
 }
 /** Time is measured in this shop, and on this kind of item. */
@@ -499,6 +488,8 @@ export interface JobRead {
   /** Photos of the item, in the order they were taken. */
   photos: string[];
   comebackOf: Row | null;
+  /** The drop-off it came in with: who took it in. */
+  takenIn: Row | null;
 }
 /** Everything a job card says. Null when there is no such job, or this person may not see it. */
 export async function readJob(port: StaffPort, id: string): Promise<JobRead | null> {
@@ -506,9 +497,9 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
   if (job === null) return null;
   const ofJob = (table: string, order?: string) => port.rows(table, { where: [{ column: "job_id", op: "eq", value: id }], ...(order === undefined ? {} : { order }) });
   const back = idOf(job["comeback_of"]);
-  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, approvalLines, parts, findings, marks, notes, times, comebackOf] = await Promise.all([
+  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, approvalLines, parts, findings, marks, notes, times, comebackOf, takenIn] = await Promise.all([
     readChecks(port, job), port.row("kinds", String(job["kind_id"])), port.rows("staff"), port.rows("opening_hours"), ofJob("job_lines"), ofJob("estimates"), ofJob("estimate_lines"), ofJob("approvals"),
-    ofJob("approval_lines"), ofJob("job_parts"), ofJob("findings"), ofJob("marks"), ofJob("job_notes", "created_at.desc"), ofJob("times", "started_at.asc"), back === null ? null : port.row("jobs", back),
+    ofJob("approval_lines"), ofJob("job_parts"), ofJob("findings"), ofJob("marks"), ofJob("job_notes", "created_at.desc"), ofJob("times", "started_at.asc"), back === null ? null : port.row("jobs", back), idOf(job["drop_off_id"]) === null ? null : port.row("drop_offs", String(job["drop_off_id"])),
   ]);
   const [lineOf, answerOf] = [byId(estimateLines), byId(approvals)];
   // Asked twice, the last answer to a line of the same words counts.
@@ -521,13 +512,14 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
       return line === undefined || approval === undefined ? [] : [{ line, approval }];
     });
   return {
-    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => str(l["dropped_at"]) === null), estimates, estimateLines, approvals, declined, parts, findings, notes, times, comebackOf,
+    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => str(l["dropped_at"]) === null), estimates, estimateLines, approvals, declined, parts, findings, notes, times, comebackOf, takenIn,
     photos: [...marks, ...checks.map((c) => c.row ?? {}), ...findings].flatMap((r) => [...refsIn(r["photo"]), ...refsIn(r["photos"])]),
   };
 }
 
 export type Past = { at: string } & (
-  | { kind: "takenIn" | "started" | "ready" }
+  | { kind: "takenIn"; by: string | null }
+  | { kind: "started" | "ready" }
   | { kind: "sent"; version: number; replaces: number | null }
   | { kind: "extra"; n: number }
   | { kind: "findings"; n: number; by: string | null }
@@ -535,13 +527,13 @@ export type Past = { at: string } & (
   | { kind: "asked" | "callMe" }
 );
 /** What happened to a job, the last thing first. */
-export function pastOf(read: Pick<JobRead, "job" | "estimates" | "estimateLines" | "approvals" | "findings" | "times">): Past[] {
+export function pastOf(read: Pick<JobRead, "job" | "estimates" | "estimateLines" | "approvals" | "findings" | "times"> & Partial<Pick<JobRead, "takenIn">>): Past[] {
   const { job, estimates, estimateLines, approvals, findings, times } = read;
   const versions = new Map(estimates.map((e) => [String(e["id"]), n0(e["version"])]));
   const linesOf = groupBy(estimateLines, "estimate_id");
   const past: (Past | null)[] = [];
   const when = (v: unknown, make: (at: string) => Past) => past.push(str(v) === null ? null : make(String(v)));
-  when(job["received_at"], (at) => ({ kind: "takenIn", at }));
+  when(job["received_at"], (at) => ({ kind: "takenIn", at, by: str(read.takenIn?.["taken_in_by"]) }));
   when(times.map((t) => String(t["started_at"])).sort()[0] ?? job["in_work_at"], (at) => ({ kind: "started", at }));
   when(job["ready_at"], (at) => ({ kind: "ready", at }));
   for (const e of estimates) when(e["sent_at"], (at) => (e["kind"] === "extra" ? { kind: "extra", at, n: linesOf.get(String(e["id"]))?.length ?? 0 } : { kind: "sent", at, version: n0(e["version"]), replaces: versions.get(String(e["replaces_id"])) ?? null }));

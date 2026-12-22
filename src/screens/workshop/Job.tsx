@@ -18,7 +18,7 @@ import {
 } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { clockNow, press, useKept, useSending, withKept } from "./kept.ts";
-import { byName, CheckBtn, customerOf, firstName, isDevice, KeptBar, MoveSheet, okWords, OutcomeSheet, OwnBtn, PhotoButton, PhotosSent, planned, sayRefused, Since, Strip, textOfCheck, Timer, titleOf, usePhotos, WhenStopped, Who, whyWords } from "./parts.tsx";
+import { byName, CheckBtn, customerOf, firstName, isDevice, KeptBar, MoveSheet, okWords, OutcomeSheet, PhotoButton, PhotosSent, planned, sayRefused, Since, Strip, textOfCheck, Timer, titleOf, usePhotos, WhenStopped, Who, whyWords } from "./parts.tsx";
 import { jobIdOf, jump, useAct, useAgain, useNow, useRead } from "./use.ts";
 
 const LINE_ICON: Record<string, IconName> = { work: "wrench", part: "package", check: "clipboard-check", note: "info" };
@@ -216,7 +216,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
             <Timer minutes={minutes} planned={planned(job)} />
             {planned(job) > 0 ? <span className={minutes > planned(job) ? "ws-bar over" : "ws-bar"}><span style={{ width: `${String(Math.min(100, (100 * minutes) / planned(job)))}%` }} /></span> : <span className="grow" />}
             {mine !== null ? (
-              <OwnBtn own="square" size="glove" busy={act.busy === "stop"} onClick={() => void stop()}>{t("workshop.stop")}</OwnBtn>
+              <Btn icon="square" size="glove" busy={act.busy === "stop"} onClick={() => void stop()}>{t("workshop.stop")}</Btn>
             ) : works && writes && state !== "to_do" && state !== "received" ? (
               <Btn size="glove" icon="play" busy={act.busy === "start"} onClick={() => void start()}>{t(others.length > 0 ? "workshop.joinIn" : "workshop.startClock")}</Btn>
             ) : null}
@@ -544,6 +544,7 @@ function PastWords({ past: p, now }: { past: Past; now: number }) {
           {p.copiedBy !== null && p.copiedAt !== null ? <span className="mut sm" style={{ display: "block" }}>{rich("workshop.past.copied", { by: <>{byName(p.copiedBy)}</>, at: <Since at={p.copiedAt} now={now} /> })}</span> : null}
         </>
       );
+    case "takenIn": return <>{p.by === null ? t("workshop.past.takenIn") : t("workshop.past.takenInBy", { by: p.by })}</>;
     default: return <>{t(`workshop.past.${p.kind}`)}</>;
   }
 }

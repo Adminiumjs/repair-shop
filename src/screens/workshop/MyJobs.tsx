@@ -12,7 +12,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { forgotten, isLate, measures, readMine, stateOf, stopClock, takeJob, workedMinutes } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { clockNow, press, useKept, useSending } from "./kept.ts";
-import { customerOf, firstName, KeptBar, OwnBtn, planned, Promised, ScanSheet, Since, Timer, titleOf, WhenStopped } from "./parts.tsx";
+import { customerOf, firstName, KeptBar, planned, Promised, ScanSheet, Since, Timer, titleOf, WhenStopped } from "./parts.tsx";
 import { useAct, useAgain, useNow, useRead } from "./use.ts";
 
 const [NEXT, FREE] = [3, 2];
@@ -106,7 +106,7 @@ export default function MyJobs({ port }: ScreenProps) {
     const key = `start ${String(job["id"])}`;
     if (old !== null) return line(job, <Btn size="glove" onClick={() => open(job)}>{t("workshop.open")}</Btn>, others);
     if (!measured(job) && stateOf(job) !== "to_do") return line(job, <Btn size="glove" icon="play" onClick={() => open(job)}>{t("workshop.goOn")}</Btn>, others);
-    if (others.length > 0) return line(job, <OwnBtn own="users" size="glove" busy={act.busy === key} onClick={() => void start(job)}>{t("workshop.joinIn")}</OwnBtn>, others);
+    if (others.length > 0) return line(job, <Btn icon="users" size="glove" busy={act.busy === key} onClick={() => void start(job)}>{t("workshop.joinIn")}</Btn>, others);
     return line(job, <Btn size="glove" icon="play" busy={act.busy === key} onClick={() => void start(job)}>{t(stateOf(job) === "to_do" ? "workshop.start" : "workshop.goOn")}</Btn>);
   };
   const free = value.free.filter((j) => idOf(j["id"]) !== idOf(inHand?.["id"]));
@@ -143,7 +143,7 @@ export default function MyJobs({ port }: ScreenProps) {
           {on !== null ? (
             <>
               <Timer minutes={minutes} planned={planned(inHand)} />
-              <OwnBtn own="square" kind="main" size="big" wide busy={act.busy === "stop"} onClick={() => void stop()}>{t("workshop.stop")}</OwnBtn>
+              <Btn icon="square" kind="main" size="big" wide busy={act.busy === "stop"} onClick={() => void stop()}>{t("workshop.stop")}</Btn>
             </>
           ) : (
             <Btn kind="main" size="big" wide className="ws-open" onClick={() => open(inHand)}>{t("workshop.openJobCard")}</Btn>
@@ -152,7 +152,7 @@ export default function MyJobs({ port }: ScreenProps) {
       ) : on !== null ? (
         <section className="card pad ws-now">
           <Timer minutes={minutes} planned={0} />
-          <OwnBtn own="square" kind="main" size="big" wide busy={act.busy === "stop"} onClick={() => void stop()}>{t("workshop.stop")}</OwnBtn>
+          <Btn icon="square" kind="main" size="big" wide busy={act.busy === "stop"} onClick={() => void stop()}>{t("workshop.stop")}</Btn>
         </section>
       ) : null}
       {none ? (
@@ -170,7 +170,7 @@ export default function MyJobs({ port }: ScreenProps) {
         <Card title={t("workshop.notMine")} right={free.length > (none ? NEXT : FREE) && !all.free ? <button type="button" className="ws-text" onClick={() => setAll({ ...all, free: true })}>{t("workshop.allN", { n: free.length })}</button> : undefined}>
           <Rows>
             {(all.free ? free : free.slice(0, none ? NEXT : FREE)).map((job) =>
-              line(job, <OwnBtn own="hand" size="glove" busy={act.busy === `take ${String(job["id"])}`} aria-label={t("workshop.takeNo", { no: str(job["number"]) ?? "" })} onClick={() => void take(job)}>{t("workshop.take")}</OwnBtn>),
+              line(job, <Btn icon="hand" size="glove" busy={act.busy === `take ${String(job["id"])}`} aria-label={t("workshop.takeNo", { no: str(job["number"]) ?? "" })} onClick={() => void take(job)}>{t("workshop.take")}</Btn>),
             )}
           </Rows>
         </Card>

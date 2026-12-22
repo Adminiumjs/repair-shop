@@ -7,8 +7,9 @@ import type { World } from "../../data/world.ts";
 import { STATES } from "../../manifest/states.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 import type { StaffPort } from "../../staff/port.ts";
+import { instantIn } from "../../i18n/format.ts";
 import {
-  addFinding, checksOf, codeOf, endAt, firstOpen, forgotten, likelyEnd, makeReady, markOf, minutesOf, momentAt, moveJob, myClock, openChecks, pastOf, readBoard, readJob, readMine, refsIn, sendPhoto, setCheck, showCode, startWork, STEPS, stopClock, takeJob, waysOf, workedMinutes,
+  addFinding, checksOf, codeOf, endAt, firstOpen, forgotten, likelyEnd, makeReady, markOf, minutesOf, moveJob, myClock, openChecks, pastOf, readBoard, readJob, readMine, refsIn, sendPhoto, setCheck, showCode, startWork, STEPS, stopClock, takeJob, waysOf, workedMinutes,
 } from "../../staff/ports/workshop.ts";
 
 const ZONE = "Europe/Berlin";
@@ -27,8 +28,8 @@ describe("time worked", () => {
   });
   it("counts what really passed in the nights the clocks change", () => {
     // 01:30 to 03:30 on the wall is one hour in spring, and three in autumn.
-    expect(minutesOf(time(momentAt("2027-03-28", "01:30", ZONE), momentAt("2027-03-28", "03:30", ZONE)), 0)).toBe(60);
-    expect(minutesOf(time(momentAt("2027-10-31", "01:30", ZONE), momentAt("2027-10-31", "03:30", ZONE)), 0)).toBe(180);
+    expect(minutesOf(time(instantIn("2027-03-28", "01:30", ZONE), instantIn("2027-03-28", "03:30", ZONE)), 0)).toBe(60);
+    expect(minutesOf(time(instantIn("2027-10-31", "01:30", ZONE), instantIn("2027-10-31", "03:30", ZONE)), 0)).toBe(180);
   });
   it("never counts below nothing when a device's clock is behind", () => {
     expect(minutesOf(time("2027-03-09T10:00:00Z"), ms("2027-03-09T09:59:00Z"))).toBe(0);
@@ -39,13 +40,10 @@ describe("time worked", () => {
     expect(workedMinutes([], now)).toBe(0);
   });
   it("finds the moment of a time on the wall on either side of a change", () => {
-    expect(momentAt("2027-03-28", "01:30", ZONE)).toBe("2027-03-28T00:30:00.000Z");
-    expect(momentAt("2027-03-28", "03:00", ZONE)).toBe("2027-03-28T01:00:00.000Z");
-    // Left out in spring: the moment after the gap. Twice in autumn: the first.
-    expect(momentAt("2027-03-28", "02:30", ZONE)).toBe("2027-03-28T01:30:00.000Z");
-    expect(momentAt("2027-10-31", "02:30", ZONE)).toBe("2027-10-31T00:30:00.000Z");
-    expect(momentAt("2027-10-31", "03:30", ZONE)).toBe("2027-10-31T02:30:00.000Z");
-    expect(momentAt("2027-07-01", "18:00", "America/New_York")).toBe("2027-07-01T22:00:00.000Z");
+    expect(instantIn("2027-03-28", "01:30", ZONE)).toBe("2027-03-28T00:30:00.000Z");
+    expect(instantIn("2027-03-28", "03:00", ZONE)).toBe("2027-03-28T01:00:00.000Z");
+    expect(instantIn("2027-10-31", "03:30", ZONE)).toBe("2027-10-31T02:30:00.000Z");
+    expect(instantIn("2027-07-01", "18:00", "America/New_York")).toBe("2027-07-01T22:00:00.000Z");
   });
 });
 

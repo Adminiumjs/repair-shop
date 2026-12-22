@@ -58,6 +58,7 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           }
           const read = await open(ports.bench, job["id"]);
           expect(read.lines.map((l) => l["title"])).toContain("Large service");
+          expect(read.takenIn?.["taken_in_by"]).toBe("Counter person");
           expect(JSON.stringify(read)).not.toMatch(/4711|"(gross|total|net|price|limit_amount)":/);
           expect(JSON.stringify(await readBoard(ports.bench))).not.toMatch(/"(work_total|limit_amount|to_bill|price_type)":/);
           expect(JSON.stringify(await readMine(ports.bench))).not.toMatch(/"(work_total|limit_amount|to_bill|price_type)":/);

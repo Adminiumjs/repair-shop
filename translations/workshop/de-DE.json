@@ -199,6 +199,7 @@
   "workshop.askedSum": "Gefragt, noch keine Antwort: {sum}",
   "workshop.past": "Was geschah",
   "workshop.past.takenIn": "Angenommen",
+  "workshop.past.takenInBy": "Angenommen von {by}",
   "workshop.past.started": "Arbeit begonnen",
   "workshop.past.ready": "Fertig",
   "workshop.past.sent": "Kostenvoranschlag {n} gesendet",

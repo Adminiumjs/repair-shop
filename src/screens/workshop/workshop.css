@@ -1,9 +1,4 @@
 /* The bench's own shapes: the board and its cards, the job in hand, checks, and photos. Everything else is Bench's. */
-.rs .ws-own {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
 .rs .ws-timer {
   display: flex;
   flex-wrap: wrap;

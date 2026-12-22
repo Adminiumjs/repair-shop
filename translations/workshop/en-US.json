@@ -199,6 +199,7 @@
   "workshop.askedSum": "Asked, no answer yet: {sum}",
   "workshop.past": "What happened",
   "workshop.past.takenIn": "Taken in",
+  "workshop.past.takenInBy": "Taken in by {by}",
   "workshop.past.started": "Work started",
   "workshop.past.ready": "Ready",
   "workshop.past.sent": "Estimate {n} sent",
