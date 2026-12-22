@@ -259,19 +259,42 @@ export interface GivenBack {
   receipt: string;
   key: string;
 }
+export interface Underway {
+  /** A customer can reach the page to pay on. */
+  reachable: boolean;
+  /** A payment was begun and has not arrived. */
+  paying: boolean;
+  /** Money asked back at the provider, by the payment it was paid with, the newest first. */
+  back: { payment: string; amount: number; at: number; state: "asked" | "done" | "failed" }[];
+}
 /** Pay links and money that goes back: Adminium's own, with the shop's payment provider behind it. */
 export interface PayDesk {
-  /** Whether a customer can reach the page to pay on, and the link this invoice has now. */
-  link(invoiceId: string): Promise<{ reachable: boolean; link: PayLink | null }>;
+  /** What the shop's payment provider has to do with this invoice now; null when it can't say. */
+  look(invoiceId: string): Promise<Underway | null>;
+  /** The link this invoice has now, for whoever may send one. */
+  link(invoiceId: string): Promise<PayLink | null>;
   /** Makes a link when there is none that works, and mails it to the customer: the address it goes to. */
   send(invoiceId: string): Promise<{ link: PayLink; to: string }>;
   /** `asked`: the provider has it, and says later that it arrived. `done`: it is written down as given back. */
   back(what: GivenBack): Promise<"asked" | "done">;
 }
+/** A paper drawn by Invoices & Receipts from the row, in a language: where it opens. */
+export type DrawPaper = (kind: "invoice" | "receipt" | "credit-note", table: string, id: string, locale: string) => Promise<string>;
+interface Beside {
+  desk?: PayDesk;
+  paper?: DrawPaper;
+}
 /** The desk of this port; null where there is none, and then no page offers what needs it. */
-export const deskOf = (port: StaffPort): PayDesk | null => (port as { desk?: PayDesk }).desk ?? null;
+export const deskOf = (port: StaffPort): PayDesk | null => (port as Beside).desk ?? null;
+/** Who draws the shop's papers; null without that add-on, and then the page prints its own. */
+export const paperOf = (port: StaffPort): DrawPaper | null => (port.addOns().includes("invoices") ? ((port as Beside).paper ?? null) : null);
 
 interface LinkSaid { id: string; url: string; mode: "test" | "live"; expiresAt: number; createdAt: number }
+interface PanelSaid {
+  links: { on: boolean };
+  waiting: unknown[];
+  payments: { id: string; attemptId: string | null; refunds: { amount: string; state: string; createdAt: number }[] }[];
+}
 const linkOf = (l: LinkSaid): PayLink => ({ id: l.id, url: l.url, madeAt: l.createdAt, endsAt: l.expiresAt, test: l.mode === "test" });
 const HAND: Record<HandWay, string> = { bank_transfer: "bank-transfer", till_receipt: "till-receipt", card: "card" };
 /** A link that nobody but the shop's own staff could open is not sent. */
@@ -282,12 +305,18 @@ export function payDesk(ask: <T>(path: string, body: unknown) => Promise<T>, whe
     const { connectionId, table } = await where();
     return { kind: "profile", connectionId, tableName: table, rowKey };
   };
-  const panelOf = async (recordId: string) => (await ask<{ data: { links: { on: boolean }; payments: { id: string; attemptId: string | null }[] } | null }>("/api/v1/payments/panel", { ...(await where()), recordId })).data;
+  const panelOf = async (recordId: string) => (await ask<{ data: PanelSaid | null }>("/api/v1/payments/panel", { ...(await where()), recordId })).data;
   const current = async (id: string) => (await ask<{ data: LinkSaid | null }>("/api/v1/payments/links/current", await payable(id))).data;
   return {
+    look: async (id) => {
+      const panel = await panelOf(id);
+      if (panel === null) return null;
+      const back = panel.payments.flatMap((p) => p.refunds.filter((r) => r.state !== "cancelled").map((r) => ({ payment: p.id.replace(/^row:/, ""), amount: num(r.amount) ?? 0, at: r.createdAt, state: r.state === "succeeded" ? ("done" as const) : r.state === "failed" ? ("failed" as const) : ("asked" as const) })));
+      return { reachable: panel.links.on, paying: panel.waiting.length > 0, back: back.sort((a, b) => b.at - a.at) };
+    },
     link: async (id) => {
-      const [panel, link] = await Promise.all([panelOf(id), current(id)]);
-      return { reachable: panel?.links.on === true, link: link === null ? null : linkOf(link) };
+      const link = await current(id);
+      return link === null ? null : linkOf(link);
     },
     send: async (id) => {
       const link = linkOf((await current(id)) ?? (await ask<{ data: { link: LinkSaid } }>("/api/v1/payments/links", await payable(id))).data.link);
@@ -311,6 +340,13 @@ export function payDesk(ask: <T>(path: string, body: unknown) => Promise<T>, whe
 }
 
 // ── money that goes back ─────────────────────────────────────────────────────
+/** The invoice a reference is on already; null when it is on none. */
+export async function referenceUsed(port: StaffPort, reference: string): Promise<string | null> {
+  const [there] = await port.rows("payments", { where: [eq("reference", reference.trim())], limit: 1 });
+  return there === undefined ? null : (str((await port.row("invoices", String(there["invoice_id"])))?.["number"]) ?? "");
+}
+/** A payment that was written down by mistake counts no more; it stays, with the reason. One that came online never does. */
+export const undoPayment = (port: StaffPort, payment: Row, reason: string): Promise<Row> => port.update("payments", String(payment["id"]), { voided: true, void_reason: reason.trim() });
 /** What is left of a payment that could go back. */
 export const leftOf = (payment: Row): number => (yes(payment["voided"]) ? 0 : (cents(payment["amount"]) - cents(payment["given_back"])) / 100);
 /** What may be taken off an invoice yet: nothing more than it is for. */
@@ -467,6 +503,8 @@ export async function readLeft(port: StaffPort, shop: Row, id: string): Promise<
   // What was written before it lay here is about the work.
   return found === undefined ? null : { ...found, notes: notes.filter((n) => String(n["created_at"]) >= String(left["opened_at"] ?? left["created_at"])) };
 }
+/** Whoever may write a credit note runs the shop: they alone send a deadline, and write down how it ended. */
+export const runsShop = (port: StaffPort): boolean => port.me().can("credits", "create");
 export type Reach = "mail" | "phone" | "none";
 export const reachOf = (person: Row | null): Reach => (str(person?.["email"]) !== null ? "mail" : str(person?.["phone"]) !== null ? "phone" : "none");
 export const returnedOf = (c: Pick<LeftCase, "notices">): Notice | null => c.notices.find((n) => n.row?.["result"] === "returned") ?? null;
@@ -495,7 +533,9 @@ export const deadlineOf = (c: Pick<LeftCase, "notices">): string | null => {
  */
 export async function writeNotice(port: StaffPort, leftId: string, what: { kind: Notice["kind"]; way: "mail" | "letter"; body: string; owed: number }): Promise<Row> {
   const day = today(port);
-  const [there] = await port.rows("left_notices", { where: [eq("left_item_id", leftId), eq("kind", what.kind), eq("way", what.way), eq("sent_on", day)], limit: 1 });
+  const same = await port.rows("left_notices", { where: [eq("left_item_id", leftId), eq("kind", what.kind), eq("way", what.way), eq("sent_on", day)] });
+  // Two letters on one day are two when they say something else: one to the customer, one to the firm that owns it.
+  const there = same.find((n) => what.way === "mail" || str(n["body"]) === what.body.trim());
   return there ?? port.save("left_notices", clean({ left_item_id: leftId, kind: what.kind, way: what.way, body: what.body.trim(), amount: cents(what.owed) > 0 ? what.owed : undefined, sent_on: day }));
 }
 export type Ending = "given_to_owner" | "disposed_agreed" | "sold_by_auction" | "other";
@@ -524,7 +564,7 @@ export interface LoadKind {
   /** Planned for jobs promised for this day; today with what is late. */
   minutes: number;
   jobs: number;
-  /** What the busiest of the last four weeks came to on an open day; null while too little was finished to say. */
+  /** What the busiest of the last four weeks came to in as many open hours as this day has; null while too little was finished to say. */
   usual: number | null;
 }
 export interface LoadDay {
@@ -563,12 +603,18 @@ export async function readLoad(port: StaffPort, shop: Row): Promise<Load> {
   const clock = groupBy(times, "job_id");
   /** The time a finished job took: by its clock where one ran, else as it was planned. */
   const took = (job: Row): number => total(clock.get(String(job["id"])) ?? [], "minutes") || (num(job["planned_minutes"]) ?? 0);
+  const hoursOf = (day: string): number => {
+    const open = openOn(hours, day);
+    const at = (time: string) => Number(time.slice(0, 2)) + Number(time.slice(3, 5)) / 60;
+    return open === null ? 0 : Math.max(0, at(open.closes) - at(open.opens));
+  };
+  /** Minutes of work in an hour the shop is open. */
   const usualOf = (kindId: string): number | null => {
     const mine = done.filter((j) => String(j["kind_id"]) === kindId && !yes(j["quick"]));
     if (mine.length < ENOUGH) return null;
     const weeks = [0, 7, 14, 21].map((n) => {
       const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(since, n + i));
-      const open = days.filter((d) => openOn(hours, d) !== null).length;
+      const open = days.reduce((sum, d) => sum + hoursOf(d), 0);
       return open === 0 ? 0 : mine.filter((j) => between(j["first_ready_at"], days[0]!, days[6]!, zone)).reduce((sum, j) => sum + took(j), 0) / open;
     });
     const best = Math.max(...weeks);
@@ -591,7 +637,8 @@ export async function readLoad(port: StaffPort, shop: Row): Promise<Load> {
       day, open, closedFor: closure === undefined ? null : str(closure["reason"]), booked: onDay(day),
       kinds: kinds.map((kind) => {
         const mine = running.filter((j) => String(j["kind_id"]) === String(kind["id"]) && dayOfJob(j) === day);
-        return { kind, jobs: mine.length, minutes: total(mine, "planned_minutes"), usual: usual.get(String(kind["id"])) ?? null };
+        const rate = usual.get(String(kind["id"])) ?? null;
+        return { kind, jobs: mine.length, minutes: total(mine, "planned_minutes"), usual: rate === null ? null : rate * hoursOf(day) };
       }),
     };
   });
