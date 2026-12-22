@@ -45,7 +45,8 @@ export function underOf(role: StaffRole | null, view: StaffView): StaffView {
   if (OF_A_JOB.includes(view)) return bench ? "myjobs" : "jobs";
   return bench && (view === "estimate" || view === "items") ? "myjobs" : (UNDER[view] ?? view);
 }
-const COUNTER: readonly StaffView[] = [...FRONT, ...OF_A_JOB, "intake", "photos", "promise", "slip", "quick", "comeback", "items", "people", "invoice", "payment", "handover", "answer", "estimate", "euform", "load", "notcollected", "leftitem"];
+/** In a small shop whoever stands at the counter repairs too: the bench is theirs from Adminium's sidebar, not a word of their top bar. */
+const COUNTER: readonly StaffView[] = [...FRONT, ...BENCH, ...OF_A_JOB, "intake", "photos", "promise", "slip", "quick", "comeback", "items", "people", "invoice", "payment", "handover", "answer", "estimate", "euform", "load", "notcollected", "leftitem"];
 const SET_UP: readonly StaffView[] = ["setup", "kinds", "packages", "hours", "settings"];
 const OPENS: Record<StaffRole, ReadonlySet<StaffView> | "all"> = {
   owner: "all",

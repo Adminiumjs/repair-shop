@@ -1,0 +1,43 @@
+# Repair Shop
+
+An app for [Adminium](https://adminium.dev) for shops that repair what a customer brings in: bikes, phones, household appliances, cars, clothes and shoes. It runs on your own database.
+
+- **At the counter:** an item is taken in with its fault, photos and a signature, and gets a tag with a number. A drop-off can hold several jobs.
+- **Estimates:** the customer says yes or no to each line. What was agreed becomes work on the job, and nothing else does.
+- **On the bench:** my jobs, a board, a checklist, working time and the parts a job waits for. A technician sees no price and no customer's address unless the shop says so.
+- **At the end:** handover, invoices without gaps in their numbers, payments, and what nobody came for.
+
+Invoices & Receipts, Inventory and Holiday calendars are add-ons it works with and does not need.
+
+## Try it
+
+```sh
+npm install
+npm run dev
+```
+
+The address it prints opens the shop's page for customers. `/today?side=staff` is the counter of a made-up shop, and `&as=timo` signs in somebody else who works there (`miriam`, `jonas`, `timo`, `aylin`, `henrik`, `sofia`, `katja`). Nothing is kept: a reload is the shop as it was.
+
+## Where things are
+
+| | |
+|---|---|
+| `src/manifest/` | The tables with their rules, the states, roles, messages and public doors. `npm run manifest` writes `manifest.json` from it |
+| `src/manifest/pending.ts` | What waits for a later Adminium, and the exact place where each goes in |
+| `src/app/`, `src/components/` | The frame, the addresses, and the parts every screen is drawn from |
+| `src/screens/<part>/` | The screens: `counter`, `workshop`, `estimates`, `money`, `setup`, and `slot` for customers |
+| `src/staff/ports/<part>.ts` | What a part reads and writes, over the one port in `src/staff/port.ts` |
+| `src/data/sample/` | The made-up shop. `npm run sample` writes the file an owner can add from Adminium |
+| `src/data/world.ts` | The app's own rules in memory, so a screen on the sample is refused what a real shop would refuse |
+| `translations/<part>/` | The words. English and German are written; a language still open shows English |
+| `src/contract/` | The app on a real Adminium, on SQLite, PostgreSQL and MySQL, as each person of the shop |
+
+## Checks
+
+```sh
+npm run build        # the manifest, the types and the pages
+npm test             # without a server; the contract tests skip themselves
+npm run contract     # with one: see src/contract/README.md
+```
+
+MIT, see `LICENSE`.

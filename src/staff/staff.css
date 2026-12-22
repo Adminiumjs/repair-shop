@@ -182,6 +182,9 @@
     min-width: 0;
     font-size: 24px;
   }
+  .rs .p-head > .grow {
+    display: none;
+  }
   .rs .p-head .narrow {
     display: inline-flex;
   }
