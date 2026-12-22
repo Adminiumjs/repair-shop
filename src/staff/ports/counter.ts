@@ -4,6 +4,7 @@
  *
  * A save of several steps tells `keep` after each one, so a press that broke half way goes on where it stopped.
  */
+import { checksByKind } from "../../kinds/checks.ts";
 import { addDays, dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
 import { byId, groupBy, idOf, num, shortName, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { askedFor } from "../find.ts";
@@ -254,6 +255,8 @@ export interface DraftItem {
   priceFor: string;
   comebackOf?: string;
   warranty?: boolean;
+  /** Why a comeback is paid for all the same; the customer reads it only where staff write it into the estimate. */
+  notCovered?: string;
   technicianId?: string | null;
   /** When it was said to be ready before the rest was asked. */
   readyBy?: string;
@@ -317,6 +320,8 @@ export interface Shop {
   kinds: readonly Kind[];
   settings: Row;
   words: SaveWords;
+  /** The checks a new job of a kind begins with. */
+  checks?: (kindId: unknown) => Row[];
 }
 /** What the job is worked at from the start: a package, a price that stands, or what a comeback does again. */
 export function linesOf(item: DraftItem, { kinds, settings }: Pick<Shop, "kinds" | "settings">): Row[] {
@@ -334,7 +339,7 @@ function jobOf(draft: Draft, item: DraftItem, shop: Shop): Row {
   return clean({
     kind_id: item.kindId, item_id: item.itemId ?? undefined, customer_short: shortName(draft.person.name), fault: item.fault.trim(), public_title: shop.words.titleOf(item, kind),
     price_type: item.first === "fixed" ? "fixed" : (str(shop.settings["price_type_default"]) ?? undefined), planned_minutes: minutes, channel: draft.person.channel, language: draft.person.language === "" ? undefined : draft.person.language,
-    comeback_of: item.comebackOf, warranty_case: item.warranty, technician_id: item.technicianId ?? undefined, promised_at: item.readyBy,
+    comeback_of: item.comebackOf, warranty_case: item.warranty, not_covered_reason: item.notCovered, technician_id: item.technicianId ?? undefined, promised_at: item.readyBy,
   });
 }
 /** The answers as rows: an answer the shop wants to be warned of says that it was. */
@@ -347,7 +352,7 @@ function belowJob(item: DraftItem, shop: Shop): ChildRows {
   const kind = shop.kinds.find((k) => k.id === item.kindId);
   const both = kind?.questions.find((q) => q.key === "battery_key");
   const stays = both !== undefined && item.answers[both.id] === "yes" ? [{ what: shop.words.battery }, { what: shop.words.key }] : [];
-  const lists: ChildRows = { job_answers: answersOf(item, kind), accessories: stays, job_lines: linesOf(item, shop) };
+  const lists: ChildRows = { job_answers: answersOf(item, kind), accessories: stays, job_lines: linesOf(item, shop), job_checks: shop.checks?.(item.kindId) ?? [] };
   return Object.fromEntries(Object.entries(lists).filter(([, list]) => list.length > 0));
 }
 /** Their name with the same mail or phone, written while a first try was on its way. */
@@ -359,8 +364,8 @@ export const splitMake = (text: string): Row => {
   const [make = "", ...model] = text.trim().split(/\s+/);
   return clean({ make: make === "" ? undefined : make, model: model.length === 0 ? undefined : model.join(" ") });
 };
-export async function savePerson(port: StaffPort, p: DraftPerson): Promise<Row> {
-  return port.save("people", clean({ name: p.name.trim(), email: p.email.trim() || undefined, phone: p.phone.trim() || undefined, language: p.language || undefined, channel: p.channel, text_ok: p.textOk || undefined }));
+export async function savePerson(port: StaffPort, p: DraftPerson, clientKey?: string): Promise<Row> {
+  return port.save("people", clean({ name: p.name.trim(), email: p.email.trim() || undefined, phone: p.phone.trim() || undefined, language: p.language || undefined, channel: p.channel, text_ok: p.textOk || undefined }), clientKey === undefined ? {} : { clientKey });
 }
 
 /**
@@ -368,14 +373,15 @@ export async function savePerson(port: StaffPort, p: DraftPerson): Promise<Row> 
  * and its first work in one save under the draft's key. Pressed again after a broken line it finds what is there already;
  * a drop-off that is saved is brought up to what the page now says.
  */
-export async function saveDropOff(port: StaffPort, draft: Draft, shop: Shop, keep: (draft: Draft) => void = () => undefined): Promise<Draft> {
+export async function saveDropOff(port: StaffPort, draft: Draft, settled: Shop, keep: (draft: Draft) => void = () => undefined): Promise<Draft> {
   let d = draft;
+  const shop = d.items.some((item) => item.jobId === null) ? { ...settled, checks: settled.checks ?? (await checksByKind(port)) } : settled;
   const put = (patch: Partial<Draft>) => keep((d = { ...d, ...patch }));
   const putItem = (i: number, patch: Partial<DraftItem>) => put({ items: d.items.map((item, k) => (k === i ? { ...item, ...patch } : item)) });
   if (d.person.id === null) {
     const there = d.person.tried === true ? await sameAs(port, d.person) : null;
     put({ person: { ...d.person, tried: true } });
-    put({ person: { ...d.person, id: String((there ?? (await savePerson(port, d.person)))["id"]) } });
+    put({ person: { ...d.person, id: String((there ?? (await savePerson(port, d.person, `${d.key}-p`)))["id"]) } });
   }
   for (const [i, item] of d.items.entries()) {
     const kind = shop.kinds.find((k) => k.id === item.kindId);
@@ -383,7 +389,7 @@ export async function saveDropOff(port: StaffPort, draft: Draft, shop: Shop, kee
     const name = shop.words.titleOf(item, kind);
     const before = item.tried === true ? (await port.rows("items", { where: [eq("person_id", d.person.id), eq("public_name", name)], order: "id.desc", limit: 1 }))[0] : undefined;
     putItem(i, { tried: true });
-    const row = before ?? (await port.save("items", clean({ person_id: d.person.id, kind_id: item.kindId, colour: item.colour ?? undefined, ...splitMake(item.make), public_name: name })));
+    const row = before ?? (await port.save("items", clean({ person_id: d.person.id, kind_id: item.kindId, colour: item.colour ?? undefined, ...splitMake(item.make), public_name: name }), { clientKey: `${item.key}-i` }));
     putItem(i, { itemId: String(row["id"]) });
   }
   const reach = d.items.find((i) => i.reach.trim() !== "")?.reach.trim();
@@ -478,18 +484,20 @@ export async function readRunning(port: StaffPort): Promise<{ drop: Row; jobs: R
   return drops.map((drop) => ({ drop, jobs: jobs.get(String(drop["id"])) ?? [] }));
 }
 
-export const PHOTOS = 4;
-export const photosOf = (drop: Row): string[] => {
-  const v = drop["photos"];
+/** The most pictures of one item. */
+export const PHOTOS = 6;
+/** The pictures of an item as it came in, or those a visitor sent with their request. */
+export const photosOf = (row: Row): string[] => {
+  const v = row["photos"];
   const list: unknown = typeof v === "string" && v.startsWith("[") ? JSON.parse(v) : v;
   return Array.isArray(list) ? list.map((p) => (typeof p === "string" ? p : String((p as Row)["ref"] ?? ""))) : [];
 };
 /** A photo added beside those another device sent meanwhile. */
 export async function addPhoto(port: StaffPort, id: string, file: Blob, name: string): Promise<string[]> {
-  const ref = await port.upload("drop_offs", "photos", file, name, id);
-  const there = photosOf((await port.row("drop_offs", id)) ?? {});
+  const ref = await port.upload("jobs", "photos", file, name, id);
+  const there = photosOf((await port.row("jobs", id)) ?? {});
   const photos = there.includes(ref) ? there : [...there, ref].slice(0, PHOTOS);
-  await port.update("drop_offs", id, { photos });
+  await port.update("jobs", id, { photos });
   return photos;
 }
 
@@ -501,6 +509,7 @@ export interface Promised {
   codeRefused: boolean;
   signature: Blob | null;
   signedName: string;
+  /** The version of the shop's terms they signed for. */
   termsVersion: string | null;
   /** What is noted on each job: taken in without a signature, or how it is unlocked. */
   notes: readonly string[];
@@ -520,7 +529,7 @@ export async function finishIntake(port: StaffPort, taken: Taken, said: Promised
     sent.noted = true;
   }
   if (said.signature !== null) sent.signature ??= await port.upload("drop_offs", "signature", said.signature, "signature.png", String(taken.drop["id"]));
-  await port.update("drop_offs", String(taken.drop["id"]), clean({ ...(sent.signature === undefined ? {} : { signature: sent.signature, signed_name: said.signedName, terms_version: said.termsVersion ?? undefined }), intake_done: true }));
+  await port.update("drop_offs", String(taken.drop["id"]), clean({ ...(sent.signature === undefined ? {} : { signature: sent.signature, signed_name: said.signedName, signed_terms: said.termsVersion ?? undefined }), intake_done: true }));
   for (const job of taken.jobs) {
     if (job["state"] === "received" && (num(job["live_lines"]) ?? 0) > 0) await port.update("jobs", String(job["id"]), { state: "to_do" }).catch(() => undefined);
   }
@@ -578,6 +587,13 @@ export interface Handing {
   handover: Row | null;
   /** Agreed for a declined estimate and not billed yet, by the job's id. */
   fees: Map<string, number>;
+  /** The safety checks that are not all right after the work, by the job's id: what is checked, and what the customer was told. */
+  unsafe: Map<string, Unsafe[]>;
+}
+export interface Unsafe {
+  /** The check's name, in the shop's languages. */
+  what: unknown;
+  note: string | null;
 }
 /** What is still owed for these jobs: their work not billed yet, and what is open on the drop-off's invoices. */
 export const owedBy = (jobs: readonly Row[], drop: Row | null, fees: ReadonlyMap<string, number> = new Map()): number => (jobs.reduce((n, j) => n + cents(j["to_bill"]) + cents(fees.get(String(j["id"])) ?? 0), 0) + cents(drop?.["balance"])) / 100;
@@ -593,13 +609,16 @@ export async function readHanding(port: StaffPort, id: string): Promise<Handing 
   ]);
   const jobs = job["state"] === "ready" && sisters.length > 0 ? sisters : [job];
   const of = { where: [among("job_id", ids(jobs))] };
-  const [lines, stays, items, payments, billed] = await Promise.all([
+  const [lines, stays, items, payments, billed, failed] = await Promise.all([
     port.rows("job_lines", of), port.rows("accessories", of), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("payments", { where: [among("invoice_id", ids(invoices))], order: "paid_at.desc" }),
     port.rows("invoice_lines", { where: [among("invoice_id", ids(invoices)), eq("kind", "check_fee")] }),
+    port.rows("job_checks", { where: [among("job_id", ids(jobs)), eq("unsafe", 1)], order: "id.asc" }),
   ]);
+  const named = byId(failed.length === 0 ? [] : await port.rows("checklist_items", { where: [among("id", ids(failed, "checklist_item_id"))] }));
+  const unsafe = new Map([...groupBy(failed, "job_id")].map(([id, list]) => [id, list.map((c) => ({ what: named.get(String(c["checklist_item_id"]))?.["text"], note: str(c["note"]) }))]));
   const fees = new Map<string, number>();
   for (const j of jobs) if (j["outcome"] === "declined" && cents(j["check_fee_agreed"]) > 0 && billed.length === 0) fees.set(String(j["id"]), num(j["check_fee_agreed"])!);
-  return { job, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees };
+  return { job, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees, unsafe };
 }
 /** The work of a job that no invoice has yet. */
 export const openLines = (lines: readonly Row[] | undefined): Row[] => (lines ?? []).filter((l) => yes(l["live"] ?? 1) && !yes(l["billed"]) && l["type"] !== "note");
@@ -609,11 +628,11 @@ export const openLines = (lines: readonly Row[] | undefined): Row[] => (lines ??
  * these two, each under a key of its own, so a second try is never a second invoice or a second payment.
  */
 export interface Till {
-  bill(port: StaffPort, what: { jobs: readonly Row[]; lines: readonly Row[]; fees: ReadonlyMap<string, number>; feeTitle: string; drop: Row | null; person: Row | null; key: string }): Promise<Row>;
+  bill(port: StaffPort, what: { jobs: readonly Row[]; lines: readonly Row[]; fees: ReadonlyMap<string, number>; feeTitle: string; drop: Row | null; person: Row | null; key: string; notes?: readonly string[] }): Promise<Row>;
   pay(port: StaffPort, what: { invoice: Row; amount: number; way: Exclude<Way, "not">; receipt: string; key: string }): Promise<Row>;
 }
 export const till: Till = {
-  bill: (port, { jobs, lines, fees, feeTitle, drop, person, key }) => {
+  bill: (port, { jobs, lines, fees, feeTitle, drop, person, key, notes = [] }) => {
     const [first] = jobs;
     const address = [str(person?.["street"]), [str(person?.["zip"]), str(person?.["city"])].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(", ");
     const days = jobs.map((j) => str(j["received_at"])).filter((x): x is string => x !== null).sort();
@@ -623,7 +642,7 @@ export const till: Till = {
         drop_off_id: idOf(drop?.["id"]) ?? undefined, job_id: jobs.length === 1 ? first!["id"] : undefined, person_id: idOf(person?.["id"]) ?? undefined, buyer_name: str(person?.["company"]) ?? str(person?.["name"]) ?? "", buyer_address: address || undefined,
         business: yes(person?.["business"]) || undefined, buyer_tax_id: str(person?.["tax_id"]) ?? undefined, service_from: days[0] === undefined ? today(port) : dayIn(days[0], port.zone()), service_to: today(port),
       }),
-      { clientKey: key, children: { invoice_lines: [...lines.map((l, i) => ({ kind: "line", job_line_id: l["id"], position: i + 1 })), ...[...fees.values()].map((price, i) => ({ kind: "check_fee", title: feeTitle, quantity: 1, price, position: lines.length + i + 1 }))] } },
+      { clientKey: key, children: { invoice_lines: [...lines.map((l, i) => ({ kind: "line", job_line_id: l["id"], position: i + 1 })), ...[...fees.values()].map((price, i) => ({ kind: "check_fee", title: feeTitle, quantity: 1, price, position: lines.length + i + 1 })), ...notes.map((title, i) => ({ kind: "note", title: title.slice(0, 300), quantity: 1, price: 0, position: lines.length + fees.size + i + 1 }))] } },
     );
   },
   pay: (port, { invoice, amount, way, receipt, key }) => port.save("payments", clean({ invoice_id: invoice["id"], amount, way, till_receipt_no: way === "till_receipt" ? receipt.trim() : undefined, paid_at: nowIso(port) }), { clientKey: key }),
@@ -649,6 +668,8 @@ export interface HandPlan {
   feeTitle: string;
   /** The things that stayed with an item and go back now, by their ids. */
   back: readonly string[];
+  /** What the customer is told is not safe, by the job's id: it stands on the handover and on the invoice. */
+  told?: ReadonlyMap<string, readonly string[]>;
 }
 /** How far a handover got: kept by the page, so "Try again" goes on after the last step that was saved. */
 export interface HandProgress {
@@ -665,7 +686,7 @@ export async function handOver(port: StaffPort, h: Handing, plan: HandPlan, prog
   const lines = plan.jobs.flatMap((j) => openLines(h.lines.get(String(j["id"]))));
   const fees = new Map([...h.fees].filter(([id]) => plan.jobs.some((j) => String(j["id"]) === id)));
   progress.step = "invoice";
-  if (progress.invoice === undefined && (lines.some((l) => cents(l["gross"]) !== 0) || fees.size > 0)) progress.invoice = await by.bill(port, { jobs: plan.jobs, lines, fees, feeTitle: plan.feeTitle, drop: h.drop, person: h.person, key: progress.keys.invoice });
+  if (progress.invoice === undefined && (lines.some((l) => cents(l["gross"]) !== 0) || fees.size > 0)) progress.invoice = await by.bill(port, { jobs: plan.jobs, lines, fees, feeTitle: plan.feeTitle, notes: plan.jobs.flatMap((j) => plan.told?.get(String(j["id"])) ?? []), drop: h.drop, person: h.person, key: progress.keys.invoice });
   progress.step = "payment";
   if (plan.way !== null && plan.way !== "not" && plan.way !== "bank_transfer") {
     const made = idOf(progress.invoice?.["id"]);
@@ -696,7 +717,8 @@ export async function handOver(port: StaffPort, h: Handing, plan: HandPlan, prog
     made.push(
       await port.save(
         "handovers",
-        clean({ job_id: id, is_customer: plan.isCustomer, collected_by: plan.isCustomer ? undefined : plan.collectedBy.trim(), proof: plan.proof, old_parts: plan.oldParts, signature: progress.signature, unpaid_reason: unpaid ? plan.reason.trim() : undefined, noted_by_staff: unpaid ? (plan.staffId ?? undefined) : undefined }),
+        clean({ job_id: id, is_customer: plan.isCustomer, collected_by: plan.isCustomer ? undefined : plan.collectedBy.trim(), proof: plan.proof, old_parts: plan.oldParts, signature: progress.signature, safety_note: plan.told?.get(id)?.join("\n").slice(0, 1000) || undefined, unpaid_reason: unpaid ? plan.reason.trim() : undefined, noted_by_staff: unpaid ? (plan.staffId ?? undefined) : undefined }),
+        { clientKey: `${progress.keys.payment}-h${id}` },
       ),
     );
     progress.done.push(id);

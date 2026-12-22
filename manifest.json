@@ -3228,6 +3228,16 @@
             }
           },
           {
+            "ref": "signed_terms",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Terms signed for (version)",
+              "de-DE": "Unterschriebene Bedingungen (Fassung)"
+            },
+            "nullable": true
+          },
+          {
             "ref": "signed_at",
             "type": "timestamptz",
             "label": {
@@ -3753,8 +3763,12 @@
                 "requires": {
                   "where": [
                     {
-                      "column": "all_over",
-                      "eq": 1
+                      "column": "jobs_count",
+                      "gte": 1
+                    },
+                    {
+                      "column": "open_jobs",
+                      "lte": 0
                     }
                   ]
                 }
@@ -5022,6 +5036,46 @@
             }
           },
           {
+            "ref": "unsafe_checks",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Safety checks not all right",
+              "de-DE": "Sicherheitsprüfungen nicht in Ordnung"
+            },
+            "rules": {
+              "rollup": {
+                "from": "job_checks",
+                "via": "job_id",
+                "count": true,
+                "where": {
+                  "column": "unsafe",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "untold_checks",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Not safe, and the customer does not know",
+              "de-DE": "Nicht sicher, und der Kunde weiß es nicht"
+            },
+            "rules": {
+              "rollup": {
+                "from": "job_checks",
+                "via": "job_id",
+                "count": true,
+                "where": {
+                  "column": "untold",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
             "ref": "left_closed",
             "type": "int",
             "default": 0,
@@ -5247,6 +5301,12 @@
                           {
                             "lte": [
                               "open_checks",
+                              0
+                            ]
+                          },
+                          {
+                            "lte": [
+                              "untold_checks",
                               0
                             ]
                           }
@@ -6471,6 +6531,145 @@
             }
           },
           {
+            "ref": "safety",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Safety",
+              "de-DE": "Sicherheit"
+            },
+            "rules": {
+              "copy": {
+                "via": "checklist_item_id",
+                "from": "safety",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "told",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "The customer is told",
+              "de-DE": "Der Kunde weiß es"
+            }
+          },
+          {
+            "ref": "told_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Told on",
+              "de-DE": "Gesagt am"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "told",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "told_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Told by",
+              "de-DE": "Gesagt von"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "told",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "unsafe",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Not safe",
+              "de-DE": "Nicht sicher"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "safety",
+                          true
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "when",
+                          "after"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "result",
+                          "not_ok"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "untold",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Not safe, and the customer does not know",
+              "de-DE": "Nicht sicher, und der Kunde weiß es nicht"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          "unsafe",
+                          0
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "told",
+                          true
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "by_name",
             "type": "text",
             "maxLength": 120,
@@ -7446,6 +7645,68 @@
             "rules": {
               "requiredWhen": {
                 "column": "unpaid",
+                "in": [
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "unsafe_checks",
+            "type": "int",
+            "label": {
+              "en-US": "Safety checks not all right",
+              "de-DE": "Sicherheitsprüfungen nicht in Ordnung"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_id",
+                "from": "unsafe_checks",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "must_say",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "The customer has to be told",
+              "de-DE": "Der Kunde muss es wissen"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      {
+                        "coalesce": [
+                          "unsafe_checks",
+                          0
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "safety_note",
+            "type": "text",
+            "maxLength": 1000,
+            "label": {
+              "en-US": "What the customer was told is not safe",
+              "de-DE": "Was dem Kunden als nicht sicher genannt wurde"
+            },
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "must_say",
                 "in": [
                   1
                 ]
@@ -11842,7 +12103,8 @@
             "enum": [
               "line",
               "check_fee",
-              "credit"
+              "credit",
+              "note"
             ],
             "label": {
               "en-US": "Kind",
@@ -11863,6 +12125,10 @@
                   "credit": {
                     "en-US": "Taken off",
                     "de-DE": "Abgezogen"
+                  },
+                  "note": {
+                    "en-US": "Note",
+                    "de-DE": "Notiz"
                   }
                 }
               }
@@ -15573,6 +15839,7 @@
             "terms_version",
             "signature",
             "signed_name",
+            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
@@ -15599,6 +15866,7 @@
             "terms_version",
             "signature",
             "signed_name",
+            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
@@ -15675,7 +15943,8 @@
             "result",
             "value",
             "note",
-            "photo"
+            "photo",
+            "told"
           ],
           "writable": [
             "job_id",
@@ -15684,7 +15953,8 @@
             "result",
             "value",
             "note",
-            "photo"
+            "photo",
+            "told"
           ]
         },
         "findings": {
@@ -15726,6 +15996,7 @@
             "proof",
             "signature",
             "unpaid_reason",
+            "safety_note",
             "old_parts",
             "noted_by_staff"
           ]
@@ -15915,6 +16186,7 @@
             "photos",
             "relation",
             "terms_version",
+            "signed_terms",
             "signed_at",
             "slip_printed_at",
             "intake_done",
@@ -16004,6 +16276,8 @@
             "live_lines",
             "parts_missing",
             "open_checks",
+            "unsafe_checks",
+            "untold_checks",
             "left_closed",
             "questions",
             "answers",
@@ -16345,6 +16619,9 @@
             "quick",
             "is_customer",
             "proof",
+            "unsafe_checks",
+            "must_say",
+            "safety_note",
             "old_parts",
             "noted_by_staff",
             "collected_on",
@@ -16434,7 +16711,8 @@
             "result",
             "value",
             "note",
-            "photo"
+            "photo",
+            "told"
           ],
           "writable": [
             "job_id",
@@ -16443,7 +16721,8 @@
             "result",
             "value",
             "note",
-            "photo"
+            "photo",
+            "told"
           ]
         },
         "findings": {
@@ -16561,6 +16840,7 @@
             "photos",
             "relation",
             "terms_version",
+            "signed_terms",
             "signed_at",
             "slip_printed_at",
             "intake_done",
@@ -16809,6 +17089,9 @@
             "open_amount",
             "unpaid",
             "unpaid_reason",
+            "unsafe_checks",
+            "must_say",
+            "safety_note",
             "old_parts",
             "noted_by_staff",
             "collected_on",
@@ -16898,7 +17181,8 @@
             "result",
             "value",
             "note",
-            "photo"
+            "photo",
+            "told"
           ],
           "writable": [
             "job_id",
@@ -16907,7 +17191,8 @@
             "result",
             "value",
             "note",
-            "photo"
+            "photo",
+            "told"
           ]
         },
         "findings": {
@@ -17723,6 +18008,7 @@
             "terms_version",
             "signature",
             "signed_name",
+            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
@@ -17749,6 +18035,7 @@
             "terms_version",
             "signature",
             "signed_name",
+            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
@@ -17883,7 +18170,8 @@
             "result",
             "value",
             "note",
-            "photo"
+            "photo",
+            "told"
           ],
           "writable": [
             "job_id",
@@ -17892,7 +18180,8 @@
             "result",
             "value",
             "note",
-            "photo"
+            "photo",
+            "told"
           ]
         },
         "findings": {
@@ -17934,6 +18223,7 @@
             "proof",
             "signature",
             "unpaid_reason",
+            "safety_note",
             "old_parts",
             "noted_by_staff"
           ]

@@ -1,7 +1,8 @@
 /** What the counter decides and adds up, and what it sends when a line breaks in the middle. */
 import { describe, expect, it } from "vitest";
 
-import { num, type Row } from "../../data/rows.ts";
+import { checksByKind } from "../../kinds/checks.ts";
+import { num, yes, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import {
   addPhoto, doQuick, draftOf, emptyItem, emptyPerson, finishIntake, handOver, linesOf, missingOf, needOf, newDraft, newProgress, newQuick, openOn, owedBy, personOf, photosOf, priceIn, proposals, readHanding, readHistory, readKinds, readTaken, readToday, receiptUsed, roomOf, saveDropOff, splitMake, twins, warrantyEnd, withUsual,
@@ -175,17 +176,28 @@ describe("a drop-off", () => {
     const small = bikeOf(shop).packages.find((p) => p.price !== null && !p.from)!;
     const saved = await saveDropOff(port, draftFor(port, [filled(shop), filled(shop, { first: "package", packageId: small.id })]), shop);
     const taken = (await readTaken(port, saved.id!))!;
-    await addPhoto(port, saved.id!, new Blob(["x"], { type: "image/jpeg" }), "one.jpg");
+    await addPhoto(port, String(taken.jobs[1]!["id"]), new Blob(["x"], { type: "image/jpeg" }), "one.jpg");
     const sent = {};
-    const said = { readyBy: "2027-03-10T15:00:00.000Z", limit: 50, fee: 25, codeRefused: false, signature: new Blob(["y"], { type: "image/png" }), signedName: "Nora Neumann", termsVersion: null, notes: ["seen"] };
+    const said = { readyBy: "2027-03-10T15:00:00.000Z", limit: 50, fee: 25, codeRefused: false, signature: new Blob(["y"], { type: "image/png" }), signedName: "Nora Neumann", termsVersion: "3", notes: ["seen"] };
     await expect(finishIntake(broken(port, once("update", "drop_offs", "never")), taken, said, sent)).rejects.toThrow();
     await finishIntake(port, taken, said, sent);
     const now = (await readTaken(port, saved.id!))!;
-    expect(photosOf(now.drop)).toHaveLength(1);
-    expect(now.drop).toMatchObject({ signed_name: "Nora Neumann" });
+    // A picture belongs to the item it is of.
+    expect(now.jobs.map((j) => photosOf(j).length)).toEqual([0, 1]);
+    expect(now.drop).toMatchObject({ signed_name: "Nora Neumann", signed_terms: "3" });
     expect(now.jobs.map((j) => [j["state"], num(j["limit_amount"]), num(j["check_fee_agreed"])])).toEqual([["received", 50, 25], ["to_do", 50, 25]]);
     // One note a job, though it was pressed twice.
     expect((await port.rows("job_notes")).filter((n) => n["body"] === "seen")).toHaveLength(2);
+  });
+  it("begins every job with the checks of its kind, and keeps why a comeback is paid for", async () => {
+    const { port } = at();
+    const shop = await shopOf(port);
+    const wanted = (await checksByKind(port))(bikeOf(shop).id).length;
+    const saved = await saveDropOff(port, draftFor(port, [filled(shop), filled(shop, { notCovered: "The tyre was cut" })]), shop);
+    const [first, second] = (await readTaken(port, saved.id!))!.jobs;
+    expect(wanted).toBeGreaterThan(0);
+    for (const job of [first!, second!]) expect(await port.rows("job_checks", { where: [{ column: "job_id", op: "eq", value: job["id"] }] })).toHaveLength(wanted);
+    expect([first!["not_covered_reason"] ?? null, second!["not_covered_reason"]]).toEqual([null, "The tyre was cut"]);
   });
   it("does a comeback's work again for nothing", async () => {
     const { port } = at();
@@ -209,6 +221,8 @@ describe("a handover", () => {
     expect(num(after.invoices[0]!["balance"])).toBe(0);
     expect(await receiptUsed(port, " 0901 ")).toBe(after.invoices[0]!["number"]);
     expect([...after.stays.values()].flat().every((a) => a["given_back_at"] !== null)).toBe(true);
+    // It was the last job of its drop-off, which closes with it.
+    expect(after.drop!["state"]).toBe("closed");
   });
   it.each([["invoices", "lost"], ["payments", "lost"], ["handovers", "never"], ["handovers", "lost"]] as const)("goes on where the line broke: %s %s", async (table, how) => {
     const { port } = at("jonas");
@@ -219,6 +233,26 @@ describe("a handover", () => {
     await handOver(port, h, planOf(h.jobs), progress);
     expect([(await port.rows("invoices")).length, (await port.rows("payments")).length]).toEqual([invoices + 1, payments + 1]);
     expect((await handing(port, "R-1033")).job["state"]).toBe("collected");
+  });
+  it("tells what is not safe: on the job before it is Repaired, on the handover and on the invoice", async () => {
+    const { world, port } = at("timo");
+    const [check] = world.rows.get("job_checks")!.filter((c) => c["when"] === "after" && c["result"] == null && num(world.rows.get("jobs")!.find((j) => j["id"] === c["job_id"])!["to_bill"])! > 0 && world.rows.get("jobs")!.find((j) => j["id"] === c["job_id"])!["state"] === "in_work" && yes(world.rows.get("checklist_items")!.find((i) => i["id"] === c["checklist_item_id"])!["safety"]));
+    const id = String(check!["job_id"]);
+    for (const c of world.rows.get("job_checks")!.filter((c) => String(c["job_id"]) === id)) await port.update("job_checks", String(c["id"]), { result: c["id"] === check!["id"] ? "not_ok" : "ok" });
+    const ready = () => port.update("jobs", id, { state: "ready", outcome: "repaired" });
+    await expect(ready()).rejects.toMatchObject({ details: { requires: "may_be_ready" } });
+    await port.update("job_checks", String(check!["id"]), { told: true, note: "Told at the counter" });
+    await ready();
+    const desk = sampleStaff(world, SAMPLE_PEOPLE.find((p) => p.id === "jonas")!);
+    const h = (await readHanding(desk, id))!;
+    expect(h.unsafe.get(id)).toMatchObject([{ note: "Told at the counter" }]);
+    const jobs = h.jobs.filter((j) => String(j["id"]) === id);
+    await expect(desk.save("handovers", { job_id: id, proof: "slip", unpaid_reason: "x", noted_by_staff: 1 })).rejects.toThrow();
+    await handOver(desk, h, planOf(jobs, { told: new Map([[id, ["Not safe: brakes"]]]) }), newProgress());
+    const after = (await readHanding(desk, id))!;
+    expect(after.handover).toMatchObject({ safety_note: "Not safe: brakes" });
+    const lines = await desk.rows("invoice_lines", { where: [{ column: "invoice_id", op: "eq", value: after.invoices[0]!["id"] }] });
+    expect(lines.filter((l) => l["kind"] === "note").map((l) => [l["title"], num(l["gross"])])).toEqual([["Not safe: brakes", 0]]);
   });
   it("goes out unpaid only with a reason and a name", async () => {
     const { port } = at("jonas");

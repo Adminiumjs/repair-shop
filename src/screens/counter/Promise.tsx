@@ -12,14 +12,13 @@ import { LANGUAGES, languageStore, NATIVE, setLanguage, type Language } from "..
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
-import { refusalOf } from "../../staff/port.ts";
-import { finishIntake, openOn, photosOf, priceIn, readHours, readProposals, readTaken, today, type StaffPort, type Taken } from "../../staff/ports/counter.ts";
+import { refusalOf, type Terms } from "../../staff/port.ts";
+import { finishIntake, openOn, priceIn, readHours, readProposals, readTaken, today, type StaffPort, type Taken } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { dropDraft } from "./drafts.ts";
-import { Failed, ItemPicture, paintIn, SignaturePad, useSaving, type Written } from "./parts.tsx";
+import { Failed, ItemPicture, paintIn, pictureOf, SignaturePad, useSaving, type Written } from "./parts.tsx";
 import { kindIcon, type Damage } from "./Photos.tsx";
-import { termsNow } from "./terms.ts";
 
 const LIMITS = [30, 50] as const;
 type Limit = "none" | "30" | "50" | "other";
@@ -28,16 +27,16 @@ type Test = "mode" | "here" | "none";
 export default function PromisePage({ port, rest }: ScreenProps) {
   const { t } = useI18n();
   const shop = useStaff((s) => s.shop);
-  const read = useAsync(() => Promise.all([rest === null ? null : readTaken(port, rest), readProposals(port, shop), termsNow(port)]), [port, rest]);
-  if (read.status === "error") return <Page className="c-tablet" title={t("counter.promise.title")}><NotRead error={read.error} onRetry={read.reload} /></Page>;
-  if (read.status === "loading") return <Page className="c-tablet" title={t("counter.promise.title")}><Loading /></Page>;
+  const read = useAsync(() => Promise.all([rest === null ? null : readTaken(port, rest), readProposals(port, shop), port.terms()]), [port, rest]);
+  if (read.status === "error") return <Page whole className="c-tablet" title={t("counter.promise.title")}><NotRead error={read.error} onRetry={read.reload} /></Page>;
+  if (read.status === "loading") return <Page whole className="c-tablet" title={t("counter.promise.title")}><Loading /></Page>;
   const [taken, days, terms] = read.value;
-  if (taken === null || taken.jobs.length === 0) return <Page className="c-tablet" title={t("counter.promise.title")}><Empty act={<Btn onClick={() => goStaff("photos")}>{t("counter.photos.all")}</Btn>}>{t("refused.gone")}</Empty></Page>;
-  if (yes(taken.drop["intake_done"])) return <Page className="c-tablet" title={t("counter.promise.title")}><Empty act={<Btn kind="main" onClick={() => goStaff("slip", rest)}>{t("counter.step.slip")}</Btn>}>{t("counter.promise.over")}</Empty></Page>;
+  if (taken === null || taken.jobs.length === 0) return <Page whole className="c-tablet" title={t("counter.promise.title")}><Empty act={<Btn onClick={() => goStaff("photos")}>{t("counter.photos.all")}</Btn>}>{t("refused.gone")}</Empty></Page>;
+  if (yes(taken.drop["intake_done"])) return <Page whole className="c-tablet" title={t("counter.promise.title")}><Empty act={<Btn kind="main" onClick={() => goStaff("slip", rest)}>{t("counter.step.slip")}</Btn>}>{t("counter.promise.over")}</Empty></Page>;
   return <Agree port={port} taken={taken} days={days} terms={terms} shop={shop} />;
 }
 
-function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Taken; days: Awaited<ReturnType<typeof readProposals>>; terms: Awaited<ReturnType<typeof termsNow>>; shop: Row }) {
+function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Taken; days: Awaited<ReturnType<typeof readProposals>>; terms: Terms | null; shop: Row }) {
   const { t, rich, locale } = useI18n();
   const f = useFormat();
   const { team, person } = useStaff((s) => s);
@@ -85,15 +84,14 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
     });
   };
   const several = taken.jobs.length > 1;
-  const photos = photosOf(taken.drop);
   const list = (rows: readonly string[]) => new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(rows);
-  const about = (j: Row, i: number) => {
+  const about = (j: Row) => {
     const key = String(j["id"]);
     const marks = (taken.marks.get(key) ?? []).map((m) => t("counter.promise.mark", { what: t(`counter.damage.${m["what"] as Damage}`), place: String(m["place"]) }));
     const stays = (taken.stays.get(key) ?? []).map((s) => String(s["what"]));
     return (
       <li key={key} className="row top_">
-        <ItemPicture src={port.fileUrl(taken.items.get(String(j["item_id"]))?.["photo"]) ?? (several ? null : port.fileUrl(photos[i]))} icon={kindIcon(taken, j)} colour={paintIn(t, j["public_title"])} w={several ? 88 : 132} h={several ? 66 : 98} />
+        <ItemPicture src={pictureOf(port, j, taken.items.get(String(j["item_id"])), several ? null : taken.drop)} icon={kindIcon(taken, j)} colour={paintIn(t, j["public_title"])} w={several ? 88 : 132} h={several ? 66 : 98} />
         <div className="grow col tight_">
           <b className="who">{str(j["public_title"])}</b>
           <p className="c-said">{str(j["fault"]) === null ? null : <q>{str(j["fault"])}</q>}</p>
@@ -177,6 +175,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
   const offline = saving.failed && refusalOf(saving.error) === null;
   return (
     <Page
+      whole
       className="c-tablet c-agree"
       title={<bdi>{str(shop["shop_name"]) ?? t("app.name")}</bdi>}
       actions={
@@ -204,7 +203,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
       </div>
       {reading && terms !== null ? (
         <Sheet title={t("counter.promise.termsTitle")} onClose={() => setReading(false)}>
-          <div className="c-terms" tabIndex={0}>{terms.body}</div>
+          <div className="c-terms" tabIndex={0} lang={terms.language}>{terms.body}</div>
         </Sheet>
       ) : null}
     </Page>

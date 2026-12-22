@@ -114,6 +114,7 @@ function One({ port, id }: { port: StaffPort; id: string }) {
 }
 function Contact({ port, hit }: { port: StaffPort; hit: Hit }) {
   const { t } = useI18n();
+  const texts = useStaff((s) => s.texts);
   const p = hit.person;
   const start = { name: str(p["name"]) ?? "", phone: str(p["phone"]) ?? "", email: str(p["email"]) ?? "", street: str(p["street"]) ?? "", zip: str(p["zip"]) ?? "", city: str(p["city"]) ?? "", language: str(p["language"]) ?? "", channel: (str(p["channel"]) ?? "mail") as Channel, text_ok: yes(p["text_ok"]), note: str(p["note"]) ?? "" };
   const [form, setForm] = useState(start);
@@ -139,7 +140,8 @@ function Contact({ port, hit }: { port: StaffPort; hit: Hit }) {
         {text("street", t("counter.people.street"))}
         <div className="c-pair">{text("zip", t("counter.people.zip"))}{text("city", t("counter.people.city"))}</div>
         <SelectField label={t("counter.new.language")} value={form.language} options={[{ value: "", label: "–" }, ...LANGUAGES.map((l) => ({ value: l as string, label: NATIVE[l] }))]} onChange={(e) => setForm({ ...form, language: e.target.value })} />
-        <Choose<Channel> label={t("counter.new.how")} value={form.channel} onPick={(channel) => setForm({ ...form, channel })} list={[{ value: "mail", label: t("counter.mail") }, { value: "text", label: t("counter.text") }, { value: "both", label: t("counter.both") }]} />
+        {texts || form.channel !== "mail" ? <Choose<Channel> label={t("counter.new.how")} value={form.channel} onPick={(channel) => setForm({ ...form, channel })} list={[{ value: "mail", label: t("counter.mail") }, { value: "text", label: t("counter.text") }, { value: "both", label: t("counter.both") }]} /> : null}
+        {texts ? null : <p className="sm mut">{t("counter.new.noTexts")}</p>}
         <Tick on={form.text_ok} onChange={(text_ok) => setForm({ ...form, text_ok })} label={t("counter.people.textOk")} sub={t("counter.new.ask")} />
         {text("note", t("counter.people.note"))}
         <Failed saving={saving} />

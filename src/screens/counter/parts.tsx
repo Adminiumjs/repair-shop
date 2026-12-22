@@ -7,11 +7,12 @@ import { iconOf } from "../../components/icons.ts";
 import { StepBar } from "../../components/job.tsx";
 import { Refused } from "../../components/States.tsx";
 import { Btn, classes, Icon, type IconName } from "../../components/ui.tsx";
-import { num, str, yes, type Row } from "../../data/rows.ts";
+import { num, str, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
-import { askedFor, jobOf } from "../../staff/find.ts";
-import type { DraftItem, Kind, SaveWords } from "../../staff/ports/counter.ts";
+import { leadsTo } from "../../staff/find.ts";
+import { mayOpen } from "../../staff/nav.ts";
+import { photosOf, type DraftItem, type Kind, type SaveWords } from "../../staff/ports/counter.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { goStaff, staff, tell } from "../../staff/state.ts";
 
@@ -47,13 +48,13 @@ export function ItemPicture({ src, icon, colour, label = "", w, h }: { src?: str
     </span>
   );
 }
-/** The colour a name begins with, for the plain picture of an item known by its name alone. */
+/** The colour a name begins or ends with ("Red bike", "Fahrrad, rot"), for the plain picture of an item known by its name alone. */
 export function paintIn(t: T, title: unknown): string | null {
   const text = (str(title) ?? "").toLowerCase();
-  return COLOURS.find((c) => text.startsWith(t(`counter.colour.${c}`).toLowerCase())) ?? null;
+  return COLOURS.find((c) => ((word) => text.startsWith(word) || text.endsWith(` ${word}`))(t(`counter.colour.${c}`).toLowerCase())) ?? null;
 }
 export function pictureOf(port: StaffPort, job: Row, item: Row | undefined | null, drop?: Row | null): string | null {
-  return port.fileUrl(item?.["photo"]) ?? port.fileUrl(drop == null ? null : (Array.isArray(drop["photos"]) ? drop["photos"][0] : null)) ?? (job["photo"] === undefined ? null : port.fileUrl(job["photo"]));
+  return port.fileUrl(photosOf(job)[0]) ?? port.fileUrl(item?.["photo"]) ?? (drop == null ? null : port.fileUrl(photosOf(drop)[0]));
 }
 
 // ── the way through a drop-off ──
@@ -124,22 +125,9 @@ export function useLast<V>(value: V | null): V | null {
  * drop-off waits for, and words are looked for.
  */
 export async function openScanned(port: StaffPort, text: string): Promise<void> {
-  const asked = askedFor(text);
-  if (asked.kind === "job") {
-    const job = await jobOf(port, text);
-    if (job !== null) return goStaff(job["state"] === "ready" ? "handover" : "job", String(job["id"]));
-  } else if (asked.kind === "drop_off") {
-    const [drop] = await port.rows("drop_offs", { where: [{ column: "number", op: "eq", value: asked.number }], limit: 1 });
-    if (drop !== undefined) {
-      const id = String(drop["id"]);
-      const jobs = await port.rows("jobs", { where: [{ column: "drop_off_id", op: "eq", value: id }], order: "id.asc" });
-      const ready = jobs.find((j) => j["state"] === "ready");
-      if (ready !== undefined) return goStaff("handover", String(ready["id"]));
-      if (drop["state"] === "arrived" && !yes(drop["intake_done"])) return goStaff("photos", id);
-      if (drop["state"] === "booked") return goStaff("dropoff");
-      if (jobs.length === 1) return goStaff("job", String(jobs[0]!["id"]));
-    }
-  }
+  const me = port.me();
+  const found = await leadsTo(port, text, (view) => mayOpen(me, view));
+  if (found !== null) return goStaff(found.view, found.rest);
   staff.set({ find: text });
   goStaff("jobs");
 }

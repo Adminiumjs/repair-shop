@@ -16,6 +16,8 @@ export interface StaffState {
   /** The people who work here, and which of them stands at this device: whoever signed in, or the face pressed last. */
   team: readonly Row[];
   person: string | null;
+  /** A text can go out: only then is one offered. */
+  texts: boolean;
   /** What was scanned or typed into the top bar, for the page that finds jobs. */
   find: string;
   /** Adminium's sidebar holds the menu, so the app draws none. */
@@ -26,7 +28,7 @@ export interface StaffState {
   /** Moves on after each write, so every read on the page is asked again. */
   version: number;
 }
-export const staff = createStore<StaffState>({ port: null, view: "today", rest: null, shop: {}, team: [], person: null, find: "", embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
+export const staff = createStore<StaffState>({ port: null, view: "today", rest: null, shop: {}, team: [], person: null, texts: false, find: "", embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
 export const useStaff = <T,>(pick: (s: StaffState) => T): T => useStore(staff, pick);
 
 export const goStaff = (view: StaffView, rest: string | null = null): void => {

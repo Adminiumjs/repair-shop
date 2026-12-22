@@ -11,6 +11,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { askedFor, jobOf } from "../../staff/find.ts";
 import { Page } from "../../staff/Frame.tsx";
+import { mayOpen } from "../../staff/nav.ts";
 import { findJobs, isPhone, readRecent } from "../../staff/ports/counter.ts";
 import { goStaff, staff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -51,14 +52,14 @@ export default function FindJob({ port }: ScreenProps) {
   const found = read.status === "ready" ? read.value : null;
   const total = found === null ? 0 : found.open.length + found.older.length;
   const only = found !== null && total === 1 && asked !== "" && asked === text.trim() ? (found.open[0] ?? found.older[0])! : null;
-  const open = (j: Row) => {
+  const open = (j: Row, scan = false) => {
     staff.set({ find: "" });
-    goStaff("job", String(j["id"]));
+    goStaff(scan && j["state"] === "ready" && mayOpen(me, "handover") ? "handover" : "job", String(j["id"]));
   };
   // One hit, and nobody is typing on: that is the one.
   useEffect(() => {
     if (only === null || !(entered || askedFor(asked).kind === "job")) return;
-    const id = setTimeout(() => open(only), 700);
+    const id = setTimeout(() => open(only, askedFor(asked).kind === "job"), 700);
     return () => clearTimeout(id);
   }, [only, entered]);
 
@@ -92,7 +93,7 @@ export default function FindJob({ port }: ScreenProps) {
   );
   const readyN = found?.open.filter((j) => j["state"] === "ready").length ?? 0;
   return (
-    <Page className="c-find" title={t("counter.jobs.title")}>
+    <Page scans className="c-find" title={t("counter.jobs.title")}>
       <div className="c-column">
         <div>
           <ScanField
@@ -106,7 +107,7 @@ export default function FindJob({ port }: ScreenProps) {
             onEnter={(v) => {
               setEntered(true);
               setAsked(v);
-              if (people && askedFor(v).kind !== "words") scanned(port, t)(v);
+              if (askedFor(v).kind !== "words") scanned(port, t)(v);
             }}
           />
           <p className="mut c-gap">{t(people ? "counter.find.hint" : "counter.find.hintBench")}</p>

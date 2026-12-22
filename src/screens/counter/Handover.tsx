@@ -5,7 +5,7 @@ import { Faces, StateChip, Tag, type JobState } from "../../components/job.tsx";
 import { ScanField } from "../../components/Scan.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, classes, Empty, Icon, Mono, Pick, Say, TextField, Tick, type IconName } from "../../components/ui.tsx";
-import { byId, num, str, yes, type Row } from "../../data/rows.ts";
+import { byId, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
@@ -112,7 +112,7 @@ function Over({ port, done }: { port: StaffPort; done: Done }) {
 }
 
 function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: Map<string, Row>; onDone: (done: Done) => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, locale } = useI18n();
   const f = useFormat();
   const { team, person } = useStaff((s) => s);
   const many = h.jobs.length > 1;
@@ -149,6 +149,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
   const email = str(h.person?.["email"]);
   const all = jobs.flatMap((j) => (h.stays.get(String(j["id"])) ?? []).filter((a) => str(a["given_back_at"]) === null));
 
+  const toldOf = (j: Row): string[] => (h.unsafe.get(String(j["id"])) ?? []).map((u) => t(u.note === null ? "counter.hand.unsafe" : "counter.hand.unsafeNote", { x: wordsIn(u.what, locale), note: u.note ?? "" }));
   const loose = all.filter((a) => back[String(a["id"])] !== false);
 
   const lacks: string[] = [];
@@ -169,7 +170,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
       }
       const plan: HandPlan = {
         jobs, way: nothing ? null : way, receipt, reason: way === "bank_transfer" ? t("counter.hand.byTransfer") : reason, staffId: who, isCustomer: !other, collectedBy: name, proof, oldParts: old ?? "none",
-        signature: signing && written ? ((await pad.current?.picture()) ?? null) : null, feeTitle: t("counter.hand.checkFee"), back: loose.map((a) => String(a["id"])),
+        signature: signing && written ? ((await pad.current?.picture()) ?? null) : null, feeTitle: t("counter.hand.checkFee"), back: loose.map((a) => String(a["id"])), told: new Map(jobs.map((j) => [String(j["id"]), toldOf(j)])),
       };
       let made: Row[];
       try {
@@ -215,6 +216,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
         </>
       )}
       {all.map((a) => <Tick key={String(a["id"])} on={back[String(a["id"])] !== false} onChange={(on) => setBack({ ...back, [String(a["id"])]: on })} label={str(a["what"])} sub={t("counter.hand.giveBack")} />)}
+      {jobs.flatMap(toldOf).map((said) => <div key={said} className="c-gap"><Say tone="warn" icon="shield-alert" title={said}>{t("counter.hand.unsafeSub")}</Say></div>)}
       {declined ? (
         <div className="c-gap"><Say tone="n" icon="undo-2" title={t("counter.hand.notRepaired")}>{jobs.some((j) => j["outcome"] === "declined") ? t("counter.hand.allDeclined") : null}</Say></div>
       ) : (

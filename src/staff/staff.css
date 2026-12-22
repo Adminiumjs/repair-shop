@@ -148,6 +148,12 @@
   border-top: 1px solid var(--border-strong);
   z-index: 4;
 }
+/* The drop-offs waiting for pictures come first on a tablet, and are no word of the PC's menu. */
+@media (min-width: 1200px) {
+  .rs nav a.tablet {
+    display: none;
+  }
+}
 @media (max-width: 1199px) {
   .rs:has(.page.whole) > .top {
     display: none;

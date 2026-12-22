@@ -220,6 +220,8 @@ export default function DropOff({ port }: ScreenProps) {
 
 function NewCustomer({ start, spoken, onBack, onDone }: { start: DraftPerson; spoken: Language; onBack: () => void; onDone: (person: DraftPerson) => void }) {
   const { t } = useI18n();
+  // Without a provider for texts nothing goes to a phone: then it is mail, or a call.
+  const texts = useStaff((s) => s.texts);
   const [name, setName] = useState(start.name);
   const [contact, setContact] = useState(start.phone || start.email);
   const [second, setSecond] = useState("");
@@ -228,10 +230,10 @@ function NewCustomer({ start, spoken, onBack, onDone }: { start: DraftPerson; sp
   const [others, setOthers] = useState(false);
   const [tried, setTried] = useState(false);
   const phone = isPhone(contact);
-  const channel: Channel = picked ?? (phone ? "text" : "mail");
+  const channel: Channel = picked ?? (phone && texts ? "text" : "mail");
   const wants = channel === "both" || (channel === "mail" && phone) || (channel === "text" && contact.trim() !== "" && !phone);
   const problem = (value: string, asPhone: boolean): string | null => (value.trim() === "" ? t("refused.required") : asPhone ? (isPhone(value) && !tooShort(value) ? null : t("counter.new.short")) : isMail(value) ? null : t("counter.new.badMail"));
-  const [bad, bad2] = [problem(contact, phone), wants ? problem(second, !phone) : null];
+  const [bad, bad2] = [problem(contact, phone), wants && (texts || second.trim() !== "") ? problem(second, !phone) : null];
   const noName = name.trim() === "";
   const next = () => {
     if (noName || bad !== null || bad2 !== null) return setTried(true);
@@ -267,7 +269,7 @@ function NewCustomer({ start, spoken, onBack, onDone }: { start: DraftPerson; sp
               <TextField label={t("counter.new.name")} value={name} autoFocus={name === ""} autoComplete="off" error={tried && noName ? t("refused.required") : undefined} onChange={(e) => setName(e.target.value)} />
               <TextField label={t("counter.new.contact")} value={contact} autoFocus={name !== ""} autoComplete="off" error={tried && bad !== null ? bad : undefined} onChange={(e) => setContact(e.target.value)} />
             </div>
-            <Choose label={t("counter.new.how")} list={ways} value={channel} onPick={setPicked} />
+            {texts ? <Choose label={t("counter.new.how")} list={ways} value={channel} onPick={setPicked} /> : <p className="sm mut">{t("counter.new.noTexts")}</p>}
             {channel !== "mail" ? <p className="sm mut">{picked === null ? `${t("counter.new.because")} ` : ""}{t("counter.new.ask")}</p> : null}
             {wants ? <TextField label={t(phone ? "counter.mailAddress" : "counter.phone")} value={second} autoComplete="off" error={tried && bad2 !== null ? bad2 : undefined} onChange={(e) => setSecond(e.target.value)} /> : null}
             {others ? (
