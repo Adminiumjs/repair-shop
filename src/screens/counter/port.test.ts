@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { checksByKind } from "../../kinds/checks.ts";
-import { num, type Row } from "../../data/rows.ts";
+import { num, yes, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import {
   addPhoto, doQuick, draftOf, emptyItem, emptyPerson, finishIntake, handOver, linesOf, missingOf, needOf, newDraft, newProgress, newQuick, openOn, owedBy, personOf, photosOf, priceIn, proposals, readHanding, readHistory, readKinds, readTaken, readToday, receiptUsed, roomOf, saveDropOff, splitMake, twins, warrantyEnd, withUsual,
@@ -233,6 +233,26 @@ describe("a handover", () => {
     await handOver(port, h, planOf(h.jobs), progress);
     expect([(await port.rows("invoices")).length, (await port.rows("payments")).length]).toEqual([invoices + 1, payments + 1]);
     expect((await handing(port, "R-1033")).job["state"]).toBe("collected");
+  });
+  it("tells what is not safe: on the job before it is Repaired, on the handover and on the invoice", async () => {
+    const { world, port } = at("timo");
+    const [check] = world.rows.get("job_checks")!.filter((c) => c["when"] === "after" && c["result"] == null && num(world.rows.get("jobs")!.find((j) => j["id"] === c["job_id"])!["to_bill"])! > 0 && world.rows.get("jobs")!.find((j) => j["id"] === c["job_id"])!["state"] === "in_work" && yes(world.rows.get("checklist_items")!.find((i) => i["id"] === c["checklist_item_id"])!["safety"]));
+    const id = String(check!["job_id"]);
+    for (const c of world.rows.get("job_checks")!.filter((c) => String(c["job_id"]) === id)) await port.update("job_checks", String(c["id"]), { result: c["id"] === check!["id"] ? "not_ok" : "ok" });
+    const ready = () => port.update("jobs", id, { state: "ready", outcome: "repaired" });
+    await expect(ready()).rejects.toMatchObject({ details: { requires: "may_be_ready" } });
+    await port.update("job_checks", String(check!["id"]), { told: true, note: "Told at the counter" });
+    await ready();
+    const desk = sampleStaff(world, SAMPLE_PEOPLE.find((p) => p.id === "jonas")!);
+    const h = (await readHanding(desk, id))!;
+    expect(h.unsafe.get(id)).toMatchObject([{ note: "Told at the counter" }]);
+    const jobs = h.jobs.filter((j) => String(j["id"]) === id);
+    await expect(desk.save("handovers", { job_id: id, proof: "slip", unpaid_reason: "x", noted_by_staff: 1 })).rejects.toThrow();
+    await handOver(desk, h, planOf(jobs, { told: new Map([[id, ["Not safe: brakes"]]]) }), newProgress());
+    const after = (await readHanding(desk, id))!;
+    expect(after.handover).toMatchObject({ safety_note: "Not safe: brakes" });
+    const lines = await desk.rows("invoice_lines", { where: [{ column: "invoice_id", op: "eq", value: after.invoices[0]!["id"] }] });
+    expect(lines.filter((l) => l["kind"] === "note").map((l) => [l["title"], num(l["gross"])])).toEqual([["Not safe: brakes", 0]]);
   });
   it("goes out unpaid only with a reason and a name", async () => {
     const { port } = at("jonas");

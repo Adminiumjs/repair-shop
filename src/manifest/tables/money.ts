@@ -76,7 +76,7 @@ export const INVOICE_LINES: Table = table(
   ofInvoice(
     int("position", "Position", { default: 0 }),
     fk("job_line_id", "job_lines", "Job line", true, { unique: true }),
-    choice("kind", "Kind", { line: "Line", check_fee: "Check fee", credit: "Taken off" }, { default: "line" }),
+    choice("kind", "Kind", { line: "Line", check_fee: "Check fee", credit: "Taken off", note: "Note" }, { default: "line" }),
     text("title", 300, "Text", { ...opt, rules: copied("job_line_id", "title") }),
     { ...quantity, ...opt, default: undefined as never, rules: { ...quantity.rules, ...copied("job_line_id", "quantity") } },
     text("unit", 20, "Unit", { ...opt, rules: copied("job_line_id", "unit") }),

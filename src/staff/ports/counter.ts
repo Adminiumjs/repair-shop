@@ -587,6 +587,13 @@ export interface Handing {
   handover: Row | null;
   /** Agreed for a declined estimate and not billed yet, by the job's id. */
   fees: Map<string, number>;
+  /** The safety checks that are not all right after the work, by the job's id: what is checked, and what the customer was told. */
+  unsafe: Map<string, Unsafe[]>;
+}
+export interface Unsafe {
+  /** The check's name, in the shop's languages. */
+  what: unknown;
+  note: string | null;
 }
 /** What is still owed for these jobs: their work not billed yet, and what is open on the drop-off's invoices. */
 export const owedBy = (jobs: readonly Row[], drop: Row | null, fees: ReadonlyMap<string, number> = new Map()): number => (jobs.reduce((n, j) => n + cents(j["to_bill"]) + cents(fees.get(String(j["id"])) ?? 0), 0) + cents(drop?.["balance"])) / 100;
@@ -602,13 +609,16 @@ export async function readHanding(port: StaffPort, id: string): Promise<Handing 
   ]);
   const jobs = job["state"] === "ready" && sisters.length > 0 ? sisters : [job];
   const of = { where: [among("job_id", ids(jobs))] };
-  const [lines, stays, items, payments, billed] = await Promise.all([
+  const [lines, stays, items, payments, billed, failed] = await Promise.all([
     port.rows("job_lines", of), port.rows("accessories", of), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("payments", { where: [among("invoice_id", ids(invoices))], order: "paid_at.desc" }),
     port.rows("invoice_lines", { where: [among("invoice_id", ids(invoices)), eq("kind", "check_fee")] }),
+    port.rows("job_checks", { where: [among("job_id", ids(jobs)), eq("unsafe", 1)], order: "id.asc" }),
   ]);
+  const named = byId(failed.length === 0 ? [] : await port.rows("checklist_items", { where: [among("id", ids(failed, "checklist_item_id"))] }));
+  const unsafe = new Map([...groupBy(failed, "job_id")].map(([id, list]) => [id, list.map((c) => ({ what: named.get(String(c["checklist_item_id"]))?.["text"], note: str(c["note"]) }))]));
   const fees = new Map<string, number>();
   for (const j of jobs) if (j["outcome"] === "declined" && cents(j["check_fee_agreed"]) > 0 && billed.length === 0) fees.set(String(j["id"]), num(j["check_fee_agreed"])!);
-  return { job, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees };
+  return { job, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees, unsafe };
 }
 /** The work of a job that no invoice has yet. */
 export const openLines = (lines: readonly Row[] | undefined): Row[] => (lines ?? []).filter((l) => yes(l["live"] ?? 1) && !yes(l["billed"]) && l["type"] !== "note");
@@ -618,11 +628,11 @@ export const openLines = (lines: readonly Row[] | undefined): Row[] => (lines ??
  * these two, each under a key of its own, so a second try is never a second invoice or a second payment.
  */
 export interface Till {
-  bill(port: StaffPort, what: { jobs: readonly Row[]; lines: readonly Row[]; fees: ReadonlyMap<string, number>; feeTitle: string; drop: Row | null; person: Row | null; key: string }): Promise<Row>;
+  bill(port: StaffPort, what: { jobs: readonly Row[]; lines: readonly Row[]; fees: ReadonlyMap<string, number>; feeTitle: string; drop: Row | null; person: Row | null; key: string; notes?: readonly string[] }): Promise<Row>;
   pay(port: StaffPort, what: { invoice: Row; amount: number; way: Exclude<Way, "not">; receipt: string; key: string }): Promise<Row>;
 }
 export const till: Till = {
-  bill: (port, { jobs, lines, fees, feeTitle, drop, person, key }) => {
+  bill: (port, { jobs, lines, fees, feeTitle, drop, person, key, notes = [] }) => {
     const [first] = jobs;
     const address = [str(person?.["street"]), [str(person?.["zip"]), str(person?.["city"])].filter((x) => x !== null).join(" ")].filter((x) => x !== null && x !== "").join(", ");
     const days = jobs.map((j) => str(j["received_at"])).filter((x): x is string => x !== null).sort();
@@ -632,7 +642,7 @@ export const till: Till = {
         drop_off_id: idOf(drop?.["id"]) ?? undefined, job_id: jobs.length === 1 ? first!["id"] : undefined, person_id: idOf(person?.["id"]) ?? undefined, buyer_name: str(person?.["company"]) ?? str(person?.["name"]) ?? "", buyer_address: address || undefined,
         business: yes(person?.["business"]) || undefined, buyer_tax_id: str(person?.["tax_id"]) ?? undefined, service_from: days[0] === undefined ? today(port) : dayIn(days[0], port.zone()), service_to: today(port),
       }),
-      { clientKey: key, children: { invoice_lines: [...lines.map((l, i) => ({ kind: "line", job_line_id: l["id"], position: i + 1 })), ...[...fees.values()].map((price, i) => ({ kind: "check_fee", title: feeTitle, quantity: 1, price, position: lines.length + i + 1 }))] } },
+      { clientKey: key, children: { invoice_lines: [...lines.map((l, i) => ({ kind: "line", job_line_id: l["id"], position: i + 1 })), ...[...fees.values()].map((price, i) => ({ kind: "check_fee", title: feeTitle, quantity: 1, price, position: lines.length + i + 1 })), ...notes.map((title, i) => ({ kind: "note", title: title.slice(0, 300), quantity: 1, price: 0, position: lines.length + fees.size + i + 1 }))] } },
     );
   },
   pay: (port, { invoice, amount, way, receipt, key }) => port.save("payments", clean({ invoice_id: invoice["id"], amount, way, till_receipt_no: way === "till_receipt" ? receipt.trim() : undefined, paid_at: nowIso(port) }), { clientKey: key }),
@@ -658,6 +668,8 @@ export interface HandPlan {
   feeTitle: string;
   /** The things that stayed with an item and go back now, by their ids. */
   back: readonly string[];
+  /** What the customer is told is not safe, by the job's id: it stands on the handover and on the invoice. */
+  told?: ReadonlyMap<string, readonly string[]>;
 }
 /** How far a handover got: kept by the page, so "Try again" goes on after the last step that was saved. */
 export interface HandProgress {
@@ -674,7 +686,7 @@ export async function handOver(port: StaffPort, h: Handing, plan: HandPlan, prog
   const lines = plan.jobs.flatMap((j) => openLines(h.lines.get(String(j["id"]))));
   const fees = new Map([...h.fees].filter(([id]) => plan.jobs.some((j) => String(j["id"]) === id)));
   progress.step = "invoice";
-  if (progress.invoice === undefined && (lines.some((l) => cents(l["gross"]) !== 0) || fees.size > 0)) progress.invoice = await by.bill(port, { jobs: plan.jobs, lines, fees, feeTitle: plan.feeTitle, drop: h.drop, person: h.person, key: progress.keys.invoice });
+  if (progress.invoice === undefined && (lines.some((l) => cents(l["gross"]) !== 0) || fees.size > 0)) progress.invoice = await by.bill(port, { jobs: plan.jobs, lines, fees, feeTitle: plan.feeTitle, notes: plan.jobs.flatMap((j) => plan.told?.get(String(j["id"])) ?? []), drop: h.drop, person: h.person, key: progress.keys.invoice });
   progress.step = "payment";
   if (plan.way !== null && plan.way !== "not" && plan.way !== "bank_transfer") {
     const made = idOf(progress.invoice?.["id"]);
@@ -705,7 +717,7 @@ export async function handOver(port: StaffPort, h: Handing, plan: HandPlan, prog
     made.push(
       await port.save(
         "handovers",
-        clean({ job_id: id, is_customer: plan.isCustomer, collected_by: plan.isCustomer ? undefined : plan.collectedBy.trim(), proof: plan.proof, old_parts: plan.oldParts, signature: progress.signature, unpaid_reason: unpaid ? plan.reason.trim() : undefined, noted_by_staff: unpaid ? (plan.staffId ?? undefined) : undefined }),
+        clean({ job_id: id, is_customer: plan.isCustomer, collected_by: plan.isCustomer ? undefined : plan.collectedBy.trim(), proof: plan.proof, old_parts: plan.oldParts, signature: progress.signature, safety_note: plan.told?.get(id)?.join("\n").slice(0, 1000) || undefined, unpaid_reason: unpaid ? plan.reason.trim() : undefined, noted_by_staff: unpaid ? (plan.staffId ?? undefined) : undefined }),
         { clientKey: `${progress.keys.payment}-h${id}` },
       ),
     );

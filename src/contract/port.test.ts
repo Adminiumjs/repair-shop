@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadStaffConfig } from "@adminiumjs/app-kit/staff";
 
 import { checksByKind } from "../kinds/checks.ts";
+import { handOver, newProgress, readHanding } from "../staff/ports/counter.ts";
 import { enter } from "../staff/enter.ts";
 import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
@@ -72,6 +73,36 @@ describe.skipIf(why !== null)(`the port of the screens${why === null ? "" : `, s
         const now = (await bench.row("jobs", String(job!["id"])))!;
         expect(Number(now["open_checks"])).toBe(0);
         expect((await bench.update("jobs", String(job!["id"]), { state: "ready", outcome: "repaired" }))["state"]).toBe("ready");
+      });
+      it("a job with a safety check that is not all right is Repaired only once the customer is told, and is handed over with those words", async () => {
+        const kind = shop.at.bike["id"];
+        const list = await shop.make("checklists", { kind_id: kind, key: "after", name: { "en-US": "After" }, when: "after" }, { checklist_items: [{ key: "brakes", text: { "en-US": "Brake test" }, safety: true }] });
+        const [item] = (await shop.rows("checklist_items")).filter((i) => String(i["checklist_id"]) === String(list["id"]));
+        const { jobs } = await shop.dropOff(null, [{ children: { job_checks: [{ checklist_item_id: item!["id"], when: "after" }] } }]);
+        const id = String(jobs[0]!["id"]);
+        const bench = await portOf("bench");
+        await bench.update("jobs", id, { state: "checking" });
+        const [check] = await bench.rows("job_checks", { where: [{ column: "job_id", op: "eq", value: id }] });
+        await bench.update("job_checks", String(check!["id"]), { result: "not_ok" });
+        const ready = () => bench.update("jobs", id, { state: "ready", outcome: "repaired" });
+        expect(await refusal(ready())).toBe("STATE_MOVE_REFUSED");
+        await bench.update("job_checks", String(check!["id"]), { told: true, note: "Told by phone, wants it back as it is" });
+        const said = (await bench.rows("job_checks", { where: [{ column: "id", op: "eq", value: check!["id"] }] }))[0]!;
+        expect(said["told_at"]).toBeTruthy();
+        expect(said["told_by"]).toBeTruthy();
+        // Looked at again and still not all right: the customer hears of it again.
+        await bench.update("job_checks", String(check!["id"]), { result: "not_ok", told: false });
+        expect(await refusal(ready())).toBe("STATE_MOVE_REFUSED");
+        await bench.update("job_checks", String(check!["id"]), { told: true });
+        expect((await ready())["state"]).toBe("ready");
+        // The counter does not hand it over in silence, and the technician's words are there to be read.
+        const counter = await portOf("counter");
+        const h = (await readHanding(counter, id))!;
+        expect(h.unsafe.get(id)).toMatchObject([{ note: "Told by phone, wants it back as it is" }]);
+        expect(await refusal(counter.save("handovers", { job_id: id, proof: "slip", old_parts: "none" }))).toBeTruthy();
+        const words = "Not safe: Brake test";
+        await handOver(counter, h, { jobs: h.jobs, way: null, receipt: "", reason: "", staffId: null, isCustomer: true, collectedBy: "", proof: "slip", oldParts: "none", signature: null, feeTitle: "", back: [], told: new Map([[id, [words]]]) }, newProgress());
+        expect((await readHanding(counter, id))!.handover).toMatchObject({ safety_note: words });
       });
       it("the same press sent again makes one customer and one item", async () => {
         const counter = await portOf("counter");
