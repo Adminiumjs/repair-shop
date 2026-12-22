@@ -11,12 +11,13 @@ import { LANGUAGES, matchLanguage, NATIVE, type Language } from "../../i18n/loca
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
+import { askedFor } from "../../staff/find.ts";
 import { refusalOf } from "../../staff/port.ts";
 import { emptyPerson, findPeople, isMail, isPhone, personOf, readToday, tooShort, twins, type Channel, type DraftPerson, type Hit } from "../../staff/ports/counter.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { dropDraft, useUnsent } from "./drafts.ts";
-import { DropSteps, shortMonth } from "./parts.tsx";
+import { DropSteps, scanned, shortMonth } from "./parts.tsx";
 import { begin, from, itemFrom, personFrom, startFrom } from "./start.ts";
 
 /** What most customers of a shop there speak. */
@@ -67,6 +68,10 @@ export default function DropOff({ port }: ScreenProps) {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       setAt((n) => Math.max(0, Math.min(found.length - 1, n + (e.key === "ArrowDown" ? 1 : -1))));
+    } else if (e.key === "Enter" && askedFor(text).kind !== "words") {
+      // A slip or a label held under the scanner here opens what it belongs to.
+      e.preventDefault();
+      scanned(port, t)(text);
     } else if (e.key === "Enter" && settled) {
       e.preventDefault();
       const hit = found[at];
@@ -268,7 +273,7 @@ function NewCustomer({ start, spoken, onBack, onDone }: { start: DraftPerson; sp
             {others ? (
               <SelectField label={t("counter.new.language")} value={language} options={LANGUAGES.map((l) => ({ value: l, label: NATIVE[l] }))} onChange={(e) => setLanguage(e.target.value)} />
             ) : (
-              <Choose label={t("counter.new.language")} list={shown} value={(first as string[]).includes(language) ? language : matchLanguage(language)} onPick={(v) => (v === "other" ? setOthers(true) : setLanguage(v))} />
+              <div className="c-spoken"><Choose label={t("counter.new.language")} list={shown} value={(first as string[]).includes(language) ? language : matchLanguage(language)} onPick={(v) => (v === "other" ? setOthers(true) : setLanguage(v))} /></div>
             )}
           </div>
         </Card>

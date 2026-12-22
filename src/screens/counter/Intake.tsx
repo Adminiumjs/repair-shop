@@ -250,7 +250,7 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
           <Btn size="big" icon="plus" onClick={() => (missing.length > 0 ? setTried(true) : setMore(true))}>{t("counter.intake.add")}</Btn>
           <span className="grow" />
           {tried && firstMissing !== undefined ? (
-            <span className="err"><Icon name="circle-alert" />{t(missing.length === 1 ? "counter.intake.oneMissing" : "counter.intake.someMissing", { x: t(`counter.missing.${firstMissing}`), n: missing.length })}</span>
+            <span className="err" role="alert"><Icon name="circle-alert" />{t(missing.length === 1 ? "counter.intake.oneMissing" : "counter.intake.someMissing", { x: t(`counter.missing.${firstMissing}`), n: missing.length })}</span>
           ) : null}
           <Btn kind="main" size="big" busy={saving.busy} onClick={save}>{t("counter.intake.next")}</Btn>
         </>

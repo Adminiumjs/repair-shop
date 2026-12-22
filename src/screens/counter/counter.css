@@ -109,6 +109,13 @@
   border: 1px solid var(--border-control);
   border-radius: 50%;
 }
+.rs {
+  --c-black: #23292b;
+}
+/* A black item on a dark page is still seen. */
+.rs[data-theme="dark"] {
+  --c-black: #76838a;
+}
 .rs .c-pic {
   display: flex;
   align-items: center;
@@ -1049,6 +1056,9 @@
     grid-row: 2;
     grid-column: 1 / -1;
   }
+  .rs .c-spoken .choices {
+    --cols: 2 !important;
+  }
   .rs :is(.c-headline, .c-back .p-head .sub-line, .c-messages .p-head .seg) {
     order: 9;
     flex-basis: 100%;
@@ -1159,5 +1169,14 @@
     border: 0;
     font-size: 11px;
     break-after: page;
+  }
+  /* Whatever holds the paper is of the last page's size: else a blank sheet follows. */
+  .rs:has(.c-print),
+  .rs :is(.page, .p-body):has(.c-print) {
+    min-height: 0;
+    page: c-label;
+  }
+  .rs .c-print > :last-child {
+    break-after: auto;
   }
 }

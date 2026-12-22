@@ -43,7 +43,7 @@ export function ItemPicture({ src, icon, colour, label = "", w, h }: { src?: str
   const name: IconName = iconOf(icon);
   return (
     <span className="c-pic none" style={size} {...(label === "" ? { "aria-hidden": true } : { role: "img", "aria-label": label })}>
-      <Icon name={name} size={typeof h === "number" ? Math.round(h * 0.56) : 56} style={{ color: PAINT[colour ?? ""] ?? "currentColor" }} />
+      <Icon name={name} size={typeof h === "number" ? Math.round(h * 0.56) : 56} style={{ color: colour === "black" ? "var(--c-black)" : (PAINT[colour ?? ""] ?? "currentColor") }} />
     </span>
   );
 }

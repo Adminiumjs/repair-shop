@@ -55,6 +55,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
   const [test, setTest] = useState<Test | null>(() => (taken.jobs.some((j) => (taken.answers.get(String(j["id"])) ?? []).length > 0 && coded && repairMode(taken, j)) ? "mode" : null));
   const [written, setWritten] = useState(false);
   const [without, setWithout] = useState(false);
+  const faces = useRef<HTMLDivElement>(null);
   const [who, setWho] = useState<string | null>(() => str(team.find((p) => String(p["id"]) === String(person))?.["id"]) ?? (person === null ? null : String(person)));
   const [tried, setTried] = useState(false);
   const [reading, setReading] = useState(false);
@@ -161,7 +162,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
       {without ? (
         <>
           <Say tone="n" icon="signature" title={t("counter.sign.without")}>{t("counter.sign.noted")}</Say>
-          <Faces team={team} value={who} onPick={setWho} />
+          <div ref={faces}><Faces team={team} value={who} onPick={setWho} /></div>
           {tried && who === null ? <span className="err" role="alert"><Icon name="circle-alert" />{t("counter.sign.whoMissing")}</span> : null}
           <Btn kind="quiet" onClick={() => { setWithout(false); setWritten(false); }}>{t("counter.sign.after")}</Btn>
         </>
@@ -190,7 +191,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
       act={
         <>
           <Btn kind="quiet" icon="arrow-left" onClick={() => goStaff("photos", id)}>{t("common.back")}</Btn>
-          {without ? null : <Btn kind="quiet" onClick={() => { setWithout(true); setWritten(false); }}>{t("counter.sign.withoutBtn")}</Btn>}
+          {without ? null : <Btn kind="quiet" onClick={() => { setWithout(true); setWritten(false); requestAnimationFrame(() => faces.current?.querySelector("button")?.focus()); }}>{t("counter.sign.withoutBtn")}</Btn>}
           <span className="grow" />
           <Btn kind="main" size="big" icon="check" className="c-done" busy={saving.busy} onClick={done}>{t("counter.promise.done")}</Btn>
         </>

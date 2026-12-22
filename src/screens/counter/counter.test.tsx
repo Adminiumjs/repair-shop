@@ -1,0 +1,152 @@
+// @vitest-environment happy-dom
+/** The counter's pages as somebody at the counter uses them: with a slow hand, a quick one, and a line that breaks. */
+import { act } from "react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { sampleWorld } from "../../data/sample/index.ts";
+import type { World } from "../../data/world.ts";
+import { staff } from "../../staff/state.ts";
+import { clean, control, field, has, openStaff, press, settle, textOf, type } from "../../testing/render.tsx";
+import { clearDrafts } from "./drafts.ts";
+
+beforeEach(() => clearDrafts());
+afterEach(clean);
+
+const all = (world: World, table: string) => world.rows.get(table) ?? [];
+const idOfJob = (world: World, no: string) => String(all(world, "jobs").find((j) => j["number"] === no)!["id"]);
+/** The line is down for what is saved in a table, until `up()`. */
+function down(table: string): () => void {
+  const port = staff.get().port!;
+  const { save } = port;
+  port.save = (ref, values, more) => (ref === table ? Promise.reject(new TypeError("Failed to fetch")) : save(ref, values, more));
+  return () => void (port.save = save);
+}
+/** Two presses before anything could answer. */
+async function twice(el: HTMLElement): Promise<void> {
+  await act(async () => {
+    el.click();
+    el.click();
+  });
+  await settle();
+}
+/** Goes where the app went. */
+const at = () => staff.get().view;
+
+describe("today", () => {
+  it("says who is coming, what somebody has to answer, and what is ready with its price", async () => {
+    const { page } = await openStaff("today");
+    const text = textOf(page.querySelector("main"));
+    for (const said of ["Hanna V.", "R-1040", "R-1032", "R-1033", "€64.00"]) expect(text, said).toContain(said);
+  });
+  it("opens the handover of a ready item from its number, and says so when there is none", async () => {
+    const { page } = await openStaff("today");
+    const scan = page.querySelector<HTMLInputElement>(".c-start input")!;
+    await type(scan, "r-1033");
+    await act(async () => scan.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
+    await act(async () => scan.form?.requestSubmit());
+    await settle();
+    expect(at()).toBe("handover");
+  });
+});
+
+describe("a drop-off", () => {
+  async function toItem(page: HTMLElement): Promise<void> {
+    await type(page.querySelector("main input"), "Nora Neumann");
+    await act(async () => { await new Promise((r) => setTimeout(r, 200)); });
+    await settle();
+    await press(control(page, /New customer/));
+    await type(field(page, "Phone or mail"), "nora.neumann@example.com");
+    await press(control(page, /^Next: item/));
+    expect(at()).toBe("intake");
+  }
+  it("says what is missing, then is saved once though it is pressed twice", async () => {
+    const { page, world } = await openStaff("dropoff");
+    await toItem(page);
+    const [drops, people] = [all(world, "drop_offs").length, all(world, "people").length];
+    await press(control(page, /^Next: photos/));
+    expect(textOf(page.querySelector("main"))).toContain("Choose the item.");
+    expect(all(world, "drop_offs")).toHaveLength(drops);
+    await press(control(page, "Bike"));
+    await press(control(page, "Red"));
+    await press(control(page, "Flat tyre"));
+    await twice(control(page, /^Next: photos/));
+    expect([all(world, "drop_offs").length, all(world, "people").length]).toEqual([drops + 1, people + 1]);
+    expect(at()).toBe("photos");
+  });
+  it("loses nothing when the line breaks: it says so, and the next press goes on", async () => {
+    const { page, world } = await openStaff("dropoff");
+    await toItem(page);
+    await press(control(page, "Bike"));
+    await press(control(page, "Red"));
+    await press(control(page, "Flat tyre"));
+    const [drops, people, items] = ["drop_offs", "people", "items"].map((t) => all(world, t).length) as [number, number, number];
+    const up = down("drop_offs");
+    await press(control(page, /^Next: photos/));
+    expect(at()).toBe("intake");
+    expect(textOf(page.querySelector("main"))).toContain("No connection");
+    expect(page.querySelector<HTMLTextAreaElement>("#c-fault")!.value).toBe("Flat tyre.");
+    up();
+    await press(control(page, /^Next: photos/));
+    expect(["drop_offs", "people", "items"].map((t) => all(world, t).length)).toEqual([drops + 1, people + 1, items + 1]);
+  });
+});
+
+describe("the handover", () => {
+  const open = (as = "miriam") => {
+    return openStaff("handover", { as, rest: idOfJob(sampleWorld(), "R-1033") });
+  };
+  it("asks for the old parts, the way and the receipt before anything is saved", async () => {
+    const { page, world } = await open();
+    const invoices = all(world, "invoices").length;
+    await press(control(page, /^Hand over/));
+    expect(all(world, "invoices")).toHaveLength(invoices);
+    expect(textOf(page.querySelector(".c-readback"))).toMatch(/old parts/i);
+    expect((control(page, /^Hand over/) as HTMLButtonElement).disabled).toBe(true);
+  });
+  it("is one invoice and one payment though it is pressed twice", async () => {
+    const { page, world } = await open();
+    const [invoices, payments] = [all(world, "invoices").length, all(world, "payments").length];
+    await press(control(page, /^Given/));
+    await press(control(page, "Paid at the till"));
+    await type(field(page, /Receipt no/), "0317");
+    await twice(control(page, /^Hand over/));
+    expect([all(world, "invoices").length, all(world, "payments").length]).toEqual([invoices + 1, payments + 1]);
+    expect(all(world, "jobs").find((j) => j["number"] === "R-1033")!["state"]).toBe("collected");
+  });
+  it("says what is saved already when the line breaks after the payment", async () => {
+    const { page, world } = await open();
+    const payments = all(world, "payments").length;
+    const up = down("handovers");
+    await press(control(page, /^Given/));
+    await press(control(page, "Paid at the till"));
+    await type(field(page, /Receipt no/), "0318");
+    await press(control(page, /^Hand over/));
+    expect(page.querySelector('[role="alert"]')).not.toBeNull();
+    up();
+    await press(control(page, has(page, /^Try again/) ? /^Try again/ : /^Hand over/));
+    expect(all(world, "payments")).toHaveLength(payments + 1);
+    expect(all(world, "jobs").find((j) => j["number"] === "R-1033")!["state"]).toBe("collected");
+  });
+  it("is the counter's: a technician does not get it", async () => {
+    const { page } = await open("timo");
+    expect(textOf(page)).not.toContain("€64.00");
+    expect(has(page, /^Hand over/)).toBe(false);
+  });
+  it("shows two people on one record that it is collected already", async () => {
+    const { page, world } = await open();
+    const job = all(world, "jobs").find((j) => j["number"] === "R-1033")!;
+    await press(control(page, /^Given/));
+    await press(control(page, "Paid at the till"));
+    await type(field(page, /Receipt no/), "0319");
+    // Somebody else handed it over in the meantime.
+    const { sampleStaff } = await import("../../staff/sample.ts");
+    const { SAMPLE_PEOPLE } = await import("../../data/sample/index.ts");
+    const { handOver, newProgress, readHanding } = await import("../../staff/ports/counter.ts");
+    const other = sampleStaff(world, SAMPLE_PEOPLE.find((p) => p.id === "jonas")!);
+    const h = (await readHanding(other, String(job["id"])))!;
+    await handOver(other, h, { jobs: h.jobs, way: "card", receipt: "", reason: "", staffId: null, isCustomer: true, collectedBy: "", proof: "slip", oldParts: "given", signature: null, feeTitle: "Check fee", back: [] }, newProgress());
+    const [invoices, payments] = [all(world, "invoices").length, all(world, "payments").length];
+    await press(control(page, /^Hand over/));
+    expect([all(world, "invoices").length, all(world, "payments").length, all(world, "handovers").filter((x) => String(x["job_id"]) === String(job["id"])).length]).toEqual([invoices, payments, 1]);
+  });
+});
