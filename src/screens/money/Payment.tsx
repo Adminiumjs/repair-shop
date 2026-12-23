@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Timeline } from "../../components/job.tsx";
-import { Failed, useEvery } from "../../components/saving.tsx";
+import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead, Offline, wordsFor } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Mono, Say, TextField, type IconName } from "../../components/ui.tsx";
 import { byId, num, str, yes, type Row } from "../../data/rows.ts";
@@ -15,7 +15,7 @@ import { cents, priceIn, receiptUsed, today } from "../../staff/ports/counter.ts
 import { deskOf, giveBack, isVoid, leftOf, mostBack, newBack, newPress, openOf, readIssued, referenceUsed, takePayment, TestLink, toGiveBack, type BackPress, type HandWay, type Issued, type PayDesk, type PayLink, type PayPlan, type Press, type Underway } from "../../staff/ports/money.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Line, lineIcon, typed, useHeld, useKept, useSavingHere, wayIcon, wayOf, Which } from "./parts.tsx";
+import { Line, lineIcon, typed, useHeld, useKept, wayIcon, wayOf, Which } from "./parts.tsx";
 
 export default function Payment({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -86,7 +86,7 @@ function Take({ port, v, desk, now, onBack }: View) {
   const [amount, setAmount] = useState<string | null>(null);
   const [used, setUsed] = useState<{ column: "reference" | "receipt"; text: string; on: string } | null>(null);
   const [moved, setMoved] = useState(false);
-  const saving = useSavingHere();
+  const saving = useSaving();
   const held = useHeld<{ plan: PayPlan; press: Press }>(saving);
   // Until somebody types one, the amount is what is open, also when that changes.
   const text = amount ?? typed(open, locale);
@@ -199,7 +199,7 @@ function LinkPart({ port, v, desk, now }: Omit<View, "onBack">) {
   const id = String(v.invoice["id"]);
   const may = port.me().can("invoices", "update");
   const email = str(v.invoice["buyer_email"]);
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [sent, setSent] = useState<{ link: PayLink; to: string } | null>(null);
   const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const read = useAsync(async () => (desk === null || now?.on !== true || !may ? null : desk.link(id)), [desk, id, may, version, now?.on]);
@@ -269,7 +269,7 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
   const [reason, setReason] = useState("");
   const [way, setWay] = useState<HandWay | null>(null);
   const [receipt, setReceipt] = useState("");
-  const saving = useSavingHere();
+  const saving = useSaving();
   const held = useHeld<{ what: Parameters<typeof giveBack>[2]; press: BackPress }>(saving);
   const [done, setDone] = useState<{ how: "asked" | "done"; amount: number; note: string | null; at: string } | null>(null);
   const text = amount ?? (toDo > 0 ? typed(toDo, locale) : "");

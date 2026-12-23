@@ -3,9 +3,44 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { Refused } from "./States.tsx";
 
-/** The one press that saves: a second one while it is on its way does nothing, and what went wrong stays to be read. */
+const AROUND = "li, section, main";
+/**
+ * Keeps the place of whoever works without a mouse: a button that is switched off or gone once it was pressed takes the
+ * focus with it. Then the button gets it back, or what stood around it: never the next button, which a second Enter
+ * would press.
+ */
+function useKeptFocus(busy: boolean): void {
+  const last = useRef<{ el: HTMLElement; around: HTMLElement[] } | null>(null);
+  useEffect(() => {
+    const note = (e: FocusEvent) => {
+      const el = e.target as HTMLElement;
+      const around: HTMLElement[] = [];
+      for (let up = el.closest<HTMLElement>(AROUND); up !== null; up = up.parentElement?.closest<HTMLElement>(AROUND) ?? null) around.push(up);
+      last.current = around.length === 0 ? null : { el, around };
+    };
+    document.addEventListener("focusin", note);
+    return () => document.removeEventListener("focusin", note);
+  }, []);
+  // After every drawing: only the page itself knows which of its buttons it took away.
+  useEffect(() => {
+    if (busy) return undefined;
+    const wait = setTimeout(() => {
+      const was = last.current;
+      if (was === null || (document.activeElement !== null && document.activeElement !== document.body)) return;
+      if (was.el.isConnected && !was.el.matches(":disabled")) return was.el.focus({ preventScroll: true });
+      const place = was.around.find((el) => el.isConnected);
+      if (place === undefined) return;
+      if (!place.hasAttribute("tabindex")) place.tabIndex = -1;
+      place.focus({ preventScroll: true });
+    }, 60);
+    return () => clearTimeout(wait);
+  });
+}
+
+/** The one press that saves: a second one while it is on its way does nothing, what went wrong stays to be read, and the focus stays. */
 export function useSaving(): { busy: boolean; error: unknown; failed: boolean; run: (work: () => Promise<void>) => Promise<boolean>; clear: () => void } {
   const [state, setState] = useState<{ busy: boolean; error: unknown; failed: boolean }>({ busy: false, error: null, failed: false });
+  useKeptFocus(state.busy);
   const on = useRef(false);
   const here = useRef(true);
   useEffect(() => {

@@ -32,6 +32,13 @@ describe("the menu", () => {
       expect([...bar, ...office].map((i) => i.view), view).toContain(view === "myjobs" ? "board" : underOf("manager", view));
     }
   });
+  it("the counter finds the load and what nobody came for under the word that leads there", () => {
+    const { bar } = menuOf("counter");
+    for (const [view, word] of [["load", "dropoff"], ["notcollected", "ready"], ["leftitem", "ready"]] as const) {
+      expect(roleOpens("counter", view)).toBe(true);
+      expect([underOf("counter", view), bar.some((i) => i.view === word)]).toEqual([word, true]);
+    }
+  });
   it("a code is only for whoever holds the right to it", () => {
     expect(mayOpen({ role: "technician", codes: false }, "code")).toBe(false);
     expect(mayOpen({ role: "technician", codes: true }, "code")).toBe(true);

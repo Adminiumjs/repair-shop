@@ -692,5 +692,10 @@
   "Text: reminded by the shop": "SMS: von der Werkstatt erinnert",
   "Waits for an answer": "Wartet auf eine Antwort",
   "Works at the counter": "Arbeitet an der Theke",
-  "Reference on the transfer": "Verwendungszweck der Überweisung"
+  "Reference on the transfer": "Verwendungszweck der Überweisung",
+  "Counted below nothing": "Unter null gezählt",
+  "Lines beyond the first": "Positionen nach der ersten",
+  "Lines, counted below nothing": "Positionen, unter null gezählt",
+  "One line at least": "Mindestens eine Position",
+  "Written": "Geschrieben"
 }

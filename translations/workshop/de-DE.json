@@ -243,5 +243,6 @@
   "workshop.whoLooked": "Wer nachgesehen hat",
   "workshop.managersOnly": "nur für die Leitung",
   "workshop.estimate": "Kostenvoranschlag",
-  "workshop.noteAnswer": "Antwort notieren"
+  "workshop.noteAnswer": "Antwort notieren",
+  "workshop.invoice": "Rechnung"
 }

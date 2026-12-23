@@ -358,7 +358,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
         </div>
         {priced ? (
           <div>
-            <Card title={t("workshop.money")}>
+            <Card title={t("workshop.money")} right={mayOpen(me, "invoice") ? <Go className="ws-act" href={hrefOf("invoice", `job-${id}`)} onGo={() => goStaff("invoice", `job-${id}`)}>{t("workshop.invoice")}</Go> : undefined}>
               <SumBox row={{ net: sumOf(read.lines, "net"), tax: sumOf(read.lines, "tax"), total: sumOf(read.lines, "gross") }} rate={oneRate(read.lines)} label={yes(job["warranty_case"]) ? t("workshop.warranty") : t("workshop.agreed")} />
               {extra.filter((e) => (num(e["total"]) ?? 0) > 0).map((e) => (
                 <p key={String(e["id"])} className="mut sm" style={{ borderTop: "1px solid var(--border)", marginTop: 14, paddingTop: 14 }}>
@@ -378,6 +378,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
             {mayOpen(me, "findings") ? <MoreRow icon="search" onClick={() => goStaff("findings", id)}>{t("workshop.findings")}</MoreRow> : null}
             {mayOpen(me, "estimate") ? <MoreRow icon="file-text" onClick={() => goStaff("estimate", id)}>{t("workshop.estimate")}</MoreRow> : null}
             {mayOpen(me, "answer") && extra.length > 0 ? <MoreRow icon="phone-call" onClick={() => goStaff("answer", id)}>{t("workshop.noteAnswer")}</MoreRow> : null}
+            {mayOpen(me, "invoice") ? <MoreRow icon="receipt-text" onClick={() => goStaff("invoice", `job-${id}`)}>{t("workshop.invoice")}</MoreRow> : null}
             {mayOpen(me, "parts") ? <MoreRow icon="package" onClick={() => goStaff("parts", id)}>{t("workshop.parts")}</MoreRow> : null}
             <MoreRow icon="arrow-right-left" onClick={() => { setSheetSays(null); setOpen("move"); }}>{t("workshop.moveTo")}</MoreRow>
             <MoreRow icon="user-round" onClick={() => setOpen("hand")}>{t("workshop.handTo")}</MoreRow>

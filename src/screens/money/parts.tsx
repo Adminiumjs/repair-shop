@@ -1,5 +1,5 @@
 /** What the pages of money and the shelf share: whose item it is, an amount as it is typed, a press that is sent again as it was. */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import "./money.css";
 
@@ -49,42 +49,6 @@ export const Line = ({ icon, title, sub, amount }: { icon: IconName; title: Reac
     {amount}
   </li>
 );
-
-const AROUND = "li, section, main";
-/**
- * A saving that keeps the place of whoever works without a mouse: a button that is switched off or gone once it was pressed
- * takes the focus with it. Then the button gets it back, or what stood around it: never the next button, which a second
- * Enter would press.
- */
-export function useSavingHere(): ReturnType<typeof useSaving> {
-  const saving = useSaving();
-  const last = useRef<{ el: HTMLElement; around: HTMLElement[] } | null>(null);
-  useEffect(() => {
-    const note = (e: FocusEvent) => {
-      const el = e.target as HTMLElement;
-      const around: HTMLElement[] = [];
-      for (let up = el.closest<HTMLElement>(AROUND); up !== null; up = up.parentElement?.closest<HTMLElement>(AROUND) ?? null) around.push(up);
-      last.current = around.length === 0 ? null : { el, around };
-    };
-    document.addEventListener("focusin", note);
-    return () => document.removeEventListener("focusin", note);
-  }, []);
-  // After every drawing: only the page itself knows which of its buttons it took away.
-  useEffect(() => {
-    if (saving.busy) return undefined;
-    const wait = setTimeout(() => {
-      const was = last.current;
-      if (was === null || (document.activeElement !== null && document.activeElement !== document.body)) return;
-      if (was.el.isConnected && !was.el.matches(":disabled")) return was.el.focus({ preventScroll: true });
-      const place = was.around.find((el) => el.isConnected);
-      if (place === undefined) return;
-      if (!place.hasAttribute("tabindex")) place.tabIndex = -1;
-      place.focus({ preventScroll: true });
-    }, 60);
-    return () => clearTimeout(wait);
-  });
-  return saving;
-}
 
 /**
  * What a press sends is held until it is answered: a second try after a broken line sends the very same, so the key that

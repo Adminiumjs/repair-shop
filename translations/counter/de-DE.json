@@ -534,5 +534,6 @@
   "counter.msg.refund": "Geld zurück",
   "counter.msg.shop_writes": "Nachricht der Werkstatt",
   "counter.msg.collected": "Abgeholt",
-  "counter.msg.link_again": "Link noch einmal gesendet"
+  "counter.msg.link_again": "Link noch einmal gesendet",
+  "counter.hand.toInvoice": "Rechnung öffnen"
 }

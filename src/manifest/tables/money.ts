@@ -38,6 +38,10 @@ export const INVOICES: Table = table(
     text("currency", 3, "Currency", { ...opt, rules: { default: { from: "connection.currency" } } }),
     choice("channel", "Wants to hear by", CHANNELS, { ...opt, rules: copied("drop_off_id", "channel") }),
     count("lines_count", "Lines", "invoice_lines", "invoice_id"),
+    // No invoice goes out empty: with no line at all what is over stands one below nothing, and Adminium refuses the save.
+    int("lines_least", "One line at least", { default: -1, rules: { formula: { sub: [0, 1] } } }),
+    sum("lines_below", "Lines, counted below nothing", "invoice_lines", "invoice_id", "below", { cap: true, balance: { column: "lines_over", of: "lines_least" } }, "int"),
+    int("lines_over", "Lines beyond the first", { default: 0 }),
     sum("net", "Net", "invoice_lines", "invoice_id", "net"),
     sum("tax", "VAT", "invoice_lines", "invoice_id", "tax"),
     sum("total", "Total", "invoice_lines", "invoice_id", "gross"),
@@ -60,10 +64,10 @@ export const INVOICES: Table = table(
   { keyField: "number", keep: KEPT_FOR_TAX },
 );
 
-const ofInvoice = (...columns: Column[]): Column[] => [
+const ofInvoice = (link: Partial<Column>, ...columns: Column[]): Column[] => [
   id,
   createdAt,
-  fk("invoice_id", "invoices", "Invoice"),
+  fk("invoice_id", "invoices", "Invoice", false, link),
   personVia("invoice_id"),
   { ...date("issued_on", "Invoice date", opt), rules: always("invoice_id", "issued_on") },
   ...columns,
@@ -74,8 +78,13 @@ export const INVOICE_LINES: Table = table(
   "Invoice line",
   "Invoice lines",
   ofInvoice(
+    // Only the invoice's own save writes its lines: its total is added up after the last of them, so any later line finds it no longer empty.
+    { rules: { linkable: { where: [{ column: "lines_count", lte: 0 }] } } },
+    // Written once and closed for good (`states.ts`): a void invoice's line lets go of its work and keeps the rest.
+    choice("state", "State", { written: "Written" }, { default: "written" }),
     int("position", "Position", { default: 0 }),
-    fk("job_line_id", "job_lines", "Job line", true, { unique: true }),
+    // Named as the line is written, or never: afterwards the invoice has lines and work not billed has none.
+    fk("job_line_id", "job_lines", "Job line", true, { unique: true, rules: { linkable: { same: [{ column: "billed", as: "invoice_id.lines_count" }] } } }),
     choice("kind", "Kind", { line: "Line", check_fee: "Check fee", credit: "Taken off", note: "Note" }, { default: "line" }),
     text("title", 300, "Text", { ...opt, rules: copied("job_line_id", "title") }),
     { ...quantity, ...opt, default: undefined as never, rules: { ...quantity.rules, ...copied("job_line_id", "quantity") } },
@@ -85,6 +94,7 @@ export const INVOICE_LINES: Table = table(
     bool("with_tax", "Prices include VAT", true, { nullable: true, rules: copied("job_line_id", "with_tax") }),
     choice("part_state", "New or used", PART_STATES, { ...opt, rules: copied("job_line_id", "part_state") }),
     ...LINE_MONEY(eq("kind", "credit")),
+    int("below", "Counted below nothing", { default: -1, rules: { formula: { sub: [0, 1] } } }),
   ),
   { keyField: "title", keep: KEPT_FOR_TAX },
 );
@@ -96,6 +106,7 @@ export const PAYMENTS_TABLE: Table = table(
   "Payment",
   "Payments",
   ofInvoice(
+    {},
     clientKey,
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
     text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "P-", pad: 4 } } }),
@@ -125,6 +136,7 @@ export const CREDITS: Table = table(
   "Credit note",
   "Credit notes",
   ofInvoice(
+    {},
     clientKey,
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
     text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "CN-", pad: 4 } } }),

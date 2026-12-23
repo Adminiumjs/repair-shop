@@ -154,7 +154,8 @@ export const APPROVAL_LINES: Table = table(
   [
     id,
     createdAt,
-    fk("approval_id", "approvals", "Answer"),
+    // What was answered is written with the answer, in one save: a question has no lines, and an answer that has some takes no more.
+    fk("approval_id", "approvals", "Answer", false, { rules: { linkable: { where: [{ column: "kind", eq: "answered" }, { column: "lines_yes", lte: 0 }, { column: "lines_no", lte: 0 }] } } }),
     fk("estimate_line_id", "estimate_lines", "Estimate line"),
     { ...fk("job_id", "jobs", "Job", true), rules: always("approval_id", "job_id") },
     personVia("approval_id"),

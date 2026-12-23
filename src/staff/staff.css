@@ -215,6 +215,15 @@
     padding: 12px 14px 18px;
   }
 }
+/* What was just done is said above the page's own bar, never over its buttons. */
+.rs:has(.p-foot) .toast {
+  bottom: 96px;
+}
+@media (max-width: 767px) {
+  .rs:has(.p-foot) .toast {
+    bottom: 152px;
+  }
+}
 .rs[data-embedded="true"] .p-head :is(.logo, .me) {
   display: none;
 }

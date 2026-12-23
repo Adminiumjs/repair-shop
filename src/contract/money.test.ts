@@ -89,12 +89,77 @@ describe.skipIf(why !== null)(`money${why === null ? "" : `, skipped: ${why}`}`,
           const after = await issued(one["id"]);
           expect([after.invoice["buyer_name"], n(after.invoice["total"]), after.lines.length]).toEqual([before.invoice["buyer_name"], 89, 1]);
         }, 120_000);
-        // Open: Adminium takes a line written to an invoice that is out. It turns red here once the app refuses it.
-        it.fails("takes no line afterwards", async () => {
-          const one = await bill((await ready()).id);
-          const said = await status(ports.counter.save("invoice_lines", { invoice_id: one["id"], title: "More", quantity: 1, price: 5 }));
-          expect([said, n((await issued(one["id"])).invoice["total"])]).toEqual([409, 89]);
+        /** Every way there is to touch the lines of an invoice, by everybody: each is refused, and its lines and its total stay as they are. */
+        const closed = async (id: string) => {
+          const lines = async () => (await shop.rows("invoice_lines")).filter((r) => String(r["invoice_id"]) === id);
+          const [before, total] = [await lines(), n((await shop.row("invoices", id))["total"])];
+          const [first] = before;
+          const spare = (await shop.rows("job_lines")).find((r) => n(r["billed"]) === 0)!;
+          const more = { invoice_id: id, title: "More", quantity: 1, price: 5 };
+          const table = `/api/v1/data/${shop.connection()}/${encodeURIComponent(shop.ids()["invoice_lines"]!)}`;
+          for (const [who, caller] of [["the owner", shop.owner], ...(["counter", "manager", "priced", "bench", "setup"] as const).map((w) => [w, as(w)] as const)] as const) {
+            const tried: Record<string, number> = {
+              add: (await shop.save(caller, "invoice_lines", more)).status,
+              "add work": (await shop.save(caller, "invoice_lines", { invoice_id: id, job_line_id: spare["id"] })).status,
+              change: (await shop.change(caller, "invoice_lines", first!["id"], { price: 1 })).status,
+              "name other work": (await shop.change(caller, "invoice_lines", first!["id"], { job_line_id: spare["id"] })).status,
+              remove: (await caller.delete(`${table}/${String(first!["id"])}`)).status,
+              "change several": (await caller.post(`${table}/bulk`, { action: "update", ids: before.map((r) => r["id"]), values: { quantity: 9 } })).status,
+              "remove several": (await caller.post(`${table}/bulk`, { action: "delete", ids: before.map((r) => r["id"]) })).status,
+            };
+            // The owner is stopped by the data's own rules, never by a missing right.
+            for (const [what, said] of Object.entries(tried)) expect(who === "the owner" ? [409, 422] : [403, 404, 409, 422], `${who}: ${what}`).toContain(said);
+            const several = await caller.post<{ results?: { ok: boolean }[] }>(`${table}/one-by-one`, { creates: [more, more] });
+            expect(several.status === 200 ? several.body.results!.filter((r) => r.ok).length : 0, `${who}: add several`).toBe(0);
+          }
+          const added = await shop.owner.bringIn(shop.connection(), shop.ids()["invoice_lines"]!, `invoice_id,title,quantity,price\n${id},More,1,5\n${id},Still more,1,5\n`);
+          const over = await shop.owner.bringIn(shop.connection(), shop.ids()["invoice_lines"]!, `id,price\n${String(first!["id"])},1\n`, { mode: "upsert", matchColumn: "id" });
+          expect([added.inserted, added.updated, over.inserted, over.updated, added.statuses[0], over.statuses[0]]).toEqual([0, 0, 0, 0, 201, 201]);
+          expect(await lines()).toEqual(before);
+          expect(n((await shop.row("invoices", id))["total"])).toBe(total);
+        };
+        it("takes no line, no change and no removal once it is out, whoever asks and by whichever door", async () => {
+          await ready();
+          await closed(String((await bill((await ready([[line("Large service", 89), line("Bell", 11.9)]])).id))["id"]));
+        }, 240_000);
+        it("nor when it is paid, corrected or void", async () => {
+          await ready();
+          const paid = String((await bill((await ready()).id))["id"]);
+          await takePayment(ports.counter, paid, plan(89), { key: newKey(), tried: false });
+          await closed(paid);
+          const corrected = await bill((await ready()).id);
+          await shop.make("credits", { invoice_id: corrected["id"], amount: 9, reason: "A scratch" }, undefined, as("manager"));
+          await closed(String(corrected["id"]));
+          const gone = await bill((await ready()).id);
+          await shop.set("invoices", gone["id"], { state: "void", void_reason: "Wrong buyer" }, as("manager"));
+          await closed(String(gone["id"]));
+          // All a void one does is let go of its work; there is no way back from that either.
+          const [held] = (await issued(gone["id"])).lines;
+          const letGo = ok(await shop.change(as("manager"), "invoice_lines", held!["id"], { job_line_id: null })) as { data: Row; undoToken?: unknown };
+          expect([letGo.data["job_line_id"], letGo.data["title"], n(letGo.data["gross"]), letGo.undoToken ?? null]).toEqual([null, "Large service", 89, null]);
+        }, 480_000);
+        it("the same doors stand open for the lines of a job, so it is the invoice that closes them", async () => {
+          const { jobs } = await shop.dropOff(null, [{ children: { job_lines: [line("Chain", 42), line("Grips", 24)] } }]);
+          const id = jobs[0]!["id"];
+          const lines = async () => (await shop.rows("job_lines")).filter((r) => String(r["job_id"]) === String(id));
+          const ids = (await lines()).map((r) => r["id"]);
+          const table = `/api/v1/data/${shop.connection()}/${encodeURIComponent(shop.ids()["job_lines"]!)}`;
+          const more = { job_id: id, source: "agreed", title: "More", quantity: 1, price: 5 };
+          ok(await shop.owner.post(`${table}/bulk`, { action: "update", ids, values: { quantity: 9 } }));
+          expect(ok(await shop.owner.post<{ results: { ok: boolean }[] }>(`${table}/one-by-one`, { creates: [more, more] })).results.map((r) => r.ok)).toEqual([true, true]);
+          expect((await shop.owner.bringIn(shop.connection(), shop.ids()["job_lines"]!, `job_id,source,title,quantity,price\n${String(id)},agreed,Brought in,1,5\n`)).inserted).toBe(1);
+          expect((await shop.owner.bringIn(shop.connection(), shop.ids()["job_lines"]!, `id,price\n${String(ids[0])},1\n`, { mode: "upsert", matchColumn: "id" })).updated).toBe(1);
+          ok(await shop.owner.post(`${table}/bulk`, { action: "delete", ids: [ids[1]] }));
+          expect((await lines()).map((r) => [r["title"], n(r["quantity"]), n(r["price"])]).sort()).toEqual([["Brought in", 1, 5], ["Chain", 9, 1], ["More", 1, 5], ["More", 1, 5]]);
         }, 120_000);
+        it("goes out with its lines or not at all", async () => {
+          const numbers = async () => (await shop.rows("invoices")).length;
+          const before = await numbers();
+          for (const caller of [as("counter"), shop.owner]) expect(await shop.save(caller, "invoices", { buyer_name: "Nobody" }).then((r) => [r.status, r.code])).toEqual([409, "BALANCE_EXCEEDED"]);
+          expect(await numbers()).toBe(before);
+          const made = ok(await shop.save(as("counter"), "invoices", { buyer_name: "Anna Vogt" }, { invoice_lines: [{ title: "Tube", quantity: 2, price: 8 }, { title: "Bell", quantity: 1, price: 12 }] }), 201).data;
+          expect([n(made["total"]), n(made["lines_count"])]).toEqual([28, 2]);
+        }, 60_000);
         it("is taken back by the manager alone, keeps its number, and its work is billed again under the next one", async () => {
           const { id } = await ready();
           const one = await bill(id);

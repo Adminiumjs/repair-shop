@@ -12,7 +12,8 @@ import { fileURLToPath } from "node:url";
 
 import { bundle, fetchablePorts, type Bundle as Packed, type ContractEngine } from "@adminiumjs/app-kit/testing";
 
-export { until } from "@adminiumjs/app-kit/testing";
+import { until } from "@adminiumjs/app-kit/testing";
+export { until };
 export type Engine = ContractEngine;
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
@@ -261,6 +262,25 @@ export class Caller {
   /** What a browser signed in as this caller sends with a request: its session cookie, and its CSRF token on a write. */
   sessionHeaders(method = "GET"): Record<string, string> {
     return { ...(this.cookie === "" ? {} : { cookie: this.cookie }), ...(this.csrf === "" || method.toUpperCase() === "GET" ? {} : { "x-adminium-csrf": this.csrf }) };
+  }
+
+  /** Bring a file into a table, as the dashboard does: upload, match its columns, run. The statuses on the way, and what became of its lines. */
+  async bringIn(connectionId: string, table: string, csv: string, options: Record<string, unknown> = {}): Promise<{ statuses: number[]; inserted: number; updated: number }> {
+    const none = { inserted: 0, updated: 0 };
+    const res = await this.fetcher()("/api/v1/imports/upload?filename=lines.csv", { method: "POST", headers: { ...this.sessionHeaders("POST"), "content-type": "text/csv" }, body: csv });
+    if (res.status !== 201) return { statuses: [res.status], ...none };
+    const { data } = (await res.json()) as { data: { fileId: string; columns: string[] } };
+    const made = await this.post<{ data: { import: { id: string } } }>("/api/v1/imports", { fileId: data.fileId, connectionId, table, mapping: { columns: data.columns.map((c) => ({ from: c, to: c })) }, options: { skipInvalid: true, ...options } });
+    if (made.status !== 201) return { statuses: [res.status, made.status], ...none };
+    const { id } = made.body.data.import;
+    const run = await this.post(`/api/v1/imports/${id}/run`);
+    if (run.status !== 202) return { statuses: [res.status, made.status, run.status], ...none };
+    const done = await until(async () => {
+      const one = ok(await this.get<{ data: { status?: string; stats?: { inserted?: number; updated?: number } | null; import?: { status: string; stats: { inserted?: number; updated?: number } | null } } }>(`/api/v1/imports/${id}`)).data;
+      const view = one.import ?? one;
+      return ["succeeded", "failed", "cancelled"].includes(String(view.status)) ? view : undefined;
+    }, "the file to be brought in", 60_000, 500);
+    return { statuses: [res.status, made.status, run.status], inserted: done.stats?.inserted ?? 0, updated: done.stats?.updated ?? 0 };
   }
 
   /** A `fetch` that goes to this server as this caller, for a same-origin client (the staff port's session transport). */

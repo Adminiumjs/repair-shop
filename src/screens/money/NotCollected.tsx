@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Tag } from "../../components/job.tsx";
-import { Failed, useEvery } from "../../components/saving.tsx";
+import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Go, Mono, Say } from "../../components/ui.tsx";
 import { byId, num, str, yes, type Row } from "../../data/rows.ts";
@@ -16,7 +16,7 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
 import { reminderFor } from "./letters.ts";
-import { Picture, useKept, useSavingHere, wordsFor } from "./parts.tsx";
+import { Picture, useKept, wordsFor } from "./parts.tsx";
 
 export default function NotCollected({ port }: ScreenProps) {
   const { t, rich, locale } = useI18n();
@@ -27,7 +27,7 @@ export default function NotCollected({ port }: ScreenProps) {
     return { ...shelf, kinds: byId(kinds) };
   }, [port, shop, version]));
   useEvery(120_000, read.reload);
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [at, setAt] = useState<string | null>(null);
   const title = t("money.notcollected.title");
   if (read.status === "error") return <Page title={title}><NotRead error={read.error} onRetry={read.reload} /></Page>;
@@ -48,7 +48,7 @@ export default function NotCollected({ port }: ScreenProps) {
   };
   return (
     <Page className="mo-page" title={title} sub={cases.length === 0 ? undefined : t("money.left.longest")}>
-      {on ? null : <Say tone="warn" icon="bell" title={t("money.left.off")} act={port.me().can("settings", "update") ? <Btn onClick={() => goStaff("settings")}>{t("money.left.switchOn")}</Btn> : undefined}>{t("money.left.offSub")}</Say>}
+      {on ? null : <Say tone="warn" icon="bell-off" title={t("money.left.off")} act={port.me().can("settings", "update") ? <Btn onClick={() => goStaff("settings")}>{t("money.left.switchOn")}</Btn> : undefined}>{t("money.left.offSub")}</Say>}
       <Failed saving={saving} />
       {cases.length === 0 ? <Card><Empty><b className="mo-h2">{t("money.left.none")}</b><br />{t("money.left.noneSub", { n: num(shop["collect_after_days_2"]) ?? 30 })}</Empty></Card> : (
         <ul className="mo-shelf">
@@ -115,7 +115,7 @@ export function Marks({ left }: { left: Row }) {
   return (
     <>
       {owner === "leased" ? <Chip tone="warn" icon="key-round">{t("money.left.leased")}</Chip> : owner === "someone_else" ? <Chip tone="warn" icon="users-round">{t("money.left.other")}</Chip> : null}
-      {yes(left["has_data"]) ? <Chip tone="warn" icon="lock">{t("money.left.data")}</Chip> : null}
+      {yes(left["has_data"]) ? <Chip tone="warn" icon="hard-drive">{t("money.left.data")}</Chip> : null}
       {yes(left["disputed"]) ? <Chip tone="danger" icon="scale">{t("money.left.disputed")}</Chip> : null}
     </>
   );

@@ -10032,6 +10032,24 @@
             "label": {
               "en-US": "Answer",
               "de-DE": "Antwort"
+            },
+            "rules": {
+              "linkable": {
+                "where": [
+                  {
+                    "column": "kind",
+                    "eq": "answered"
+                  },
+                  {
+                    "column": "lines_yes",
+                    "lte": 0
+                  },
+                  {
+                    "column": "lines_no",
+                    "lte": 0
+                  }
+                ]
+              }
             }
           },
           {
@@ -12104,6 +12122,53 @@
             }
           },
           {
+            "ref": "lines_least",
+            "type": "int",
+            "label": {
+              "en-US": "One line at least",
+              "de-DE": "Mindestens eine Position"
+            },
+            "default": -1,
+            "rules": {
+              "formula": {
+                "sub": [
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "lines_below",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Lines, counted below nothing",
+              "de-DE": "Positionen, unter null gezählt"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "below",
+                "cap": true,
+                "balance": {
+                  "column": "lines_over",
+                  "of": "lines_least"
+                }
+              }
+            }
+          },
+          {
+            "ref": "lines_over",
+            "type": "int",
+            "label": {
+              "en-US": "Lines beyond the first",
+              "de-DE": "Positionen nach der ersten"
+            },
+            "default": 0
+          },
+          {
             "ref": "net",
             "type": "money",
             "default": 0,
@@ -12625,6 +12690,16 @@
             "label": {
               "en-US": "Invoice",
               "de-DE": "Rechnung"
+            },
+            "rules": {
+              "linkable": {
+                "where": [
+                  {
+                    "column": "lines_count",
+                    "lte": 0
+                  }
+                ]
+              }
             }
           },
           {
@@ -12661,6 +12736,28 @@
             }
           },
           {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "written"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand"
+            },
+            "default": "written",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "written": {
+                    "en-US": "Written",
+                    "de-DE": "Geschrieben"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "position",
             "type": "int",
             "label": {
@@ -12678,7 +12775,17 @@
               "de-DE": "Auftragsposition"
             },
             "nullable": true,
-            "unique": true
+            "unique": true,
+            "rules": {
+              "linkable": {
+                "same": [
+                  {
+                    "column": "billed",
+                    "as": "invoice_id.lines_count"
+                  }
+                ]
+              }
+            }
           },
           {
             "ref": "kind",
@@ -13046,11 +13153,48 @@
                 ]
               }
             }
+          },
+          {
+            "ref": "below",
+            "type": "int",
+            "label": {
+              "en-US": "Counted below nothing",
+              "de-DE": "Unter null gezählt"
+            },
+            "default": -1,
+            "rules": {
+              "formula": {
+                "sub": [
+                  0,
+                  1
+                ]
+              }
+            }
           }
         ],
         "keyField": "title",
         "keep": {
           "law": "tax"
+        },
+        "states": {
+          "column": "state",
+          "initial": "written",
+          "moves": {
+            "written": []
+          },
+          "lock": {
+            "when": [
+              "written"
+            ],
+            "except": [
+              "job_line_id"
+            ]
+          },
+          "noDelete": {
+            "when": [
+              "written"
+            ]
+          }
         }
       },
       {
@@ -16706,6 +16850,7 @@
         "invoice_lines": {
           "creatable": [
             "invoice_id",
+            "state",
             "position",
             "job_line_id",
             "kind",
@@ -18264,6 +18409,7 @@
           ],
           "creatable": [
             "invoice_id",
+            "state",
             "position",
             "job_line_id",
             "kind",

@@ -26,7 +26,7 @@ export interface Who {
 type Limit = { rows?: { delete?: { reach: string } }; readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
 type Where = { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gte?: number; lte?: number; gt?: number };
 interface Move { to: string; roles?: string[]; undo?: true; requires?: { where: Where[] } }
-interface States { effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; lock?: boolean; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
+interface States { effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; changeIn?: string[]; lock?: boolean; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
 
 const table = (ref: string): Table => {
   const found = TABLES.find((t) => t.ref === ref);
@@ -106,7 +106,7 @@ export class World {
     if (clientKey !== undefined && this.keys.has(`${ref}/${clientKey}`)) return this.one(ref, this.keys.get(`${ref}/${clientKey}`)!);
     const kept = this.copy();
     try {
-      const row = this.insert(who, ref, values, children);
+      const row = this.insert(who, ref, values, children, kept);
       this.settle();
       this.withinCaps(kept);
       this.afterwards();
@@ -140,6 +140,7 @@ export class World {
       this.settle();
       // Asked of the row as it will stand, with its sums worked out again.
       if (states !== undefined && move !== null) this.allows(ref, states, String(before[states.column]), move, row);
+      this.links(table(ref), row, kept, before);
       this.complete(table(ref), row);
       this.withinCaps(kept);
       this.afterwards();
@@ -171,13 +172,14 @@ export class World {
     return ((t.belongs ?? []) as { column?: string; via?: string }[]).some((way) => (way.column !== undefined ? String(row[way.column] ?? "") === who.id : !empty(row[way.via!]) && this.isOwn(who, t.columns.find((c) => c.ref === way.via)!.references!, this.one(t.columns.find((c) => c.ref === way.via)!.references!, String(row[way.via!])))));
   }
   /** A row below one that is locked is locked with it (the lines of an estimate that is out). */
-  private locked(ref: string, row: Row): void {
+  private locked(ref: string, row: Row, stands = true): void {
     for (const parent of TABLES) {
       const states = parent.states as unknown as States | undefined;
       const rule = states?.children?.[ref];
-      if (states === undefined || rule?.lock !== true || empty(row[rule.via])) continue;
+      if (states === undefined || rule === undefined || empty(row[rule.via])) continue;
       const state = String(this.one(parent.ref, String(row[rule.via]))[states.column]);
-      if (states.lock?.when.includes(state) === true) refuse(409, "RECORD_LOCKED", `A ${ref} row stays as it is while its ${parent.ref} row is ${state}.`, { column: rule.via });
+      if (stands && rule.changeIn?.includes(state) === false) refuse(409, "RECORD_LOCKED", `A ${ref} row changes only while its ${parent.ref} row is ${rule.changeIn.join(" or ")}.`, { column: rule.via });
+      if (rule.lock === true && states.lock?.when.includes(state) === true) refuse(409, "RECORD_LOCKED", `A ${ref} row stays as it is while its ${parent.ref} row is ${state}.`, { column: rule.via });
     }
   }
   /** What a total may use up, such as the limit a customer gave, is never overdrawn by a save; one that was before may stay. */
@@ -229,7 +231,7 @@ export class World {
       if (only !== undefined && !empty(v) && !only.includes(v)) refuse(403, "COLUMN_FORBIDDEN", `Your role may not write ${column} so.`, { table: ref, column });
     }
   }
-  private insert(who: Who, ref: string, values: Row, children: Children, system = false): Row {
+  private insert(who: Who, ref: string, values: Row, children: Children, stood: Rows, system = false): Row {
     if (!system) {
       this.need(who, ref, "create");
       this.mayWrite(who, ref, "creatable", values);
@@ -238,7 +240,7 @@ export class World {
     const list = this.rows.get(ref)!;
     const row: Row = { id: String(list.reduce((top, r) => Math.max(top, Number(r["id"])), 0) + 1), created_at: new Date(this.now()).toISOString() };
     for (const c of t.columns) if (c.role === undefined) row[c.ref] = fillsGap(c) ? values[c.ref] : (values[c.ref] ?? this.start(c));
-    if (!system) this.locked(ref, row);
+    if (!system) this.locked(ref, row, false);
     list.push(row);
     this.sequence(t, row);
     this.stamp(who, t, row, null);
@@ -250,10 +252,11 @@ export class World {
     }
     for (const [child, below] of Object.entries(children)) {
       const via = table(child).columns.find((c) => c.references === ref && c.rules?.["copy"] === undefined)?.ref ?? refuse(422, "VALIDATION_FAILED", `This table has no relation called "${child}".`);
-      for (const { children: more, ...one } of below) this.insert(who, child, { ...one, [via]: row["id"] }, more ?? {}, system);
+      for (const { children: more, ...one } of below) this.insert(who, child, { ...one, [via]: row["id"] }, more ?? {}, stood, system);
     }
     workOut(TABLES, this.rows);
     this.stamp(who, t, row, null, true);
+    this.links(t, row, stood);
     this.complete(t, row);
     const states = t.states as unknown as States | undefined;
     if (states !== undefined && !system) {
@@ -337,6 +340,7 @@ export class World {
       workOut(TABLES, this.rows);
       return list.flatMap((row) => {
         try {
+          this.links(table(ref), row, new Map());
           this.complete(table(ref), row);
           return [];
         } catch (error) {
@@ -345,6 +349,29 @@ export class World {
       });
     });
   }
+  /**
+   * Whether a link names a row it may name, asked where the link is new. Adminium adds its sums up at the end of a save:
+   * a row made in this one (`stood` holds what was there before it) still counts nothing.
+   */
+  private links(t: Table, row: Row, stood: Rows, before: Row | null = null): void {
+    const asJudged = (ref: string, id: string): Row => {
+      const now = this.one(ref, id);
+      const sums = table(ref).columns.filter((c) => c.rules?.["rollup"] !== undefined).map((c) => c.ref);
+      const then = stood.get(ref)?.find((r) => r["id"] === now["id"]);
+      return { ...now, ...Object.fromEntries(sums.map((c) => [c, then?.[c] ?? 0])) };
+    };
+    for (const c of t.columns) {
+      const rule = c.rules?.["linkable"] as { where?: Where[]; same?: { column: string; as: string }[] } | undefined;
+      if (rule === undefined || empty(row[c.ref]) || (before !== null && String(before[c.ref] ?? "") === String(row[c.ref]))) continue;
+      const named = asJudged(c.references!, String(row[c.ref]));
+      const ours = (path: string): unknown => {
+        const [first, second] = path.split(".") as [string, string | undefined];
+        return second === undefined ? row[first] : empty(row[first]) ? null : asJudged(t.columns.find((x) => x.ref === first)!.references!, String(row[first]))[second];
+      };
+      const same = (rule.same ?? []).every((pair) => !empty(ours(pair.as)) && String(ours(pair.as)) === String(named[pair.column] ?? ""));
+      if (!same || !(rule.where ?? []).every((w) => meets(named, w))) invalid(c.ref, "not-allowed");
+    }
+  }
   /** What a row must hold: the columns that may not be empty, and those another value asks for. */
   private complete(t: Table, row: Row): void {
     for (const c of t.columns) {
@@ -352,8 +379,6 @@ export class World {
       if (when !== undefined && empty(row[c.ref]) && when.in.some((v) => v === row[when.column] || (typeof v === "boolean" && v === yes(row[when.column])))) invalid(c.ref, "required");
       if (c.nullable !== true && c.role === undefined && empty(row[c.ref]) && c.rules?.["formula"] === undefined && c.rules?.["rollup"] === undefined) invalid(c.ref, "required");
       if (c.unique === true && !empty(row[c.ref]) && this.rows.get(t.ref)!.some((r) => r !== row && r[c.ref] === row[c.ref])) invalid(c.ref, "taken");
-      const linkable = c.rules?.["linkable"] as { where: Where[] } | undefined;
-      if (linkable !== undefined && !empty(row[c.ref]) && !linkable.where.every((w) => meets(this.one(c.references!, String(row[c.ref])), w))) invalid(c.ref, "not-allowed");
     }
     // Several columns that name one row between them; a row that leaves one of them empty names none.
     for (const set of t.unique ?? []) if (!set.some((c) => empty(row[c])) && this.rows.get(t.ref)!.some((r) => r !== row && set.every((c) => String(r[c] ?? "") === String(row[c])))) invalid(set.at(-1)!, "taken");
@@ -411,7 +436,7 @@ export class World {
           if (!to.some((v) => v === watched[column] || (typeof v === "boolean" && v === yes(watched[column])))) continue;
           if (!(issue.where ?? []).every((w) => w.in.some((v) => v === at(watched, w.column) || (typeof v === "boolean" && v === yes(at(watched, w.column)))))) continue;
           if (this.rows.get(issue.make)!.some((r) => String(r[issue.link] ?? "") === String(watched["id"]))) continue;
-          this.insert(adminium, issue.make, { ...Object.fromEntries(Object.entries(issue.values).map(([c, v]) => [c, at(watched, v.from)])), [issue.link]: watched["id"] }, {}, true);
+          this.insert(adminium, issue.make, { ...Object.fromEntries(Object.entries(issue.values).map(([c, v]) => [c, at(watched, v.from)])), [issue.link]: watched["id"] }, {}, this.copy(), true);
           made = true;
         }
       }
