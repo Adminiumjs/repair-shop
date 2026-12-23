@@ -29,7 +29,7 @@ The address it prints opens the shop's page for customers. `/today?side=staff` i
 | `src/staff/ports/<part>.ts` | What a part reads and writes, over the one port in `src/staff/port.ts` |
 | `src/data/sample/` | The made-up shop. `npm run sample` writes the file an owner can add from Adminium |
 | `src/data/world.ts` | The app's own rules in memory, so a screen on the sample is refused what a real shop would refuse |
-| `translations/<part>/` | The words. English and German are written; a language still open shows English |
+| `translations/<part>/` | The words, in eight languages. One that is not whole yet shows English |
 | `src/contract/` | The app on a real Adminium, on SQLite, PostgreSQL and MySQL, as each person of the shop |
 
 ## Checks
