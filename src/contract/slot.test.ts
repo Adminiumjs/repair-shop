@@ -198,6 +198,8 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         for (const [column, said] of [["kind_id", "kind_id"], ["fault_words", "fault_words"], ["slot_at", "slot_at"], ["new_name", "new_name"]] as const) {
           for (const empty of [undefined, null, ""]) expect(await at(values({ [column]: empty })), `${column} ${String(empty)}`).toMatchObject({ column: said });
         }
+        // Neither a mail address nor a phone number: nobody could answer it.
+        for (const none of [undefined, null, ""]) for (const phone of [undefined, null, ""]) expect(await at(values({ new_email: none, new_phone: phone })), `${String(none)} ${String(phone)}`).toMatchObject({ column: "new_email" });
         const port = await page();
         expect(await trouble(port.send(ask({ name: "Win at www.example.com" })))).toEqual({ why: "value", what: "name" });
         expect(await at(values({ new_name: "Call 0900 123456" }))).toMatchObject({ column: "new_name" });
@@ -298,7 +300,7 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         for (let k = 0; k < 3; k += 1) made.push(((await at(values({ slot_at: "2027-03-19T08:00:00.000Z" }))) as { id: unknown }).id);
         for (const who of [bench, priced]) {
           const seen = await shop.row("drop_offs", made[0], who.caller);
-          expect(Object.keys(seen).filter((c) => /new_|reach_|owner|signature|signed_name/.test(c))).toEqual([]);
+          expect(Object.keys(seen).filter((c) => /new_|needs_mail|reach_|owner|signature|signed_name/.test(c))).toEqual([]);
           expect((await shop.change(who.caller, "drop_offs", made[0], { state: "booked" })).status).toBe(403);
         }
         expect((await setup.caller.get(`${shop.url("drop_offs")}?limit=1`)).status).toBe(403);
@@ -391,6 +393,8 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         const gone = await shop.row("drop_offs", ids[0]);
         expect([gone["new_name"], gone["new_email"]]).toEqual([null, null]);
         expect(JSON.stringify(await requests())).not.toContain(leaving);
+        // What is left of it can still be answered, though nobody is reached any more.
+        expect(await shop.set("drop_offs", ids[0], { state: "declined", reason: "Erased" }, shop.staff.counter.caller)).toMatchObject({ state: "declined", new_email: null });
         // The night after the ninetieth day.
         const made = Date.parse(String((await shop.row("drop_offs", ids[1]))["created_at"]));
         const night = new Date(made + 91 * DAY).toISOString().slice(0, 10);

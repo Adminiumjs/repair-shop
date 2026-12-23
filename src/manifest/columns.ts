@@ -147,6 +147,11 @@ export function staffUser(ref: string, label: string, more: Partial<Column> = {}
 export function flag(ref: string, label: string, condition: Record<string, unknown>): Column {
   return { ref, type: "int", default: 0, label: l(label), rules: { formula: { if: [condition, 1, 0] } } };
 }
+/** 1 or 0, worked out from personal data, and kept as that. */
+export function personalFlag(ref: string, label: string, condition: Record<string, unknown>): Column {
+  const made = flag(ref, label, condition);
+  return { ...made, rules: { ...made.rules, ...personal } };
+}
 /** 1 or 0, worked out over a total: rules, mails and the rows Adminium makes hear it change. */
 export function heard(ref: string, label: string, condition: Record<string, unknown>): Column {
   return { ref, type: "int", default: 0, label: l(label), rules: { announce: true, formula: { if: [condition, 1, 0] } } };

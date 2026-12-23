@@ -459,29 +459,6 @@
             }
           },
           {
-            "ref": "office_only_over",
-            "type": "money",
-            "label": {
-              "en-US": "Answers over this amount only at the shop",
-              "de-DE": "Antworten über diesem Betrag nur im Laden"
-            },
-            "nullable": true,
-            "rules": {
-              "validation": {
-                "min": 0
-              }
-            }
-          },
-          {
-            "ref": "early_start_on",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Ask for work to start at once",
-              "de-DE": "Um sofortigen Beginn bitten"
-            }
-          },
-          {
             "ref": "eu_form_on",
             "type": "bool",
             "default": false,
@@ -894,256 +871,6 @@
               "en-US": "Tell: link sent again",
               "de-DE": "Mitteilen: Link erneut gesendet"
             }
-          },
-          {
-            "ref": "sells_eu",
-            "type": "bool",
-            "nullable": true,
-            "label": {
-              "en-US": "Sells to consumers in the EU",
-              "de-DE": "Verkauft an Verbraucher in der EU",
-              "fr-FR": "Vend à des consommateurs dans l’UE",
-              "da-DK": "Sælger til forbrugere i EU",
-              "cs-CZ": "Prodává spotřebitelům v EU",
-              "ar-EG": "يبيع للمستهلكين في الاتحاد الأوروبي",
-              "zh-CN": "向欧盟消费者销售",
-              "zh-TW": "向歐盟消費者銷售"
-            }
-          },
-          {
-            "ref": "eu_on",
-            "type": "int",
-            "nullable": true,
-            "label": {
-              "en-US": "EU consumer parts shown",
-              "de-DE": "EU-Verbraucherteile werden gezeigt",
-              "fr-FR": "Mentions pour les consommateurs de l’UE affichées",
-              "da-DK": "EU-forbrugerdele vises",
-              "cs-CZ": "Části pro spotřebitele v EU zobrazeny",
-              "ar-EG": "عرض أجزاء مستهلكي الاتحاد الأوروبي",
-              "zh-CN": "显示欧盟消费者部分",
-              "zh-TW": "顯示歐盟消費者部分"
-            },
-            "rules": {
-              "personal": false,
-              "formula": {
-                "if": [
-                  {
-                    "or": [
-                      {
-                        "eq": [
-                          "sells_eu",
-                          true
-                        ]
-                      },
-                      {
-                        "and": [
-                          {
-                            "isNull": "sells_eu"
-                          },
-                          {
-                            "or": [
-                              {
-                                "isNull": "country"
-                              },
-                              {
-                                "or": [
-                                  {
-                                    "or": [
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "AT"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "BE"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "BG"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "HR"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "CY"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "CZ"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "DK"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "EE"
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "or": [
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "FI"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "FR"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "DE"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "GR"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "HU"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "IE"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "IT"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "LV"
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "or": [
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "LT"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "LU"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "MT"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "NL"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "PL"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "PT"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "RO"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "SK"
-                                        ]
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "or": [
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "SI"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "ES"
-                                        ]
-                                      },
-                                      {
-                                        "eq": [
-                                          "country",
-                                          "SE"
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  1,
-                  {
-                    "div": [
-                      0,
-                      0
-                    ]
-                  }
-                ]
-              }
-            }
           }
         ]
       },
@@ -1508,6 +1235,15 @@
               "en-US": "Several are called",
               "de-DE": "Mehrere heißen"
             }
+          },
+          {
+            "ref": "page_word",
+            "type": "json",
+            "label": {
+              "en-US": "On the page for customers",
+              "de-DE": "Auf der Seite für Kunden"
+            },
+            "nullable": true
           },
           {
             "ref": "icon",
@@ -3128,6 +2864,12 @@
             "semantic": "email",
             "rules": {
               "personal": true,
+              "requiredWhen": {
+                "column": "needs_mail",
+                "in": [
+                  1
+                ]
+              },
               "validation": {
                 "maxLength": 254,
                 "format": "email"
@@ -3148,6 +2890,43 @@
               "validation": {
                 "maxLength": 40
               }
+            }
+          },
+          {
+            "ref": "needs_mail",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Only a mail address reaches them",
+              "de-DE": "Nur per E-Mail erreichbar"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "source",
+                          "online"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "state",
+                          "requested"
+                        ]
+                      },
+                      {
+                        "isNull": "new_phone"
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              },
+              "personal": true
             }
           },
           {
@@ -17375,7 +17154,6 @@
             "overrun_pct",
             "limit_offered",
             "answer_reminder_hours",
-            "early_start_on",
             "eu_form_on",
             "invoice_due_days",
             "till_receipts_on",
@@ -17410,9 +17188,7 @@
             "refund_on",
             "shop_writes_on",
             "collected_on",
-            "link_again_on",
-            "sells_eu",
-            "eu_on"
+            "link_again_on"
           ]
         },
         "staff": {
@@ -17975,7 +17751,6 @@
             "overrun_pct",
             "limit_offered",
             "answer_reminder_hours",
-            "early_start_on",
             "eu_form_on",
             "invoice_due_days",
             "till_receipts_on",
@@ -18010,9 +17785,7 @@
             "refund_on",
             "shop_writes_on",
             "collected_on",
-            "link_again_on",
-            "sells_eu",
-            "eu_on"
+            "link_again_on"
           ]
         },
         "staff": {
@@ -18725,8 +18498,6 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
-            "office_only_over",
-            "early_start_on",
             "eu_form_on",
             "invoice_prefix",
             "invoice_first_number",
@@ -18763,8 +18534,7 @@
             "refund_on",
             "shop_writes_on",
             "collected_on",
-            "link_again_on",
-            "sells_eu"
+            "link_again_on"
           ],
           "writable": [
             "only",
@@ -18784,8 +18554,6 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
-            "office_only_over",
-            "early_start_on",
             "eu_form_on",
             "invoice_prefix",
             "invoice_first_number",
@@ -18822,8 +18590,7 @@
             "refund_on",
             "shop_writes_on",
             "collected_on",
-            "link_again_on",
-            "sells_eu"
+            "link_again_on"
           ]
         },
         "staff": {
@@ -18882,6 +18649,7 @@
             "name",
             "item_word",
             "plural",
+            "page_word",
             "icon",
             "active",
             "position",
@@ -18899,6 +18667,7 @@
             "name",
             "item_word",
             "plural",
+            "page_word",
             "icon",
             "active",
             "position",
@@ -19556,8 +19325,6 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
-            "office_only_over",
-            "early_start_on",
             "eu_form_on",
             "invoice_prefix",
             "invoice_first_number",
@@ -19594,8 +19361,7 @@
             "refund_on",
             "shop_writes_on",
             "collected_on",
-            "link_again_on",
-            "sells_eu"
+            "link_again_on"
           ],
           "writable": [
             "only",
@@ -19615,8 +19381,6 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
-            "office_only_over",
-            "early_start_on",
             "eu_form_on",
             "invoice_prefix",
             "invoice_first_number",
@@ -19653,8 +19417,7 @@
             "refund_on",
             "shop_writes_on",
             "collected_on",
-            "link_again_on",
-            "sells_eu"
+            "link_again_on"
           ]
         },
         "staff": {
@@ -19713,6 +19476,7 @@
             "name",
             "item_word",
             "plural",
+            "page_word",
             "icon",
             "active",
             "position",
@@ -19730,6 +19494,7 @@
             "name",
             "item_word",
             "plural",
+            "page_word",
             "icon",
             "active",
             "position",
@@ -20236,7 +20001,7 @@
         "key",
         "name",
         "item_word",
-        "plural",
+        "page_word",
         "icon",
         "position"
       ],

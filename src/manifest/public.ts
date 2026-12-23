@@ -11,7 +11,7 @@ const active = [{ column: "active", op: "eq", value: true }];
 export const PUBLIC_ACCESS = [
   { table: "settings", methods: ["GET"], select: ["id", "shop_name", "street", "city", "phone", "reply_to", "hours_text", "slots_online", "weeks_ahead", "page_look"] },
   { table: "opening_hours", methods: ["GET"], select: ["id", "weekday", "open", "opens", "closes"], ...SLOTS_ON },
-  { table: "kinds", methods: ["GET"], select: ["id", "key", "name", "item_word", "plural", "icon", "position"], filters: active, ...SLOTS_ON },
+  { table: "kinds", methods: ["GET"], select: ["id", "key", "name", "item_word", "page_word", "icon", "position"], filters: active, ...SLOTS_ON },
   { table: "kind_questions", methods: ["GET"], select: ["id", "kind_id", "key", "text", "answer", "choices", "position"], filters: [...active, { column: "online", op: "eq", value: true }], ...SLOTS_ON },
   // Which days ahead the shop is closed, and why when it says so.
   { table: "closures", methods: ["GET"], select: ["from_on", "to_on", "reason"], filters: [...active, { column: "to_on", op: "from-today" }], ...SLOTS_ON },
@@ -22,7 +22,7 @@ export const PUBLIC_ACCESS = [
     methods: ["POST"],
     select: ["id"],
     writable: ["new_name", "new_email", "new_phone", "kind_id", "item_words", "fault_words", "photos", "slot_at", "language", "terms_version", "client_key"],
-    // Either a mail address or a phone number: the page asks for it, as no rule here can say "one of the two".
+    // And a mail address or a phone number: `needs_mail` on the table asks for one of the two.
     requires: ["new_name", "kind_id", "fault_words", "slot_at"],
     defaults: { source: "online", state: "requested", channel: "mail" },
     clientKey: "client_key",

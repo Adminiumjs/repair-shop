@@ -54,8 +54,8 @@ it("finds a table under the name Adminium gave it", () => {
   expect([refOf(refs, "kinds", () => true), refOf(refs, "drop_offs", () => true), refOf(refs, "settings", () => true)]).toEqual(["repairs_kinds", "repairs_drop_offs_2", null]);
 });
 it("shows a kind by the item's word, and by its own name without one", () => {
-  const kinds = [{ id: 2, position: 2, key: "b", name: { "en-US": "Lamps" }, item_word: null }, { id: 1, position: 1, key: "a", name: { "en-US": "Bikes" }, item_word: { "en-US": "Bike" } }];
-  expect(offerOf(kinds, [], []).kinds.map((k) => k.name)).toEqual([{ "en-US": "Bike" }, { "en-US": "Lamps" }]);
+  const kinds = [{ id: 2, position: 2, key: "b", name: { "en-US": "Lamps" }, item_word: null }, { id: 3, position: 3, key: "c", name: { "en-US": "Tailor" }, item_word: { "en-US": "Piece" }, page_word: { "en-US": "Clothes or shoes" } }, { id: 1, position: 1, key: "a", name: { "en-US": "Bikes" }, item_word: { "en-US": "Bike" } }];
+  expect(offerOf(kinds, [], []).kinds.map((k) => k.name)).toEqual([{ "en-US": "Bike" }, { "en-US": "Lamps" }, { "en-US": "Clothes or shoes" }]);
   expect(shopOf(undefined)).toMatchObject({ open: false, look: "bench", weeks: 6 });
 });
 it("promises to forget when the shop's rule does", () => {

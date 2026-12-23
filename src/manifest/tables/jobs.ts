@@ -1,6 +1,6 @@
 /** The drop-off, the job, and everything written about it at the counter and on the bench. */
 import {
-  among, at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, heard, id, int, longText, money, opt, personal, personVia, photo, photos, setting, signature, staffUser, stampNow, stampWho,
+  among, at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, heard, id, int, longText, money, opt, personal, personalFlag, personVia, photo, photos, setting, signature, staffUser, stampNow, stampWho,
   sum, table, text, worked, zero, type Table,
 } from "../columns.ts";
 import { aboutJob, always, by, CHANNELS, clientKey, DROP_OFF_STATES, ENDED, JOB_CHANNEL, JOB_STATES, JOB_TONES, PRICE_TYPES, RELATIONS, URGENCY, URGENCY_TONES } from "./shared.ts";
@@ -25,8 +25,10 @@ export const DROP_OFFS: Table = table(
     // Typed by a stranger; empty once the item is here and its customer is linked. The lengths are said twice: not every
     // database holds a text to its width.
     text("new_name", 160, "Name, as typed", { ...opt, rules: { ...personal, validation: { maxLength: 160 } } }),
-    text("new_email", 254, "E-mail, as typed", { ...opt, semantic: "email", rules: { ...personal, validation: { maxLength: 254, format: "email" } } }),
+    text("new_email", 254, "E-mail, as typed", { ...opt, semantic: "email", rules: { ...personal, requiredWhen: { column: "needs_mail", in: [1] }, validation: { maxLength: 254, format: "email" } } }),
     text("new_phone", 40, "Phone, as typed", { ...opt, rules: { ...personal, validation: { maxLength: 40 } } }),
+    // A request from the page without a phone number: then it needs a mail address, or nobody could answer it.
+    personalFlag("needs_mail", "Only a mail address reaches them", { and: [{ eq: ["source", "online"] }, { eq: ["state", "requested"] }, { isNull: "new_phone" }] }),
     fk("kind_id", "kinds", "Kind", true),
     text("item_words", 160, "Item, in the customer's words", { ...opt, rules: { validation: { maxLength: 160 } } }),
     text("fault_words", 1000, "Fault, in the customer's words", { ...opt, rules: { validation: { maxLength: 1000 } } }),

@@ -119,6 +119,8 @@
   "setup.kind.one": "One",
   "setup.kind.many": "Many",
   "setup.kind.name": "Name in lists",
+  "setup.kind.page": "On your page for customers",
+  "setup.kind.pageHint": "Empty: the word for one.",
   "setup.kind.saveWords": "Save the words",
   "setup.kind.steps": "Steps",
   "setup.kind.step.check": "Check",

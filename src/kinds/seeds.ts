@@ -20,6 +20,8 @@ export interface KindSeed {
   name: Words;
   item_word: Words;
   plural: Words;
+  /** What the page for customers calls it, where `item_word` says too little to a stranger. */
+  page_word?: Words;
   icon: string;
   position: number;
   /** The columns of the kind that are not as a new kind has them (`clock_on`, `code_possible` …). */

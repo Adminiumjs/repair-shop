@@ -84,7 +84,7 @@ const ESTIMATE_MONEY = ["price_type", "max_price", "loan_cost", "check_fee", "wi
 const APPROVAL_MONEY = ["approved_net", "approved_tax", "approved_total"];
 const HANDOVER_MONEY = ["owed_job", "owed_drop_off", "open_amount", "unpaid", "unpaid_reason"];
 const DROP_OFF_MONEY = ["billed", "credited", "paid", "refunded", "balance", "to_give_back"];
-const DROP_OFF_CONTACT = ["person_id", "new_name", "new_email", "new_phone", "reach_phone", "reach_email", "owner_name", "signed_name", "signature"];
+const DROP_OFF_CONTACT = ["person_id", "new_name", "new_email", "new_phone", "needs_mail", "reach_phone", "reach_email", "owner_name", "signed_name", "signature"];
 /** What a technician changes of a job. How it ended goes with Ready; void and left behind are the manager's. */
 const BENCH_JOB: Limit = {
   writable: ["state", "technician_id", "planned_minutes", "outcome"],
@@ -117,7 +117,7 @@ const benchLimits = (prices: boolean): Record<string, Limit> => {
     jobs: { ...BENCH_JOB, ...hide("jobs", JOB_MONEY) },
     packages: hide("packages", ["price", "price_from"]),
     package_lines: hide("package_lines", ["price"]),
-    settings: { readable: allBut("settings", ["office_only_over", "check_fee", "invoice_prefix", "invoice_first_number", "tax_number", "vat_id"]) },
+    settings: { readable: allBut("settings", ["check_fee", "invoice_prefix", "invoice_first_number", "tax_number", "vat_id"]) },
     staff: { readable: allBut("staff", ["phone_answer_limit"]) },
     estimates: { ...hide("estimates", ESTIMATE_MONEY), creatable: [...estimate, "state"], ...DRAFT, writable: estimate },
     estimate_lines: { ...hide("estimate_lines", LINE_MONEY), creatable: line, writable: line, rows: { delete: { reach: "own" } } },

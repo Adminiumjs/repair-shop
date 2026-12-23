@@ -19,6 +19,7 @@ export const PENDING: Pending[] = [
     what: "One private page for a drop-off, opened by its link: its jobs are the lines, each with its own steps and the time of each, where an estimate is answered line by line and the drop-off is paid",
     where: [
       "a new module src/manifest/status-pages.ts, named in build.ts: one page on drop_offs; its lines are jobs (public_title, state, promised_at), the steps' times are jobs.received_at, checked_at, asked_at, parts_waited_at, to_do_at, in_work_at, ready_at, collected_at, ended_at; the pay button is over drop_offs.balance",
+      "tables/shop.ts and Settings: the most a link may agree to under one drop-off, and the address of the shop's terms, once the page reads a setting for each",
       "states.ts, estimates: `moveOnCreate` of approvals goes, since the answer itself moves the estimate",
       "roles.ts: counter and manager get the right to note an answer, and lose `create` on approvals and approval_lines",
       "manifest-words/emails.ts: the button to the page in every mail that has a `page` in KINDS; manifest-words/texts.ts: the link at the end of each text",

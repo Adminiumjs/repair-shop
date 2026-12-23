@@ -119,6 +119,8 @@
   "setup.kind.one": "Eins",
   "setup.kind.many": "Mehrere",
   "setup.kind.name": "Name in Listen",
+  "setup.kind.page": "Auf Ihrer Seite für Kunden",
+  "setup.kind.pageHint": "Leer: das Wort für eins.",
   "setup.kind.saveWords": "Wörter speichern",
   "setup.kind.steps": "Schritte",
   "setup.kind.step.check": "Prüfen",

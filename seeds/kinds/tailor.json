@@ -3,6 +3,7 @@
   "name": { "en-US": "Tailor and shoes", "de-DE": "Schneiderei und Schuhe", "fr-FR": "Couture et chaussures", "da-DK": "Skrædder og sko", "cs-CZ": "Krejčí a obuv", "ar-EG": "خياطة وأحذية", "zh-CN": "裁缝和修鞋", "zh-TW": "裁縫與修鞋" },
   "item_word": { "en-US": "Piece", "de-DE": "Stück", "fr-FR": "Pièce", "da-DK": "Stykke", "cs-CZ": "Kus", "ar-EG": "قطعة", "zh-CN": "件", "zh-TW": "件" },
   "plural": { "en-US": "Pieces", "de-DE": "Stücke", "fr-FR": "Pièces", "da-DK": "Stykker", "cs-CZ": "Kusy", "ar-EG": "قطع", "zh-CN": "件", "zh-TW": "件" },
+  "page_word": { "en-US": "Clothes or shoes", "de-DE": "Kleidung oder Schuhe", "fr-FR": "Vêtements ou chaussures", "da-DK": "Tøj eller sko", "cs-CZ": "Oblečení nebo boty", "ar-EG": "ملابس أو أحذية", "zh-CN": "衣服或鞋子", "zh-TW": "衣服或鞋子" },
   "icon": "scissors",
   "flags": {
     "clock_on": false,

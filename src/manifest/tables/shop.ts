@@ -1,7 +1,6 @@
 /** The shop itself: its one row of settings, its people at work, its days. */
-import { euSettingsColumns } from "@adminiumjs/legal-kit/manifest";
 
-import { addOnLink, at, bool, choice, count, createdAt, date, decimal, eq, fk, hhmm, id, int, longText, money, opt, personal, photo, stampNow, staffUser, sum, table, text, WEEKDAYS, words, type Column, type Table } from "../columns.ts";
+import { addOnLink, at, bool, choice, count, createdAt, date, decimal, eq, fk, hhmm, id, int, longText, money, opt, personal, photo, stampNow, staffUser, sum, table, text, WEEKDAYS, words, type Table } from "../columns.ts";
 import { clientKey, warranty } from "./shared.ts";
 
 /** Each message staff may switch off, and how it starts. The receipt of an answer has no switch. */
@@ -51,8 +50,6 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   money("check_fee", "Check fee", { ...opt, ...positive }),
   bool("limit_offered", "Offer a spending limit at drop-off", true),
   int("answer_reminder_hours", "Remind about an open estimate after (hours)", { default: 48, rules: { validation: { min: 1, max: 720 } } }),
-  money("office_only_over", "Answers over this amount only at the shop", { ...opt, ...positive }),
-  bool("early_start_on", "Ask for work to start at once", false),
   bool("eu_form_on", "EU repair form offered", false),
   // Invoices
   text("invoice_prefix", 12, "Invoice prefix", { ...opt, default: "RE-" }),
@@ -76,7 +73,6 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   bool("clock_on", "Working time is measured", true),
   bool("split_by_technician", "Figures by technician", false),
   ...Object.entries(SWITCHES).map(([ref, { label, on }]) => bool(ref, label, on)),
-  ...(euSettingsColumns({ switch: "sells_eu", country: "country" }) as unknown as Column[]),
 ]);
 
 export const STAFF: Table = table(
@@ -120,6 +116,8 @@ export const KINDS: Table = table(
     words("name", "Name"),
     words("item_word", "One item is called"),
     words("plural", "Several are called"),
+    // What the page for customers calls it, where the bench's word says too little to a stranger.
+    words("page_word", "On the page for customers", true),
     text("icon", 40, "Icon", { default: "wrench" }),
     bool("active", "In use", true),
     int("position", "Position", { default: 0 }),

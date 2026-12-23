@@ -67,8 +67,8 @@ const inOrder = (a: Row, b: Row) => (num(a["position"]) ?? 0) - (num(b["position
 export function offerOf(kinds: readonly Row[], questions: readonly Row[], hours: readonly Row[]): Offer {
   const asked = [...questions].sort(inOrder);
   return {
-    kinds: [...kinds].sort(inOrder).map((k): Kind => ({ id: idOf(k["id"])!, key: str(k["key"]) ?? "", // "What is it?" is answered with the item, not with the trade; a kind without that word goes by its own name.
-      name: wordsIn(k["item_word"], "en-US") === "" ? k["name"] : k["item_word"], icon: str(k["icon"]) ?? "", questions: asked.filter((q) => idOf(q["kind_id"]) === idOf(k["id"])).map(questionOf) })),
+    kinds: [...kinds].sort(inOrder).map((k): Kind => ({ id: idOf(k["id"])!, key: str(k["key"]) ?? "", // "What is it?" is answered with the item, not with the trade; a kind without a word goes by its own name.
+      name: [k["page_word"], k["item_word"]].find((w) => wordsIn(w, "en-US") !== "") ?? k["name"], icon: str(k["icon"]) ?? "", questions: asked.filter((q) => idOf(q["kind_id"]) === idOf(k["id"])).map(questionOf) })),
     hours: hoursOf(hours),
   };
 }

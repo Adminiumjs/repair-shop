@@ -34,7 +34,7 @@ const useNarrow = (): boolean => useSyncExternalStore(watch, () => matchMedia(NA
 function textsOfKind(k: KindRow) {
   const on = (rows: readonly Row[]) => rows.filter((r) => yes(r["active"]));
   return [
-    ...["name", "item_word", "plural"].map((c) => k.row[c]), ...on(k.fields).map((r) => r["label"]), ...on([...k.questions, ...(k.usual === null ? [] : [k.usual])]).flatMap((r) => [r["text"], r["warning"]]),
+    ...["name", "item_word", "plural", "page_word"].map((c) => k.row[c]), ...on(k.fields).map((r) => r["label"]), ...on([...k.questions, ...(k.usual === null ? [] : [k.usual])]).flatMap((r) => [r["text"], r["warning"]]),
     ...on([...k.fields, ...k.questions, ...(k.usual === null ? [] : [k.usual])]).flatMap((r) => choicesOf(r["choices"]).map((c) => c.label)), ...k.lists.flatMap((l) => on(l.items).map((r) => r["text"])), ...on(k.packages).map((r) => r["name"]),
   ].map(textsOf);
 }
@@ -45,7 +45,7 @@ function Words({ port, kind, language }: { port: StaffPort; kind: KindRow; langu
   const [said, setSaid] = useState<Record<string, string>>({});
   const now = (column: string) => said[column] ?? textsOf(kind.row[column])[language] ?? "";
   const dirty = Object.keys(said).filter((c) => said[c]!.trim() !== (textsOf(kind.row[c])[language] ?? ""));
-  const one = (column: string, label: string) => <TextField label={label} value={now(column)} maxLength={80} placeholder={wordsIn(kind.row[column], language)} lang={language} onChange={(e) => setSaid({ ...said, [column]: e.target.value })} />;
+  const one = (column: string, label: string, hint?: string) => <TextField label={label} hint={hint} value={now(column)} maxLength={80} placeholder={wordsIn(kind.row[column], language)} lang={language} onChange={(e) => setSaid({ ...said, [column]: e.target.value })} />;
   const save = () => void saving.run(async () => {
     await putTexts(port, "kinds", kind.id, Object.fromEntries(dirty.map((c) => [c, said[c]!])), language);
     setSaid({});
@@ -55,7 +55,7 @@ function Words({ port, kind, language }: { port: StaffPort; kind: KindRow; langu
   return (
     <Card title={t("setup.kind.words")}>
       <div className="su-pair">{one("item_word", t("setup.kind.one"))}{one("plural", t("setup.kind.many"))}</div>
-      <div className="su-gap">{one("name", t("setup.kind.name"))}</div>
+      <div className="su-pair su-gap">{one("name", t("setup.kind.name"))}{one("page_word", t("setup.kind.page"), t("setup.kind.pageHint"))}</div>
       {dirty.length === 0 ? null : <div className="su-gap"><Btn kind="main" busy={saving.busy} onClick={save}>{t("setup.kind.saveWords")}</Btn></div>}
       <Wrong saving={saving} onRetry={save} />
     </Card>
