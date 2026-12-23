@@ -60,15 +60,20 @@ const columnOf = (ref: string, column: string) => {
   return found;
 };
 
-/** The rows as a screen reads them: keys as text, moments as instants, a typed text in one language. */
-export function memoryRows(locale = "en-US"): Rows {
+/** Where a day of the sample falls: on itself, or moved to when somebody looks (the website's demo). */
+export type DayMove = (day: string) => string;
+/**
+ * The rows as a screen reads them: keys as text, moments as instants, a typed text in one language, each day where `on`
+ * puts it.
+ */
+export function memoryRows(locale = "en-US", on: DayMove = (day) => day): Rows {
   const s = sampleRows();
   const ids = new Map([...s.tables].flatMap(([, list]) => list.map((r, i) => [r.label, String(i + 1)] as const)));
   const out: Rows = new Map();
   for (const ref of ORDER) {
     const list = s.tables.get(ref) ?? [];
     out.set(ref, list.map(({ label, row }): Row => {
-      const made: Row = { id: ids.get(label), created_at: new Date(SAMPLE_MOMENT).toISOString() };
+      const made: Row = { id: ids.get(label), created_at: instantIn(on(CLOCK.slice(0, 10)), CLOCK.slice(11), SAMPLE_ZONE) };
       for (const c of TABLES.find((t) => t.ref === ref)!.columns) if (c.role === undefined) made[c.ref] = fillsGap(c) ? undefined : (c.default ?? null);
       for (const [key, v] of Object.entries(row)) {
         const c = columnOf(ref, key);
@@ -79,7 +84,7 @@ export function memoryRows(locale = "en-US"): Rows {
           made[key] = id;
         } else if (v instanceof Person) made[key] = v.key;
         else if (isBoth(v)) made[key] = v[locale.startsWith("de") ? 1 : 0];
-        else made[key] = c.type === "timestamptz" ? instantIn(String(v).slice(0, 10), String(v).slice(11, 16), SAMPLE_ZONE) : v;
+        else made[key] = c.type === "timestamptz" ? instantIn(on(String(v).slice(0, 10)), String(v).slice(11, 16), SAMPLE_ZONE) : c.type === "date" ? on(String(v)) : v;
       }
       return made;
     }));
