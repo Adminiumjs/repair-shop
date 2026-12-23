@@ -9,7 +9,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { priceIn } from "../../staff/ports/counter.ts";
 import { saveMember, type StaffPort } from "../../staff/ports/setup.ts";
 import { tell } from "../../staff/state.ts";
-import { typed } from "../money/parts.tsx";
+import { typed } from "../../i18n/format.ts";
 import { onEnter, refresh, Wrong } from "./parts.tsx";
 
 export function MemberSheet({ port, row, team, onClose }: { port: StaffPort; row: Row | null; team: readonly Row[]; onClose: () => void }) {

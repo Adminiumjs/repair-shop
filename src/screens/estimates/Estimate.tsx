@@ -11,6 +11,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Choose, classes, Empty, Icon, IconBtn, Mono, Say, SelectField, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
+import { LEAST_WARRANTY } from "../../data/warranty.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -448,9 +449,11 @@ function Detail({ port, editor, line, onClose }: { port: StaffPort; editor: Edit
   const { t } = useI18n();
   const saving = useSaving();
   const input = useRef<HTMLInputElement>(null);
-  const [months, setMonths] = useState(String(num(line.row["warranty_months"]) ?? 24));
+  const [months, setMonths] = useState(String(num(line.row["warranty_months"]) ?? LEAST_WARRANTY));
   const type = String(line.row["type"]);
   const refs = photosIn(line.row["photos"]);
+  // More may be promised than the law gives, never less.
+  const few = Number(months) < LEAST_WARRANTY || Number(months) > 120;
   const set = (patch: Row) => void saving.run(() => editor.set(line, patch));
   const upload = (file: File | undefined) => {
     if (file === undefined || line.id === null) return;
@@ -467,7 +470,12 @@ function Detail({ port, editor, line, onClose }: { port: StaffPort; editor: Edit
           <Choose label={t("estimates.urgency")} value={str(line.row["urgency"]) as "safety" | null} onPick={(u) => set({ urgency: line.row["urgency"] === u ? null : u })} list={(["safety", "soon", "notice"] as const).map((u) => ({ value: u, label: t(`job.urgency.${u}`) }))} />
           <div className="es-pair">
             {type === "part" ? <SelectField label={t("estimates.partState")} value={str(line.row["part_state"]) ?? "new"} options={PART_STATES.map((v) => ({ value: v, label: partWord(t, v) }))} onChange={(e) => set({ part_state: e.target.value })} /> : null}
-            <TextField label={t("estimates.warranty")} inputMode="numeric" mono value={months} onChange={(e) => setMonths(e.target.value.replace(/\D/g, "").slice(0, 3))} onBlur={() => { if (months !== "" && Number(months) !== num(line.row["warranty_months"])) set({ warranty_months: Number(months) }); }} />
+            {type === "check" ? null : (
+              <TextField
+                label={t("estimates.warranty")} inputMode="numeric" mono value={months} hint={t("estimates.warrantySub", { n: LEAST_WARRANTY })} error={few ? t("estimates.warrantyBad", { n: LEAST_WARRANTY }) : undefined}
+                onChange={(e) => setMonths(e.target.value.replace(/\D/g, "").slice(0, 3))} onBlur={() => { if (!few && Number(months) !== num(line.row["warranty_months"])) set({ warranty_months: Number(months) }); }}
+              />
+            )}
           </div>
         </>
       )}

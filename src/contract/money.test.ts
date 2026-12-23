@@ -158,6 +158,19 @@ describe.skipIf(why !== null)(`money${why === null ? "" : `, skipped: ${why}`}`,
           const made = ok(await shop.save(as("counter"), "invoices", { buyer_name: "Anna Vogt" }, { invoice_lines: [{ title: "Tube", quantity: 2, price: 8 }, { title: "Bell", quantity: 1, price: 12 }] }), 201).data;
           expect([n(made["total"]), n(made["lines_count"])]).toEqual([28, 2]);
         }, 60_000);
+        it("carries the shop's tax and VAT number as they stood that day, and goes out without either", async () => {
+          const made = async () => {
+            const { jobs } = await shop.dropOff();
+            return shop.make("invoices", { drop_off_id: jobs[0]!["drop_off_id"], buyer_name: "Hanna Vogt" }, { invoice_lines: [{ title: "Chain", quantity: 1, price: 42, tax_rate: 19, with_tax: true }] }, as("counter"));
+          };
+          const numbers = async (id: unknown) => { const row = await shop.row("invoices", id); return [row["tax_number"] ?? null, row["vat_id"] ?? null]; };
+          const bare = await made();
+          await shop.set("settings", shop.at.settings["id"], { tax_number: "231/123/45678", vat_id: "DE999999999" }, as("manager"));
+          const named = await made();
+          await shop.set("settings", shop.at.settings["id"], { tax_number: null, vat_id: "DE999999998" }, as("manager"));
+          expect([await numbers(bare["id"]), await numbers(named["id"])]).toEqual([[null, null], ["231/123/45678", "DE999999999"]]);
+          expect((await shop.change(as("manager"), "invoices", named["id"], { vat_id: "DE999999998" })).status).toBeGreaterThanOrEqual(400);
+        });
         it("is taken back by the manager alone, keeps its number, and its work is billed again under the next one", async () => {
           const { id } = await ready();
           const one = await bill(id);

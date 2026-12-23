@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Tag } from "../../components/job.tsx";
-import { useEvery } from "../../components/saving.tsx";
+import { useEvery, useKept } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Go, Icon, Mono, TextField } from "../../components/ui.tsx";
 import { byId, num, str, type Row } from "../../data/rows.ts";
@@ -16,7 +16,7 @@ import { findInvoices, isVoid, openOf, readReady, toGiveBack } from "../../staff
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
-import { Picture, useKept } from "./parts.tsx";
+import { Picture } from "./parts.tsx";
 
 export default function Ready({ port }: ScreenProps) {
   const { t, rich } = useI18n();

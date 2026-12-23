@@ -15,15 +15,14 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { nameOf, readSettings, saveSettings, type StaffPort } from "../../staff/ports/setup.ts";
 import { goStaff, tell } from "../../staff/state.ts";
-import { useStore } from "../../state/store.ts";
 import { MemberSheet } from "./Member.tsx";
 import { onEnter, refresh, useShop, Wrong } from "./parts.tsx";
-import { countriesIn, ITEMS, readAll, SECTIONS, settingsAt, shownOf, type Item, type Section, type SettingColumn, type Typed } from "./sections.ts";
+import { countriesIn, ITEMS, readAll, SECTIONS, sectionOf, shownOf, type Item, type Section, type SettingColumn, type Typed } from "./sections.ts";
 
 const ICONS = { shop: "store", prices: "tag", invoices: "receipt-text", left: "archive", slots: "calendar-days", messages: "message-square", team: "users-round", points: "scale" } as const satisfies Record<Section, IconName>;
 /** Where a page of settings begins a new matter, and the words over it. */
 const HEADS: Partial<Record<SettingColumn, MessageKey>> = {
-  check_fee: "setup.group.dropoff", approve_reminder_on: "setup.group.answers", till_receipts_on: "setup.group.paying", storage_fee_text: "setup.group.words", received_on: "setup.group.repair", invoice_sent_on: "setup.group.money", slot_requested_on: "setup.group.slots",
+  invoice_prefix: "setup.group.numbers", check_fee: "setup.group.dropoff", approve_reminder_on: "setup.group.answers", till_receipts_on: "setup.group.paying", storage_fee_text: "setup.group.words", received_on: "setup.group.repair", invoice_sent_on: "setup.group.money", slot_requested_on: "setup.group.slots",
 };
 const POINTS = ["texts", "till", "ahead", "link", "types", "left", "warranty", "kept", "eu"] as const;
 
@@ -84,9 +83,9 @@ function Team({ port, team }: { port: StaffPort; team: readonly Row[] }) {
   );
 }
 
-export default function Settings({ port }: ScreenProps) {
+export default function Settings({ port, rest }: ScreenProps) {
   const { t, locale } = useI18n();
-  const { section } = useStore(settingsAt, (s) => s);
+  const section = sectionOf(rest);
   const saving = useSaving();
   const [typed, setTyped] = useState<Typed>({});
   const [tried, setTried] = useState(false);
@@ -108,7 +107,7 @@ export default function Settings({ port }: ScreenProps) {
       setTyped((was) => ({ ...was, [column]: said }));
     },
   };
-  const go = (to: Section) => settingsAt.set({ section: to });
+  const go = (to: Section) => goStaff("settings", to);
   const save = () => {
     setTried(true);
     if (wrong.length > 0) {

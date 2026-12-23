@@ -10,8 +10,7 @@
       "key": "plate",
       "label": { "en-US": "Plate", "de-DE": "Kennzeichen", "fr-FR": "Immatriculation", "da-DK": "Nummerplade", "cs-CZ": "Registrační značka", "ar-EG": "رقم اللوحة", "zh-CN": "车牌号", "zh-TW": "車牌號碼" },
       "type": "text",
-      "on": "item",
-      "on_slip": true
+      "on": "item"
     },
     {
       "key": "vin",
@@ -53,8 +52,7 @@
       "key": "mileage",
       "label": { "en-US": "Mileage", "de-DE": "Kilometerstand", "fr-FR": "Kilométrage", "da-DK": "Kilometerstand", "cs-CZ": "Stav kilometrů", "ar-EG": "عداد الكيلومترات", "zh-CN": "里程", "zh-TW": "里程" },
       "type": "number",
-      "on": "job",
-      "on_slip": true
+      "on": "job"
     },
     {
       "key": "level",
@@ -66,15 +64,13 @@
       "key": "keys",
       "label": { "en-US": "Keys left", "de-DE": "Schlüssel hiergelassen", "fr-FR": "Clés laissées", "da-DK": "Nøgler efterladt", "cs-CZ": "Ponechané klíče", "ar-EG": "المفاتيح المتروكة", "zh-CN": "留下的钥匙", "zh-TW": "留下的鑰匙" },
       "type": "number",
-      "on": "job",
-      "on_slip": true
+      "on": "job"
     },
     {
       "key": "papers",
       "label": { "en-US": "Papers left", "de-DE": "Papiere hiergelassen", "fr-FR": "Papiers laissés", "da-DK": "Papirer efterladt", "cs-CZ": "Ponechané doklady", "ar-EG": "الأوراق متروكة", "zh-CN": "留下证件", "zh-TW": "留下證件" },
       "type": "yes_no",
-      "on": "job",
-      "on_slip": true
+      "on": "job"
     }
   ],
   "questions": [

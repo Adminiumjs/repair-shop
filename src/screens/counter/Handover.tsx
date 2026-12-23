@@ -9,9 +9,10 @@ import { idOf, byId, num, str, wordsIn, yes, type Row } from "../../data/rows.ts
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { NoTaxNumber } from "../../components/tax.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
-import { cents, handOver, newProgress, openLines, owedBy, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Unsafe, type Way } from "../../staff/ports/counter.ts";
+import { cents, handOver, monthsOf, newProgress, openLines, owedBy, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Unsafe, type Way } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Failed, ItemPicture, paintIn, scanned, SignaturePad, useSaving, type Written } from "./parts.tsx";
@@ -188,7 +189,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
         throw error;
       }
       const day = today(port);
-      const until = made.length === 0 ? null : jobs.flatMap((j) => (h.lines.get(String(j["id"])) ?? []).map((l) => warrantyEnd(day, l["warranty_months"]))).filter((x): x is string => x !== null && x > day).sort().at(-1) ?? null;
+      const until = made.length === 0 ? null : jobs.flatMap((j) => (h.lines.get(String(j["id"])) ?? []).map((l) => warrantyEnd(day, monthsOf(l)))).filter((x): x is string => x !== null && x > day).sort().at(-1) ?? null;
       onDone({ at: new Date(port.now()).toISOString(), jobs, until: declined ? null : until, invoice: str(progress.current.invoice?.["number"]) ?? (paid ? str(h.invoices[0]!["number"]) : null), invoiceId: idOf(progress.current.invoice?.["id"]) ?? (paid ? idOf(h.invoices[0]!["id"]) : null), email });
       changed();
     });
@@ -287,6 +288,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
         sums
       )}
       {paid ? <div className="c-gap"><Say tone="pos" icon="circle-check" title={rich(h.paid!["way"] === "online" ? "counter.hand.paidLink" : "counter.hand.paidAt", { t: f.when(String(h.paid!["paid_at"])) })}>{rich("counter.hand.nothingMore", { n: String(h.invoices[0]!["number"]) })}</Say></div> : null}
+      {lines.length + fees.length > 0 ? <NoTaxNumber port={port} /> : null}
       {nothing ? null : (
         <>
           <div className="c-ways" role="group" aria-label={t("counter.hand.how")}>

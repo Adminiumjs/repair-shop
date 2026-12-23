@@ -1,8 +1,8 @@
 /** The shop itself: its one row of settings, its people at work, its days. */
 import { euSettingsColumns } from "@adminiumjs/legal-kit/manifest";
 
-import { addOnLink, at, bool, choice, count, createdAt, date, decimal, fk, hhmm, id, int, longText, money, opt, personal, photo, stampNow, staffUser, table, text, WEEKDAYS, words, type Column, type Table } from "../columns.ts";
-import { clientKey } from "./shared.ts";
+import { addOnLink, at, bool, choice, count, createdAt, date, decimal, eq, fk, hhmm, id, int, longText, money, opt, personal, photo, stampNow, staffUser, sum, table, text, WEEKDAYS, words, type Column, type Table } from "../columns.ts";
+import { clientKey, warranty } from "./shared.ts";
 
 /** Each message staff may switch off, and how it starts. The receipt of an answer has no switch. */
 export const SWITCHES: Record<string, { label: string; on: boolean }> = {
@@ -31,6 +31,8 @@ const positive = { rules: { validation: { min: 0 } } };
 
 export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings", [
   id,
+  // The same in every row, so there is never a second one, however many devices save the first at once.
+  int("only", "The one row", { default: 1, unique: true, rules: { validation: { min: 1, max: 1 } } }),
   text("shop_name", 120, "Shop name", { rules: { personal: false } }),
   text("street", 160, "Street", { ...opt, rules: { personal: false } }),
   text("city", 120, "Postcode and town", { ...opt, rules: { personal: false } }),
@@ -38,6 +40,9 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   text("phone", 40, "Phone", { ...opt, rules: { personal: false } }),
   text("reply_to", 254, "E-mail", { ...opt, semantic: "email", rules: { personal: false } }),
   text("hours_text", 300, "Opening hours in words", opt),
+  // Either of them makes an invoice one: a small business may have no VAT number.
+  text("tax_number", 40, "Tax number", { ...opt, rules: { personal: false } }),
+  text("vat_id", 40, "VAT number", { ...opt, rules: { personal: false } }),
   // Prices and estimates
   decimal("tax_rate", "VAT rate (%)", 2, { default: 0, ...positive }),
   bool("prices_with_tax", "Prices include VAT", true),
@@ -50,7 +55,6 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   bool("early_start_on", "Ask for work to start at once", false),
   bool("eu_form_on", "EU repair form offered", false),
   // Invoices
-  bool("invoice_when_ready", "Make the invoice when a job is ready", false),
   text("invoice_prefix", 12, "Invoice prefix", { ...opt, default: "RE-" }),
   int("invoice_first_number", "First invoice number", { default: 1, rules: { validation: { min: 1 } } }),
   int("invoice_due_days", "Invoices are due after (days)", { default: 14, rules: { validation: { min: 0, max: 90 } } }),
@@ -61,9 +65,6 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   int("collect_after_days_3", "Third pickup reminder after (days)", { default: 60, rules: { validation: { min: 1, max: 365 } } }),
   text("storage_fee_text", 300, "Storage fee, in words", opt),
   longText("left_steps", "What the country's law asks before an item is sold"),
-  // Codes
-  bool("code_kept", "Unlock codes may be kept", false),
-  int("code_days", "Unlock codes are deleted after (days)", { default: 30, rules: { validation: { min: 1, max: 90 } } }),
   // Drop-off slots
   bool("slots_online", "Customers may ask for a slot online", false),
   int("slots_a_day", "Drop-off slots a day", { default: 4, rules: { validation: { min: 0, max: 200 } } }),
@@ -129,6 +130,8 @@ export const KINDS: Table = table(
     bool("clock_on", "Working time is measured", true),
     bool("asks_reach", "Ask where to reach the customer meanwhile", false),
     int("field_limit", "Most fields", { default: 12, rules: { validation: { min: 0, max: 12 } } }),
+    sum("fields_used", "Fields in use", "kind_fields", "kind_id", "counts", { cap: true, balance: { column: "fields_left", of: "field_limit" } }, "int"),
+    int("fields_left", "Fields left", opt),
   ],
   { keyField: "key" },
 );
@@ -146,12 +149,12 @@ export const KIND_FIELDS: Table = table(
     choice("type", "Type", { text: "Text", number: "Number", date: "Date", choice: "Choice", yes_no: "Yes or no" }, { default: "text" }),
     words("choices", "Choices", true),
     choice("on", "Belongs to", { item: "The item", job: "The job" }, { default: "item" }),
-    bool("required", "Required", false),
-    bool("on_slip", "Printed on the slip", false),
     int("position", "Position", { default: 0 }),
     bool("active", "Active", true),
+    // A hidden field takes no place among those a kind may have.
+    int("counts", "Counts", { default: 1, rules: { formula: { if: [eq("active", true), 1, 0] } } }),
   ],
-  { keyField: "key", unique: [["kind_id", "key"]], capacity: { kind: "parent", via: "kind_id", size: { column: "field_limit" } } },
+  { keyField: "key", unique: [["kind_id", "key"]] },
 );
 
 export const KIND_QUESTIONS: Table = table(
@@ -216,7 +219,7 @@ export const PACKAGES: Table = table(
     money("price", "Price", { ...opt, ...positive }),
     bool("price_from", "Price from", false),
     int("minutes", "Minutes", { default: 30, rules: { validation: { min: 0 } } }),
-    int("warranty_months", "Warranty (months)", { default: 24, rules: { validation: { min: 0, max: 120 } } }),
+    warranty,
     bool("quick", "Quick job", false),
     int("position", "Position", { default: 0 }),
     bool("active", "Active", true),

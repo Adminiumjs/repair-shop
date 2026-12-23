@@ -90,5 +90,15 @@
   "startup.noConfigSub": "It did not learn from Adminium which shop it is for.",
   "startup.closed": "This page is not open yet",
   "startup.closedSub": "The shop has not switched it on. Please call, or come by.",
-  "staff.nothingFound": "Nothing found for that."
+  "staff.nothingFound": "Nothing found for that.",
+  "common.notSaid": "Not said",
+  "fields.ofItem": "About the item",
+  "fields.ofJob": "About this job",
+  "fields.change": "Change",
+  "fields.none": "Nothing written down yet.",
+  "fields.saved": "Saved",
+  "tax.none": "The invoice has no tax number",
+  "tax.type": "Type it",
+  "tax.noneYou": "An invoice names your tax number or your VAT number. Neither is in Settings yet.",
+  "tax.noneThey": "An invoice names the shop's tax number or VAT number. Neither is in Settings yet: tell whoever runs the shop."
 }

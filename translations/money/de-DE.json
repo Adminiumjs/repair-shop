@@ -216,6 +216,8 @@
   "money.paper.title": "Rechnung {n}",
   "money.paper.void": "Rechnung {n}, ungültig",
   "money.paper.dates": "Datum: {d}. Leistung vom {a} bis {b}.",
+  "money.paper.taxNumber": "Steuernummer: {n}",
+  "money.paper.vatId": "USt-IdNr.: {n}",
   "money.paper.what": "Was",
   "money.paper.quantity": "Menge",
   "money.paper.credit": "Gutschrift {n}: {x}",

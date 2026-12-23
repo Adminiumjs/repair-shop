@@ -54,10 +54,7 @@ export function PartForm({ part, typed, language, onChange, label, brief = false
           <Tick on={typed.online} onChange={(online) => set({ online })} label={t("setup.part.online")} />
         </>
       ) : part === "kind_fields" ? (
-        <>
-          <SelectField label={t("setup.part.on")} value={typed.on} options={(["item", "job"] as const).map((v) => ({ value: v, label: t(`setup.part.on.${v}`) }))} onChange={(e) => set({ on: e.target.value === "job" ? "job" : "item" })} />
-          <Tick on={typed.onSlip} onChange={(onSlip) => set({ onSlip })} label={t("setup.part.slip")} />
-        </>
+        <SelectField label={t("setup.part.on")} value={typed.on} options={(["item", "job"] as const).map((v) => ({ value: v, label: t(`setup.part.on.${v}`) }))} onChange={(e) => set({ on: e.target.value === "job" ? "job" : "item" })} />
       ) : (
         <>
           <Tick on={typed.safety} onChange={(safety) => set({ safety })} label={t("setup.part.safety")} sub={t("setup.part.safetySub")} />
@@ -102,7 +99,7 @@ export function PartSheet({ port, editing, language, onClose }: { port: StaffPor
     await setActive(port, part, String(row!["id"]), false);
     done(t("setup.part.hidden", { n: name }));
   });
-  const full = refusalOf(saving.error)?.code.startsWith("CAPACITY") === true;
+  const full = refusalOf(saving.error)?.code === "BALANCE_EXCEEDED";
   return (
     <div className="su-enter" onKeyDown={onEnter(save)}><Sheet
       title={row === null ? t(`setup.kind.new${word}`) : name} onClose={onClose}

@@ -3,6 +3,7 @@
  * (`../port.ts`), so each works on a live shop and on the made-up one, and is tested without a screen.
  */
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { LEAST_WARRANTY } from "../../data/warranty.ts";
 import { KIND_SEEDS, rowsOf, type KindSeed } from "../../kinds/seeds.ts";
 import { refusalOf, type Condition, type StaffPort } from "../port.ts";
 
@@ -131,16 +132,15 @@ export interface Typed {
   warning: string;
   online: boolean;
   on: "item" | "job";
-  onSlip: boolean;
   safety: boolean;
   needsValue: boolean;
   needsPhoto: boolean;
 }
-export const typedNew = (over: Partial<Typed> = {}): Typed => ({ key: ownKey(), text: "", type: "yes_no", choices: [], warnOn: "", warning: "", online: false, on: "item", onSlip: false, safety: false, needsValue: false, needsPhoto: false, ...over });
+export const typedNew = (over: Partial<Typed> = {}): Typed => ({ key: ownKey(), text: "", type: "yes_no", choices: [], warnOn: "", warning: "", online: false, on: "item", safety: false, needsValue: false, needsPhoto: false, ...over });
 export function typedOf(row: Row, language: string, text: "text" | "label"): Typed {
   return {
     key: String(row["key"]), text: textsOf(row[text])[language] ?? "", type: str(row["answer"]) ?? str(row["type"]) ?? "yes_no", choices: choicesOf(row["choices"]), warnOn: str(row["warn_on"]) ?? "", warning: textsOf(row["warning"])[language] ?? "",
-    online: yes(row["online"]), on: row["on"] === "job" ? "job" : "item", onSlip: yes(row["on_slip"]), safety: yes(row["safety"]), needsValue: yes(row["needs_value"]), needsPhoto: yes(row["needs_photo"]),
+    online: yes(row["online"]), on: row["on"] === "job" ? "job" : "item", safety: yes(row["safety"]), needsValue: yes(row["needs_value"]), needsPhoto: yes(row["needs_photo"]),
   };
 }
 const choicesFor = (typed: Typed): ChoiceText[] | null => (typed.type === "choice" ? typed.choices.filter((c) => Object.keys(c.label).length > 0) : null);
@@ -154,7 +154,7 @@ export async function savePart(port: StaffPort, part: Part, typed: Typed, langua
   if (part === "kind_questions") {
     const warns = typed.type !== "text" && typed.warnOn !== "";
     Object.assign(said, { answer: typed.type, choices: choicesFor(typed), online: typed.online, warn_on: warns ? typed.warnOn : null, warning: warns ? withText(now?.["warning"], language, typed.warning) : null });
-  } else if (part === "kind_fields") Object.assign(said, { type: typed.type, choices: choicesFor(typed), on: typed.on, on_slip: typed.onSlip });
+  } else if (part === "kind_fields") Object.assign(said, { type: typed.type, choices: choicesFor(typed), on: typed.on });
   else Object.assign(said, { safety: typed.safety, needs_value: typed.needsValue, needs_photo: typed.needsPhoto });
   return "id" in at ? port.update(part, at.id, said) : once(port, part, PARENT[part], { ...said, key: typed.key, [PARENT[part]]: at.parent, position: at.position });
 }
@@ -193,7 +193,7 @@ export const lastPlace = (rows: readonly Row[]): number => rows.reduce((top, r) 
 
 // ── the packages ─────────────────────────────────────────────────────────────
 /** The shortest warranty a package may have. */
-export const WARRANTY_MONTHS = 24;
+export const WARRANTY_MONTHS = LEAST_WARRANTY;
 export async function readParts(port: StaffPort): Promise<Map<string, Row[]>> {
   return groupBy((await port.rows("package_lines", byPlace)).filter((l) => l["type"] === "part"), "package_id");
 }
@@ -328,10 +328,21 @@ export const nameOf = (shop: Row | null): string | null => {
   const name = str(shop?.["shop_name"]);
   return name === null || name === NO_NAME ? null : name;
 };
+/** An invoice names one of the two; which one is the shop's to know. */
+export const hasTaxNumber = (shop: Row | null): boolean => str(shop?.["tax_number"]) !== null || str(shop?.["vat_id"]) !== null;
 /** Changes what is named and nothing else; what somebody else changed since the page was read (`shown`) is refused. */
 export async function saveSettings(port: StaffPort, patch: Row, shown?: Row | null): Promise<Row> {
   const row = await readSettings(port);
-  if (row === null) return port.save("settings", { shop_name: NO_NAME, ...patch });
+  if (row === null) {
+    try {
+      return await port.save("settings", { shop_name: NO_NAME, ...patch });
+    } catch (error) {
+      // Refused because another device made the one row in the same moment: then it is that one.
+      const there = refusalOf(error) === null ? null : await readSettings(port);
+      if (there === null) throw error;
+      return port.update("settings", String(there["id"]), patch);
+    }
+  }
   const seen = shown === undefined || shown === null ? undefined : Object.fromEntries(Object.keys(patch).map((k) => [k, shown[k] ?? null]));
   return port.update("settings", String(row["id"]), patch, undefined, seen);
 }
@@ -342,7 +353,7 @@ const PAY_ONLINE = ["stripe", "paypal", "square"];
 export const paysOnline = (port: StaffPort): boolean => port.addOns().some((key) => PAY_ONLINE.includes(key));
 
 // ── what is still missing ────────────────────────────────────────────────────
-export const MISSING = ["kinds", "name", "address", "vat", "prices", "hours", "reply", "team", "terms", "texts"] as const;
+export const MISSING = ["kinds", "name", "address", "vat", "taxid", "prices", "hours", "reply", "team", "terms", "texts"] as const;
 export type MissingKey = (typeof MISSING)[number];
 export interface Missing {
   key: MissingKey;
@@ -375,6 +386,7 @@ export function missingIn(shop: ShopNow): Missing[] {
     nameOf(s) === null && { key: "name", first: true },
     (str(s?.["street"]) === null || str(s?.["city"]) === null || str(s?.["country"]) === null) && { key: "address", first: true },
     (num(s?.["tax_rate"]) ?? 0) === 0 && { key: "vat", first: true, check: true },
+    !hasTaxNumber(s) && { key: "taxid", first: false },
     unpriced > 0 && { key: "prices", first: true, n: unpriced, of: packages.length },
     shop.hours.length === 0 && { key: "hours", first: false },
     str(s?.["reply_to"]) === null && { key: "reply", first: false },

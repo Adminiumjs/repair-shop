@@ -2,13 +2,12 @@
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { clockIn, nameOf } from "../../staff/ports/setup.ts";
 import { priceIn } from "../../staff/ports/counter.ts";
-import { createStore } from "../../state/store.ts";
-import { typed } from "../money/parts.tsx";
+import { typed } from "../../i18n/format.ts";
 
 export const SECTIONS = ["shop", "prices", "invoices", "left", "slots", "messages", "team", "points"] as const;
 export type Section = (typeof SECTIONS)[number];
-/** Which section is open: set by whatever leads here. */
-export const settingsAt = createStore<{ section: Section }>({ section: "shop" });
+/** Which section an address names; the first one for any other. */
+export const sectionOf = (rest: string | null): Section => SECTIONS.find((s) => s === rest) ?? "shop";
 
 export type As = "text" | "tel" | "email" | "area" | "country" | "price" | "percent" | "whole" | "time" | "priceType" | "tick";
 export interface Item<C extends string = string> {
@@ -28,7 +27,10 @@ export const ITEMS = {
     item("tax_rate", "percent", { max: 100, start: 0, required: true }), item("prices_with_tax", "tick", { start: true }), item("price_type_default", "priceType", { start: "rough", required: true }), item("overrun_pct", "whole", { min: 0, max: 100, start: 10, required: true }),
     item("check_fee", "price"), item("limit_offered", "tick", { start: true }), item("approve_reminder_on", "tick", { start: false }), item("answer_reminder_hours", "whole", { min: 1, max: 720, start: 48, required: true }),
   ],
-  invoices: [item("invoice_prefix", "text", { max: 12, start: "RE-" }), item("invoice_first_number", "whole", { min: 1, max: 999_999_999, start: 1, required: true }), item("invoice_due_days", "whole", { min: 0, max: 90, start: 14, required: true }), item("till_receipts_on", "tick", { start: true })],
+  invoices: [
+    item("tax_number", "text", { max: 40 }), item("vat_id", "text", { max: 40 }),
+    item("invoice_prefix", "text", { max: 12, start: "RE-" }), item("invoice_first_number", "whole", { min: 1, max: 999_999_999, start: 1, required: true }), item("invoice_due_days", "whole", { min: 0, max: 90, start: 14, required: true }), item("till_receipts_on", "tick", { start: true }),
+  ],
   left: [
     item("left_1_on", "tick", { start: false }), item("collect_after_days_1", "whole", { min: 1, max: 365, start: 7, required: true }), item("left_2_on", "tick", { start: false }), item("collect_after_days_2", "whole", { min: 1, max: 365, start: 30, required: true }),
     item("left_3_on", "tick", { start: false }), item("collect_after_days_3", "whole", { min: 1, max: 365, start: 60, required: true }), item("storage_fee_text", "area", { max: 300 }), item("left_steps", "area", { max: 4000 }),

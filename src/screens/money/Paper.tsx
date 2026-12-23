@@ -57,6 +57,9 @@ export function Paper({ v, shop }: { v: Issued; shop: Row }) {
   return (
     <div className="mo-print" aria-hidden="true">
       <p>{[str(shop["shop_name"]), str(shop["street"]), str(shop["city"]), str(shop["phone"])].filter((x) => x !== null).join(" · ")}</p>
+      {str(invoice["tax_number"]) === null && str(invoice["vat_id"]) === null ? null : (
+        <p>{[["tax_number", "money.paper.taxNumber"], ["vat_id", "money.paper.vatId"]].filter(([c]) => str(invoice[c!]) !== null).map(([c, k]) => t(k as "money.paper.vatId", { n: str(invoice[c!])! })).join(" · ")}</p>
+      )}
       <address>{[str(invoice["buyer_name"]), ...(str(invoice["buyer_address"])?.split(", ") ?? []), str(invoice["buyer_tax_id"])].filter((x) => x !== null && x !== "").map((x, i) => <span key={i}>{x}<br /></span>)}</address>
       <h2>{t(isVoid(invoice) ? "money.paper.void" : "money.paper.title", { n: String(invoice["number"]) })}</h2>
       <p>{t("money.paper.dates", { d: day(invoice["issued_on"]), a: day(invoice["service_from"]), b: day(invoice["service_to"]) })}{v.jobs.length > 0 ? <><br />{v.jobs.map((j) => `${String(j["number"])} ${str(j["public_title"]) ?? ""}`).join(", ")}</> : null}</p>

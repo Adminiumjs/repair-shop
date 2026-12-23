@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { iconOf } from "../../components/icons.ts";
+import { FieldInputs } from "../../components/fields.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, Mono, Pick, Say, TextArea, TextField, YesNo } from "../../components/ui.tsx";
@@ -11,6 +12,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
+import { readValues, valuesIn } from "../../staff/ports/fields.ts";
 import { draftOf, emptyItem, missingOf, readKinds, readTaken, saveDropOff, withHistory, withUsual, type Draft, type DraftItem, type First, type Kind, type Package } from "../../staff/ports/counter.ts";
 import { changed, goStaff, staff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -43,12 +45,15 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
   const [tried, setTried] = useState(false);
   const [other, setOther] = useState(false);
   const [more, setMore] = useState(false);
+  const [wide, setWide] = useState(false);
   const item = draft.items[draft.open] ?? draft.items[0]!;
   const kind = kinds.find((k) => k.id === item.kindId);
   const words = useMemo(() => saveWords(t, locale), [t, locale]);
   const personId = draft.person.id;
   const known = useAsync(async () => (personId === null ? null : ((await port.row("people", personId).then((p) => (p === null ? [] : withHistory(port, [p]))))[0] ?? null)), [port, personId]);
   const own = (known.status === "ready" ? known.value?.items : undefined) ?? [];
+  // What was filled in before, for an item that was here already or a job that is saved: what is typed now goes over it.
+  const written = useAsync(async () => valuesIn((await Promise.all([item.itemId === null ? [] : readValues(port, { item_id: item.itemId }), item.jobId === null ? [] : readValues(port, { job_id: item.jobId })])).flat()), [port, item.itemId, item.jobId]);
   const icons = byId(kinds.map((k) => ({ id: k.id, icon: k.icon })));
   const set = (patch: Partial<Draft>) => keepDraft({ ...draftAt(draft.key)!, ...patch });
   const setItem = (patch: Partial<DraftItem>) => {
@@ -92,7 +97,7 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
     const now = draftAt(draft.key)!;
     keepDraft({ ...now, items: now.items.filter((_, i) => i !== now.open), open: 0 });
   };
-  const pickKnown = (row: Row) => setItem({ itemId: String(row["id"]), title: str(row["public_name"]), kindId: String(row["kind_id"]), colour: str(row["colour"]), answers: {} });
+  const pickKnown = (row: Row) => setItem({ itemId: String(row["id"]), title: str(row["public_name"]), kindId: String(row["kind_id"]), colour: str(row["colour"]), answers: {}, values: {} });
   const offline = saving.failed && refusalOf(saving.error) === null;
   const firstMissing = missing[0];
 
@@ -119,7 +124,7 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
     <>
       <div className="choices" role="group" aria-label={t("counter.intake.kind")} style={{ "--cols": 2 } as Record<string, number>}>
         {kinds.map((k) => (
-          <Pick key={k.id} on={k.id === item.kindId} icon={iconOf(k.icon)} onPick={() => setItem({ kindId: k.id, answers: k.id === item.kindId ? item.answers : {}, packageId: null })}>{k.word}</Pick>
+          <Pick key={k.id} on={k.id === item.kindId} icon={iconOf(k.icon)} onPick={() => setItem({ kindId: k.id, ...(k.id === item.kindId ? {} : { answers: {}, values: {} }), packageId: null })}>{k.word}</Pick>
         ))}
       </div>
       {lack("item") ? <span className="err"><Icon name="circle-alert" />{t("counter.intake.noItem")}</span> : null}
@@ -175,9 +180,15 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
               })
             : null}
           {lack("item") && !showFresh ? <span className="err"><Icon name="circle-alert" />{t("counter.intake.noItem")}</span> : null}
-          {chooseKnown && !showFresh ? <Btn icon="plus" onClick={() => { setFresh(true); setItem({ itemId: null, title: null, colour: null, kindId: kinds.length === 1 ? kinds[0]!.id : (item.kindId ?? null) }); }}>{t("counter.intake.newItem")}</Btn> : null}
+          {chooseKnown && !showFresh ? <Btn icon="plus" onClick={() => { setFresh(true); setItem({ itemId: null, title: null, colour: null, values: {}, kindId: kinds.length === 1 ? kinds[0]!.id : (item.kindId ?? null) }); }}>{t("counter.intake.newItem")}</Btn> : null}
           {showFresh ? fresh : null}
-          {showFresh && chooseKnown ? <Btn kind="quiet" icon="arrow-left" onClick={() => { setFresh(false); setItem({ kindId: null, colour: null }); }}>{t("counter.intake.knownItems")}</Btn> : null}
+          {showFresh && chooseKnown ? <Btn kind="quiet" icon="arrow-left" onClick={() => { setFresh(false); setItem({ kindId: null, colour: null, values: {} }); }}>{t("counter.intake.knownItems")}</Btn> : null}
+        </>
+      )}
+      {(kind?.fields.length ?? 0) === 0 ? null : (
+        <>
+          <Btn icon={wide ? "chevron-up" : "chevron-down"} aria-expanded={wide} onClick={() => setWide(!wide)}>{t(wide ? "counter.intake.less" : "counter.intake.more")}</Btn>
+          {wide ? <FieldInputs fields={kind!.fields} values={{ ...(written.status === "ready" ? written.value : {}), ...item.values }} onChange={(id, value) => setItem({ values: { ...draftAt(draft.key)!.items[draft.open]!.values, [id]: value } })} /> : null}
         </>
       )}
       {many && item.jobId === null ? <Btn kind="quiet" icon="trash-2" onClick={drop}>{t("counter.intake.leaveOut")}</Btn> : null}

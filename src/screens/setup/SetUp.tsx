@@ -10,19 +10,16 @@ import { missingIn, nameOf, readShop, type Missing, type MissingKey, type ShopNo
 import { goStaff } from "../../staff/state.ts";
 import type { StaffView } from "../../surface-nav.ts";
 import { useShop } from "./parts.tsx";
-import { settingsAt, type Section } from "./sections.ts";
+import type { Section } from "./sections.ts";
 import { isStep, Start } from "./Start.tsx";
 
-const ICONS = { kinds: "list-checks", name: "store", address: "map-pin", vat: "receipt", prices: "tag", hours: "clock", reply: "mail", team: "users-round", terms: "scale", texts: "message-square" } as const satisfies Record<MissingKey, IconName>;
+const ICONS = { kinds: "list-checks", name: "store", address: "map-pin", vat: "receipt", taxid: "receipt-text", prices: "tag", hours: "clock", reply: "mail", team: "users-round", terms: "scale", texts: "message-square" } as const satisfies Record<MissingKey, IconName>;
 const LEADS: Partial<Record<MissingKey, StaffView>> = { kinds: "kinds", prices: "packages", hours: "hours" };
-const SECTION: Partial<Record<MissingKey, Section>> = { name: "shop", address: "shop", vat: "prices", reply: "shop", team: "team" };
+const SECTION: Partial<Record<MissingKey, Section>> = { name: "shop", address: "shop", vat: "prices", taxid: "invoices", reply: "shop", team: "team" };
 /** Adminium's own page for the shop's legal texts. */
 const LEGAL = "/studio/legal";
 
-function toSettings(section: Section): void {
-  settingsAt.set({ section });
-  goStaff("settings");
-}
+const toSettings = (section: Section): void => goStaff("settings", section);
 function Still({ m }: { m: Missing }) {
   const { t } = useI18n();
   const section = SECTION[m.key];

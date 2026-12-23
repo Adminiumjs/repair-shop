@@ -5,9 +5,10 @@ import { checksByKind } from "../../kinds/checks.ts";
 import { num, yes, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import {
-  addPhoto, doQuick, draftOf, emptyItem, emptyPerson, finishIntake, handOver, linesOf, missingOf, needOf, newDraft, newProgress, newQuick, openOn, owedBy, personOf, photosOf, priceIn, proposals, readHanding, readHistory, readKinds, readTaken, readToday, receiptUsed, roomOf, saveDropOff, splitMake, twins, warrantyEnd, withUsual,
+  addPhoto, doQuick, draftOf, emptyItem, emptyPerson, findItems, finishIntake, handOver, linesOf, missingOf, monthsOf, needOf, newDraft, newProgress, newQuick, openOn, owedBy, personOf, photosOf, priceIn, proposals, readHanding, readHistory, readKinds, readTaken, readToday, receiptUsed, roomOf, saveDropOff, splitMake, twins, warrantyEnd, withUsual,
   type Draft, type DraftItem, type HandPlan, type Kind, type Package, type Shop, type StaffPort,
 } from "../../staff/ports/counter.ts";
+import { saveValues } from "../../staff/ports/fields.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 
 const at = (who = "miriam", now?: number) => {
@@ -35,7 +36,7 @@ async function shopOf(port: StaffPort): Promise<Shop> {
   return { kinds, settings: settings!, words };
 }
 const bikeOf = (shop: Shop): Kind => shop.kinds.find((k) => k.key === "bike")!;
-const packed = (over: Partial<Package>): Package => ({ id: "1", kindId: "1", name: "Service", price: 35, from: false, quick: false, minutes: 30, warrantyMonths: 24, ...over });
+const packed = (over: Partial<Package>): Package => ({ id: "1", kindId: "1", name: "Service", price: 35, from: false, quick: false, minutes: 30, warrantyMonths: 24, parts: [], ...over });
 
 describe("prices, faults and what is missing", () => {
   it("reads a price the way it is typed here and there", () => {
@@ -94,6 +95,7 @@ describe("days", () => {
     expect(warrantyEnd("2027-08-31", 6)).toBe("2028-02-29");
     expect(warrantyEnd("2027-08-31", 0)).toBeNull();
     expect(warrantyEnd(null, 24)).toBeNull();
+    expect(["work", "part", "check", "note"].map((type) => monthsOf({ type, warranty_months: 24 }))).toEqual([24, 24, 0, 0]);
   });
 });
 
@@ -160,6 +162,40 @@ describe("a drop-off", () => {
     const now = (await readTaken(port, saved.id!))!;
     expect(now.jobs.map((j) => j["fault"])).toEqual(["Two flat tyres.", "Flat tyre."]);
     expect(now.lines.get(String(now.jobs[0]!["id"]))!.map((l) => [l["title"], num(l["price"])])).toEqual([["Both tyres", 20]]);
+  });
+  it("brings what a package takes as a part of the job, once, and leaves it when the package changes", async () => {
+    const { port } = at();
+    const shop = await shopOf(port);
+    const flat = bikeOf(shop).packages.find((p) => p.parts.length > 0)!;
+    const other = bikeOf(shop).packages.find((p) => p.parts.length === 0 && p.price !== null && !p.from)!;
+    const saved = await saveDropOff(port, draftFor(port, [filled(shop, { first: "package", packageId: flat.id, price: "15" })]), shop);
+    const id = saved.items[0]!.jobId!;
+    const parts = async () => (await port.rows("job_parts", { where: [{ column: "job_id", op: "eq", value: id }] })).map((p) => [p["title"], p["state"], num(p["qty"]), num(p["missing"])]);
+    expect(await parts()).toEqual([["Inner tube 28", "typed", 1, 0]]);
+    // It is in the package's price: no line of its own.
+    expect(await port.rows("job_lines", { where: [{ column: "job_id", op: "eq", value: id }] })).toHaveLength(1);
+    await saveDropOff(port, saved, shop);
+    expect(await parts()).toHaveLength(1);
+    const changed = { ...saved, items: [{ ...saved.items[0]!, packageId: other.id, price: "" }] };
+    await saveDropOff(port, changed, shop);
+    expect(await parts()).toEqual([["Inner tube 28", "given_back", 1, 0]]);
+    await saveDropOff(port, saved, shop);
+    expect((await parts()).map((p) => p[1])).toEqual(["given_back", "typed"]);
+  });
+  it("keeps the fields of an item that was here before, and writes only what was typed", async () => {
+    const { world, port } = at();
+    const shop = await shopOf(port);
+    const [size, motor] = ["Frame size", "Motor system"].map((l) => bikeOf(shop).fields.find((f) => f.label === l)!.id) as [string, string];
+    const one = await saveDropOff(port, draftFor(port, [filled(shop, { values: { [size]: "54", [motor]: "" } })]), shop);
+    const itemId = one.items[0]!.itemId!;
+    const values = () => (world.rows.get("item_values") ?? []).filter((v) => String(v["item_id"]) === itemId).map((v) => [String(v["field_id"]), v["value"]]);
+    expect(values()).toEqual([[size, "54"]]);
+    await saveDropOff(port, newDraft(port, one.person, [emptyItem({ itemId, title: "Red Bike", kindId: bikeOf(shop).id, fault: "Again.", values: { [motor]: "Bosch" } })]), shop);
+    expect(values()).toEqual([[size, "54"], [motor, "Bosch"]]);
+    await saveValues(port, { item_id: itemId }, bikeOf(shop).fields, { [size]: "" });
+    expect(values()).toEqual([[size, null], [motor, "Bosch"]]);
+    // The item is found by what stands in a field.
+    expect((await findItems(port, "bosch")).map((h) => String(h.item["id"]))).toContain(itemId);
   });
   it("begins with somebody who booked, who is theirs from then on", async () => {
     const { port } = at();

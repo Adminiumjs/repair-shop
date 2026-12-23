@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { hrefOf } from "../../app/address.ts";
 import { StateChip, SumBox, Tag, Timeline, UrgencyChip, Money, type Moment } from "../../components/job.tsx";
+import { Facts } from "../../components/fields.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Refused, wordsFor } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Go, Icon, Mono, Say, TextArea, type IconName } from "../../components/ui.tsx";
@@ -352,6 +353,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
             </Card>
           ) : null}
           {priced ? <Parts port={port} read={read} writes={writes} /> : null}
+          <Facts card port={port} title={t("fields.ofJob")} fields={read.fields} values={read.values} owner={{ job_id: id }} writes={writes && !over && me.can("item_values", "update")} />
           {isDevice(kind) ? <Code port={port} job={job} now={now} /> : null}
           {priced ? <Notes port={port} read={read} now={now} /> : null}
           {priced ? null : <><Notes port={port} read={read} now={now} /><Card title={t("workshop.past")}><Timeline moments={moments(read, now)} /></Card></>}

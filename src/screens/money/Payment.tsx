@@ -3,10 +3,11 @@ import { useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Timeline } from "../../components/job.tsx";
-import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
+import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead, Offline, wordsFor } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Mono, Say, TextField, type IconName } from "../../components/ui.tsx";
 import { byId, num, str, yes, type Row } from "../../data/rows.ts";
+import { typed } from "../../i18n/format.ts";
 import { useI18n, type T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -15,7 +16,7 @@ import { cents, priceIn, receiptUsed, today } from "../../staff/ports/counter.ts
 import { deskOf, giveBack, isVoid, leftOf, mostBack, newBack, newPress, openOf, readIssued, referenceUsed, takePayment, TestLink, toGiveBack, type BackPress, type HandWay, type Issued, type PayDesk, type PayLink, type PayPlan, type Press, type Underway } from "../../staff/ports/money.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Line, lineIcon, typed, useHeld, useKept, wayIcon, wayOf, Which } from "./parts.tsx";
+import { Line, lineIcon, useHeld, wayIcon, wayOf, Which } from "./parts.tsx";
 
 export default function Payment({ port, rest }: ScreenProps) {
   const { t } = useI18n();

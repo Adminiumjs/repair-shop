@@ -1,8 +1,10 @@
 /** Words and columns several tables share. */
-import { choice, clientKey as key, createdAt, fk, id, opt, personVia, stampWho, text, type Column, type Tone } from "../columns.ts";
+import { LEAST_WARRANTY } from "../../data/warranty.ts";
+import { choice, clientKey as key, createdAt, fk, id, int, opt, personVia, stampWho, text, type Column, type Tone } from "../columns.ts";
 
 /** A screen sends its own key with a save, so the second try of a broken save finds the first one's row. */
 export const clientKey: Column = { ...key, rules: { retryKey: true } };
+export const warranty: Column = int("warranty_months", "Warranty (months)", { default: LEAST_WARRANTY, rules: { validation: { min: LEAST_WARRANTY, max: 120 } } });
 /** What Adminium copies down and nobody types. */
 export const always = (via: string, from: string) => ({ copy: { via, from, mode: "always" } });
 

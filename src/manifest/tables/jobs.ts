@@ -191,7 +191,7 @@ export const JOBS: Table = table(
     heard("over_told", "Costs more than was agreed", { gt: ["work_total", "covered"] }),
     flag("over_fixed", "Over a price that may not rise", { and: [{ gt: ["over", 0] }, among("price_type", "fixed", "eu_form")] }),
     sum("minutes_done", "Minutes worked", "times", "job_id", "minutes", {}, "int"),
-    int("warranty_months", "Longest warranty (months)", { ...opt, rules: { rollup: { from: "job_lines", via: "job_id", latest: { of: "warranty_months", by: "warranty_months" }, where: { column: "live", eq: 1 } } } }),
+    int("warranty_months", "Longest warranty (months)", { ...opt, rules: { rollup: { from: "job_lines", via: "job_id", latest: { of: "warranty_months", by: "warranty_months" }, where: { column: "warranted", eq: 1 } } } }),
     count("photos_count", "Findings", "findings", "job_id"),
   ],
   { keyField: "number" },

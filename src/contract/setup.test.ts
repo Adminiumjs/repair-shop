@@ -97,6 +97,16 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
           expect(await status(savePart(ports.setup, "kind_fields", typedNew({ text: "One more", type: "text" }), "en-US", { parent: id, position: 13 }))).toBeGreaterThanOrEqual(400);
           expect((await kind("phone")).fields).toHaveLength(12);
         });
+        it("a hidden field takes no place, and comes back only while there is one", async () => {
+          const { id, fields } = await kind("phone");
+          const [first] = fields;
+          await setActive(ports.setup, "kind_fields", String(first!["id"]), false);
+          await savePart(ports.setup, "kind_fields", typedNew({ text: "In its place", type: "text" }), "en-US", { parent: id, position: 13 });
+          expect(await refused(setActive(ports.setup, "kind_fields", String(first!["id"]), true))).toMatchObject({ status: 409, code: "BALANCE_EXCEEDED" });
+          expect(await refused(savePart(ports.manager, "kind_fields", typedNew({ text: "And more", type: "text" }), "en-US", { parent: id, position: 14 }))).toMatchObject({ code: "BALANCE_EXCEEDED" });
+          const now = await kind("phone");
+          expect([now.fields.length, now.fields.filter((f) => yes(f["active"])).length, n(now.row["fields_used"])]).toEqual([13, 12, 12]);
+        });
       });
 
       describe("the first item", () => {
@@ -156,6 +166,11 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
           await savePackage(ports.setup, { ...one, part: null }, "en-US", { id, parts: await parts() });
           expect(await parts()).toEqual([]);
         });
+        it("no warranty is shorter than 24 months, whoever types it", async () => {
+          const id = String((await kind("bike")).packages[0]!["id"]);
+          for (const who of [shop.owner, as("manager"), as("setup")]) for (const months of [0, 12, 23]) expect((await shop.change(who, "packages", id, { warranty_months: months })).status).toBe(422);
+          expect(n((await ports.setup.row("packages", id))!["warranty_months"])).toBe(24);
+        });
         it("a price a colleague changed meanwhile is not written over", async () => {
           const pack = (await kind("bike")).packages.find((p) => p["key"] === "large")!;
           const id = String(pack["id"]);
@@ -178,7 +193,10 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
           const rows = await ports.setup.rows("opening_hours");
           expect(rows).toHaveLength(7);
           expect(hoursOf(rows).map((d) => [d.day, d.open, d.opens, d.closes])).toEqual([["mon", true, "08:30", "17:00"], ...["tue", "wed", "thu", "fri"].map((d) => [d, true, "09:00", "18:00"]), ["sat", true, "10:00", "14:00"], ["sun", false, "", ""]]);
-          await saveSettings(ports.setup, { street: "Musterstraße 12" });
+          await Promise.all([saveSettings(ports.setup, { street: "Musterstraße 12" }), saveSettings(ports.manager, { phone: "0341 0" })]);
+          expect((await ports.setup.rows("settings")).map((s) => [s["street"], s["phone"]])).toEqual([["Musterstraße 12", "0341 0"]]);
+          expect((await shop.save(shop.owner, "settings", { shop_name: "A second shop" })).status).toBe(409);
+          expect((await shop.save(as("manager"), "settings", { shop_name: "A second shop", only: 2 })).status).toBeGreaterThanOrEqual(400);
           await saveSettings(ports.setup, { shop_name: "Speiche & Platine", city: "04229 Leipzig", country: "DE", tax_rate: 19 });
           const settings = await ports.setup.rows("settings");
           expect(settings).toHaveLength(1);

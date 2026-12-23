@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
-import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
+import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Choose, classes, Empty, Icon, Mono, Say, TextField } from "../../components/ui.tsx";
 import { iconOf } from "../../components/icons.ts";
@@ -14,7 +14,7 @@ import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { bookSlot, declineSlot, readLoad, roomOn, slotDay, type Load as Loaded, type LoadDay, type LoadKind } from "../../staff/ports/money.ts";
 import { changed, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { useKept, wordsFor } from "./parts.tsx";
+import { wordsFor } from "./parts.tsx";
 
 export default function Load({ port }: ScreenProps) {
   const { t, rich, locale } = useI18n();

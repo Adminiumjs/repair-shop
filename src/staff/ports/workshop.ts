@@ -482,6 +482,9 @@ export interface JobRead {
   approvals: Row[];
   declined: { line: Row; approval: Row }[];
   parts: Row[];
+  /** The kind's own fields of a job, and what is filled in. */
+  fields: Row[];
+  values: Row[];
   findings: Row[];
   notes: Row[];
   times: Row[];
@@ -497,9 +500,10 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
   if (job === null) return null;
   const ofJob = (table: string, order?: string) => port.rows(table, { where: [{ column: "job_id", op: "eq", value: id }], ...(order === undefined ? {} : { order }) });
   const back = idOf(job["comeback_of"]);
-  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, approvalLines, parts, findings, marks, notes, times, comebackOf, takenIn] = await Promise.all([
+  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, approvalLines, parts, findings, marks, notes, times, fields, values, comebackOf, takenIn] = await Promise.all([
     readChecks(port, job), port.row("kinds", String(job["kind_id"])), port.rows("staff"), port.rows("opening_hours"), ofJob("job_lines"), ofJob("estimates"), ofJob("estimate_lines"), ofJob("approvals"),
-    ofJob("approval_lines"), ofJob("job_parts"), ofJob("findings"), ofJob("marks"), ofJob("job_notes", "created_at.desc"), ofJob("times", "started_at.asc"), back === null ? null : port.row("jobs", back), idOf(job["drop_off_id"]) === null ? null : port.row("drop_offs", String(job["drop_off_id"])),
+    ofJob("approval_lines"), ofJob("job_parts"), ofJob("findings"), ofJob("marks"), ofJob("job_notes", "created_at.desc"), ofJob("times", "started_at.asc"),
+    port.rows("kind_fields", { where: [{ column: "kind_id", op: "eq", value: String(job["kind_id"]) }, { column: "active", op: "eq", value: true }] }), ofJob("item_values"), back === null ? null : port.row("jobs", back), idOf(job["drop_off_id"]) === null ? null : port.row("drop_offs", String(job["drop_off_id"])),
   ]);
   const [lineOf, answerOf] = [byId(estimateLines), byId(approvals)];
   // Asked twice, the last answer to a line of the same words counts.
@@ -512,7 +516,7 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
       return line === undefined || approval === undefined ? [] : [{ line, approval }];
     });
   return {
-    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => num(l["live"]) === 1), estimates, estimateLines, approvals, declined, parts, findings, notes, times, comebackOf, takenIn,
+    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => num(l["live"]) === 1), estimates, estimateLines, approvals, declined, parts, fields, values, findings, notes, times, comebackOf, takenIn,
     photos: [...marks, ...checks.map((c) => c.row ?? {}), ...findings].flatMap((r) => [...refsIn(r["photo"]), ...refsIn(r["photos"])]),
   };
 }

@@ -9,6 +9,7 @@ import { addDays, instantIn } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { NoTaxNumber } from "../../components/tax.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
 import { doQuick, emptyItem, emptyPerson, isMail, newQuick, openOn, priceIn, readHours, readKinds, receiptUsed, today, type DraftPerson, type Package, type QuickProgress } from "../../staff/ports/counter.ts";
@@ -121,6 +122,7 @@ export default function QuickJob({ port }: ScreenProps) {
         <Say tone="danger" icon="circle-x" title={t(progress.current.invoice === undefined ? "counter.quick.halfInvoice" : "counter.quick.halfPayment")}>{t("counter.quick.halfSub", { no: String(progress.current.job!["number"]) })}</Say>
       ) : saving.failed && refusalOf(saving.error) === null ? <Offline onRetry={done} /> : null}
       {saving.failed && refusalOf(saving.error) !== null ? <Failed saving={saving} /> : null}
+      {stays ? null : <NoTaxNumber port={port} />}
       <div className="c-turned q">
         <Card title={t("counter.quick.what")}>
           <div className="c-packs">

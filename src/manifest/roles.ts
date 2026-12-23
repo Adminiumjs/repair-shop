@@ -117,7 +117,7 @@ const benchLimits = (prices: boolean): Record<string, Limit> => {
     jobs: { ...BENCH_JOB, ...hide("jobs", JOB_MONEY) },
     packages: hide("packages", ["price", "price_from"]),
     package_lines: hide("package_lines", ["price"]),
-    settings: { readable: allBut("settings", ["office_only_over", "check_fee", "invoice_prefix", "invoice_first_number"]) },
+    settings: { readable: allBut("settings", ["office_only_over", "check_fee", "invoice_prefix", "invoice_first_number", "tax_number", "vat_id"]) },
     staff: { readable: allBut("staff", ["phone_answer_limit"]) },
     estimates: { ...hide("estimates", ESTIMATE_MONEY), creatable: [...estimate, "state"], ...DRAFT, writable: estimate },
     estimate_lines: { ...hide("estimate_lines", LINE_MONEY), creatable: line, writable: line, rows: { delete: { reach: "own" } } },

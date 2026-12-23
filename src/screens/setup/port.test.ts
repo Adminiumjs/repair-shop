@@ -198,6 +198,17 @@ describe("the settings", () => {
     await saveSettings(port, { shop_name: "Spoke & Co" });
     expect([all(world, "settings").length, nameOf(await readSettings(port)), (await readSettings(port))!["phone"]]).toEqual([1, "Spoke & Co", "0341 1"]);
   });
+  it("are one row, though two devices save the first at the same moment", async () => {
+    const world = empty();
+    const port = portOn(world);
+    // Neither has seen a row when it writes its own.
+    let asked = 0;
+    const early = { ...port, rows: async (table: string, more?: Parameters<StaffPort["rows"]>[1]) => (table === "settings" && asked++ < 1 ? [] : port.rows(table, more)) } as StaffPort;
+    await saveSettings(port, { street: "A 1" });
+    await saveSettings(early, { phone: "0341 1" });
+    expect(all(world, "settings")).toHaveLength(1);
+    expect(all(world, "settings")[0]).toMatchObject({ street: "A 1", phone: "0341 1" });
+  });
   it("two people at once: the second is told", async () => {
     const world = sampleWorld();
     const shown = await readSettings(portOn(world, "katja"));
@@ -224,10 +235,10 @@ describe("what is missing", () => {
     const world = empty();
     const port = { ...portOn(world), terms: async () => null, texts: async () => false };
     const keys = async () => missingIn(await readShop(port)).map((m) => m.key);
-    expect(await keys()).toEqual(["kinds", "name", "address", "vat", "hours", "reply", "team", "terms", "texts"]);
+    expect(await keys()).toEqual(["kinds", "name", "address", "vat", "taxid", "hours", "reply", "team", "terms", "texts"]);
     await chooseKinds(port, ["tailor"]);
     expect(missingIn(await readShop(port)).find((m) => m.key === "prices")).toMatchObject({ n: 4, of: 4 });
-    await saveSettings(port, { shop_name: "Hem", street: "A 1", city: "B", country: "DE", tax_rate: 19, reply_to: "a@example.com" });
+    await saveSettings(port, { shop_name: "Hem", street: "A 1", city: "B", country: "DE", tax_rate: 19, tax_number: "231/123/45678", reply_to: "a@example.com" });
     await saveHours(port, hoursOf([]));
     await saveMember(port, { name: "Ada", note: "", atCounter: true, limit: null, active: true, userId: null }, null);
     expect(await keys()).toEqual(["prices", "terms", "texts"]);

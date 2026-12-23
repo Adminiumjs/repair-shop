@@ -11,6 +11,7 @@ import { wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { NATIVE, type Language } from "../../i18n/locale.ts";
 import { Page } from "../../staff/Frame.tsx";
+import { refusalOf } from "../../staff/port.ts";
 import { choicesOf, lastPlace, moved, putInOrder, putTexts, savePart, setActive, textsOf, typedNew, type KindRow, type StaffPort, type Typed } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { PartForm, PartSheet, typeWord, wrongIn, type Editing } from "./PartSheet.tsx";
@@ -135,7 +136,7 @@ function Hidden({ port, table, rows, text }: { port: StaffPort; table: string; r
           </li>
         ))}
       </ul>
-      <Wrong saving={saving} />
+      <Wrong saving={saving}>{refusalOf(saving.error)?.code === "BALANCE_EXCEEDED" ? t("setup.kind.full") : undefined}</Wrong>
     </div>
   );
 }
@@ -179,7 +180,7 @@ export function KindPage({ port, kind }: { port: StaffPort; kind: KindRow }) {
   const missing = lacks(texts, language);
   // Three columns where there is room, two on a tablet, where the questions come first.
   const narrow = useNarrow();
-  const full = kind.fields.length >= MOST;
+  const full = on(kind.fields).length >= MOST;
   const say = (r: Row, column: "text" | "label") => wordsIn(r[column], language);
   const add = () => {
     setTried(true);
@@ -229,7 +230,7 @@ export function KindPage({ port, kind }: { port: StaffPort; kind: KindRow }) {
     </Card>
   );
   const fields = (
-    <Card title={t("setup.kind.fields")} right={<span>{t("setup.kind.of", { a: kind.fields.length, b: MOST })}</span>}>
+    <Card title={t("setup.kind.fields")} right={<span>{t("setup.kind.of", { a: on(kind.fields).length, b: MOST })}</span>}>
       {on(kind.fields).length === 0 ? <Empty0 text={t("setup.kind.noFields")} /> : null}
       <ul className="su-grid">
         {on(kind.fields).map((r) => (

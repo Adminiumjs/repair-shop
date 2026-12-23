@@ -10,7 +10,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
-import { cents, emptyItem, newDraft, personOf, readKinds, readPast, saveDropOff, sumOf, today, warrantyEnd, type Kind, type Past, type StaffPort } from "../../staff/ports/counter.ts";
+import { cents, emptyItem, monthsOf, newDraft, personOf, readKinds, readPast, saveDropOff, sumOf, today, warrantyEnd, type Kind, type Past, type StaffPort } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Failed, ItemPicture, paintIn, saveWords, shortMonth, useSaving } from "./parts.tsx";
@@ -34,7 +34,7 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
   const { job, person, item, lines, handover, invoice, technician } = past;
   const day = today(port);
   const collected = str(handover?.["collected_on"]) ?? (str(job["collected_at"]) === null ? null : f.dayOf(String(job["collected_at"])));
-  const ends = new Map(lines.map((l) => [String(l["id"]), warrantyEnd(collected, l["warranty_months"])]));
+  const ends = new Map(lines.map((l) => [String(l["id"]), warrantyEnd(collected, monthsOf(l))]));
   const runs = (id: string) => (ends.get(id) ?? "") >= day;
   const [again, setAgain] = useState<readonly string[]>([]);
   const [free, setFree] = useState<boolean | null>(null);

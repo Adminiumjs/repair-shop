@@ -35,6 +35,9 @@ export const INVOICES: Table = table(
     text("buyer_tax_id", 40, "Buyer's VAT number", { ...opt, rules: { personal: false } }),
     text("buyer_email", 254, "Buyer's e-mail", { ...opt, semantic: "email", rules: { ...personal, copy: { via: "person_id", from: "email", mode: "always" } } }),
     bool("business", "Business customer", false),
+    // The shop's own, as it stood on that day.
+    text("tax_number", 40, "Tax number", { ...opt, rules: { personal: false, default: { from: setting("tax_number") } } }),
+    text("vat_id", 40, "VAT number", { ...opt, rules: { personal: false, default: { from: setting("vat_id") } } }),
     text("currency", 3, "Currency", { ...opt, rules: { default: { from: "connection.currency" } } }),
     choice("channel", "Wants to hear by", CHANNELS, { ...opt, rules: copied("drop_off_id", "channel") }),
     count("lines_count", "Lines", "invoice_lines", "invoice_id"),

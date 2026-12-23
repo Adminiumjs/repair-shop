@@ -70,15 +70,13 @@
       "key": "battery_here",
       "label": { "en-US": "Battery left here", "de-DE": "Akku hiergelassen", "fr-FR": "Batterie laissée ici", "da-DK": "Batteri efterladt her", "cs-CZ": "Baterie zůstala zde", "ar-EG": "البطارية متروكة هنا", "zh-CN": "电池留在店里", "zh-TW": "電池留在店內" },
       "type": "yes_no",
-      "on": "job",
-      "on_slip": true
+      "on": "job"
     },
     {
       "key": "key_here",
       "label": { "en-US": "Key left here", "de-DE": "Schlüssel hiergelassen", "fr-FR": "Clé laissée ici", "da-DK": "Nøgle efterladt her", "cs-CZ": "Klíč zůstal zde", "ar-EG": "المفتاح متروك هنا", "zh-CN": "钥匙留在店里", "zh-TW": "鑰匙留在店內" },
       "type": "yes_no",
-      "on": "job",
-      "on_slip": true
+      "on": "job"
     }
   ],
   "questions": [
