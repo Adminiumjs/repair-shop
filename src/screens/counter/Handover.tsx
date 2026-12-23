@@ -195,7 +195,9 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
       } catch (error) {
         // The receipt went onto another invoice while this page was open.
         if (progress.current.step === "payment" && refusalOf(error)?.column === "till_receipt_no") return setUsed((await receiptUsed(port, receipt)) ?? "");
-        throw error;
+        // Another device was quicker: that is what they read, not which value Adminium refused.
+        const gone = refusalOf(error) !== null && (await Promise.all(jobs.map((j) => port.row("jobs", String(j["id"]))))).some((j) => j?.["state"] !== "ready");
+        throw gone ? Object.assign(new Error("handed over meanwhile"), { status: 409, code: "STATE_MOVED", details: null }) : error;
       }
       const day = today(port);
       const until = made.length === 0 ? null : jobs.flatMap((j) => (h.lines.get(String(j["id"])) ?? []).map((l) => warrantyEnd(day, monthsOf(l)))).filter((x): x is string => x !== null && x > day).sort().at(-1) ?? null;

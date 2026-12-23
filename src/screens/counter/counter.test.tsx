@@ -243,5 +243,7 @@ describe("the handover", () => {
     const [invoices, payments] = [all(world, "invoices").length, all(world, "payments").length];
     await press(control(page, /^Hand over/));
     expect([all(world, "invoices").length, all(world, "payments").length, all(world, "handovers").filter((x) => String(x["job_id"]) === String(job["id"])).length]).toEqual([invoices, payments, 1]);
+    expect(textOf(page)).not.toContain("This value is not possible");
+    expect(textOf(page)).toMatch(/has moved on in the meantime|Collected/);
   });
 });
