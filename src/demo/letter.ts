@@ -13,6 +13,7 @@ import { OUTBOX } from "../manifest/outbox.ts";
 import { TABLES } from "../manifest/tables.ts";
 import { emailTemplates } from "../manifest-words/emails.ts";
 import { textTemplates } from "../manifest-words/texts.ts";
+import { demoWord } from "./words.ts";
 
 export interface Line {
   title: string;
@@ -53,7 +54,7 @@ function said(f: Format, locale: string, table: string, row: Row, path: readonly
   const labels = (c?.rules?.["enumLabels"] as { labels: Record<string, Record<string, string>> } | undefined)?.labels[String(v)];
   if (as === "label" || labels !== undefined) return labels?.[locale] ?? labels?.["en-US"] ?? String(v);
   if (c?.type === "date") return f.date(String(v));
-  return c?.type === "bool" ? (yes(v) ? "✓" : "–") : String(v);
+  return c?.type === "bool" ? demoWord(locale, yes(v) ? "demo.yes" : "demo.no") : String(v);
 }
 
 export function letterOf(world: World, message: Row, locale: string): Letter | null {

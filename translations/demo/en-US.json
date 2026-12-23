@@ -124,5 +124,7 @@
   "demo.screen.figures": "Figures",
   "demo.screen.notcollected": "Not collected",
   "demo.screen.mail": "Her mail from the shop",
-  "demo.screen.slot": "Ask for a day"
+  "demo.screen.slot": "Ask for a day",
+  "demo.yes": "Yes",
+  "demo.no": "No"
 }

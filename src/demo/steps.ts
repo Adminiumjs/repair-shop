@@ -23,13 +23,13 @@ export const marksOf = (shop: DemoShop): Marks => new Map([...shop.rows].map(([r
 export function progressOf(shop: DemoShop, marks: Marks): Progress {
   const made = (ref: string) => (shop.rows.get(ref) ?? []).filter((r) => Number(r["id"]) > (marks.get(ref) ?? 0));
   const jobOf = (id: unknown): Row | null => shop.rows.get("jobs")!.find((j) => String(j["id"]) === idOf(id)) ?? null;
-  const taken = made("drop_offs").filter((d) => d["state"] === "arrived" && yes(d["intake_done"])).at(-1);
+  const taken = made("drop_offs").filter((d) => ["arrived", "closed"].includes(String(d["state"])) && yes(d["intake_done"])).at(-1);
   const mine = taken === undefined ? undefined : shop.rows.get("jobs")!.find((j) => String(j["drop_off_id"]) === String(taken["id"]));
   const about = (row: Row): boolean => idOf(row["job_id"]) === String(mine?.["id"]);
   const asked = made("estimates").some((e) => about(e) && e["state"] !== "draft");
   const answered = made("approvals").some((a) => about(a) && a["kind"] === "answered");
   const ready = mine !== undefined && str(mine["ready_at"]) !== null;
-  const over = mine !== undefined && ["collected"].includes(String(mine["state"]));
+  const over = mine !== undefined && mine["state"] === "collected";
   const flags = [mine !== undefined, asked || answered, answered, ready, over];
   // Who skips the estimate and repairs at once is as far as the job is.
   const done = flags.lastIndexOf(true) + 1;

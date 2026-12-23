@@ -163,8 +163,11 @@ async function forget(): Promise<void> {
   kept.set({ who: null, list: [], offline: false, refused: [] });
   Object.assign(from, { booking: null, items: null });
 }
+/** The day the page was asked to play; none for today. */
+let asked: string | undefined;
 /** The first state again. The language and the light stay. */
-export async function startOver(today?: string): Promise<void> {
+export async function startOver(today = asked): Promise<void> {
+  asked = today;
   await forget();
   shop = new DemoShop(languageStore.get().language, today);
   marks = marksOf(shop);

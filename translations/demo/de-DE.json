@@ -124,5 +124,7 @@
   "demo.screen.figures": "Zahlen",
   "demo.screen.notcollected": "Nicht abgeholt",
   "demo.screen.mail": "Ihre Post von der Werkstatt",
-  "demo.screen.slot": "Nach einem Tag fragen"
+  "demo.screen.slot": "Nach einem Tag fragen",
+  "demo.yes": "Ja",
+  "demo.no": "Nein"
 }
