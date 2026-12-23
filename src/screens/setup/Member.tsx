@@ -10,7 +10,7 @@ import { priceIn } from "../../staff/ports/counter.ts";
 import { saveMember, type StaffPort } from "../../staff/ports/setup.ts";
 import { tell } from "../../staff/state.ts";
 import { typed } from "../money/parts.tsx";
-import { refresh, Wrong } from "./parts.tsx";
+import { onEnter, refresh, Wrong } from "./parts.tsx";
 
 export function MemberSheet({ port, row, team, onClose }: { port: StaffPort; row: Row | null; team: readonly Row[]; onClose: () => void }) {
   const { t, locale } = useI18n();
@@ -41,7 +41,7 @@ export function MemberSheet({ port, row, team, onClose }: { port: StaffPort; row
     });
   };
   return (
-    <Sheet title={row === null ? t("setup.team.new") : (str(row["name"]) ?? "")} onClose={onClose} foot={<Btn kind="main" size="big" busy={saving.busy} onClick={save}>{t("common.save")}</Btn>}>
+    <div className="su-enter" onKeyDown={onEnter(save)}><Sheet title={row === null ? t("setup.team.new") : (str(row["name"]) ?? "")} onClose={onClose} foot={<Btn kind="main" size="big" busy={saving.busy} onClick={save}>{t("common.save")}</Btn>}>
       <TextField label={t("setup.team.name")} value={name} maxLength={120} error={tried && name.trim() === "" ? t("setup.set.bad.required") : tried && twin ? t("setup.team.twin") : undefined} onChange={(e) => setName(e.target.value)} />
       <TextField label={t("setup.team.does")} value={note} maxLength={120} hint={t("setup.team.doesSub")} onChange={(e) => setNote(e.target.value)} />
       <Tick on={atCounter} onChange={setAtCounter} label={t("setup.team.counter")} sub={t("setup.team.counterSub")} />
@@ -50,6 +50,6 @@ export function MemberSheet({ port, row, team, onClose }: { port: StaffPort; row
       <p className="hint">{t("setup.team.signIns")}</p>
       {row === null ? null : <Tick on={active} onChange={setActive} label={t("setup.team.active")} sub={t("setup.team.activeSub")} />}
       <Wrong saving={saving} onRetry={save} />
-    </Sheet>
+    </Sheet></div>
   );
 }

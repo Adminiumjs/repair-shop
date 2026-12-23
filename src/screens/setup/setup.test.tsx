@@ -357,6 +357,21 @@ describe("the settings", () => {
   });
 });
 
+it("Enter in a field is the button of its page, once", async () => {
+  const world = await open("packages");
+  const enterIn = (el: Element | null) => act(async () => { for (let i = 0; i < 2; i += 1) el!.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });
+  const price = page().querySelector('[aria-label="Price with VAT: Small service"]');
+  await type(price, "40");
+  await enterIn(price);
+  await settle();
+  expect(num(all(world, "packages").find((p) => p["key"] === "small")!["price"])).toBe(40);
+  await press(control(page(), "New package"));
+  await type(field(dialog(), "Name"), "Wheel true");
+  await enterIn(field(dialog(), "Name"));
+  await settle();
+  expect(all(world, "packages").filter((p) => textsOf(p["name"])["en-US"] === "Wheel true")).toHaveLength(1);
+});
+
 describe("the hours", () => {
   it("are typed as one likes, and the words for customers follow them", async () => {
     const world = await open("hours", { world: empty(), as: "sam" });

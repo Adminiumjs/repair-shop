@@ -220,6 +220,9 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.rs .su-enter {
+  display: contents;
+}
 .rs .su .sheet > * {
   flex-shrink: 0;
 }

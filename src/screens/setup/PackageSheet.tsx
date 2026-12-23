@@ -12,7 +12,7 @@ import { lastPlace, ownKey, savePackage, textsOf, WARRANTY_MONTHS, type KindRow,
 import { changed, tell } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { typed } from "../money/parts.tsx";
-import { WordsIn, Wrong } from "./parts.tsx";
+import { onEnter, WordsIn, Wrong } from "./parts.tsx";
 
 const whole = (text: string): number | null => (/^\d{1,5}$/.test(text.trim()) ? Number(text) : null);
 export function PackageSheet({ port, row, kinds, parts, withTax, onClose, onSaved }: { port: StaffPort; row: Row | null; kinds: readonly KindRow[]; parts: readonly Row[]; withTax: boolean; onClose: () => void; onSaved: (id: string) => void }) {
@@ -63,7 +63,7 @@ export function PackageSheet({ port, row, kinds, parts, withTax, onClose, onSave
     onClose();
   });
   return (
-    <Sheet
+    <div className="su-enter" onKeyDown={onEnter(save)}><Sheet
       title={row === null ? t("setup.pack.new") : wordsIn(row["name"], locale)} onClose={onClose}
       foot={<div className="row wrap"><Btn kind="main" size="big" busy={saving.busy} onClick={save}>{t("common.save")}</Btn><span className="grow" />{row === null ? null : <Btn kind="quiet" icon="eye-off" disabled={saving.busy} onClick={away}>{t("setup.pack.away")}</Btn>}</div>}
     >
@@ -85,6 +85,6 @@ export function PackageSheet({ port, row, kinds, parts, withTax, onClose, onSave
         />
       )}
       <Wrong saving={saving} onRetry={save} />
-    </Sheet>
+    </Sheet></div>
   );
 }

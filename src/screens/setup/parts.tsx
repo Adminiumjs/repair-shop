@@ -1,5 +1,5 @@
 /** What the pages of set-up share: the shop read and kept, the languages of a text, a kind as a card, the hours of a week. */
-import { useState, type ReactNode } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 
 import "./setup.css";
 
@@ -23,6 +23,13 @@ export function useShop<T>(read: () => Promise<T>) {
   const version = useStaff((s) => s.version);
   return useKept(useAsync(read, [version]));
 }
+/** Enter in a field is the press of the page's own button, as in any form. */
+export const onEnter = (go: () => void) => (e: KeyboardEvent<HTMLElement>): void => {
+  const el = e.target;
+  if (e.key !== "Enter" || e.nativeEvent.isComposing || !(el instanceof HTMLInputElement) || el.type === "checkbox" || el.type === "date") return;
+  e.preventDefault();
+  go();
+};
 /** The shop's name, its settings and its team stand in the frame too: read again once they were changed. */
 export async function refresh(port: StaffPort): Promise<void> {
   const { person } = staff.get();

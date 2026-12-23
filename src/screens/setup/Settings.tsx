@@ -17,7 +17,7 @@ import { nameOf, readSettings, saveSettings, type StaffPort } from "../../staff/
 import { goStaff, tell } from "../../staff/state.ts";
 import { useStore } from "../../state/store.ts";
 import { MemberSheet } from "./Member.tsx";
-import { refresh, useShop, Wrong } from "./parts.tsx";
+import { onEnter, refresh, useShop, Wrong } from "./parts.tsx";
 import { countriesIn, ITEMS, readAll, SECTIONS, settingsAt, shownOf, type Item, type Section, type SettingColumn, type Typed } from "./sections.ts";
 
 const ICONS = { shop: "store", prices: "tag", invoices: "receipt-text", left: "archive", slots: "calendar-days", messages: "message-square", team: "users-round", points: "scale" } as const satisfies Record<Section, IconName>;
@@ -158,7 +158,7 @@ export default function Settings({ port }: ScreenProps) {
           ) : (
             <Card title={section === "team" ? t("setup.team.work") : t(`setup.section.${section}`)}>
               {section === "left" ? <p className="mut su-lead">{t("setup.left.when")}</p> : section === "messages" ? <p className="mut su-lead">{t("setup.messages.sub")}</p> : null}
-              <div className="su-form">
+              <div className="su-form" onKeyDown={onEnter(() => { if (n > 0) save(); })}>
                 {items.map((i) => (
                   <div key={i.column} className="su-item">
                     {HEADS[i.column] === undefined ? null : <h3>{t(HEADS[i.column]!)}</h3>}

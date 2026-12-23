@@ -16,7 +16,7 @@ import { priceIn } from "../../staff/ports/counter.ts";
 import { chooseKinds, faultOf, hoursInWords, hoursOf, nameOf, paysOnline, saveHours, saveSettings, type ShopNow, type StaffPort } from "../../staff/ports/setup.ts";
 import { goStaff, staff } from "../../staff/state.ts";
 import { typed } from "../money/parts.tsx";
-import { dayName, HoursRows, KindCard, refresh, Wrong } from "./parts.tsx";
+import { dayName, HoursRows, KindCard, onEnter, refresh, Wrong } from "./parts.tsx";
 
 export const STEPS = ["kinds", "name", "pay", "price"] as const;
 export type StepKey = (typeof STEPS)[number];
@@ -54,7 +54,7 @@ function Step({ port, step, shop, title, sub, wide = false, saving, left, go, on
         </ol>
         <button type="button" className="me" aria-label={`${t("common.menu")}: ${name}`} onClick={() => staff.set({ menuOpen: true })}><Initials name={name} size={34} /></button>
       </header>
-      <div className={classes("p-body", !wide && "su-small")}>
+      <div className={classes("p-body", !wide && "su-small")} onKeyDown={onEnter(() => { if (!blocked) onGo(); })}>
         <div className="su-head">
           <h1 ref={head} tabIndex={-1}>{title}</h1>
           {sub === undefined ? null : <p>{sub}</p>}

@@ -14,7 +14,7 @@ import { agreedWith, readKinds, readParts, readSettings, savePrices, type KindRo
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { typed } from "../money/parts.tsx";
 import { PackageSheet } from "./PackageSheet.tsx";
-import { useShop, Wrong } from "./parts.tsx";
+import { onEnter, useShop, Wrong } from "./parts.tsx";
 
 /** From here on the list has a search and a button for each kind. */
 const MANY = 20;
@@ -99,7 +99,7 @@ function List({ port, kinds, parts, shop, rest }: { port: StaffPort; kinds: read
   };
 
   const table = (list: readonly Row[]) => (
-    <table className="tbl su-pk">
+    <table className="tbl su-pk" onKeyDown={onEnter(() => { if (dirty) save(); })}>
       <thead>
         <tr>
           <th scope="col">{t("setup.pack.name")}</th>

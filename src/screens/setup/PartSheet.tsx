@@ -11,7 +11,7 @@ import type { Language } from "../../i18n/locale.ts";
 import { refusalOf } from "../../staff/port.ts";
 import { ownKey, savePart, setActive, takeOut, typedNew, typedOf, type Part, type StaffPort, type Typed } from "../../staff/ports/setup.ts";
 import { changed, tell } from "../../staff/state.ts";
-import { Wrong } from "./parts.tsx";
+import { onEnter, Wrong } from "./parts.tsx";
 
 export type Editing = { part: Part; usual?: true } & ({ row: Row } | { row: null; parent: string; position: number });
 
@@ -104,7 +104,7 @@ export function PartSheet({ port, editing, language, onClose }: { port: StaffPor
   });
   const full = refusalOf(saving.error)?.code.startsWith("CAPACITY") === true;
   return (
-    <Sheet
+    <div className="su-enter" onKeyDown={onEnter(save)}><Sheet
       title={row === null ? t(`setup.kind.new${word}`) : name} onClose={onClose}
       foot={
         <div className="row wrap">
@@ -122,6 +122,6 @@ export function PartSheet({ port, editing, language, onClose }: { port: StaffPor
         </Say>
       )}
       <Wrong saving={saving} onRetry={save}>{full ? t("setup.kind.full") : undefined}</Wrong>
-    </Sheet>
+    </Sheet></div>
   );
 }

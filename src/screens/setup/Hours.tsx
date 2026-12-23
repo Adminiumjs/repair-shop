@@ -13,7 +13,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
 import { clockIn, faultOf, hoursInWords, hoursOf, readSettings, saveHours, saveSettings, type DayHours, type StaffPort } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { dayName, HoursRows, refresh, useShop, Wrong } from "./parts.tsx";
+import { dayName, HoursRows, onEnter, refresh, useShop, Wrong } from "./parts.tsx";
 
 function Closed({ port, days }: { port: StaffPort; days: readonly Row[] }) {
   const { t } = useI18n();
@@ -96,7 +96,7 @@ function Week({ port, rows, closures, shop }: { port: StaffPort; rows: readonly 
   return (
     <Page className="su" title={t("setup.hours.title")} onBack={() => goStaff("setup", "overview")} act={dirty ? <><span role="status">{bad ? t("setup.hours.look") : t("setup.hours.open")}</span><span className="grow" /><Btn size="big" kind="main" className="su-go" busy={saving.busy} disabled={bad} onClick={save}>{t("setup.hours.save")}</Btn></> : undefined}>
       <div className="su-two">
-        <div className="col">
+        <div className="col" onKeyDown={onEnter(() => { if (dirty) save(); })}>
           <Wrong saving={saving} onRetry={save} />
           <p className="mut">{t("setup.hours.sub")}</p>
           <HoursRows hours={hours} onChange={setHours} />
