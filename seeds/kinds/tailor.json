@@ -16,8 +16,7 @@
       "key": "measures",
       "label": { "en-US": "Measurements", "de-DE": "Maße", "fr-FR": "Mesures", "da-DK": "Mål", "cs-CZ": "Míry", "ar-EG": "المقاسات", "zh-CN": "尺寸", "zh-TW": "尺寸" },
       "type": "text",
-      "on": "job",
-      "on_slip": true
+      "on": "job"
     },
     {
       "key": "thread",
@@ -29,8 +28,7 @@
       "key": "wanted_by",
       "label": { "en-US": "Wanted by", "de-DE": "Gewünscht bis", "fr-FR": "Souhaité pour le", "da-DK": "Ønskes senest", "cs-CZ": "Požadováno do", "ar-EG": "مطلوب قبل", "zh-CN": "希望完成日期", "zh-TW": "希望完成日期" },
       "type": "date",
-      "on": "job",
-      "on_slip": true
+      "on": "job"
     }
   ],
   "questions": [

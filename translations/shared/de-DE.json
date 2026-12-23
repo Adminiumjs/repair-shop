@@ -90,5 +90,15 @@
   "startup.noConfigSub": "Adminium hat ihr nicht gesagt, zu welcher Werkstatt sie gehört.",
   "startup.closed": "Diese Seite ist noch nicht offen",
   "startup.closedSub": "Die Werkstatt hat sie noch nicht eingeschaltet. Bitte rufen Sie an oder kommen Sie vorbei.",
-  "staff.nothingFound": "Dazu wurde nichts gefunden."
+  "staff.nothingFound": "Dazu wurde nichts gefunden.",
+  "common.notSaid": "Keine Angabe",
+  "fields.ofItem": "Zum Gegenstand",
+  "fields.ofJob": "Zu diesem Auftrag",
+  "fields.change": "Ändern",
+  "fields.none": "Noch nichts eingetragen.",
+  "fields.saved": "Gespeichert",
+  "tax.none": "Auf der Rechnung fehlt die Steuernummer",
+  "tax.type": "Eintragen",
+  "tax.noneYou": "Auf eine Rechnung gehört Ihre Steuernummer oder Ihre USt-IdNr. In den Einstellungen steht noch keine von beiden.",
+  "tax.noneThey": "Auf eine Rechnung gehört die Steuernummer oder die USt-IdNr. der Werkstatt. In den Einstellungen steht noch keine von beiden: Sagen Sie es der Werkstattleitung."
 }

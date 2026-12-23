@@ -106,6 +106,26 @@ describe("the invoice's page", () => {
     await type(field(document, "Street"), "Lindenhof 37");
     expect((control(document, "Make and send the invoice") as HTMLButtonElement).disabled).toBe(false);
   });
+  it("without a tax number it warns whoever makes it, and is made all the same", async () => {
+    const none = (w: World) => void Object.assign(all(w, "settings")[0]!, { tax_number: null, vat_id: null });
+    const world = await open("invoice", { rest: "job-75", prepare: none });
+    expect(main()).toContain("The invoice has no tax number");
+    expect(main()).toContain("tell whoever runs the shop");
+    await press(control(page(), /^Make/));
+    expect(all(world, "invoices").at(-1)).toMatchObject({ job_id: jobOf(world, "R-1033")["id"] });
+    await open("invoice", { rest: "job-75", as: "katja", prepare: none });
+    await press(control(page(), "Type it"));
+    expect(at()).toEqual(["settings", "invoices"]);
+    await open("invoice", { rest: "job-75" });
+    expect(main()).not.toContain("The invoice has no tax number");
+  });
+  it("stands on paper with the number the shop had that day", async () => {
+    const world = sampleWorld();
+    const id = await billed(world);
+    Object.assign(all(world, "settings")[0]!, { vat_id: "DE111111111" });
+    await open("invoice", { rest: id, world });
+    expect(textOf(document.querySelector(".mo-print"))).toContain("DE999999999");
+  });
   it("has nothing to bill twice", async () => {
     const world = sampleWorld();
     await billed(world);

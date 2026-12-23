@@ -71,5 +71,5 @@ export const SURFACE_PARAMS = [
   staff("handover", "handover"), staff("comeback", "comeback"), staff("items", "items"), staff("people", "customers"),
   staff("findings", "findings"), staff("estimate", "estimates"), staff("answer", "answer"), staff("parts", "parts"), staff("euform", "eu-form"),
   staff("invoice", "invoice"), staff("payment", "payment"), staff("leftitem", "not-collected"),
-  staff("setup", "set-up"), staff("kinds", "kinds"), staff("packages", "packages"),
+  staff("setup", "set-up"), staff("kinds", "kinds"), staff("packages", "packages"), staff("settings", "settings"),
 ] as const satisfies readonly SurfaceParamEntry<View>[];

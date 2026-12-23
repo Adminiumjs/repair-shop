@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Tag, Timeline, type Moment } from "../../components/job.tsx";
-import { Failed, useSaving } from "../../components/saving.tsx";
+import { Failed, useKept, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
@@ -19,7 +19,7 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
 import { deadlineFrom, letterFor, reminderFor, type LetterKind } from "./letters.ts";
-import { Picture, useHeld, useKept, wordsFor } from "./parts.tsx";
+import { Picture, useHeld, wordsFor } from "./parts.tsx";
 
 type One = LeftCase & { notes: Row[] };
 export default function LeftItem({ port, rest }: ScreenProps) {

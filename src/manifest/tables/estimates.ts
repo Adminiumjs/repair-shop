@@ -1,6 +1,6 @@
 /** The estimate in versions, and what the customer said to it. */
 import { addOnLink, at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, id, int, money, opt, personal, personVia, photos, setting, signature, staffUser, stampNow, sum, table, text, worked, type Column, type Table } from "../columns.ts";
-import { aboutJob, always, CHANNELS_OF_ANSWER, clientKey, JOB_CHANNEL, PART_STATES, PRICE_TYPES, URGENCY, URGENCY_TONES } from "./shared.ts";
+import { aboutJob, always, CHANNELS_OF_ANSWER, clientKey, JOB_CHANNEL, PART_STATES, PRICE_TYPES, URGENCY, URGENCY_TONES, warranty } from "./shared.ts";
 
 const pct = (rate: string) => ({ div: [{ coalesce: [rate, 0] }, 100] });
 /**
@@ -107,7 +107,7 @@ export const ESTIMATE_LINES: Table = table(
     int("minutes", "Minutes", { ...opt, rules: { validation: { min: 0 } } }),
     addOnLink("inventory_item_id", "inventory", "items", "Item in stock"),
     choice("part_state", "New or used", PART_STATES, { ...opt, rules: { requiredWhen: { column: "type", in: ["part"] } } }),
-    int("warranty_months", "Warranty (months)", { default: 24, rules: { validation: { min: 0, max: 120 } } }),
+    warranty,
     choice("urgency", "Urgency", URGENCY, { ...opt, tones: URGENCY_TONES }),
     photos("photos", "Photos the customer sees", 6),
   ],

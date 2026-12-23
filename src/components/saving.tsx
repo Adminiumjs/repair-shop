@@ -1,6 +1,8 @@
 /** What every screen that saves or watches shares: one press at a time, reading again, and what was read last. */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
+import { refusalOf } from "../staff/port.ts";
+import type { Async } from "../state/useAsync.ts";
 import { Refused } from "./States.tsx";
 
 const AROUND = "li, section, main";
@@ -91,4 +93,12 @@ export function useLast<V>(value: V | null): V | null {
   const last = useRef<V | null>(value);
   if (value !== null) last.current = value;
   return last.current;
+}
+/** Once something was read it stays on the page: a line that breaks never takes away a save that waits for its answer. */
+export function useKept<V>(read: Async<V> & { reload: () => void }): Async<V> & { reload: () => void } {
+  const last = useRef<{ value: V } | null>(null);
+  if (read.status === "ready") last.current = { value: read.value };
+  // Refused is not a broken line: what somebody may not see any more goes.
+  if (read.status === "error" && refusalOf(read.error) !== null) last.current = null;
+  return read.status !== "ready" && last.current !== null ? { status: "ready", value: last.current.value, reload: read.reload } : read;
 }

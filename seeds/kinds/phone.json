@@ -32,15 +32,13 @@
       "key": "sim_out",
       "label": { "en-US": "SIM taken out", "de-DE": "SIM entnommen", "fr-FR": "SIM retirée", "da-DK": "SIM taget ud", "cs-CZ": "SIM vyjmuta", "ar-EG": "أُخرجت شريحة SIM", "zh-CN": "已取出 SIM 卡", "zh-TW": "已取出 SIM 卡" },
       "type": "yes_no",
-      "on": "job",
-      "on_slip": true
+      "on": "job"
     },
     {
       "key": "case_off",
       "label": { "en-US": "Case taken off", "de-DE": "Hülle abgenommen", "fr-FR": "Coque retirée", "da-DK": "Cover taget af", "cs-CZ": "Obal sundán", "ar-EG": "نُزع الغطاء", "zh-CN": "已取下保护壳", "zh-TW": "已取下保護殼" },
       "type": "yes_no",
-      "on": "job",
-      "on_slip": true
+      "on": "job"
     },
     {
       "key": "glass",

@@ -5,7 +5,7 @@ import "./setup.css";
 
 import { iconOf } from "../../components/icons.ts";
 import { Refused } from "../../components/States.tsx";
-import type { useSaving } from "../../components/saving.tsx";
+import { useKept, type useSaving } from "../../components/saving.tsx";
 import { classes, Icon, SelectField } from "../../components/ui.tsx";
 import { useI18n } from "../../i18n/index.tsx";
 import { weekdayText } from "../../i18n/format.ts";
@@ -16,7 +16,6 @@ import { refusalOf } from "../../staff/port.ts";
 import { countOf, DAYS, faultOf, type Day, type DayHours, type StaffPort, type Texts } from "../../staff/ports/setup.ts";
 import { changed, staff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { useKept } from "../money/parts.tsx";
 
 /** A read that is asked again after every save, and stays on the page while it is. */
 export function useShop<T>(read: () => Promise<T>) {

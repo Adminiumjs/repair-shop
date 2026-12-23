@@ -11,7 +11,7 @@ import { priceIn } from "../../staff/ports/counter.ts";
 import { lastPlace, ownKey, savePackage, textsOf, WARRANTY_MONTHS, type KindRow, type StaffPort } from "../../staff/ports/setup.ts";
 import { changed, tell } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { typed } from "../money/parts.tsx";
+import { typed } from "../../i18n/format.ts";
 import { onEnter, WordsIn, Wrong } from "./parts.tsx";
 
 const whole = (text: string): number | null => (/^\d{1,5}$/.test(text.trim()) ? Number(text) : null);

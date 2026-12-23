@@ -15,7 +15,7 @@ import { mayOpen } from "../../staff/nav.ts";
 import { priceIn } from "../../staff/ports/counter.ts";
 import { chooseKinds, faultOf, hoursInWords, hoursOf, nameOf, paysOnline, saveHours, saveSettings, type ShopNow, type StaffPort } from "../../staff/ports/setup.ts";
 import { goStaff, staff } from "../../staff/state.ts";
-import { typed } from "../money/parts.tsx";
+import { typed } from "../../i18n/format.ts";
 import { dayName, HoursRows, KindCard, onEnter, refresh, Wrong } from "./parts.tsx";
 
 export const STEPS = ["kinds", "name", "pay", "price"] as const;

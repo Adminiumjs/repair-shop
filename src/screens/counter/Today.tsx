@@ -7,12 +7,13 @@ import { ScanField } from "../../components/Scan.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { NotRead, Offline } from "../../components/States.tsx";
 import { Btn, Chip, Icon, Mono, Say, TextArea } from "../../components/ui.tsx";
-import { byId, num, str, type Row } from "../../data/rows.ts";
+import { byId, num, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, instantIn, weekdayText } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
+import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf } from "../../staff/port.ts";
 import { openOn, readHours, readToday, today as dayNow, type Need, type StaffPort } from "../../staff/ports/counter.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
@@ -58,6 +59,8 @@ export default function Today({ port }: ScreenProps) {
   const read = useAsync(() => readToday(port), [port, version]);
   const hours = useAsync(() => readHours(port), [port]);
   const kinds = useAsync(async () => byId(await port.rows("kinds")), [port]);
+  // A new shop has nothing it repairs yet, so nothing can be taken in.
+  const bare = kinds.status === "ready" && ![...kinds.value.values()].some((k) => yes(k["active"] ?? true));
   const [find, setFind] = useState("");
   const [open, setOpen] = useState<Open>(null);
   const [all, setAll] = useState(false);
@@ -212,6 +215,11 @@ export default function Today({ port }: ScreenProps) {
           <Icon name="chevron-right" size={20} />
         </button>
       ) : null}
+      {!bare ? null : mayOpen(port.me(), "setup") ? (
+        <Say tone="info" icon="settings" title={t("counter.today.bare")} act={<Btn kind="main" onClick={() => goStaff("setup")}>{t("counter.today.setUp")}</Btn>}>{t("counter.today.bareYou")}</Say>
+      ) : (
+        <Say tone="info" icon="settings" title={t("counter.today.bare")}>{t("counter.today.bareThey")}</Say>
+      )}
       <div className="c-four" aria-busy={lists === null ? true : undefined}>
         <List id="t-c" title={t("counter.today.coming")} n={coming?.length ?? null} rows={coming ?? []} empty={t("counter.today.noneComing")} />
         <List id="t-n" title={t("counter.today.needs")} n={needs?.length ?? null} rows={needs ?? []} empty={t("counter.today.noneNeeds")} />

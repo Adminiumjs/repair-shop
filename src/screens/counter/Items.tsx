@@ -1,6 +1,7 @@
 /** The items the shop knows, and the history of one: what was done to it, what was said no to, and what is under warranty. */
 import { useEffect, useState, type ReactNode } from "react";
 
+import { Facts } from "../../components/fields.tsx";
 import { StateChip, Tag, UrgencyChip, type JobState } from "../../components/job.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Empty, Icon, Mono, Table, TextField } from "../../components/ui.tsx";
@@ -9,8 +10,8 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
-import { emptyItem, findItems, personOf, readHistory, warrantyEnd, type History, type StaffPort } from "../../staff/ports/counter.ts";
-import { goStaff } from "../../staff/state.ts";
+import { emptyItem, findItems, monthsOf, personOf, readHistory, warrantyEnd, type History, type StaffPort } from "../../staff/ports/counter.ts";
+import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { ItemPicture, paintIn, shortMonth } from "./parts.tsx";
 import { begin } from "./start.ts";
@@ -61,7 +62,8 @@ function All({ port }: { port: StaffPort }) {
 
 function One({ port, id }: { port: StaffPort; id: string }) {
   const { t } = useI18n();
-  const read = useAsync(() => readHistory(port, id), [port, id]);
+  const version = useStaff((s) => s.version);
+  const read = useAsync(() => readHistory(port, id), [port, id, version]);
   const kinds = useAsync(async () => byId(await port.rows("kinds")), [port]);
   const page = (inner: ReactNode) => <Page title={t("counter.history.title")} onBack={() => goStaff("items")}>{inner}</Page>;
   if (read.status === "error") return page(<NotRead error={read.error} onRetry={read.reload} />);
@@ -75,12 +77,13 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
   const { item, person, jobs, before } = h;
   const counter = port.me().can("people", "read");
   const prices = jobs.some((j) => j.lines.some((l) => l["gross"] !== undefined));
+  const writes = port.me().can("item_values", "update");
   const over = (j: Row) => ["collected", "left_behind", "voided"].includes(String(j["state"]));
   const since = jobs.at(-1)?.job["received_at"] ?? item["created_at"];
   const first = jobs.length === 0 || (jobs.length === 1 && !over(jobs[0]!.job));
   const today = f.dayOf(new Date(port.now()).toISOString());
   const line = (l: Row, collected: string | null) => {
-    const end = warrantyEnd(collected, l["warranty_months"]);
+    const end = warrantyEnd(collected, monthsOf(l));
     return (
       <li key={String(l["id"])} className="row c-did">
         <Icon name={l["type"] === "part" ? "package" : "wrench"} />
@@ -119,6 +122,7 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
         <ul>{lines.map((l) => line(l, collected))}</ul>
         {asks > 0 && !over(job) ? <p className="row mut c-gap"><Icon name="hourglass" /><span>{t("counter.history.waits")}</span></p> : null}
         {declined.map((d) => no(d, job))}
+        <Facts port={port} title={t("fields.ofJob")} fields={h.fields} values={h.values.filter((v) => String(v["job_id"]) === String(job["id"]))} owner={{ job_id: String(job["id"]) }} writes={writes && !over(job)} />
       </section>
     );
   });
@@ -162,6 +166,7 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
                   {f.dayOf(String(since)) === today ? t("counter.history.today") : t("counter.history.since", { d: shortMonth(locale, f.dayOf(String(since))) })}
                 </p>
               </div>
+              <Facts port={port} title={t("fields.ofItem")} fields={h.fields} values={h.values.filter((v) => String(v["item_id"]) === String(item["id"]))} owner={{ item_id: String(item["id"]) }} writes={writes} />
               {counter && person !== null ? <Btn kind="main" size="big" wide icon="plus" onClick={() => begin(port, personOf(person, jobs.length), [emptyItem({ itemId: String(item["id"]), title: str(item["public_name"]), kindId: String(item["kind_id"]), colour: str(item["colour"]) })])}>{t("counter.history.dropOff")}</Btn> : null}
             </div>
           </Card>

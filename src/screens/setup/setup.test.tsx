@@ -15,10 +15,9 @@ import { sampleStaff, type SamplePerson } from "../../staff/sample.ts";
 import { staff } from "../../staff/state.ts";
 import type { StaffView } from "../../surface-nav.ts";
 import { clean, control, dialog, draw, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
-import { ALL, ITEMS, readAll, SECTIONS, settingsAt } from "./sections.ts";
+import { ALL, ITEMS, readAll, SECTIONS } from "./sections.ts";
 
 afterEach(async () => {
-  settingsAt.set({ section: "shop" });
   await clean();
 });
 
@@ -220,6 +219,16 @@ describe("the kinds", () => {
     await open("kinds", { rest: "1", world });
     expect((control(page(), "New field") as HTMLButtonElement).disabled).toBe(true);
     expect(main()).toContain("12 of 12");
+    // A hidden one takes no place; shown again, it does.
+    const [first] = all(world, "kind_fields").filter((f) => String(f["kind_id"]) === "1");
+    await staff.get().port!.update("kind_fields", String(first!["id"]), { active: false });
+    await open("kinds", { rest: "1", world });
+    expect(main()).toContain("11 of 12");
+    world.save(who("katja"), "kind_fields", { kind_id: 1, key: "twelfth", label: { "en-US": "Twelfth" } });
+    await open("kinds", { rest: "1", world });
+    await press(control(page(), /^Show again/));
+    expect(main()).toContain("Twelve is the most.");
+    expect(yes(all(world, "kind_fields").find((f) => f["id"] === first!["id"])!["active"])).toBe(false);
   });
 });
 
@@ -292,6 +301,15 @@ describe("the settings", () => {
     await twice(control(page(), "Save the settings"));
     expect([shop(world)["phone"], num(shop(world)["tax_rate"])]).toEqual(["0341 99", 7]);
     expect(JSON.stringify([all(world, "job_lines"), all(world, "invoice_lines"), all(world, "invoices"), all(world, "jobs")])).toBe(lines);
+  });
+  it("have an address for each part, and open the first for one they do not know", async () => {
+    await open("settings", { rest: "invoices" });
+    expect(field(page(), "VAT number")).toBeDefined();
+    expect(field(page(), "Tax number")).toBeDefined();
+    await press(control(page(), "Prices and estimates"));
+    expect(at()).toEqual(["settings", "prices"]);
+    await open("settings", { rest: "nothing" });
+    expect(field(page(), "Phone for customers")).toBeDefined();
   });
   it("lead to what is wrong, and lose nothing on a broken line", async () => {
     const world = await open("settings");

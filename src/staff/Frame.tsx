@@ -24,7 +24,8 @@ export function logoOf(name: string): string {
   return words.slice(0, 3).map((w) => (/^[&+]$/.test(w) ? w : w[0]!.toUpperCase())).join("") || "R";
 }
 function Logo() {
-  const name = str(useStaff((s) => s.shop)["shop_name"]) ?? useI18n().t("app.name");
+  const { t } = useI18n();
+  const name = str(useStaff((s) => s.shop)["shop_name"]) ?? t("app.name");
   return (
     <span className="logo" role="img" aria-label={name}>
       <bdi dir="ltr">{logoOf(name)}</bdi>

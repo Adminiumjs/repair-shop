@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Tag } from "../../components/job.tsx";
-import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
+import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Go, Mono, Say } from "../../components/ui.tsx";
 import { byId, num, str, yes, type Row } from "../../data/rows.ts";
@@ -16,7 +16,7 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
 import { reminderFor } from "./letters.ts";
-import { Picture, useKept, wordsFor } from "./parts.tsx";
+import { Picture, wordsFor } from "./parts.tsx";
 
 export default function NotCollected({ port }: ScreenProps) {
   const { t, rich, locale } = useI18n();

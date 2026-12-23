@@ -24,7 +24,7 @@ export interface KindSeed {
   position: number;
   /** The columns of the kind that are not as a new kind has them (`clock_on`, `code_possible` …). */
   flags: Record<string, boolean>;
-  fields: { key: string; label: Words; type: string; on: string; choices?: Choice[]; on_slip?: boolean }[];
+  fields: { key: string; label: Words; type: string; on: string; choices?: Choice[] }[];
   questions: { key: string; text: Words; answer: string; choices?: Choice[]; online?: boolean; warn_on?: string; warning?: Words }[];
   checklists: { key: string; name: Words; when: string; items: { key: string; text: Words; safety?: boolean; needs_value?: boolean; needs_photo?: boolean }[] }[];
   /** Without a price, and without a warranty of their own: every line begins with the 24 months of the column. */

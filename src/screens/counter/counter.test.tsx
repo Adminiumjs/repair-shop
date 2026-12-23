@@ -49,6 +49,19 @@ describe("today", () => {
   });
 });
 
+describe("a shop that is not set up", () => {
+  const bare = (world: World) => void all(world, "kinds").forEach((k) => (k["active"] = false));
+  it("offers Set-up to whoever may set it up, and tells the others", async () => {
+    const boss = await openStaff("today", { as: "katja", prepare: bare });
+    expect(textOf(boss.page.querySelector("main"))).toContain("This shop is not set up yet");
+    await press(control(boss.page, "Set it up"));
+    expect(at()).toBe("setup");
+    const { page } = await openStaff("today", { prepare: bare });
+    expect(textOf(page.querySelector("main"))).toContain("whoever runs the shop");
+    expect(has(page, "Set it up")).toBe(false);
+  });
+});
+
 describe("a drop-off", () => {
   async function toItem(page: HTMLElement): Promise<void> {
     await type(page.querySelector("main input"), "Nora Neumann");
@@ -72,6 +85,30 @@ describe("a drop-off", () => {
     await twice(control(page, /^Next: photos/));
     expect([all(world, "drop_offs").length, all(world, "people").length]).toEqual([drops + 1, people + 1]);
     expect(at()).toBe("photos");
+  });
+  it("takes the shop's own fields under More, and the item's page shows and changes them", async () => {
+    const { page, world } = await openStaff("dropoff");
+    await toItem(page);
+    await press(control(page, "Bike"));
+    await press(control(page, "Red"));
+    await press(control(page, "Flat tyre"));
+    expect(textOf(page.querySelector("main"))).not.toContain("Frame number");
+    await press(control(page, "More"));
+    await type(field(page, "Frame number"), "WTU 123");
+    await type(field(page, "Mileage"), "1240");
+    await twice(control(page, /^Next: photos/));
+    const [item, job] = [all(world, "items").at(-1)!, all(world, "jobs").at(-1)!];
+    const said = () => all(world, "item_values").filter((v) => v["item_id"] === item["id"] || v["job_id"] === job["id"]).map((v) => [v["item_id"] ?? null, v["job_id"] ?? null, v["value"]]);
+    expect(said()).toEqual(expect.arrayContaining([[item["id"], null, "WTU 123"], [null, job["id"], "1240"]]));
+    expect(said()).toHaveLength(2);
+    await act(async () => staff.set({ view: "items", rest: String(item["id"]) }));
+    await settle();
+    expect(textOf(page.querySelector("main"))).toContain("WTU 123");
+    await press(control(page, "Change: About the item"));
+    await type(field(document, "Frame number"), "WTU 124");
+    await press(control(document, "Save"));
+    expect(said()).toEqual(expect.arrayContaining([[item["id"], null, "WTU 124"]]));
+    expect(said()).toHaveLength(2);
   });
   it("loses nothing when the line breaks: it says so, and the next press goes on", async () => {
     const { page, world } = await openStaff("dropoff");

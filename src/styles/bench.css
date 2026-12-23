@@ -707,6 +707,20 @@ body {
   padding: 8px 4px;
   min-height: 76px;
 }
+.rs .facts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 14px;
+  padding: 7px 0;
+}
+.rs .facts dl > div + div {
+  border-top: 1px solid var(--border);
+}
+.rs .facts dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 .rs .sum {
   display: grid;
   grid-template-columns: 1fr auto;

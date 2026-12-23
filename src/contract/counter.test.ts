@@ -6,13 +6,14 @@
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { num } from "../data/rows.ts";
+import { idOf, num } from "../data/rows.ts";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, refusalOf } from "../staff/port.ts";
 import {
-  addPhoto, doQuick, emptyItem, emptyPerson, finishIntake, findJobs, findPeople, handOver, newDraft, newProgress, newQuick, owedBy, photosOf, readHanding, readHistory, readKinds, readPast, readProposals, readTaken, readToday, receiptUsed, saveDropOff,
+  addPhoto, doQuick, emptyItem, emptyPerson, findItems, finishIntake, findJobs, findPeople, handOver, newDraft, newProgress, newQuick, owedBy, photosOf, readHanding, readHistory, readKinds, readPast, readProposals, readTaken, readToday, receiptUsed, saveDropOff,
   type DraftItem, type HandPlan, type Shop as Counter, type StaffPort,
 } from "../staff/ports/counter.ts";
+import { readValues, saveValues } from "../staff/ports/fields.ts";
 import { ENGINES, ok, type Caller, type Engine } from "../testing/contract-harness.ts";
 import { DAY, NOW, PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing/shop.ts";
 
@@ -60,6 +61,8 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
         await shop.make("kind_questions", { kind_id: kind, key: "battery_key", position: 1, text: WORDS("Battery and key here?", "Akku und Schlüssel hier?"), answer: "yes_no" });
         await shop.make("packages", { key: "small", kind_id: kind, name: WORDS("Small service", "Kleine Inspektion"), price: 35, minutes: 30, warranty_months: 24 });
         await shop.make("packages", { key: "tyre", kind_id: kind, name: WORDS("Flat tyre", "Platter Reifen"), price: 12, minutes: 15, warranty_months: 24, quick: true });
+        await shop.make("packages", { key: "tube", kind_id: kind, name: WORDS("New tube", "Neuer Schlauch"), price: 19, minutes: 15 }, { package_lines: [{ type: "part", title: WORDS("Inner tube 28", "Schlauch 28"), quantity: 2 }] });
+        for (const [at, key, type, on] of [[1, "frame", "text", "item"], [2, "size", "choice", "item"], [3, "mileage", "number", "job"]] as const) await shop.make("kind_fields", { kind_id: kind, key, type, on, position: at, label: WORDS(key, key), ...(type === "choice" ? { choices: [{ key: "s28", label: WORDS("28 inch", "28 Zoll") }] } : {}) });
         for (const who of ["counter", "bench", "priced", "manager"] as const) ports[who] = await portOf(who);
         const [kinds, [settings]] = await Promise.all([readKinds(ports.counter, "en-US"), ports.counter.rows("settings")]);
         desk = { kinds, settings: settings!, words: { titleOf: (one, k) => `${one.colour ?? ""} ${k.word.toLowerCase()}`.trim(), battery: "Battery", key: "Key" } };
@@ -107,6 +110,41 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           expect(now.drop["signature"]).toEqual(expect.any(String));
           expect(now.jobs.map((j) => [j["state"], n(j["limit_amount"]), n(j["check_fee_agreed"])])).toEqual([["to_do", 50, 25], ["received", 50, 25]]);
           expect(Date.parse(String(now.jobs[0]!["promised_at"]))).toBe(Date.parse(day!.at));
+        });
+        it("writes the shop's own fields on the item and on the job, which the bench may change, and finds the item by them", async () => {
+          const field = (label: string) => bike().fields.find((f) => f.label === label)!.id;
+          const draft = await saveDropOff(ports.counter, newDraft(ports.counter, somebody(), [item("Green", { values: { [field("frame")]: "WTU 77001", [field("size")]: "s28", [field("mileage")]: "1240" } })]), desk);
+          const [itemId, jobId] = [draft.items[0]!.itemId!, draft.items[0]!.jobId!];
+          const past = (await readHistory(ports.bench, itemId))!;
+          expect(past.values.map((v) => [idOf(v["item_id"]), idOf(v["job_id"]), v["value"]]).sort()).toEqual([[itemId, null, "WTU 77001"], [itemId, null, "s28"], [null, jobId, "1240"]].sort());
+          await saveValues(ports.bench, { item_id: itemId }, bike().fields, { [field("frame")]: "WTU 77002", [field("size")]: "" });
+          await saveDropOff(ports.counter, draft, desk);
+          // The page still said the old number, and whoever saves it means it.
+          expect((await readValues(ports.counter, { item_id: itemId })).map((v) => v["value"]).sort()).toEqual(["WTU 77001", "s28"]);
+          expect((await findItems(ports.counter, "77001")).map((h) => String(h.item["id"]))).toEqual([itemId]);
+        });
+        it("brings the part a package takes: noted on the job, not billed beside it, and given back with the package", async () => {
+          const draft = await saveDropOff(ports.counter, newDraft(ports.counter, somebody(), [item("White", { first: "package", packageId: pack("New tube").id })]), desk);
+          const id = draft.items[0]!.jobId!;
+          const parts = async () => (await mine("job_parts", "job_id", id)).map((p) => [p["title"], p["state"], n(p["qty"]), n(p["missing"]), p["job_line_id"] ?? null]);
+          expect(await parts()).toEqual([["Inner tube 28", "typed", 2, 0, null]]);
+          expect((await mine("job_lines", "job_id", id)).map((l) => [l["title"], n(l["gross"])])).toEqual([["New tube", 19]]);
+          await saveDropOff(ports.counter, { ...draft, items: [{ ...draft.items[0]!, packageId: pack("Small service").id }] }, desk);
+          expect(await parts()).toEqual([["Inner tube 28", "given_back", 2, 0, null]]);
+          expect((await mine("job_lines", "job_id", id)).map((l) => l["title"])).toEqual(["Small service"]);
+        });
+        it("gives no line a warranty under 24 months, by whoever and by any door", async () => {
+          const { id } = await ready();
+          const line = { source: "agreed", type: "work", title: "Bell", price: 5, quantity: 1 };
+          for (const who of [shop.owner, as("counter"), as("manager")]) {
+            expect((await shop.save(who, "job_lines", { job_id: id, ...line, warranty_months: 12 })).status).toBe(422);
+            expect((await shop.save(who, "estimates", { job_id: id }, { estimate_lines: [{ position: 0, type: "work", title: "Bell", quantity: 1, price: 5, warranty_months: 0 }] })).status).toBe(422);
+          }
+          const bell = await shop.make("job_lines", { job_id: id, ...line, warranty_months: 36 }, undefined, as("counter"));
+          expect((await shop.change(as("counter"), "job_lines", bell["id"], { warranty_months: 6 })).status).toBe(422);
+          // What was only looked at has none to give: the job goes by its work.
+          await shop.make("job_lines", { job_id: id, source: "agreed", type: "check", title: "Looked at", price: 0, quantity: 1, warranty_months: 60 }, undefined, as("counter"));
+          expect(n((await shop.row("jobs", id))["warranty_months"])).toBe(36);
         });
         it("is not a technician's to write", async () => {
           expect(await status(ports.bench.save("drop_offs", { source: "counter", state: "arrived" }))).toBe(403);

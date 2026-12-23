@@ -216,6 +216,8 @@
   "money.paper.title": "Invoice {n}",
   "money.paper.void": "Invoice {n}, void",
   "money.paper.dates": "Date: {d}. Work done from {a} to {b}.",
+  "money.paper.taxNumber": "Tax number: {n}",
+  "money.paper.vatId": "VAT number: {n}",
   "money.paper.what": "What",
   "money.paper.quantity": "Quantity",
   "money.paper.credit": "Credit note {n}: {x}",

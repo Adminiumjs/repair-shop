@@ -3,13 +3,14 @@ import { useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { StateChip, SumBox, Tag, type JobState } from "../../components/job.tsx";
-import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
+import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
+import { NoTaxNumber } from "../../components/tax.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import { cents, priceIn } from "../../staff/ports/counter.ts";
@@ -17,7 +18,7 @@ import { backToApproved, buyerOf, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTi
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Paper, usePaper } from "./Paper.tsx";
-import { Line, lineIcon, Picture, rateOf, useHeld, useKept, wayIcon, wayOf } from "./parts.tsx";
+import { Line, lineIcon, Picture, rateOf, useHeld, wayIcon, wayOf } from "./parts.tsx";
 
 export default function Invoice({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -128,6 +129,7 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
     >
       {held.frozen ? <Offline onRetry={go} /> : <Failed saving={saving}>{refusalOf(saving.error)?.reason === "may_be_made" ? t("money.inv.refusedOver") : refusalOf(saving.error)?.column === "job_line_id" ? t("money.inv.refusedTwice") : undefined}</Failed>}
       <Failed saving={mending} />
+      <NoTaxNumber port={port} />
       {over.map(({ job, lines: all }) => {
         const more = all.filter((l) => l.approved !== null && l.on === null);
         return more.length > 0 ? (

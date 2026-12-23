@@ -8,7 +8,11 @@ import { FormatProvider } from "../i18n/useFormat.tsx";
 import { Frame, Page } from "../staff/Frame.tsx";
 import { mayOpen, menuOf } from "../staff/nav.ts";
 import { goStaff, staff, useStaff } from "../staff/state.ts";
+import type { StaffView } from "../surface-nav.ts";
 import { STAFF_SCREENS } from "./staffScreens.ts";
+
+/** Pages whose parts are one form: what is typed stays while somebody goes from one part to another. */
+const ONE_FORM: readonly StaffView[] = ["settings"];
 
 export function StaffApp() {
   const { t } = useI18n();
@@ -31,7 +35,7 @@ export function StaffApp() {
       <Frame me={me}>
         {allowed ? (
           <Suspense fallback={<Loading />}>
-            <Screen key={`${view}/${rest ?? ""}`} port={port} rest={rest} />
+            <Screen key={ONE_FORM.includes(view) ? view : `${view}/${rest ?? ""}`} port={port} rest={rest} />
           </Suspense>
         ) : me.role === null ? (
           <Page title={t("app.name")}>

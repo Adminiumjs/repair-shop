@@ -141,3 +141,6 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
     count: (n, unit) => new Intl.NumberFormat(latin(locale), { style: "unit", unit, unitDisplay: "long" }).format(n),
   };
 }
+
+/** An amount as somebody here types it: 64.00, or 64,00. */
+export const typed = (amount: number, locale: string): string => new Intl.NumberFormat(locale.startsWith("ar") ? "ar-u-nu-latn" : locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }).format(amount);

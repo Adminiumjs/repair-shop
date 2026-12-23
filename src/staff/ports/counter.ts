@@ -8,6 +8,7 @@ import { checksByKind } from "../../kinds/checks.ts";
 import { addDays, dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
 import { byId, groupBy, idOf, num, shortName, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { askedFor } from "../find.ts";
+import { fieldsIn, filledIn, saveValues, type Field, type Values } from "./fields.ts";
 import { newKey, type ChildRows, type Condition, type StaffPort } from "../port.ts";
 import { moneyTill } from "./money.ts";
 
@@ -86,6 +87,8 @@ export interface Package {
   quick: boolean;
   minutes: number;
   warrantyMonths: number;
+  /** What it takes from the shelf; its price is in the package's. */
+  parts: { title: string; quantity: number; itemId: string | null }[];
 }
 export interface Kind {
   id: string;
@@ -100,6 +103,8 @@ export interface Kind {
   /** What is usually wrong: a press writes it into the fault. */
   usual: string[];
   questions: Question[];
+  /** What the shop writes down about such an item, or about a job on one. */
+  fields: Field[];
   packages: Package[];
 }
 const listIn = (v: unknown): Row[] => {
@@ -108,7 +113,11 @@ const listIn = (v: unknown): Row[] => {
 };
 export async function readKinds(port: StaffPort, locale: string): Promise<Kind[]> {
   const active = [eq("active", true)];
-  const [kinds, questions, packages] = await Promise.all([port.rows("kinds", { where: active, order: "position.asc" }), port.rows("kind_questions", { where: active, order: "position.asc" }), port.rows("packages", { where: active, order: "position.asc" })]);
+  const [kinds, questions, fields, packages, parts] = await Promise.all([
+    port.rows("kinds", { where: active, order: "position.asc" }), port.rows("kind_questions", { where: active, order: "position.asc" }), port.rows("kind_fields", { where: active, order: "position.asc" }),
+    port.rows("packages", { where: active, order: "position.asc" }), port.rows("package_lines", { where: [eq("type", "part")], order: "position.asc" }),
+  ]);
+  const [fieldsOf, partsOf] = [groupBy(fields, "kind_id"), groupBy(parts, "package_id")];
   const asked = groupBy(questions, "kind_id");
   const offered = groupBy(packages, "kind_id");
   return kinds.map((k) => {
@@ -120,7 +129,11 @@ export async function readKinds(port: StaffPort, locale: string): Promise<Kind[]
       id: String(k["id"]), key: String(k["key"]), name: wordsIn(k["name"], locale), word: wordsIn(k["item_word"], locale), icon: str(k["icon"]) ?? "wrench",
       asksReach: yes(k["asks_reach"]), codePossible: yes(k["code_possible"]), keepsItems: yes(k["keeps_items"] ?? true), approval: yes(k["has_approval_step"] ?? true),
       usual: all.find((q) => q.key === "usual")?.choices.map((c) => c.label) ?? [], questions: all.filter((q) => q.key !== "usual"),
-      packages: (offered.get(String(k["id"])) ?? []).map((p) => ({ id: String(p["id"]), kindId: String(k["id"]), name: wordsIn(p["name"], locale), price: num(p["price"]), from: yes(p["price_from"]), quick: yes(p["quick"]), minutes: num(p["minutes"]) ?? 0, warrantyMonths: num(p["warranty_months"]) ?? 0 })),
+      // Where items are not kept there is none to write it on.
+      fields: fieldsIn(fieldsOf.get(String(k["id"])) ?? [], locale).filter((f) => f.on === "job" || yes(k["keeps_items"] ?? true)),
+      packages: (offered.get(String(k["id"])) ?? []).map((p) => ({ id: String(p["id"]), kindId: String(k["id"]), name: wordsIn(p["name"], locale), price: num(p["price"]), from: yes(p["price_from"]), quick: yes(p["quick"]), minutes: num(p["minutes"]) ?? 0, warrantyMonths: num(p["warranty_months"]) ?? 0,
+        parts: (partsOf.get(String(p["id"])) ?? []).map((l) => ({ title: wordsIn(l["title"], locale), quantity: num(l["quantity"]) ?? 1, itemId: idOf(l["inventory_item_id"]) })),
+      })),
     };
   });
 }
@@ -248,6 +261,8 @@ export interface DraftItem {
   fault: string;
   /** By the question's id: "yes", "no", a choice's key, or words. */
   answers: Record<string, string>;
+  /** The shop's own fields, by their id: only what was typed here. */
+  values: Values;
   reach: string;
   first: First;
   packageId: string | null;
@@ -278,7 +293,7 @@ export interface Draft {
   /** The one on show. */
   open: number;
 }
-export const emptyItem = (over: Partial<DraftItem> = {}): DraftItem => ({ key: newKey(), jobId: null, jobNo: null, itemId: null, title: null, kindId: null, colour: null, make: "", fault: "", answers: {}, reach: "", first: "estimate", packageId: null, price: "", priceFor: "", ...over });
+export const emptyItem = (over: Partial<DraftItem> = {}): DraftItem => ({ key: newKey(), jobId: null, jobNo: null, itemId: null, title: null, kindId: null, colour: null, make: "", fault: "", answers: {}, values: {}, reach: "", first: "estimate", packageId: null, price: "", priceFor: "", ...over });
 export const emptyPerson = (over: Partial<DraftPerson> = {}): DraftPerson => ({ id: null, name: "", email: "", phone: "", language: "", channel: "mail", textOk: false, jobs: 0, ...over });
 export const personOf = (row: Row, jobs = 0): DraftPerson => ({ id: String(row["id"]), name: str(row["name"]) ?? "", email: str(row["email"]) ?? "", phone: str(row["phone"]) ?? "", language: str(row["language"]) ?? "", channel: (str(row["channel"]) as Channel | null) ?? "mail", textOk: yes(row["text_ok"]), jobs });
 export const newDraft = (port: StaffPort, person: DraftPerson, items: DraftItem[] = [emptyItem()], bookingId: string | null = null): Draft => ({ key: newKey(), id: null, no: null, at: nowIso(port), bookingId, person, items, open: 0 });
@@ -334,6 +349,9 @@ export function linesOf(item: DraftItem, { kinds, settings }: Pick<Shop, "kinds"
   }
   return item.first === "fixed" ? [{ source: "agreed", type: "work", title: item.priceFor.trim() === "" ? item.fault.trim().slice(0, 200) : item.priceFor.trim(), price: priceIn(item.price) ?? 0, quantity: 1, ...withTax }] : [];
 }
+/** What a package takes comes along as a part of the job. It is noted only: nothing leaves the stock before somebody takes it. */
+const takesOf = (kinds: readonly Kind[], packageId: string | null): Row[] => (kinds.flatMap((k) => k.packages).find((p) => p.id === packageId)?.parts ?? []).map((p) => clean({ title: p.title, qty: p.quantity, inventory_item_id: p.itemId ?? undefined }));
+const partsFor = (item: DraftItem, shop: Pick<Shop, "kinds">): Row[] => (item.first === "package" && item.warranty !== true ? takesOf(shop.kinds, item.packageId) : []);
 function jobOf(draft: Draft, item: DraftItem, shop: Shop): Row {
   const kind = shop.kinds.find((k) => k.id === item.kindId)!;
   const minutes = item.first === "package" ? kind.packages.find((p) => p.id === item.packageId)?.minutes : undefined;
@@ -353,9 +371,10 @@ function belowJob(item: DraftItem, shop: Shop): ChildRows {
   const kind = shop.kinds.find((k) => k.id === item.kindId);
   const both = kind?.questions.find((q) => q.key === "battery_key");
   const stays = both !== undefined && item.answers[both.id] === "yes" ? [{ what: shop.words.battery }, { what: shop.words.key }] : [];
-  const lists: ChildRows = { job_answers: answersOf(item, kind), accessories: stays, job_lines: linesOf(item, shop), job_checks: shop.checks?.(item.kindId) ?? [] };
+  const lists: ChildRows = { job_answers: answersOf(item, kind), accessories: stays, job_lines: linesOf(item, shop), job_parts: partsFor(item, shop), item_values: filledIn(kind?.fields ?? [], "job", item.values), job_checks: shop.checks?.(item.kindId) ?? [] };
   return Object.fromEntries(Object.entries(lists).filter(([, list]) => list.length > 0));
 }
+const withValues = (rows: Row[]) => (rows.length === 0 ? {} : { children: { item_values: rows } });
 /** Their name with the same mail or phone, written while a first try was on its way. */
 async function sameAs(port: StaffPort, p: DraftPerson): Promise<Row | null> {
   const [column, value] = p.email !== "" ? ["email", p.email] : ["phone", p.phone];
@@ -386,11 +405,12 @@ export async function saveDropOff(port: StaffPort, draft: Draft, settled: Shop, 
   }
   for (const [i, item] of d.items.entries()) {
     const kind = shop.kinds.find((k) => k.id === item.kindId);
+    if (item.itemId !== null) await saveValues(port, { item_id: item.itemId }, kind?.fields ?? [], item.values);
     if (item.itemId !== null || kind?.keepsItems !== true) continue;
     const name = shop.words.titleOf(item, kind);
     const before = item.tried === true ? (await port.rows("items", { where: [eq("person_id", d.person.id), eq("public_name", name)], order: "id.desc", limit: 1 }))[0] : undefined;
     putItem(i, { tried: true });
-    const row = before ?? (await port.save("items", clean({ person_id: d.person.id, kind_id: item.kindId, colour: item.colour ?? undefined, ...splitMake(item.make), public_name: name }), { clientKey: `${item.key}-i` }));
+    const row = before ?? (await port.save("items", clean({ person_id: d.person.id, kind_id: item.kindId, colour: item.colour ?? undefined, ...splitMake(item.make), public_name: name }), { clientKey: `${item.key}-i`, ...withValues(filledIn(kind.fields, "item", item.values)) }));
     putItem(i, { itemId: String(row["id"]) });
   }
   const reach = d.items.find((i) => i.reach.trim() !== "")?.reach.trim();
@@ -420,11 +440,12 @@ export async function saveDropOff(port: StaffPort, draft: Draft, settled: Shop, 
 async function bringUp(port: StaffPort, draft: Draft, item: DraftItem, shop: Shop): Promise<void> {
   const id = item.jobId!;
   const of = { where: [eq("job_id", id)] };
-  const [job, answers, lines] = await Promise.all([port.row("jobs", id), port.rows("job_answers", of), port.rows("job_lines", of)]);
+  const kind = shop.kinds.find((k) => k.id === item.kindId);
+  const [job, answers, lines, parts] = await Promise.all([port.row("jobs", id), port.rows("job_answers", of), port.rows("job_lines", of), port.rows("job_parts", of)]);
   const wanted = jobOf(draft, item, shop);
   const patch = Object.fromEntries(Object.entries(wanted).filter(([k, v]) => k !== "warranty_case" && String(job?.[k] ?? "") !== String(v ?? "")));
   if (Object.keys(patch).length > 0) await port.update("jobs", id, patch);
-  for (const row of answersOf(item, shop.kinds.find((k) => k.id === item.kindId))) {
+  for (const row of answersOf(item, kind)) {
     const there = answers.find((a) => String(a["question_id"]) === row["question_id"]);
     if (there === undefined) await port.save("job_answers", { job_id: id, ...row });
     else if (there["answer"] !== row["answer"]) await port.update("job_answers", String(there["id"]), { answer: row["answer"], warned: row["warned"] === true });
@@ -432,8 +453,16 @@ async function bringUp(port: StaffPort, draft: Draft, item: DraftItem, shop: Sho
   const mine = lines.filter((l) => l["source"] === "package" || l["source"] === "agreed" || l["source"] === "warranty");
   const now = linesOf(item, shop);
   const same = (a: Row, b: Row) => a["title"] === b["title"] && a["source"] === b["source"] && cents(a["price"]) === cents(b["price"]);
-  for (const line of now) if (!mine.some((l) => same(l, line))) await port.save("job_lines", { job_id: id, ...line });
-  for (const line of mine) if (!now.some((l) => same(l, line))) await port.remove("job_lines", String(line["id"]));
+  const [added, gone] = [now.filter((line) => !mine.some((l) => same(l, line))), mine.filter((line) => !now.some((l) => same(l, line)))];
+  await saveValues(port, { job_id: id }, kind?.fields ?? [], item.values);
+  // The parts before the lines: a try that broke in between still sees by the lines that the package changed.
+  const noted = parts.filter((p) => idOf(p["job_line_id"]) === null && p["state"] === "typed");
+  const wants = partsFor(item, shop);
+  const left = gone.filter((l) => l["source"] === "package").flatMap((l) => (kind?.packages ?? []).filter((p) => p.name === l["title"]).flatMap((p) => p.parts.map((one) => one.title)));
+  for (const p of noted) if (left.includes(String(p["title"])) && !wants.some((w) => w["title"] === p["title"])) await port.update("job_parts", String(p["id"]), { state: "given_back" });
+  if (added.some((l) => l["source"] === "package")) for (const w of wants) if (!noted.some((p) => p["title"] === w["title"])) await port.save("job_parts", { job_id: id, ...w });
+  for (const line of added) await port.save("job_lines", { job_id: id, ...line });
+  for (const line of gone) await port.remove("job_lines", String(line["id"]));
 }
 
 /** A saved drop-off with all that was written about it, for the tablet, the customer's page and the slip. */
@@ -782,7 +811,12 @@ export function warrantyEnd(collected: string | null, months: unknown): string |
   const last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
   return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10);
 }
+/** How long a line is under warranty from its pickup: a check or a note is nothing that could be put right. */
+export const monthsOf = (line: Row): number => (line["type"] === "check" || line["type"] === "note" ? 0 : (num(line["warranty_months"]) ?? 0));
 export interface History {
+  /** The kind's own fields, and what is filled in for the item and for its jobs. */
+  fields: Row[];
+  values: Row[];
   item: Row;
   person: Row | null;
   /** Newest first; those of an owner before are counted and not shown. */
@@ -797,14 +831,15 @@ export async function readHistory(port: StaffPort, id: string): Promise<History 
   // Whoever may not read whose a job is sees them all: there is no name on any.
   const mine = all.filter((j) => j["person_id"] === undefined || idOf(j["person_id"]) === owner).sort((a, b) => String(b["received_at"]).localeCompare(String(a["received_at"])));
   const of = { where: [among("job_id", ids(mine))] };
-  const [person, lines, asked, said, handovers] = await Promise.all([
+  const [fields, ofItem, ofJobs, person, lines, asked, said, handovers] = await Promise.all([
+    port.rows("kind_fields", { where: [eq("kind_id", item["kind_id"]), eq("active", true)] }), port.rows("item_values", { where: [eq("item_id", id)] }), port.rows("item_values", of),
     owner === null || !port.me().can("people", "read") ? null : port.row("people", owner), port.rows("job_lines", of), port.rows("estimate_lines", of), port.rows("approvals", of), port.rows("handovers", of),
   ]);
   const picked = await port.rows("approval_lines", { where: [among("approval_id", ids(said))] });
   const no = new Set(picked.filter((p) => !yes(p["chosen"])).map((p) => String(p["estimate_line_id"])));
   const [byJob, askedOf] = [groupBy(lines, "job_id"), groupBy(asked.filter((l) => no.has(String(l["id"]))), "job_id")];
   return {
-    item, person, before: all.length - mine.length,
+    item, person, fields, values: [...ofItem, ...ofJobs], before: all.length - mine.length,
     jobs: mine.map((job) => ({ job, lines: (byJob.get(String(job["id"])) ?? []).filter((l) => yes(l["live"] ?? 1) && l["type"] !== "note"), declined: askedOf.get(String(job["id"])) ?? [], collected: str(handovers.find((h) => String(h["job_id"]) === String(job["id"]))?.["collected_on"]) ?? (str(job["collected_at"]) === null ? null : dayIn(String(job["collected_at"]), port.zone())) })),
   };
 }
@@ -815,7 +850,9 @@ export async function findItems(port: StaffPort, text: string): Promise<{ item: 
   const like = (column: string) => port.rows("items", { where: [{ column, op: "ilike", value: `%${typed}%` }], order: "id.desc", limit });
   const reads = port.me().can("people", "read");
   const owners = typed === "" || !reads ? [] : await findPeopleOnly(port, typed);
-  const lists = typed === "" ? [await port.rows("items", { order: "id.desc", limit })] : await Promise.all([like("public_name"), like("make"), like("model"), like("identifier"), port.rows("items", { where: [among("person_id", ids(owners))], limit })]);
+  // A frame number or an IMEI may stand in a field of the shop's own.
+  const written = typed === "" ? [] : await port.rows("item_values", { where: [{ column: "value", op: "ilike", value: `%${typed}%` }], order: "id.desc", limit });
+  const lists = typed === "" ? [await port.rows("items", { order: "id.desc", limit })] : await Promise.all([port.rows("items", { where: [among("id", ids(written, "item_id"))], limit }), like("public_name"), like("make"), like("model"), like("identifier"), port.rows("items", { where: [among("person_id", ids(owners))], limit })]);
   const items = [...byId(lists.flat()).values()].sort((a, b) => Number(b["id"]) - Number(a["id"])).slice(0, limit);
   const people = reads ? byId(await port.rows("people", { where: [among("id", ids(items, "person_id"))] })) : new Map<string, Row>();
   return items.map((item) => ({ item, person: people.get(String(item["person_id"])) ?? null }));

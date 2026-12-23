@@ -41,7 +41,7 @@ const SPECS: Spec[] = [
   page("team", "Team", "shop", "id-card", 3, "staff", [title("name"), f("user_id"), f("role_note"), yes("active"), sumOf("phone_answer_limit")]),
   page("hours", "Opening hours", "shop", "clock", 4, "opening_hours", [sel("weekday"), yes("open"), f("opens"), f("closes")]),
   page("closed-days", "Closed days", "shop", "calendar-x", 5, "closures", [title("reason"), day("from_on"), day("to_on"), yes("active")]),
-  page("settings", "Shop settings", "shop", "settings", 6, "settings", [title("shop_name"), f("street"), f("city"), f("country"), f("phone"), f("reply_to", "email"), num("tax_rate"), yes("prices_with_tax"), f("invoice_prefix"), num("invoice_first_number")]),
+  page("settings", "Shop settings", "shop", "settings", 6, "settings", [title("shop_name"), f("street"), f("city"), f("country"), f("phone"), f("reply_to", "email"), f("tax_number"), f("vat_id"), num("tax_rate"), yes("prices_with_tax"), f("invoice_prefix"), num("invoice_first_number")]),
 ];
 
 export const pages = (): unknown[] =>

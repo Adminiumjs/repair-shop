@@ -207,6 +207,22 @@
             "role": "pk"
           },
           {
+            "ref": "only",
+            "type": "int",
+            "label": {
+              "en-US": "The one row",
+              "de-DE": "Die eine Zeile"
+            },
+            "default": 1,
+            "unique": true,
+            "rules": {
+              "validation": {
+                "min": 1,
+                "max": 1
+              }
+            }
+          },
+          {
             "ref": "shop_name",
             "type": "text",
             "maxLength": 120,
@@ -293,6 +309,32 @@
               "de-DE": "Öffnungszeiten in Worten"
             },
             "nullable": true
+          },
+          {
+            "ref": "tax_number",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Tax number",
+              "de-DE": "Steuernummer"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "vat_id",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "VAT number",
+              "de-DE": "USt-IdNr."
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
           },
           {
             "ref": "tax_rate",
@@ -441,15 +483,6 @@
             }
           },
           {
-            "ref": "invoice_when_ready",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Make the invoice when a job is ready",
-              "de-DE": "Rechnung erstellen, wenn ein Auftrag fertig ist"
-            }
-          },
-          {
             "ref": "invoice_prefix",
             "type": "text",
             "maxLength": 12,
@@ -561,30 +594,6 @@
               "de-DE": "Was das Gesetz des Landes vor einem Verkauf verlangt"
             },
             "nullable": true
-          },
-          {
-            "ref": "code_kept",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Unlock codes may be kept",
-              "de-DE": "Entsperrcodes dürfen gespeichert werden"
-            }
-          },
-          {
-            "ref": "code_days",
-            "type": "int",
-            "label": {
-              "en-US": "Unlock codes are deleted after (days)",
-              "de-DE": "Entsperrcodes werden gelöscht nach (Tagen)"
-            },
-            "default": 30,
-            "rules": {
-              "validation": {
-                "min": 1,
-                "max": 90
-              }
-            }
           },
           {
             "ref": "slots_online",
@@ -1565,6 +1574,36 @@
                 "max": 12
               }
             }
+          },
+          {
+            "ref": "fields_used",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Fields in use",
+              "de-DE": "Felder in Gebrauch"
+            },
+            "rules": {
+              "rollup": {
+                "from": "kind_fields",
+                "via": "kind_id",
+                "sum": "counts",
+                "cap": true,
+                "balance": {
+                  "column": "fields_left",
+                  "of": "field_limit"
+                }
+              }
+            }
+          },
+          {
+            "ref": "fields_left",
+            "type": "int",
+            "label": {
+              "en-US": "Fields left",
+              "de-DE": "Freie Felder"
+            },
+            "nullable": true
           }
         ],
         "keyField": "key"
@@ -1700,24 +1739,6 @@
             }
           },
           {
-            "ref": "required",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Required",
-              "de-DE": "Pflicht"
-            }
-          },
-          {
-            "ref": "on_slip",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Printed on the slip",
-              "de-DE": "Auf dem Annahmeschein"
-            }
-          },
-          {
             "ref": "position",
             "type": "int",
             "label": {
@@ -1734,6 +1755,29 @@
               "en-US": "Active",
               "de-DE": "Aktiv"
             }
+          },
+          {
+            "ref": "counts",
+            "type": "int",
+            "label": {
+              "en-US": "Counts",
+              "de-DE": "Zählt"
+            },
+            "default": 1,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "active",
+                      true
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
           }
         ],
         "keyField": "key",
@@ -1742,14 +1786,7 @@
             "kind_id",
             "key"
           ]
-        ],
-        "capacity": {
-          "kind": "parent",
-          "via": "kind_id",
-          "size": {
-            "column": "field_limit"
-          }
-        }
+        ]
       },
       {
         "ref": "kind_questions",
@@ -2201,7 +2238,7 @@
             "default": 24,
             "rules": {
               "validation": {
-                "min": 0,
+                "min": 24,
                 "max": 120
               }
             }
@@ -5780,7 +5817,7 @@
                   "by": "warranty_months"
                 },
                 "where": {
-                  "column": "live",
+                  "column": "warranted",
                   "eq": 1
                 }
               }
@@ -9485,7 +9522,7 @@
             "default": 24,
             "rules": {
               "validation": {
-                "min": 0,
+                "min": 24,
                 "max": 120
               }
             }
@@ -10494,8 +10531,51 @@
             "default": 24,
             "rules": {
               "validation": {
-                "min": 0,
+                "min": 24,
                 "max": 120
+              }
+            }
+          },
+          {
+            "ref": "warranted",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Under warranty from the pickup",
+              "de-DE": "Mit Gewährleistung ab Abholung"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "live",
+                          1
+                        ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "type",
+                              "work"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "type",
+                              "part"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -12052,6 +12132,44 @@
             "label": {
               "en-US": "Business customer",
               "de-DE": "Geschäftskunde"
+            }
+          },
+          {
+            "ref": "tax_number",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Tax number",
+              "de-DE": "Steuernummer"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "tax_number"
+                }
+              }
+            }
+          },
+          {
+            "ref": "vat_id",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "VAT number",
+              "de-DE": "USt-IdNr."
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "vat_id"
+                }
+              }
             }
           },
           {
@@ -16117,6 +16235,12 @@
                   "control": "email"
                 },
                 {
+                  "column": "tax_number"
+                },
+                {
+                  "column": "vat_id"
+                },
+                {
                   "column": "tax_rate",
                   "control": "number"
                 },
@@ -16842,6 +16966,8 @@
             "buyer_address",
             "buyer_tax_id",
             "business",
+            "tax_number",
+            "vat_id",
             "currency",
             "channel",
             "void_reason"
@@ -17094,6 +17220,7 @@
         "settings": {
           "readable": [
             "id",
+            "only",
             "shop_name",
             "street",
             "city",
@@ -17109,7 +17236,6 @@
             "answer_reminder_hours",
             "early_start_on",
             "eu_form_on",
-            "invoice_when_ready",
             "invoice_due_days",
             "till_receipts_on",
             "collect_after_days_1",
@@ -17117,8 +17243,6 @@
             "collect_after_days_3",
             "storage_fee_text",
             "left_steps",
-            "code_kept",
-            "code_days",
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
@@ -17333,6 +17457,7 @@
             "quantity",
             "unit",
             "warranty_months",
+            "warranted",
             "part_state",
             "minutes",
             "dropped_at",
@@ -17691,6 +17816,7 @@
         "settings": {
           "readable": [
             "id",
+            "only",
             "shop_name",
             "street",
             "city",
@@ -17706,7 +17832,6 @@
             "answer_reminder_hours",
             "early_start_on",
             "eu_form_on",
-            "invoice_when_ready",
             "invoice_due_days",
             "till_receipts_on",
             "collect_after_days_1",
@@ -17714,8 +17839,6 @@
             "collect_after_days_3",
             "storage_fee_text",
             "left_steps",
-            "code_kept",
-            "code_days",
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
@@ -18398,6 +18521,8 @@
             "buyer_address",
             "buyer_tax_id",
             "business",
+            "tax_number",
+            "vat_id",
             "currency",
             "channel",
             "void_reason"
@@ -18437,6 +18562,7 @@
         },
         "settings": {
           "creatable": [
+            "only",
             "shop_name",
             "street",
             "city",
@@ -18444,6 +18570,8 @@
             "phone",
             "reply_to",
             "hours_text",
+            "tax_number",
+            "vat_id",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -18454,7 +18582,6 @@
             "office_only_over",
             "early_start_on",
             "eu_form_on",
-            "invoice_when_ready",
             "invoice_prefix",
             "invoice_first_number",
             "invoice_due_days",
@@ -18464,8 +18591,6 @@
             "collect_after_days_3",
             "storage_fee_text",
             "left_steps",
-            "code_kept",
-            "code_days",
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
@@ -18495,6 +18620,7 @@
             "sells_eu"
           ],
           "writable": [
+            "only",
             "shop_name",
             "street",
             "city",
@@ -18502,6 +18628,8 @@
             "phone",
             "reply_to",
             "hours_text",
+            "tax_number",
+            "vat_id",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -18512,7 +18640,6 @@
             "office_only_over",
             "early_start_on",
             "eu_form_on",
-            "invoice_when_ready",
             "invoice_prefix",
             "invoice_first_number",
             "invoice_due_days",
@@ -18522,8 +18649,6 @@
             "collect_after_days_3",
             "storage_fee_text",
             "left_steps",
-            "code_kept",
-            "code_days",
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
@@ -18647,8 +18772,6 @@
             "type",
             "choices",
             "on",
-            "required",
-            "on_slip",
             "position",
             "active"
           ],
@@ -18659,8 +18782,6 @@
             "type",
             "choices",
             "on",
-            "required",
-            "on_slip",
             "position",
             "active"
           ]
@@ -19270,6 +19391,7 @@
       "limits": {
         "settings": {
           "creatable": [
+            "only",
             "shop_name",
             "street",
             "city",
@@ -19277,6 +19399,8 @@
             "phone",
             "reply_to",
             "hours_text",
+            "tax_number",
+            "vat_id",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -19287,7 +19411,6 @@
             "office_only_over",
             "early_start_on",
             "eu_form_on",
-            "invoice_when_ready",
             "invoice_prefix",
             "invoice_first_number",
             "invoice_due_days",
@@ -19297,8 +19420,6 @@
             "collect_after_days_3",
             "storage_fee_text",
             "left_steps",
-            "code_kept",
-            "code_days",
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
@@ -19328,6 +19449,7 @@
             "sells_eu"
           ],
           "writable": [
+            "only",
             "shop_name",
             "street",
             "city",
@@ -19335,6 +19457,8 @@
             "phone",
             "reply_to",
             "hours_text",
+            "tax_number",
+            "vat_id",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -19345,7 +19469,6 @@
             "office_only_over",
             "early_start_on",
             "eu_form_on",
-            "invoice_when_ready",
             "invoice_prefix",
             "invoice_first_number",
             "invoice_due_days",
@@ -19355,8 +19478,6 @@
             "collect_after_days_3",
             "storage_fee_text",
             "left_steps",
-            "code_kept",
-            "code_days",
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
@@ -19480,8 +19601,6 @@
             "type",
             "choices",
             "on",
-            "required",
-            "on_slip",
             "position",
             "active"
           ],
@@ -19492,8 +19611,6 @@
             "type",
             "choices",
             "on",
-            "required",
-            "on_slip",
             "position",
             "active"
           ]

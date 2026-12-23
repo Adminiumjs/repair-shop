@@ -12,7 +12,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { priceIn } from "../../staff/ports/counter.ts";
 import { agreedWith, readKinds, readParts, readSettings, savePrices, type KindRow, type PriceChange, type StaffPort } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { typed } from "../money/parts.tsx";
+import { typed } from "../../i18n/format.ts";
 import { PackageSheet } from "./PackageSheet.tsx";
 import { onEnter, useShop, Wrong } from "./parts.tsx";
 

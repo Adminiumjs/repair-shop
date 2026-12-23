@@ -206,6 +206,8 @@
   "estimates.partState.original": "Original part",
   "estimates.partState.compatible": "Compatible part",
   "estimates.warranty": "Warranty in months",
+  "estimates.warrantySub": "{n} is the least; you can give more.",
+  "estimates.warrantyBad": "Type a number from {n} to 120.",
   "estimates.total": "Total",
   "estimates.preview.title": "What the customer sees",
   "estimates.preview.none": "It appears here with the first line.",

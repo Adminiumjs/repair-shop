@@ -1,7 +1,7 @@
 /** What was agreed to be done, and the parts it takes. */
 import { addOnLink, among, at, bool, choice, count, createdAt, date, decimal, eq, fk, flag, id, int, money, opt, personVia, stampNow, table, text, worked, type Table } from "../columns.ts";
 import { LINE_MONEY, quantity, taxRate } from "./estimates.ts";
-import { aboutJob, always, ENDED, JOB_STATES, PART_STATES } from "./shared.ts";
+import { aboutJob, always, ENDED, JOB_STATES, PART_STATES, warranty } from "./shared.ts";
 
 /** Counted as long as it was not dropped, and its part is not one nobody needs after all. */
 const live = (then: unknown) => ({ if: [{ and: [{ isNull: "dropped_at" }, { lte: ["part_off", 0] }] }, then, 0] });
@@ -29,7 +29,9 @@ export const JOB_LINES: Table = table(
     money("price", "Price", { ...opt, rules: { validation: { min: 0 }, requiredWhen: { column: "source", in: ["within_limit"] } } }),
     taxRate,
     bool("with_tax", "Prices include VAT", true, { nullable: true, rules: { default: { from: { table: "settings", column: "prices_with_tax" } } } }),
-    int("warranty_months", "Warranty (months)", { default: 24, rules: { validation: { min: 0, max: 120 } } }),
+    // Of work and of parts. A check or a note is nothing that could be put right, so it counts for none.
+    warranty,
+    flag("warranted", "Under warranty from the pickup", { and: [eq("live", 1), among("type", "work", "part")] }),
     choice("part_state", "New or used", PART_STATES, opt),
     int("minutes", "Minutes", { ...opt, rules: { validation: { min: 0 } } }),
     money("approved_gross", "Approved", { ...opt, rules: always("approval_line_id", "gross") }),
