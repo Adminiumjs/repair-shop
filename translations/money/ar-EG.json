@@ -235,7 +235,7 @@
   "money.find.label": "رقم الفاتورة أو اسم المشتري",
   "money.find.none": "لا فاتورة بهذا.",
   "money.left.longest": "الأطول انتظارًا أولًا",
-  "money.left.days": "أيام",
+  "money.left.days": "يومًا",
   "money.left.open": "فتح",
   "money.left.openNo": "فتح {n}",
   "money.left.remind": "تذكير",

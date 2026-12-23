@@ -82,7 +82,7 @@
   "workshop.canGoOn": "يمكن متابعة {no}: {title}.",
   "workshop.notInTeam": "لست في فريق هذا المحل بعد. يضيفك مسؤول المحل في الإعدادات.",
   "workshop.openJob": "إصلاح مفتوح",
-  "workshop.openJobs": "إصلاحات مفتوحة",
+  "workshop.openJobs": "قيد الإصلاح",
   "workshop.bench": "طاولة العمل",
   "workshop.person": "الشخص",
   "workshop.all": "الكل",
