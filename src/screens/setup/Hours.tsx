@@ -14,6 +14,7 @@ import { refusalOf } from "../../staff/port.ts";
 import { clockIn, faultOf, hoursInWords, hoursOf, readSettings, saveHours, saveSettings, type DayHours, type StaffPort } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
 import { dayName, HoursRows, onEnter, refresh, useShop, Wrong } from "./parts.tsx";
+import { PublicHolidays } from "./PublicHolidays.tsx";
 
 function Closed({ port, days }: { port: StaffPort; days: readonly Row[] }) {
   const { t } = useI18n();
@@ -106,6 +107,7 @@ function Week({ port, rows, closures, shop }: { port: StaffPort; rows: readonly 
           </Card>
         </div>
         <Closed port={port} days={closures} />
+        <PublicHolidays port={port} country={str(shop?.["country"])} days={closures} />
       </div>
     </Page>
   );
