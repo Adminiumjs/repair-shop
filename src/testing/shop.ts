@@ -139,7 +139,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     ok(await owner.put("/api/v1/settings/email", { publicOrigin: base }));
     ok(await owner.put("/api/v1/privacy/notice", { businessName: "Speiche & Platine", noticeUrl: "https://shop.example/privacy" }));
 
-    const shop = { shop_name: "Speiche & Platine", street: "Musterstraße 12", city: "04229 Leipzig", country: "DE", phone: "0341 0000 42", reply_to: "shop@example.com", tax_rate: 19, slots_a_day: 6, slots_online: true, invoice_prefix: "SP-2027-", invoice_first_number: 209 };
+    const shop = { shop_name: "Speiche & Platine", street: "Musterstraße 12", city: "04229 Leipzig", country: "DE", phone: "0341 0000 42", reply_to: "shop@example.com", tax_rate: 19, slots_a_day: 6, slots_online: true, invoice_prefix: "SP-", invoice_first_number: 209 };
     const [found] = await rows("settings");
     at.settings = found === undefined ? await make("settings", shop) : await set("settings", found["id"], shop);
     for (const weekday of Object.keys(WEEKDAYS)) {

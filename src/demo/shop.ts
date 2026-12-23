@@ -16,8 +16,6 @@ import { holidaysAhead, momentOn, moveTo, tuesdayFor } from "./calendar.ts";
 import { HEARD, Post } from "./post.ts";
 
 const [WRITTEN_FOR, AT] = [CLOCK.slice(0, 10), CLOCK.slice(11)];
-/** The sample's invoices carry the year it was written for. A series without a year is right in any. */
-const SERIES = "SP-2027-";
 const MOST_SPEAK = "de-DE";
 const german = (locale: string): boolean => locale.startsWith("de");
 
@@ -25,11 +23,8 @@ function rowsOn(day: string, locale: string): Rows {
   const rows = memoryRows(locale, moveTo(WRITTEN_FOR, day));
   for (const list of rows.values())
     for (const row of list)
-      for (const [column, v] of Object.entries(row)) {
-        if (typeof v === "string" && v.startsWith(SERIES)) row[column] = `SP-${v.slice(SERIES.length)}`;
-        // The shop's customers speak the visitor's language, or a visitor could not read what they are sent.
-        else if (column === "language") row[column] = locale;
-      }
+      // The shop's customers speak the visitor's language, or a visitor could not read what they are sent.
+      if ("language" in row) row["language"] = locale;
   rows.set("closures", holidaysAhead(day).map((h, i): Row => ({ id: String(i + 1), created_at: new Date(momentOn(day, AT, SAMPLE_ZONE)).toISOString(), from_on: h.day, to_on: h.day, reason: h.name[german(locale) ? 1 : 0], active: true })));
   return rows;
 }

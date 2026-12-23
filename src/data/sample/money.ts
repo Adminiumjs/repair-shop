@@ -32,7 +32,7 @@ export function moneyRows(s: Sample): void {
   const billed = OVER.filter((j) => !j.quick).sort((a, b) => a.collected.localeCompare(b.collected));
   let no = 208 - (billed.length - 1) + 1;
   for (const [i, j] of billed.entries()) {
-    const number = j.no === "R-0987" ? "SP-2027-0121" : `SP-2027-${String(no++).padStart(4, "0")}`;
+    const number = j.no === "R-0987" ? "SP-0121" : `SP-${String(no++).padStart(4, "0")}`;
     const day = dayOf(j.collected);
     const at = s.add("invoices", { number, drop_off_id: link(`drop:${j.no}`), job_id: link(jobLabel(j.no)), ...buyer(j.who), state: "sent", due_days: 14, issued_on: day, due_on: addDays(day, 14), service_from: dayOf(j.received), service_to: dayOf(j.ready), currency: "EUR", by_name: "Miriam Roth", created_at: j.collected }, `invoice:${number}`);
     j.lines.forEach((l, k) => s.add("invoice_lines", { invoice_id: at, position: k + 1, job_line_id: link(`done:${j.no}:${String(k + 1)}`), kind: "line", title: both(l.title), quantity: 1, price: l.gross / 100, tax_rate: 19, with_tax: true, created_at: j.collected }));
@@ -42,12 +42,12 @@ export function moneyRows(s: Sample): void {
   }
   // Paid by the firm that owns it, before anybody came for it: nothing is left to pay.
   const paid = "2027-01-11 16:05";
-  const leased = s.add("invoices", { number: "SP-2027-0009", drop_off_id: link("drop:R-0921"), job_id: link(jobLabel("R-0921")), person_id: link("person:Marc Fuchs"), buyer_name: "Muster Leasing GmbH", buyer_address: "04229 Leipzig", business: true, state: "sent", due_days: 14, issued_on: dayOf(paid), due_on: addDays(dayOf(paid), 14), service_from: "2027-01-05", service_to: "2027-01-11", currency: "EUR", by_name: "Miriam Roth", created_at: paid }, "invoice:SP-2027-0009");
+  const leased = s.add("invoices", { number: "SP-0009", drop_off_id: link("drop:R-0921"), job_id: link(jobLabel("R-0921")), person_id: link("person:Marc Fuchs"), buyer_name: "Muster Leasing GmbH", buyer_address: "04229 Leipzig", business: true, state: "sent", due_days: 14, issued_on: dayOf(paid), due_on: addDays(dayOf(paid), 14), service_from: "2027-01-05", service_to: "2027-01-11", currency: "EUR", by_name: "Miriam Roth", created_at: paid }, "invoice:SP-0009");
   s.add("invoice_lines", { invoice_id: leased, position: 1, job_line_id: link("agreed:R-0921:1"), kind: "line", title: both(packageOf("small").name), quantity: 1, price: packageOf("small").price / 100, tax_rate: 19, with_tax: true, created_at: paid });
   s.add("payments", { invoice_id: leased, amount: packageOf("small").price / 100, way: "bank_transfer", currency: "EUR", paid_at: paid, by_name: "Miriam Roth", created_at: paid });
   // The quick job of this morning, paid at the shop's own till.
   const { r1048 } = stories;
-  const quick = s.add("invoices", { number: "SP-2027-0210", job_id: link(jobLabel(r1048.no)), state: "sent", due_days: 14, issued_on: dayOf(r1048.at), due_on: addDays(dayOf(r1048.at), 14), service_from: dayOf(r1048.at), service_to: dayOf(r1048.at), currency: "EUR", by_name: "Jonas Weber", created_at: r1048.at }, "invoice:SP-2027-0210");
+  const quick = s.add("invoices", { number: "SP-0210", job_id: link(jobLabel(r1048.no)), state: "sent", due_days: 14, issued_on: dayOf(r1048.at), due_on: addDays(dayOf(r1048.at), 14), service_from: dayOf(r1048.at), service_to: dayOf(r1048.at), currency: "EUR", by_name: "Jonas Weber", created_at: r1048.at }, "invoice:SP-0210");
   s.add("invoice_lines", { invoice_id: quick, position: 1, job_line_id: link(`done:${r1048.no}:1`), kind: "line", title: both(packageOf("flat").name), quantity: 1, price: 12, tax_rate: 19, with_tax: true, created_at: r1048.at });
   s.add("payments", { invoice_id: quick, amount: 12, way: "till_receipt", till_receipt_no: r1048.receipt, currency: "EUR", paid_at: r1048.at, by_name: "Jonas Weber", created_at: r1048.at });
   // Written to the wrong buyer, and made void.

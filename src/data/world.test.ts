@@ -77,7 +77,7 @@ describe("the shop in memory", () => {
     const ready = job(w, "R-1033");
     const line = w.rows.get("job_lines")!.find((l) => l["job_id"] === ready["id"])!;
     const made = w.save(counter, "invoices", { drop_off_id: ready["drop_off_id"], job_id: ready["id"], buyer_name: "Eva Brühl" }, { invoice_lines: [{ title: line["title"], quantity: 1, price: line["price"], tax_rate: 19, with_tax: true, job_line_id: line["id"] }] });
-    expect(made["number"]).toBe("SP-2027-0213");
+    expect(made["number"]).toBe("SP-0213");
   });
   it("lets nobody shorten the warranty of agreed work: before the yes is billed, after the item is gone, and by no step back", () => {
     const w = sampleWorld();

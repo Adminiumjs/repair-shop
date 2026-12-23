@@ -141,7 +141,7 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           const all = (await shop.rows("invoices")).map((r) => n(r["number_seq"])).sort((a, b) => a - b);
           expect(all).toEqual(all.map((_, k) => all[0]! + k));
           expect(all[0]).toBe(209);
-          expect((await shop.rows("invoices")).every((r) => /^SP-2027-\d{4}$/.test(String(r["number"])))).toBe(true);
+          expect((await shop.rows("invoices")).every((r) => /^SP-\d{4}$/.test(String(r["number"])))).toBe(true);
         });
         it("the same press sent twice makes one invoice", async () => {
           const { jobs, person } = await shop.dropOff();

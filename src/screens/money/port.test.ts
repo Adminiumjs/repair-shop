@@ -45,18 +45,18 @@ describe("an invoice", () => {
     const { world, port } = at("miriam");
     const before = all(world, "invoices").length;
     const one = await billed(port, world);
-    expect(one).toMatchObject({ number: "SP-2027-0213", total: 64, balance: 64, state: "sent", buyer_name: "Eva Brühl", buyer_address: "Lindenhof 37, 04229 Leipzig", service_to: "2027-03-09" });
+    expect(one).toMatchObject({ number: "SP-0213", total: 64, balance: 64, state: "sent", buyer_name: "Eva Brühl", buyer_address: "Lindenhof 37, 04229 Leipzig", service_to: "2027-03-09" });
     // The same press again finds the first one's; another press has nothing left to bill.
     expect((await billed(port, world))["id"]).toBe(one["id"]);
     expect(all(world, "invoices")).toHaveLength(before + 1);
-    expect((await readBilling(port, String(jobOf(world, "R-1033")["id"])))!.jobs[0]!.lines.map((l) => l.on?.number)).toEqual(["SP-2027-0213", "SP-2027-0213"]);
+    expect((await readBilling(port, String(jobOf(world, "R-1033")["id"])))!.jobs[0]!.lines.map((l) => l.on?.number)).toEqual(["SP-0213", "SP-0213"]);
     expect(await code(billed(port, world, "R-1033", "two"))).not.toBeNull();
   });
   it("leaves no gap in the numbers when one is refused", async () => {
     const { world, port } = at();
-    expect((await billed(port, world))["number"]).toBe("SP-2027-0213");
+    expect((await billed(port, world))["number"]).toBe("SP-0213");
     expect(await code(billed(port, world, "R-1033", "two"))).not.toBeNull();
-    expect((await billed(port, world, "R-0934", "three"))["number"]).toBe("SP-2027-0214");
+    expect((await billed(port, world, "R-0934", "three"))["number"]).toBe("SP-0214");
   });
   it("is never changed once it is out, by nobody", async () => {
     const { world, port } = at();
@@ -78,8 +78,8 @@ describe("an invoice", () => {
     expect(stillTied((await readIssued(port, id))!)).toBe(true);
     await takeBack(thin, id, "Wrong buyer");
     const v = (await readIssued(port, id))!;
-    expect([isVoid(v.invoice), stillTied(v), openOf(v.invoice), v.invoice["number"], v.invoice["void_reason"]]).toEqual([true, false, 0, "SP-2027-0213", "Wrong buyer"]);
-    expect((await billed(port, world, "R-1033", "again"))["number"]).toBe("SP-2027-0214");
+    expect([isVoid(v.invoice), stillTied(v), openOf(v.invoice), v.invoice["number"], v.invoice["void_reason"]]).toEqual([true, false, 0, "SP-0213", "Wrong buyer"]);
+    expect((await billed(port, world, "R-1033", "again"))["number"]).toBe("SP-0214");
   });
   it("is not taken back while something is paid on it", async () => {
     const { world, port } = at();
@@ -137,7 +137,7 @@ describe("a payment", () => {
     const id = String((await billed(port, world))["id"]);
     await takePayment(port, id, plan({ amount: 5, day: "2027-03-05", reference: " RE 7 " }), newPress());
     expect(String((await readIssued(port, id))!.payments[0]!["paid_at"])).toBe("2027-03-05T11:00:00.000Z");
-    expect(await referenceUsed(port, "RE 7")).toBe("SP-2027-0213");
+    expect(await referenceUsed(port, "RE 7")).toBe("SP-0213");
     expect(await referenceUsed(port, "RE 8")).toBeNull();
     expect(await code(takePayment(port, id, plan({ amount: 5, reference: "RE 7" }), newPress()))).not.toBeNull();
     expect((await port.row("invoices", id))!["paid"]).toBe(5);

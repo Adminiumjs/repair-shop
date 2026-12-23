@@ -77,7 +77,7 @@ describe("the invoice's page", () => {
     await twice(control(document, "Make the invoice and mail it"));
     expect(all(world, "invoices")).toHaveLength(before + 1);
     expect(at()).toEqual(["invoice", String(all(world, "invoices").at(-1)!["id"])]);
-    expect(main()).toContain("SP-2027-0213");
+    expect(main()).toContain("SP-0213");
     expect(has(page(), /^Take a payment/)).toBe(true);
     // The counter neither takes an invoice back nor gives money back.
     expect([has(document, "Take the invoice back"), has(document, "Give money back"), has(document, "Take something off")]).toEqual([false, false, false]);
@@ -94,7 +94,7 @@ describe("the invoice's page", () => {
     await settle();
     await press(control(page(), "Try again", "button.mo-go"));
     expect(all(world, "invoices")).toHaveLength(before + 1);
-    expect(main()).toContain("SP-2027-0213");
+    expect(main()).toContain("SP-0213");
   });
   it("asks for a company's address before it bills one", async () => {
     await open("invoice", { rest: "job-75" });
@@ -130,7 +130,7 @@ describe("the invoice's page", () => {
     const world = sampleWorld();
     await billed(world);
     await open("invoice", { rest: "job-75", world });
-    expect(main()).toContain("On invoice SP-2027-0213 since");
+    expect(main()).toContain("On invoice SP-0213 since");
     expect((control(document, /^Make/) as HTMLButtonElement).disabled).toBe(true);
   });
   it("is taken back by the manager with a reason, and shows it", async () => {
@@ -431,7 +431,7 @@ describe("who sees money", () => {
     for (const as of ["timo", "aylin", "henrik", "sofia"])
       for (const [view, rest] of VIEWS) {
         await open(view, { as, rest });
-        expect([as, view, /[€]|EUR|SP-2027-|CN-0/.exec(textOf(document.body))?.[0] ?? null]).toEqual([as, view, null]);
+        expect([as, view, /[€]|EUR|SP-|CN-0/.exec(textOf(document.body))?.[0] ?? null]).toEqual([as, view, null]);
         await clean();
       }
   });

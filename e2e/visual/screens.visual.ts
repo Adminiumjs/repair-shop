@@ -56,9 +56,9 @@ const SCREENS: readonly Screen[] = [
   { name: "eu-form", as: "miriam", path: "eu-form", of: job("R-1042") },
   // money and the shelf
   { name: "ready", as: "miriam", path: "ready", main: true },
-  { name: "invoice", as: "miriam", path: "invoice", of: ["invoices", "number", "SP-2027-0210"], main: true },
-  { name: "payment", as: "miriam", path: "payment", of: ["invoices", "number", "SP-2027-0212"] },
-  { name: "money-back", as: "katja", path: "payment", of: ["invoices", "number", "SP-2027-0210"], tail: "-back" },
+  { name: "invoice", as: "miriam", path: "invoice", of: ["invoices", "number", "SP-0210"], main: true },
+  { name: "payment", as: "miriam", path: "payment", of: ["invoices", "number", "SP-0212"] },
+  { name: "money-back", as: "katja", path: "payment", of: ["invoices", "number", "SP-0210"], tail: "-back" },
   { name: "not-collected", as: "katja", path: "not-collected", main: true },
   { name: "left-item", as: "katja", path: "not-collected", of: job("R-0934") },
   { name: "load", as: "miriam", path: "load", main: true },
