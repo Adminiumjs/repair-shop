@@ -86,7 +86,7 @@
   "counter.today.quick": "快修",
   "counter.today.opensAt": "本店 {t} 开门。",
   "counter.today.booked": "今天有 {n} 人预约。",
-  "counter.today.answered": "{who} {n} 分钟前回复：{lines}同意。",
+  "counter.today.answered": "{who} {n} 分钟前回复，同意了 {lines}。",
   "counter.today.linesYes": "{n} 项中的 {yes} 项",
   "counter.today.coming": "今天要来",
   "counter.today.noneComing": "今天没有其他预约。",
