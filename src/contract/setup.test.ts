@@ -12,10 +12,12 @@ import { liveStaff } from "../staff/live.ts";
 import { refusalOf } from "../staff/port.ts";
 import { emptyItem, emptyPerson, newDraft, readKinds as readDesk, readProposals, saveDropOff, type Shop as Counter } from "../staff/ports/counter.ts";
 import {
-  agreedWith, chooseKinds, hoursOf, leaveKind, ownKey, putInOrder, putTexts, readKinds, readParts, readSettings, readShop, saveHours, saveMember, savePackage, savePart, savePrices, saveSettings, setActive, takeOut, takeUpKind, textsOf, typedNew, typedOf,
+  agreedWith, Billed, chooseKinds, hoursOf, leaveKind, ownKey, putInOrder, putTexts, readKinds, readParts, readSettings, readShop, saveHours, saveMember, savePackage, savePart, savePrices, saveSettings, setActive, setCurrency, takeOut, takeUpKind, textsOf, typedNew, typedOf,
   type PackageTyped, type StaffPort,
 } from "../staff/ports/setup.ts";
-import { ENGINES, ok, type Caller, type Engine } from "../testing/contract-harness.ts";
+import { putMyself, readMyself, readWishes, sayYes, takeBack, wishFor, WishGone } from "../staff/ports/signin.ts";
+import { pageOf } from "../staff/terms.ts";
+import { Caller, ENGINES, ok, type Engine } from "../testing/contract-harness.ts";
 import { PORT_BASE, shopOn, why, type StaffKey } from "../testing/shop.ts";
 
 const n = (value: unknown) => Number(value ?? 0);
@@ -28,10 +30,11 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
       const shop = shopOn(engine as Engine, "setup", PORT_BASE + 96 + i * 4);
       const as = (who: StaffKey): Caller => shop.staff[who].caller;
       const ports = {} as Record<StaffKey, StaffPort>;
-      const portOf = async (who: StaffKey): Promise<StaffPort> => {
-        const load = async () => parseStaffConfig(ok(await as(who).get("/apps/repairs/staff/surface-config.json")));
-        return liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, as(who).fetcher());
+      const portFor = async (caller: Caller): Promise<StaffPort> => {
+        const load = async () => parseStaffConfig(ok(await caller.get("/apps/repairs/staff/surface-config.json")));
+        return liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, caller.fetcher());
       };
+      const portOf = (who: StaffKey) => portFor(as(who));
       const kind = async (key: string, port = ports.setup) => (await readKinds(port)).find((k) => k.key === key)!;
       const seed = (key: string) => KIND_SEEDS.find((s) => s.key === key)!;
 
@@ -220,6 +223,132 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
         it("is read in one go by whoever sets it up", async () => {
           const now = await readShop(ports.setup);
           expect([now.kinds.filter((k) => k.active).length, now.hours.length, now.team.length > 0, now.settings !== null]).toEqual([5, 7, true, true]);
+        });
+      });
+
+      describe("whose sign-in is whose name", () => {
+        /** Somebody new, with a role and nothing else: no name in the team is theirs. */
+        const joins = async (name: string, role: string) => {
+          const { roles } = ok(await shop.owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles"));
+          const email = `${name.toLowerCase().replace(/ /g, ".")}.${engine}@example.com`;
+          const { invite, user } = ok(await shop.owner.post<{ invite: { token: string }; user: { id: string } }>("/api/v1/users", { email, name, roleIds: [roles.find((r) => r.name === role)!.id] }), 201);
+          const password = `${crypto.randomUUID()}Aa1!`;
+          ok(await new Caller(shop.base, { origin: shop.base }).post("/api/v1/auth/password/reset", { token: invite.token, newPassword: password }));
+          const caller = new Caller(shop.base, { origin: shop.base });
+          await caller.signInToScreens(email, password, "repairs");
+          return { id: user.id, caller, port: await portFor(caller) };
+        };
+        const named = async (name: string) => String((await shop.make("staff", { name, active: true }))["id"]);
+        const tied = async (id: string) => (await shop.row("staff", id))["user_id"] ?? null;
+        let nora: Awaited<ReturnType<typeof joins>>;
+        let otto: Awaited<ReturnType<typeof joins>>;
+        let [ada, ben] = ["", ""];
+        beforeAll(async () => {
+          [nora, otto] = [await joins("Nora New", "Technician"), await joins("Otto Other", "Technician with prices")];
+          [ada, ben] = [await named("Ada Free"), await named("Ben Free")];
+        }, 120_000);
+
+        it("somebody new wishes for a name, and is tied to nothing by it", async () => {
+          expect((await readMyself(nora.port)).team.map((p) => p["name"])).toEqual(expect.arrayContaining(["Ada Free", "Ben Free"]));
+          await wishFor(nora.port, ada);
+          await wishFor(nora.port, ada);
+          expect([await tied(ada), (await shop.rows("sign_in_wishes")).length]).toEqual([null, 1]);
+          expect((await shop.rows("sign_in_wishes"))[0]).toMatchObject({ user_id: nora.id, user_name: "Nora New" });
+        });
+        it("nobody ties themselves, writes a wish in another's name, or changes one", async () => {
+          for (const { port, id } of [nora, otto]) {
+            expect(await status(port.update("staff", ada, { user_id: id }))).toBe(403);
+            expect(await status(port.save("staff", { name: "Me", user_id: id, active: true }))).toBe(403);
+          }
+          // Sent past the app's own pages: what it says about the sender is refused or not taken.
+          const sent = await shop.save(otto.caller, "sign_in_wishes", { staff_id: ben, user_id: nora.id, user_name: "Nora New" });
+          const own = (await shop.rows("sign_in_wishes")).filter((w) => String(w["staff_id"]) === ben);
+          if (sent.status === 201) expect(own).toMatchObject([{ user_id: otto.id, user_name: "Otto Other" }]);
+          else expect([sent.status, own.length]).toEqual([403, 0]);
+          for (const w of own) await shop.owner.delete(`${shop.url("sign_in_wishes")}/${String(w["id"])}`);
+          const hers = (await shop.rows("sign_in_wishes"))[0]!;
+          for (const { caller } of [nora, otto]) expect((await shop.change(caller, "sign_in_wishes", hers["id"], { staff_id: ben })).status).toBe(403);
+          expect((await shop.save(nora.caller, "sign_in_wishes", { staff_id: ben })).status, "a second wish").toBe(409);
+        });
+        it("a wish is read and taken away by its own person and by whoever runs the shop, and by nobody else", async () => {
+          const hers = (await shop.rows("sign_in_wishes"))[0]!;
+          for (const port of [otto.port, ports.counter, ports.bench]) {
+            expect(await port.rows("sign_in_wishes")).toEqual([]);
+            expect(await status(port.remove("sign_in_wishes", String(hers["id"])))).toBeGreaterThanOrEqual(400);
+          }
+          for (const port of [ports.manager, ports.setup]) expect((await readWishes(port)).map((w) => [w.who, w.name, w.taken])).toEqual([["Nora New", "Ada Free", false]]);
+          expect(await readWishes(ports.counter)).toEqual([]);
+          await wishFor(nora.port, ben);
+          await takeBack(nora.port, (await readMyself(nora.port)).wish!);
+          expect(await shop.rows("sign_in_wishes")).toEqual([]);
+        });
+        it("counts with the manager's yes, for one person and one name only", async () => {
+          await wishFor(nora.port, ada);
+          await wishFor(otto.port, ada);
+          const waiting = await readWishes(ports.manager);
+          const [hers, his] = [waiting.find((w) => w.who === "Nora New")!, waiting.find((w) => w.who === "Otto Other")!];
+          await sayYes(ports.manager, hers.row);
+          expect([await tied(ada), (await shop.rows("sign_in_wishes")).length]).toEqual([nora.id, 0]);
+          await expect(sayYes(ports.manager, his.row)).rejects.toBeInstanceOf(WishGone);
+          // Not by hand either: a sign-in stands behind one name.
+          expect(await status(ports.manager.update("staff", ben, { user_id: nora.id }))).toBe(409);
+          await wishFor(otto.port, ada).catch(() => undefined);
+          const late = (await shop.rows("sign_in_wishes"))[0];
+          if (late !== undefined) await expect(sayYes(ports.manager, late)).rejects.toBeDefined();
+          expect(await tied(ada)).toBe(nora.id);
+        });
+        it("and from then on they take a job in their own name", async () => {
+          const { jobs } = await shop.dropOff();
+          const job = String(jobs[0]!["id"]);
+          await nora.port.update("jobs", job, { technician_id: ada });
+          expect(String((await shop.row("jobs", job))["technician_id"])).toBe(ada);
+        });
+        it("the owner ties their own name while setting up, and chooses among those who sign in; the others are not told who does", async () => {
+          const port = await portFor(shop.owner);
+          await putMyself(port, "Olga Owner");
+          await putMyself(port, "Olga Owner");
+          const mine = (await shop.rows("staff")).filter((p) => p["name"] === "Olga Owner");
+          expect(mine.map((p) => p["user_id"])).toEqual([port.me().id]);
+          expect((await port.signIns())!.map((p) => p.id)).toEqual(expect.arrayContaining([nora.id, otto.id]));
+          for (const other of [ports.manager, ports.setup, nora.port]) expect(await other.signIns()).toBeNull();
+        });
+      });
+
+      describe("what Adminium has set", () => {
+        const connection = (values: Record<string, unknown>) => shop.owner.patch(`/api/v1/connections/${shop.connection()}`, values);
+        it("the currency is the owner's to set, and nobody else's", async () => {
+          ok(await connection({ currency: null }));
+          const mine = await portFor(shop.owner);
+          expect(await mine.money()).toEqual({ currency: null, mayChange: true });
+          const theirs = await portOf("setup");
+          expect(await theirs.money()).toEqual({ currency: null, mayChange: false });
+          expect((await as("manager").patch(`/api/v1/connections/${shop.connection()}`, { currency: "CHF" })).status).toBeGreaterThanOrEqual(400);
+          await setCurrency(mine, "CHF");
+          expect([mine.currency(), (await portOf("counter")).currency()]).toEqual(["CHF", "CHF"]);
+          await setCurrency(mine, "EUR");
+          const { jobs } = await shop.dropOff();
+          await shop.make("invoices", { drop_off_id: jobs[0]!["drop_off_id"], buyer_name: "Hanna Vogt" }, { invoice_lines: [{ title: "Chain", quantity: 1, price: 42, tax_rate: 19, with_tax: true }] }, as("counter"));
+          await expect(setCurrency(mine, "CHF")).rejects.toBeInstanceOf(Billed);
+          expect((await (await portFor(shop.owner)).money()).currency).toBe("EUR");
+        });
+        it("the page for customers is said to be on only while it answers", async () => {
+          const now = async (who: Caller = as("manager")) => pageOf("/apps/repairs/staff/", "/apps/repairs/staff/", shop.base, who.fetcher());
+          expect(await now()).toEqual({ state: "on", url: `${shop.base}/apps/repairs/customer/` });
+          ok(await shop.owner.put("/api/v1/public-api", { enabled: false }));
+          expect((await now()).state).toBe("off");
+          ok(await shop.owner.put("/api/v1/public-api", { enabled: true }));
+          expect((await now()).state).toBe("on");
+        });
+        it("everybody hears whether a mail can go out at all", async () => {
+          for (const port of [ports.setup, ports.manager]) expect(typeof (await port.mails())).toBe("boolean");
+          ok(await as("manager").get("/api/v1/me/notification-prefs"));
+        });
+        it("the bank account is the shop's and is not told to the bench; the EU form is nobody's to switch here", async () => {
+          await saveSettings(ports.manager, { transfer_holder: "Speiche & Platine", transfer_iban: "DE89370400440532013000", transfer_bic: "COBADEFFXXX" });
+          expect(await readSettings(ports.setup)).toMatchObject({ transfer_iban: "DE89370400440532013000" });
+          expect(Object.keys((await readSettings(ports.bench)) ?? {})).not.toContain("transfer_iban");
+          const id = String((await readSettings(ports.setup))!["id"]);
+          for (const who of ["manager", "setup"] as const) expect((await shop.change(as(who), "settings", id, { eu_form_on: true })).status, who).toBe(403);
         });
       });
 
