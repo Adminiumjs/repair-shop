@@ -34749,7 +34749,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "{{job.number}} بانتظار قطعة غيار",
+          "subject": "بانتظار قطعة غيار: {{job.number}}",
           "preheader": "سنتابع فور وصولها",
           "blocks": [
             {
@@ -35317,7 +35317,7 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "ar-EG": {
-          "subject": "{{job.number}} جاهز للاستلام",
+          "subject": "جاهز للاستلام: {{job.number}}",
           "preheader": "يمكنك استلام غرضك",
           "blocks": [
             {

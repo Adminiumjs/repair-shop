@@ -107,7 +107,7 @@
   "ready.body": "مرحبًا {NAME}، غرضك جاهز وبانتظارك.",
   "ready.heading": "يمكنك استلام غرضك",
   "ready.preheader": "يمكنك استلام غرضك",
-  "ready.subject": "{N} جاهز للاستلام",
+  "ready.subject": "جاهز للاستلام: {N}",
   "ready_text.text": "{SHOP}: {N} جاهز للاستلام.",
   "received.body": "مرحبًا {NAME}، هذا ما استقبلناه منك، ومع كل غرض اليوم المتوقع لجاهزيته.",
   "received.heading": "غرضك لدينا",
@@ -143,6 +143,6 @@
   "waiting.body": "مرحبًا {NAME}، يلزم طلب قطعة غيار لإصلاحك. سنتابع فور وصولها.",
   "waiting.heading": "ننتظر قطعة غيار",
   "waiting.preheader": "سنتابع فور وصولها",
-  "waiting.subject": "{N} بانتظار قطعة غيار",
+  "waiting.subject": "بانتظار قطعة غيار: {N}",
   "waiting_text.text": "{SHOP}: {N} بانتظار قطعة غيار. سنتابع فور وصولها."
 }
