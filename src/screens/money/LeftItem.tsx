@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Tag, Timeline, type Moment } from "../../components/job.tsx";
-import { Failed } from "../../components/saving.tsx";
+import { Failed, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
@@ -19,7 +19,7 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
 import { deadlineFrom, letterFor, reminderFor, type LetterKind } from "./letters.ts";
-import { Picture, useHeld, useKept, useSavingHere, wordsFor } from "./parts.tsx";
+import { Picture, useHeld, useKept, wordsFor } from "./parts.tsx";
 
 type One = LeftCase & { notes: Row[] };
 export default function LeftItem({ port, rest }: ScreenProps) {
@@ -62,7 +62,7 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
   const who = str(person?.["name"]) ?? str(job["customer_short"]) ?? "";
   const first = who.split(" ")[0]!;
   const reach = reachOf(person);
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [printing, setPrinting] = useState<Letter | null>(null);
   const [asked, setAsked] = useState<Letter | null>(null);
   const [ending, setEnding] = useState(false);
@@ -151,7 +151,7 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
                   {str(person?.["phone"]) === null ? null : <a className="btn" href={`tel:${str(person!["phone"])!.replace(/[^\d+]/g, "")}`}><Icon name="phone" /><Mono>{str(person!["phone"])!}</Mono></a>}
                 </div>
               )}
-              {reach === "none" ? <p className="mo-warn">{t("money.left.noContact")} {t("money.left.noContactSub")}</p> : null}
+              {reach === "none" ? <p className="mo-warn"><Icon name="phone-off" /> {t("money.left.noContact")} {t("money.left.noContactSub")}</p> : null}
             </Card>
           )}
           {over ? null : (
@@ -272,7 +272,7 @@ function OnPaper({ port, shop, letter, job, by, onAsk }: { port: StaffPort; shop
 function Notes({ port, job, may, onSettled }: { port: StaffPort; job: Row; may: boolean; onSettled: () => void }) {
   const { t } = useI18n();
   const [text, setText] = useState("");
-  const saving = useSavingHere();
+  const saving = useSaving();
   const held = useHeld<string>(saving);
   const go = () =>
     void held.run(() => text.trim(), async (body) => {
@@ -299,7 +299,7 @@ function End({ port, c, sale, onClose }: { port: StaffPort; c: One; sale: boolea
   const { t } = useI18n();
   const [how, setHow] = useState<Ending | null>(null);
   const [note, setNote] = useState("");
-  const saving = useSavingHere();
+  const saving = useSaving();
   const go = () => how !== null && void saving.run(async () => { await closeCase(port, c, how, note); changed(); onClose(); });
   return (
     <Sheet title={t("money.end.title")} onClose={onClose} foot={<div className="row mo-end"><Btn onClick={onClose}>{t("common.cancel")}</Btn><Btn kind="main" busy={saving.busy} disabled={how === null || note.trim() === ""} onClick={go}>{t("money.end.save")}</Btn></div>}>

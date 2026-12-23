@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { StateChip, SumBox, Tag, type JobState } from "../../components/job.tsx";
-import { Failed, useEvery } from "../../components/saving.tsx";
+import { Failed, useEvery, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
@@ -17,7 +17,7 @@ import { backToApproved, buyerOf, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTi
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Paper, usePaper } from "./Paper.tsx";
-import { Line, lineIcon, Picture, rateOf, useHeld, useKept, useSavingHere, wayIcon, wayOf } from "./parts.tsx";
+import { Line, lineIcon, Picture, rateOf, useHeld, useKept, wayIcon, wayOf } from "./parts.tsx";
 
 export default function Invoice({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -50,8 +50,8 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
   const [editing, setEditing] = useState(false);
   const [keep, setKeep] = useState(false);
   const [why, setWhy] = useState("");
-  const saving = useSavingHere();
-  const mending = useSavingHere();
+  const saving = useSaving();
+  const mending = useSaving();
   const held = useHeld<Parameters<typeof moneyTill.bill>[1]>(saving);
 
   const shown = whole ? b.jobs : b.jobs.filter((j) => String(j.job["id"]) === one);
@@ -212,7 +212,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
   const [ask, setAsk] = useState<Asking | null>(null);
-  const saving = useSavingHere();
+  const saving = useSaving();
   const paper = usePaper(port, v);
   const { invoice } = v;
   const id = String(invoice["id"]);
@@ -338,7 +338,7 @@ function Ask({ port, v, ask, who, onClose }: { port: StaffPort; v: Issued; ask: 
   const most = Math.min(openOf(v.invoice), mayTakeOff(v.invoice));
   const [reason, setReason] = useState("");
   const [amount, setAmount] = useState("");
-  const saving = useSavingHere();
+  const saving = useSaving();
   const held = useHeld<{ amount: number; reason: string; press: Press }>(saving);
   const sum = priceIn(amount);
   const wrong = ask.what === "off" && amount.trim() !== "" && (sum === null || sum <= 0 || cents(sum) > cents(most));

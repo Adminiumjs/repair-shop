@@ -534,5 +534,6 @@
   "counter.msg.refund": "Money back",
   "counter.msg.shop_writes": "Message from the shop",
   "counter.msg.collected": "Collected",
-  "counter.msg.link_again": "Link sent again"
+  "counter.msg.link_again": "Link sent again",
+  "counter.hand.toInvoice": "Open the invoice"
 }

@@ -185,7 +185,7 @@ export default function DropOff({ port }: ScreenProps) {
               </ul>
             </Card>
           ) : null}
-          <Card title={t("counter.who.booked")}>
+          <Card title={t("counter.who.booked")} right={<button type="button" className="c-link" onClick={() => goStaff("load")}>{t("nav.load")}</button>}>
             {lists.status === "ready" && lists.value.coming.length === 0 ? <p className="mut">{t("counter.today.noneComing")}</p> : null}
             {lists.status === "error" ? <p className="mut">{t("state.offline")}</p> : null}
             <ul className="c-lines">

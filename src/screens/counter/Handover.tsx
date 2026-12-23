@@ -5,7 +5,7 @@ import { Faces, StateChip, Tag, type JobState } from "../../components/job.tsx";
 import { ScanField } from "../../components/Scan.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, classes, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
-import { byId, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
+import { idOf, byId, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
@@ -25,6 +25,7 @@ interface Done {
   jobs: readonly Row[];
   until: string | null;
   invoice: string | null;
+  invoiceId: string | null;
   email: string | null;
 }
 export default function Handover({ port, rest }: ScreenProps) {
@@ -101,6 +102,7 @@ function Over({ port, done }: { port: StaffPort; done: Done }) {
       </div>
       <p className="c-say">
         {done.until === null ? null : rich("counter.hand.warranty", { d: <b>{f.date(done.until)}</b> })}{" "}
+        {done.invoiceId === null ? null : <button type="button" className="c-link" onClick={() => goStaff("invoice", done.invoiceId!)}>{t("counter.hand.toInvoice")}</button>}{" "}
         {done.invoice === null ? null : done.email === null ? rich("counter.hand.invoiceMade", { n: done.invoice }) : rich("counter.hand.invoiceSent", { n: done.invoice, e: done.email })}
       </p>
       <div className="c-next" ref={box}>
@@ -187,7 +189,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
       }
       const day = today(port);
       const until = made.length === 0 ? null : jobs.flatMap((j) => (h.lines.get(String(j["id"])) ?? []).map((l) => warrantyEnd(day, l["warranty_months"]))).filter((x): x is string => x !== null && x > day).sort().at(-1) ?? null;
-      onDone({ at: new Date(port.now()).toISOString(), jobs, until: declined ? null : until, invoice: str(progress.current.invoice?.["number"]) ?? (paid ? str(h.invoices[0]!["number"]) : null), email });
+      onDone({ at: new Date(port.now()).toISOString(), jobs, until: declined ? null : until, invoice: str(progress.current.invoice?.["number"]) ?? (paid ? str(h.invoices[0]!["number"]) : null), invoiceId: idOf(progress.current.invoice?.["id"]) ?? (paid ? idOf(h.invoices[0]!["id"]) : null), email });
       changed();
     });
   };
@@ -264,7 +266,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
           </li>
         ))}
         {fees.map((s, i) => <li key={i} className="row c-line"><span className="grow">{t("counter.hand.checkFee")}</span><Mono>{f.money(s)}</Mono></li>)}
-        {already.map((i) => <li key={String(i["id"])} className="row c-line"><span className="grow">{rich("counter.hand.openInvoice", { n: String(i["number"]) })}</span><Mono>{f.money(num(i["balance"]) ?? 0)}</Mono></li>)}
+        {already.map((i) => <li key={String(i["id"])} className="row c-line"><button type="button" className="c-link grow" onClick={() => goStaff("invoice", String(i["id"]))}>{rich("counter.hand.openInvoice", { n: String(i["number"]) })}</button><Mono>{f.money(num(i["balance"]) ?? 0)}</Mono></li>)}
         {paid ? jobs.flatMap((j) => (h.lines.get(String(j["id"])) ?? []).filter((l) => yes(l["billed"])).map((l) => <li key={String(l["id"])} className="row c-line"><span className="grow">{str(l["title"])}</span><Mono>{f.money(num(l["gross"]) ?? 0)}</Mono></li>)) : null}
       </ul>
       <div className="c-total">

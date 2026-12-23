@@ -34,7 +34,7 @@ const UNDER: Partial<Record<StaffView, StaffView>> = {
   intake: "dropoff", photos: "dropoff", promise: "dropoff", slip: "dropoff", quick: "dropoff", comeback: "dropoff",
   items: "jobs", people: "jobs", invoice: "ready", payment: "ready", handover: "ready",
   answer: "waiting", estimate: "waiting", euform: "waiting",
-  leftitem: "notcollected", kinds: "setup", packages: "setup", hours: "setup", settings: "setup",
+  load: "dropoff", notcollected: "ready", leftitem: "ready", kinds: "setup", packages: "setup", hours: "setup", settings: "setup",
 };
 /** A job and what is done to it stand under the bench for whoever works there, and under Jobs for the counter. */
 const OF_A_JOB: readonly StaffView[] = ["job", "checks", "code", "findings", "parts"];
@@ -43,6 +43,8 @@ export function underOf(role: StaffRole | null, view: StaffView): StaffView {
   if (role === null) return view;
   const bench = role === "technician" || role === "technician-prices";
   if (OF_A_JOB.includes(view)) return bench ? "myjobs" : "jobs";
+  // Whoever has the office menu finds both there; the counter under what they lead from.
+  if (MENUS[role].office.includes("load") && (view === "load" || view === "notcollected" || view === "leftitem")) return view === "load" ? "load" : "notcollected";
   return bench && (view === "estimate" || view === "items" || view === "jobs") ? "myjobs" : (UNDER[view] ?? view);
 }
 /** In a small shop whoever stands at the counter repairs too: the bench is theirs from Adminium's sidebar, not a word of their top bar. */

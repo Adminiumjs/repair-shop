@@ -243,5 +243,6 @@
   "workshop.whoLooked": "Who looked",
   "workshop.managersOnly": "managers only",
   "workshop.estimate": "Estimate",
-  "workshop.noteAnswer": "Note the answer"
+  "workshop.noteAnswer": "Note the answer",
+  "workshop.invoice": "Invoice"
 }

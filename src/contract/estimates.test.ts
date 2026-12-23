@@ -231,6 +231,19 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           const [part] = await shop.until(async () => { const made = await mine("job_parts", id); return made.length > 0 ? made : undefined; }, "the part to find", 60_000, 1_000);
           expect([part!["title"], n(part!["qty"])]).toEqual(["Rear brake disc", 1]);
         }, 260_000);
+        it("takes no line afterwards, and a question none at all; a draft takes them until it goes out", async () => {
+          const { jobs } = await shop.dropOff();
+          const draft = await shop.make("estimates", { job_id: jobs[0]!["id"] }, { estimate_lines: [{ type: "work", title: "Chain", quantity: 1, price: 42 }] }, as("counter"));
+          ok(await shop.save(as("counter"), "estimate_lines", { estimate_id: draft["id"], type: "work", title: "Grips", quantity: 1, price: 24 }), 201);
+          await shop.set("estimates", draft["id"], { state: "sent" }, as("counter"));
+          const lines = (await shop.rows("estimate_lines")).filter((r) => r["estimate_id"] === draft["id"]);
+          const asked = ok(await shop.save(as("counter"), "approvals", { job_id: jobs[0]!["id"], kind: "question", channel: "phone", question: "How long?" }), 201).data;
+          const said = ok(await shop.save(as("counter"), "approvals", { estimate_id: draft["id"], job_id: jobs[0]!["id"], kind: "answered", channel: "counter" }, { approval_lines: [{ estimate_line_id: lines[0]!["id"], chosen: false }] }), 201).data;
+          for (const [who, caller] of [["counter", as("counter")], ["manager", as("manager")], ["the owner", shop.owner]] as const) {
+            expect((await shop.save(caller, "estimate_lines", { estimate_id: draft["id"], type: "work", title: "More", quantity: 1, price: 5 })).status, who).toBe(409);
+            for (const to of [said, asked]) expect((await shop.save(caller, "approval_lines", { approval_id: to["id"], estimate_line_id: lines[1]!["id"], chosen: true })).status, who).toBe(422);
+          }
+        }, 60_000);
         it("noted by two people at once is one answer, and the second is told", async () => {
           const { id, shown } = await out();
           const both = await Promise.allSettled([noteAnswer(ports.counter, said(shown, [true, false, false]), newKey()), noteAnswer(ports.manager, said(shown, [true, true, true]), newKey())]);
