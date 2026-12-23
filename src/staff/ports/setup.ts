@@ -2,7 +2,7 @@
  * What set-up read and write beyond single rows: the kinds, their packages, the hours, the settings. Functions over the one port
  * (`../port.ts`), so each works on a live shop and on the made-up one, and is tested without a screen.
  */
-import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { KIND_SEEDS, rowsOf, type KindSeed } from "../../kinds/seeds.ts";
 import { refusalOf, type Condition, type StaffPort } from "../port.ts";
 
@@ -29,10 +29,10 @@ export function withText(v: unknown, language: string, text: string): Texts {
   const { [language]: _, ...rest } = textsOf(v);
   return text.trim() === "" ? (Object.keys(rest).length === 0 ? textsOf(v) : rest) : { ...rest, [language]: text.trim() };
 }
-/** Writes one language of a text, into the row as it stands now: what somebody else wrote in another language stays. */
-export async function putText(port: StaffPort, table: string, id: string, column: string, language: string, text: string): Promise<Row> {
+/** Writes one language of some texts, into the row as it stands now: what somebody else wrote in another language stays. */
+export async function putTexts(port: StaffPort, table: string, id: string, texts: Record<string, string>, language: string): Promise<Row> {
   const row = await port.row(table, id);
-  return port.update(table, id, { [column]: withText(row?.[column], language, text) });
+  return port.update(table, id, Object.fromEntries(Object.entries(texts).map(([column, text]) => [column, withText(row?.[column], language, text)])));
 }
 export interface ChoiceText {
   key: string;
@@ -80,7 +80,7 @@ const kindBy = async (port: StaffPort, key: string): Promise<Row | null> => (awa
  * is only switched on again. All its rows come in one save, so a broken line leaves the whole kind or nothing of it, and
  * the kind's own key makes a second press, or a second device, find the first one's.
  */
-export async function useKind(port: StaffPort, seed: KindSeed): Promise<string> {
+export async function takeUpKind(port: StaffPort, seed: KindSeed): Promise<string> {
   const on = async (row: Row): Promise<string> => {
     if (!yes(row["active"])) await port.update("kinds", String(row["id"]), { active: true });
     return String(row["id"]);
@@ -104,7 +104,7 @@ export const leaveKind = async (port: StaffPort, id: string): Promise<void> => v
 /** The kinds in use are these and no others. */
 export async function chooseKinds(port: StaffPort, keys: readonly string[]): Promise<void> {
   const before = await port.rows("kinds");
-  for (const seed of KIND_SEEDS) if (keys.includes(seed.key)) await useKind(port, seed);
+  for (const seed of KIND_SEEDS) if (keys.includes(seed.key)) await takeUpKind(port, seed);
   for (const row of before) if (yes(row["active"]) && !keys.includes(String(row["key"])) && KIND_SEEDS.some((s) => s.key === row["key"])) await leaveKind(port, String(row["id"]));
 }
 /** What a kind brings, counted: what is asked and looked at, and what is on its price list. */
@@ -152,7 +152,7 @@ export async function savePart(port: StaffPort, part: Part, typed: Typed, langua
   const column = part === "kind_fields" ? "label" : "text";
   const said: Row = { [column]: withText(now?.[column], language, typed.text) };
   if (part === "kind_questions") {
-    const warns = typed.type === "yes_no" && typed.warnOn !== "";
+    const warns = typed.type !== "text" && typed.warnOn !== "";
     Object.assign(said, { answer: typed.type, choices: choicesFor(typed), online: typed.online, warn_on: warns ? typed.warnOn : null, warning: warns ? withText(now?.["warning"], language, typed.warning) : null });
   } else if (part === "kind_fields") Object.assign(said, { type: typed.type, choices: choicesFor(typed), on: typed.on, on_slip: typed.onSlip });
   else Object.assign(said, { safety: typed.safety, needs_value: typed.needsValue, needs_photo: typed.needsPhoto });
@@ -199,7 +199,8 @@ export async function readParts(port: StaffPort): Promise<Map<string, Row[]>> {
 export interface PackageTyped {
   key: string;
   kindId: string;
-  name: string;
+  /** What it is called, in each language that was written in. */
+  names: Texts;
   price: number | null;
   from: boolean;
   minutes: number;
@@ -213,7 +214,7 @@ export async function savePackage(port: StaffPort, typed: PackageTyped, language
   const part: Row | null = typed.part === null ? null : { type: "part", title: { [language]: typed.part.title }, inventory_item_id: typed.part.itemId === null ? null : Number(typed.part.itemId), quantity: 1, position: 1 };
   if ("position" in at) {
     try {
-      return await port.save("packages", { ...said, key: typed.key, kind_id: typed.kindId, name: { [language]: typed.name.trim() }, position: at.position }, part === null ? {} : { children: { package_lines: [part] } });
+      return await port.save("packages", { ...said, key: typed.key, kind_id: typed.kindId, name: textsOf(typed.names), position: at.position }, part === null ? {} : { children: { package_lines: [part] } });
     } catch (error) {
       const there = (await port.rows("packages", { where: [eq("kind_id", typed.kindId), eq("key", typed.key)], limit: 1 }).catch(() => []))[0];
       if (there === undefined) throw error;
@@ -221,7 +222,7 @@ export async function savePackage(port: StaffPort, typed: PackageTyped, language
     }
   }
   const now = await port.row("packages", at.id);
-  const row = await port.update("packages", at.id, { ...said, name: withText(now?.["name"], language, typed.name) });
+  const row = await port.update("packages", at.id, { ...said, name: Object.entries(typed.names).reduce((all: unknown, [l, text]) => withText(all, l, text), now?.["name"]) });
   const [first] = at.parts;
   if (part === null) for (const line of at.parts) await port.remove("package_lines", String(line["id"]));
   else if (first === undefined) await port.save("package_lines", { ...part, package_id: at.id });
@@ -340,11 +341,14 @@ const PAY_ONLINE = ["stripe", "paypal", "square"];
 export const paysOnline = (port: StaffPort): boolean => port.addOns().some((key) => PAY_ONLINE.includes(key));
 
 // ── what is still missing ────────────────────────────────────────────────────
-export type MissingKey = "kinds" | "name" | "address" | "vat" | "prices" | "hours" | "reply" | "team" | "terms" | "texts";
+export const MISSING = ["kinds", "name", "address", "vat", "prices", "hours", "reply", "team", "terms", "texts"] as const;
+export type MissingKey = (typeof MISSING)[number];
 export interface Missing {
   key: MissingKey;
   /** The first job goes better with it; the others can wait. */
   first: boolean;
+  /** Nothing is open for sure: a rate of nought is right for some shops, and only they know. */
+  check?: true;
   n?: number;
   of?: number;
 }
@@ -369,7 +373,7 @@ export function missingIn(shop: ShopNow): Missing[] {
     inUse.length === 0 && { key: "kinds", first: true },
     nameOf(s) === null && { key: "name", first: true },
     (str(s?.["street"]) === null || str(s?.["city"]) === null || str(s?.["country"]) === null) && { key: "address", first: true },
-    (num(s?.["tax_rate"]) ?? 0) === 0 && { key: "vat", first: true },
+    (num(s?.["tax_rate"]) ?? 0) === 0 && { key: "vat", first: true, check: true },
     unpriced > 0 && { key: "prices", first: true, n: unpriced, of: packages.length },
     shop.hours.length === 0 && { key: "hours", first: false },
     str(s?.["reply_to"]) === null && { key: "reply", first: false },
@@ -396,4 +400,3 @@ export async function saveMember(port: StaffPort, typed: MemberTyped, id: string
   const there = again ? (await port.rows("staff", { where: [eq("name", said["name"])], limit: 1 }))[0] : undefined;
   return there ?? port.save("staff", said);
 }
-export const teamById = (team: readonly Row[]): Map<string, Row> => byId(team);

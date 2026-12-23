@@ -1,0 +1,102 @@
+/** The shop's settings as data: which page of them each stands on, how it is typed, and what may be typed. */
+import { num, str, yes, type Row } from "../../data/rows.ts";
+import { clockIn, nameOf } from "../../staff/ports/setup.ts";
+import { priceIn } from "../../staff/ports/counter.ts";
+import { createStore } from "../../state/store.ts";
+import { typed } from "../money/parts.tsx";
+
+export const SECTIONS = ["shop", "prices", "invoices", "left", "slots", "messages", "team", "points"] as const;
+export type Section = (typeof SECTIONS)[number];
+/** Which section is open: set by whatever leads here. */
+export const settingsAt = createStore<{ section: Section }>({ section: "shop" });
+
+export type As = "text" | "tel" | "email" | "area" | "country" | "price" | "percent" | "whole" | "time" | "priceType" | "tick";
+export interface Item<C extends string = string> {
+  column: C;
+  as: As;
+  min?: number;
+  max?: number;
+  /** As a new shop has it, until it saves its own. */
+  start?: string | number | boolean;
+  required?: true;
+}
+const item = <const C extends string>(column: C, as: As, more: Omit<Item, "column" | "as"> = {}): Item<C> => ({ column, as, ...more });
+/** In groups: a group stands together under its own words (`setup.group.<key>`). */
+export const ITEMS = {
+  shop: [item("shop_name", "text", { max: 120, required: true }), item("street", "text", { max: 160 }), item("city", "text", { max: 120 }), item("country", "country"), item("phone", "tel", { max: 40 }), item("reply_to", "email", { max: 254 })],
+  prices: [
+    item("tax_rate", "percent", { max: 100, start: 0, required: true }), item("prices_with_tax", "tick", { start: true }), item("price_type_default", "priceType", { start: "rough", required: true }), item("overrun_pct", "whole", { min: 0, max: 100, start: 10, required: true }),
+    item("check_fee", "price"), item("limit_offered", "tick", { start: true }), item("approve_reminder_on", "tick", { start: false }), item("answer_reminder_hours", "whole", { min: 1, max: 720, start: 48, required: true }),
+  ],
+  invoices: [item("invoice_prefix", "text", { max: 12, start: "RE-" }), item("invoice_first_number", "whole", { min: 1, max: 999_999_999, start: 1, required: true }), item("invoice_due_days", "whole", { min: 0, max: 90, start: 14, required: true }), item("till_receipts_on", "tick", { start: true })],
+  left: [
+    item("left_1_on", "tick", { start: false }), item("collect_after_days_1", "whole", { min: 1, max: 365, start: 7, required: true }), item("left_2_on", "tick", { start: false }), item("collect_after_days_2", "whole", { min: 1, max: 365, start: 30, required: true }),
+    item("left_3_on", "tick", { start: false }), item("collect_after_days_3", "whole", { min: 1, max: 365, start: 60, required: true }), item("storage_fee_text", "area", { max: 300 }), item("left_steps", "area", { max: 4000 }),
+  ],
+  slots: [item("slots_online", "tick", { start: false }), item("slots_a_day", "whole", { min: 0, max: 200, start: 4, required: true }), item("weeks_ahead", "whole", { min: 1, max: 6, start: 6, required: true })],
+  messages: [
+    item("quiet_from", "time"), item("quiet_to", "time"),
+    item("received_on", "tick", { start: true }), item("approve_on", "tick", { start: true }), item("waiting_on", "tick", { start: true }), item("day_moved_on", "tick", { start: true }), item("ready_on", "tick", { start: true }), item("collected_on", "tick", { start: false }),
+    item("invoice_sent_on", "tick", { start: true }), item("payment_receipt_on", "tick", { start: true }), item("refund_on", "tick", { start: true }), item("shop_writes_on", "tick", { start: true }), item("link_again_on", "tick", { start: true }),
+    item("slot_requested_on", "tick", { start: true }), item("slot_booked_on", "tick", { start: true }), item("slot_declined_on", "tick", { start: true }), item("slot_reminder_on", "tick", { start: false }),
+  ],
+  team: [item("clock_on", "tick", { start: true }), item("split_by_technician", "tick", { start: false })],
+  points: [],
+} as const satisfies Record<Section, readonly Item[]>;
+export type SettingColumn = (typeof ITEMS)[Section][number]["column"];
+export const ALL: readonly Item<SettingColumn>[] = SECTIONS.flatMap((s) => ITEMS[s] as readonly Item<SettingColumn>[]);
+
+export type Typed = Partial<Record<SettingColumn, string | boolean>>;
+/** A setting as the page shows it before anybody typed. */
+export function shownOf(i: Item, shop: Row | null, locale: string): string | boolean {
+  const v = shop?.[i.column] ?? i.start ?? null;
+  if (i.as === "tick") return yes(v);
+  if (i.column === "shop_name") return nameOf(shop) ?? "";
+  if (i.as === "price") return num(v) === null ? "" : typed(num(v)!, locale);
+  if (i.as === "percent") return num(v) === null ? "" : new Intl.NumberFormat(locale.startsWith("ar") ? "ar-u-nu-latn" : locale, { maximumFractionDigits: 2, useGrouping: false }).format(num(v)!);
+  return i.as === "whole" ? String(num(v) ?? "") : (str(v) ?? "");
+}
+export type Fault = "required" | "price" | "percent" | "whole" | "time" | "email" | "order";
+export function readOne(i: Item, said: string | boolean): { value: string | number | boolean | null } | { fault: Fault } {
+  if (typeof said === "boolean") return { value: said };
+  const text = said.trim();
+  if (text === "") return i.required === true ? { fault: "required" } : { value: null };
+  switch (i.as) {
+    case "price":
+    case "percent": {
+      const n = priceIn(text);
+      return n === null || (i.max !== undefined && n > i.max) ? { fault: i.as } : { value: n };
+    }
+    case "whole": return /^\d{1,9}$/.test(text) && Number(text) >= (i.min ?? 0) && Number(text) <= (i.max ?? Infinity) ? { value: Number(text) } : { fault: "whole" };
+    case "time": {
+      const at = clockIn(text);
+      return at === null ? { fault: "time" } : { value: at };
+    }
+    case "email": return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) ? { value: text } : { fault: "email" };
+    default: return { value: text };
+  }
+}
+/** What was typed, as it is saved: only what differs from what the page showed, and what is wrong with it. */
+export function readAll(typedIn: Typed, shop: Row | null, locale: string): { patch: Row; faults: Partial<Record<SettingColumn, Fault>> } {
+  const patch: Row = {};
+  const faults: Partial<Record<SettingColumn, Fault>> = {};
+  for (const i of ALL) {
+    const said = typedIn[i.column];
+    if (said === undefined || said === shownOf(i, shop, locale)) continue;
+    const got = readOne(i, said);
+    if ("fault" in got) faults[i.column] = got.fault;
+    else patch[i.column] = got.value;
+  }
+  const days = (n: 1 | 2 | 3) => num(patch[`collect_after_days_${n}`] ?? shop?.[`collect_after_days_${n}`]) ?? [7, 30, 60][n - 1]!;
+  for (const n of [2, 3] as const) {
+    const touched = `collect_after_days_${n}` in patch || `collect_after_days_${n - 1}` in patch;
+    if (touched && days(n) <= days((n - 1) as 1 | 2)) faults[`collect_after_days_${n}`] = "order";
+  }
+  return { patch, faults };
+}
+/** Every country by its two letters; its name is the browser's to say. */
+export const COUNTRIES = "AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
+export function countriesIn(locale: string): { value: string; label: string }[] {
+  const names = new Intl.DisplayNames([locale], { type: "region" });
+  return COUNTRIES.map((value) => ({ value, label: names.of(value) ?? value })).sort((a, b) => a.label.localeCompare(b.label, locale));
+}

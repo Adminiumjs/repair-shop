@@ -1,0 +1,694 @@
+/* Set-up. Every rule begins with .rs, every name with su-. */
+.rs .su-glyph {
+  color: var(--accent);
+}
+.rs .su-gap {
+  margin-top: 14px;
+}
+.rs .su-lead {
+  margin: -4px 0 14px;
+}
+.rs .su-none {
+  padding: 4px 0;
+}
+.rs .hint {
+  display: block;
+}
+.rs :is(.su-list, .su-ways, .su-still, .su-ticks) b {
+  font-size: 16px;
+}
+.rs .page :is(.card, .sheet) h3 {
+  font: 600 15px/1.3 var(--font-text);
+}
+.rs .su-short {
+  max-width: 180px;
+}
+.rs .su-go {
+  min-width: 280px;
+}
+.rs .su-count,
+.rs .p-foot [role="status"] {
+  font-size: 17px;
+}
+
+/* ── the first set-up: its own bar in place of the shop's menu ── */
+.rs:has(.su-start) > .top {
+  display: none;
+}
+.rs .su-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 6px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+}
+.rs .su-name {
+  font: 600 20px/1.1 var(--font-heading);
+}
+.rs .su-steps {
+  display: flex;
+  gap: 22px;
+}
+.rs .su-steps a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--fg-muted);
+  text-decoration: none;
+}
+.rs .su-steps [aria-current] a {
+  color: var(--accent);
+  font-weight: 600;
+}
+.rs .su-no {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  font-weight: 600;
+}
+.rs .su-no.done {
+  border-color: transparent;
+  background: var(--surface-3);
+}
+.rs [aria-current] .su-no {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.rs .su-start .p-body {
+  padding-top: 34px;
+}
+.rs .su-start h1:focus {
+  outline: none;
+}
+.rs .su-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 18px;
+}
+.rs .su-small {
+  width: 100%;
+  max-width: calc(720px + 2 * var(--pad));
+  margin-inline: auto;
+}
+.rs .su-kinds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+.rs .su-kind {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 230px;
+  padding: 20px;
+  border: 2px solid var(--border-strong);
+  color: var(--fg);
+  font: 400 16px/1.45 var(--font-text);
+  text-align: start;
+  cursor: pointer;
+}
+.rs .su-kind.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.rs .su-kind .row {
+  justify-content: space-between;
+}
+.rs .su-kind .su-glyph {
+  flex: none;
+}
+.rs .su-kind b {
+  font: 600 22px/1.15 var(--font-heading);
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.rs .su-hours {
+  padding: 6px 18px;
+}
+.rs .su-hours li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 60px;
+  padding: 6px 0;
+}
+.rs .su-hours li + li {
+  border-top: 1px solid var(--border);
+}
+.rs .su-times {
+  gap: 10px;
+}
+.rs .su-times .row {
+  gap: 10px;
+}
+.rs .su-times input {
+  width: 92px;
+  text-align: center;
+}
+.rs .su-hours .err {
+  flex-basis: 100%;
+}
+.rs .su-pay {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rs .su-pay li {
+  padding: 14px 18px;
+  gap: 14px;
+}
+.rs .su-pay b {
+  font-size: 17px;
+}
+.rs .su-pay .hint {
+  font-size: 15px;
+}
+.rs .su-first {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.rs .su-first b {
+  display: block;
+  font: 600 22px/1.2 var(--font-heading);
+}
+.rs .su-first .fld {
+  width: 190px;
+}
+.rs .su-first input {
+  text-align: end;
+}
+
+/* ── what is missing, and the ways in ── */
+.rs .su-over {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 20px;
+  align-items: start;
+}
+.rs .su-over > .col,
+.rs .su-two > .col,
+.rs .su-page {
+  gap: 18px;
+}
+.rs :is(.su-still, .su-list) > li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.rs :is(.su-still, .su-list) > li > .btn {
+  flex-shrink: 0;
+}
+.rs .su-ways > li {
+  border-top: 1px solid var(--border);
+}
+.rs .su-ways a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 0;
+  color: var(--fg);
+  text-decoration: none;
+}
+.rs .su-ways a:hover b {
+  text-decoration: underline;
+}
+
+/* ── a kind ── */
+.rs .su-lang {
+  width: 260px;
+}
+.rs .su-three {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr) 400px;
+  grid-template-rows: auto auto 1fr;
+  gap: 18px 20px;
+  align-items: start;
+}
+.rs .su-words {
+  grid-area: 1 / 1;
+}
+.rs .su-steps-card {
+  grid-area: 2 / 1;
+}
+.rs .su-checks {
+  grid-area: 3 / 1;
+}
+.rs .su-questions {
+  grid-area: 1 / 2 / span 2 / auto;
+}
+.rs .su-fields {
+  grid-area: 3 / 2;
+}
+.rs .su-look {
+  grid-area: 1 / 3 / span 3 / auto;
+}
+.rs .su-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.rs .su-ticks li {
+  border-top: 1px solid var(--border);
+}
+.rs .su-ticks + h3 {
+  margin: 16px 0 6px;
+}
+.rs .su-rows > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border-top: 1px solid var(--border);
+}
+.rs .su-rows b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rs .su-rows .hint {
+  font-weight: 400;
+}
+.rs .su-grip {
+  width: 44px;
+  margin-inline-start: -12px;
+  color: var(--fg-subtle);
+  cursor: grab;
+}
+.rs .su-plain li {
+  display: flex;
+  gap: 7px;
+  padding: 4px 0;
+}
+.rs .su-plain svg {
+  margin-top: 3px;
+  color: var(--fg-muted);
+}
+.rs .su-pair h3 {
+  margin-bottom: 6px;
+}
+.rs .su-new {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+.rs .su-quick,
+.rs .su-hidden {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-strong);
+}
+.rs .su-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.rs .su-grid button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg);
+  font: 400 15px/1.3 var(--font-text);
+  text-align: start;
+  cursor: pointer;
+}
+.rs .su-grid button:hover b {
+  text-decoration: underline;
+}
+.rs .su-look {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rs .su-dash {
+  padding: 18px;
+  background: var(--bg);
+  border: 2px dashed var(--border-strong);
+}
+.rs .su-item-word {
+  margin-bottom: 12px;
+}
+.rs .su-item-word b {
+  font: 600 22px/1.1 var(--font-heading);
+}
+.rs .su-usual {
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.rs .su-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-strong);
+  font-weight: 500;
+}
+.rs .su-ask .grow {
+  flex-basis: 120px;
+}
+.rs .su-blank {
+  width: 100%;
+  height: 44px;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.rs .su-choices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.rs .su-choices .row {
+  width: 100%;
+}
+
+/* ── the price list ── */
+.rs .su-pk .mid {
+  text-align: center;
+}
+.rs .su-pk tr.on td {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.rs .su-pk td {
+  font-variant-numeric: tabular-nums;
+}
+.rs .su-pk td:first-child {
+  min-width: 150px;
+}
+.rs .su-pk .tick {
+  display: inline-flex;
+  justify-content: center;
+  width: 44px;
+}
+.rs .su-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: 600 16px/1.3 var(--font-text);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rs .su-link:hover {
+  text-decoration: underline;
+}
+.rs .su-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.rs .su-price input {
+  width: 104px;
+  text-align: end;
+  font: 500 16px/1 var(--font-mono);
+}
+.rs .su-pk tr.on .su-price input {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.rs .su-find {
+  gap: 8px;
+}
+.rs .su-find input {
+  width: 280px;
+}
+.rs .su-shown {
+  margin-inline-start: auto;
+}
+
+/* ── hours and settings ── */
+.rs .su-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.rs .su-days {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+  margin-top: 16px;
+}
+.rs .su-set {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 760px);
+  gap: 24px;
+  align-items: start;
+}
+.rs .su-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rs .su-nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--fg);
+  font: 600 16px/1.25 var(--font-text);
+  text-align: start;
+  cursor: pointer;
+}
+.rs .su-nav button[aria-current] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.rs .su-pick {
+  display: none;
+}
+.rs .su-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.rs .su-item h3 {
+  margin: 8px 0 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font: 600 19px/1.2 var(--font-heading);
+}
+.rs .su-points li {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 1199px) {
+  .rs .su-steps {
+    gap: 14px;
+  }
+  .rs .su-kinds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rs .su-kind {
+    min-height: 190px;
+  }
+  .rs .su-go {
+    min-width: 220px;
+  }
+  .rs .su-over {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+  }
+  .rs .su-three {
+    grid-template-columns: minmax(0, 1fr) 370px;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 16px;
+  }
+  .rs .su-questions {
+    grid-area: 1 / 1 / span 2 / auto;
+  }
+  .rs .su-fields {
+    grid-area: 3 / 1;
+  }
+  .rs .su-checks {
+    grid-area: 4 / 1;
+  }
+  .rs .su-look {
+    grid-area: 1 / 2;
+  }
+  .rs .su-words {
+    grid-area: 2 / 2;
+  }
+  .rs .su-steps-card {
+    grid-area: 3 / 2 / span 2 / auto;
+  }
+  .rs .su-set {
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+@media (max-width: 899px) {
+  .rs :is(.su-over, .su-two, .su-set, .su-three, .su-days) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .rs .su-three > * {
+    grid-area: auto;
+  }
+  .rs .su-nav {
+    display: none;
+  }
+  .rs .su-pick {
+    display: block;
+  }
+  .rs .su-go {
+    min-width: 0;
+  }
+  .rs .su-kindpage .p-head .su-lang {
+    order: 9;
+    width: 100%;
+  }
+  .rs .su-bar {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 8px 14px;
+  }
+  .rs .su-steps {
+    order: 9;
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+  .rs .su-steps li:not([aria-current]) a > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rs .su-steps li a {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .rs .su-start .p-body {
+    padding-top: 18px;
+  }
+  .rs .su-start .p-foot {
+    flex-flow: row wrap;
+  }
+  .rs .su-start .p-foot .su-go,
+  .rs .su-start .su-count {
+    flex-basis: 100%;
+  }
+  .rs .su-start .p-foot .su-go {
+    order: 9;
+  }
+  .rs .su-kinds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs .su-kind {
+    min-height: 0;
+    padding: 14px 16px;
+    gap: 6px;
+  }
+  .rs .su-first {
+    flex-wrap: wrap;
+  }
+  .rs .su-first .fld {
+    width: 100%;
+  }
+  .rs .su-still > li {
+    flex-wrap: wrap;
+  }
+  .rs .su-still > li > .grow {
+    flex-basis: calc(100% - 60px);
+  }
+  .rs .su-still > li > .btn {
+    margin-inline-start: 38px;
+  }
+  .rs .su-find input,
+  .rs .su-shown {
+    width: 100%;
+  }
+  /* A package is a card of its own: its name and price on top, the rest named under them. */
+  .rs .su-pk thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rs .su-pk,
+  .rs .su-pk tbody {
+    display: block;
+  }
+  .rs .su-pk tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rs .su-pk tr.on {
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  }
+  .rs .su-pk tr.on td {
+    background: transparent;
+  }
+  .rs .su-pk td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 2px 0;
+    border: 0;
+  }
+  .rs .su-pk td:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+  }
+  .rs .su-pk td:nth-child(2) {
+    justify-content: flex-end;
+  }
+  .rs .su-pk td[data-label]::before {
+    content: attr(data-label);
+    color: var(--fg-subtle);
+    font-size: 14px;
+  }
+  .rs .su-pk td:last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 559px) {
+  .rs .su-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs .su-times input {
+    width: 76px;
+  }
+}
