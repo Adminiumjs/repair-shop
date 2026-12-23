@@ -25,7 +25,7 @@ afterEach(async () => {
 const SETTER: SamplePerson = { id: "sam", name: "Sam Weber", email: "sam@example.com", roles: ["set-up"] };
 const OWNER: SamplePerson = { id: "olga", name: "Olga Owner", email: "olga@example.com", roles: [] };
 const NEW: SamplePerson = { id: "usr_new", name: "Nora New", email: "nora@example.com", roles: ["technician"] };
-const who = (id: string): SamplePerson => [SETTER, OWNER, NEW].find((p) => p.id === id) ?? ( SAMPLE_PEOPLE.find((p) => p.id === id)!);
+const who = (id: string): SamplePerson => [SETTER, OWNER, NEW].find((p) => p.id === id) ?? SAMPLE_PEOPLE.find((p) => p.id === id)!;
 const empty = () => new World(new Map(), { now: Date.parse("2027-03-09T09:20:00Z"), zone: "Europe/Berlin" });
 async function open(view: StaffView, { as = "katja", rest = null, world = sampleWorld(), locale, bare = false, more = {} }: { as?: string; rest?: string | null; world?: World; locale?: string; bare?: boolean; more?: Partial<StaffPort> } = {}): Promise<World> {
   const port = { ...sampleStaff(world, who(as)), ...(bare ? { terms: async () => null, published: async () => [], texts: async () => false } : {}), ...more };
@@ -254,6 +254,20 @@ describe("whose name is whose", () => {
     await type(field(dialog(), "Signs in as"), "usr_new");
     await press(control(dialog(), "Save"));
     expect(tied(world, id)).toBe("usr_new");
+  });
+});
+
+describe("a role that waits for its second factor", () => {
+  it("shows what is asked for and no page that complains beside it", async () => {
+    const miriam = who("miriam");
+    await open("today", { as: "miriam", more: sampleStaff(sampleWorld(), { ...miriam, secondFactorNeeded: true }) });
+    const said = document.body.textContent ?? "";
+    expect(said).toContain("Your role needs a second step");
+    expect(said).not.toMatch(/could not be (loaded|read)|may not do this/);
+    // Only the right to look at codes waits: the bench goes on, and the code's own page asks.
+    await open("myjobs", { more: sampleStaff(sampleWorld(), { ...who("timo"), roles: ["technician", "codes"], secondFactorNeeded: true }) });
+    expect(document.body.textContent).not.toContain("Your role needs a second step");
+    expect(main()).toContain("R-10");
   });
 });
 

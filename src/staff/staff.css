@@ -232,6 +232,9 @@
 :is(body:has([data-milo-host]) .rs, .rs[data-embedded="true"]) .page:not(:has(> .p-foot)) .p-body {
   padding-bottom: 80px;
 }
+:is(body:has([data-milo-host]) .rs, .rs[data-embedded="true"]):not(:has(.p-foot)) .toast {
+  bottom: 80px;
+}
 @media (max-width: 767px) {
   :is(body:has([data-milo-host]) .rs, .rs[data-embedded="true"]) .scrim {
     padding-bottom: 72px;
