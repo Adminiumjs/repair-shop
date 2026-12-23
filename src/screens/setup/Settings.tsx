@@ -13,7 +13,7 @@ import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
-import { nameOf, readSettings, saveSettings, transferTo, type StaffPort } from "../../staff/ports/setup.ts";
+import { nameOf, readSettings, saveSettings, type StaffPort } from "../../staff/ports/setup.ts";
 import { goStaff, tell } from "../../staff/state.ts";
 import { PageSays } from "./CustomerPage.tsx";
 import { keepTyped, typedBefore } from "./kept.ts";
@@ -152,7 +152,6 @@ export default function Settings({ port, rest }: ScreenProps) {
             </Card>
           )}
           {section === "prices" ? <Say tone={money.currency === null ? "warn" : "n"} icon="wallet" act={<Btn onClick={() => goStaff("setup", "country")}>{t("setup.miss.currency.do")}</Btn>}>{money.currency === null ? t("setup.miss.currency") : t("setup.country.is", { c: money.currency })}</Say> : null}
-          {section === "invoices" && transferTo(shop) === null ? <Say tone="info" icon="landmark">{t("setup.miss.bank.sub")}</Say> : null}
           {section === "shop" ? <Say tone="n" icon="clock" act={<Btn onClick={() => goStaff("hours")}>{t("nav.hours")}</Btn>}>{t("setup.set.hours")}</Say> : null}
           {section === "shop" ? <Say tone="n" icon="scale" act={<a className="btn" href="/studio/legal" target="_top">{t("setup.miss.terms.do")}</a>}>{t("setup.set.terms")}</Say> : null}
         </div>
