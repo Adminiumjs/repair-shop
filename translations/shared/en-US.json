@@ -106,5 +106,12 @@
   "tax.type": "Type it",
   "tax.noneYou": "An invoice names your tax number or your VAT number. Neither is in Settings yet.",
   "tax.noneThey": "An invoice names the shop's tax number or VAT number. Neither is in Settings yet: tell whoever runs the shop.",
-  "money.taxOn": "VAT {rate}% on {x}"
+  "money.taxOn": "VAT {rate}% on {x}",
+  "page.copy": "Copy the customer’s link",
+  "page.copySub": "Their page shows how far the repair is. Whoever has the link can also say yes to an estimate.",
+  "page.copied": "Copied. Send it to nobody but the customer.",
+  "page.byHand": "This browser does not let us copy. Mark the address and copy it yourself.",
+  "page.often": "You have copied 20 links today. Tomorrow you can copy more.",
+  "page.closed": "This page is closed: the repair ended a while ago, or Adminium has no address on the internet.",
+  "page.failed": "No answer from Adminium. Try again."
 }

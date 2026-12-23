@@ -170,7 +170,7 @@ export function needOf(job: Row, approvals: readonly Row[]): Need | null {
   if (question !== undefined) return { kind: "question", job, approval: question, at: at(question) };
   const [newest] = last;
   if (newest === undefined || job["state"] !== "waiting_approval") return null;
-  if (newest["kind"] === "call_me") return { kind: "call", job, approval: newest, at: at(newest) };
+  if (newest["kind"] === "call") return { kind: "call", job, approval: newest, at: at(newest) };
   return newest["kind"] === "answered" && (num(newest["lines_yes"]) ?? 0) === 0 ? { kind: "declined", job, approval: newest, at: at(newest) } : null;
 }
 export async function readToday(port: StaffPort): Promise<TodayLists> {
@@ -181,11 +181,11 @@ export async function readToday(port: StaffPort): Promise<TodayLists> {
     port.rows("drop_offs", { where: [eq("state", "booked"), { column: "slot_at", op: "gte", value: instantIn(day, "00:00", zone) }, { column: "slot_at", op: "lt", value: instantIn(addDays(day, 1), "00:00", zone) }], order: "slot_at.asc" }),
     port.rows("drop_offs", { where: [eq("state", "requested")], order: "slot_at.asc" }),
     port.rows("jobs", { where: [eq("state", "ready")], order: "ready_at.desc" }),
-    port.rows("jobs", { where: [among("state", RUNNING), { column: "answers_count", op: "gt", value: 0 }] }),
+    port.rows("jobs", { where: [among("state", RUNNING), { column: "heard_count", op: "gt", value: 0 }] }),
     port.rows("approvals", { where: [eq("kind", "answered"), { column: "said_at", op: "gte", value: new Date(port.now() - JUST_NOW).toISOString() }], order: "said_at.desc", limit: 1 }),
   ]);
-  const [draftJobs, approvals, drops, billed] = await Promise.all([port.rows("jobs", { where: [among("id", ids(written, "job_id"))] }), port.rows("approvals", { where: [among("job_id", ids(asked))] }), port.rows("drop_offs", { where: [among("id", ids(ready, "drop_off_id"))] }), feesBilled(port, ready)]);
-  const said = groupBy(approvals, "job_id");
+  const [draftJobs, approvals, spoken, drops, billed] = await Promise.all([port.rows("jobs", { where: [among("id", ids(written, "job_id"))] }), port.rows("approvals", { where: [among("job_id", ids(asked))] }), port.rows("spoken", { where: [among("job_id", ids(asked)), among("kind", ["call", "question"])] }), port.rows("drop_offs", { where: [among("id", ids(ready, "drop_off_id"))] }), feesBilled(port, ready)]);
+  const said = groupBy([...approvals, ...spoken], "job_id");
   const of = byId(drops);
   const needs = asked.map((j) => needOf(j, said.get(String(j["id"])) ?? [])).filter((n): n is Need => n !== null);
   const rank = { question: 0, call: 1, declined: 2 };

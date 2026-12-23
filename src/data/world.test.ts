@@ -55,7 +55,9 @@ describe("the shop in memory", () => {
     const out = w.rows.get("estimates")!.find((e) => e["job_id"] === id && e["state"] === "sent")!;
     const lines = w.rows.get("estimate_lines")!.filter((l) => l["estimate_id"] === out["id"]);
     const before = num(job(w, "R-1042")["approved_total"])!;
-    w.save(counter, "approvals", { job_id: id, estimate_id: out["id"], kind: "answered", channel: "counter" }, { approval_lines: lines.map((l, i) => ({ estimate_line_id: l["id"], chosen: i < 2 })) });
+    expect(code(() => w.save(counter, "approvals", { job_id: id, estimate_id: out["id"], kind: "answered", channel: "counter" }))).toBe("FORBIDDEN");
+    expect(code(() => w.update(counter, "estimates", String(out["id"]), { state: "answered" }))).toBe("COLUMN_FORBIDDEN");
+    w.answer(counter, String(out["id"]), { chosen: new Map(lines.map((l, i) => [String(l["id"]), i < 2])), channel: "counter", once: "a-press-of-the-counter" });
     expect(num(job(w, "R-1042")["approved_total"])).toBe(before + num(lines[0]!["gross"])! + num(lines[1]!["gross"])!);
     expect(w.rows.get("estimates")!.find((e) => e["id"] === out["id"])!["state"]).toBe("answered");
   });

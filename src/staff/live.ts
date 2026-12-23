@@ -3,6 +3,7 @@ import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/st
 
 import type { ChildRows, Condition, Row, RowsQuery, StaffMe, StaffPort, TableAction } from "./port.ts";
 import { payDesk } from "./ports/money.ts";
+import { statusDoor } from "./ports/status.ts";
 import { rolesOf } from "./roles.ts";
 
 /** Adminium's data route answers at most this many rows at once. */
@@ -92,8 +93,35 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
   let currency = config.currency;
   const now = () => Date.now() + offset;
   const zone = () => config.timezone ?? config.serverTimezone ?? "UTC";
+  const eq = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
+  const status = statusDoor({
+    get: ask,
+    post: (at, body) => send(at, "POST", body),
+    where: async () => ({ connection: await transport.connection(), table: tables["drop_offs"]! }),
+    me: me.id,
+    before: async (said) => {
+      const jobs = (await rows("jobs", { where: [eq("drop_off_id", said.dropOff)], order: "id.asc" })).filter((j) => (j["title_theirs"] ?? null) === said.about);
+      if (jobs.length < 2) return 0;
+      const open = await rows("estimates", { where: [{ column: "job_id", op: "in", value: jobs.map((j) => j["id"]) }, eq("state", "sent"), eq("version", said.version)] });
+      const mine = String(open.find((e) => String(e["id"]) === said.estimate)?.["job_id"]);
+      const lines = await rows("estimate_lines", { where: [{ column: "estimate_id", op: "in", value: open.map((e) => e["id"]) }], order: "position.asc" });
+      const alike = (e: Row) => {
+        const own = lines.filter((l) => String(l["estimate_id"]) === String(e["id"]) && l["type"] !== "note");
+        return own.length === said.lines.length && own.every((l, i) => l["title"] === said.lines[i]!.title && Number(l["gross"]) === said.lines[i]!.gross);
+      };
+      const order = jobs.map((j) => String(j["id"]));
+      return open.filter((e) => alike(e) && order.indexOf(String(e["job_id"])) < order.indexOf(mine)).length;
+    },
+    standing: async (estimate) => {
+      const [row] = await rows("approvals", { where: [eq("estimate_id", estimate), eq("kind", "answered")], limit: 1 });
+      if (row === undefined) return null;
+      const chosen = await rows("approval_lines", { where: [eq("approval_id", row["id"])] });
+      return { row, chosen: new Map(chosen.map((l) => [String(l["estimate_line_id"]), l["chosen"] === true || l["chosen"] === 1])) };
+    },
+  });
   return {
     source: "live",
+    status,
     me: () => me,
     now,
     zone,

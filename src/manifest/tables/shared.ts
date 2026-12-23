@@ -38,7 +38,7 @@ export const PRICE_TYPES = { rough: "Rough estimate", fixed: "Fixed price", eu_f
 export const CHANNELS = { mail: "E-mail", text: "Text", both: "E-mail and text" };
 export const CHANNELS_OF_ANSWER = { link: "Link", counter: "Counter", phone: "Phone", message: "Message" };
 export const RELATIONS = { own: "Their own", leased: "Leased", someone_else: "Somebody else's" };
-export const URGENCY = { safety: "Safety", soon: "Soon", notice: "Notice" };
+export const URGENCY = { safety: "Safety", soon: "Soon", notice: "For information" };
 export const URGENCY_TONES: Record<string, Tone> = { safety: "danger", soon: "warn", notice: "neutral" };
 export const PART_STATES = { new: "New", used: "Used", refurbished: "Refurbished", original: "Original", compatible: "Compatible" };
 

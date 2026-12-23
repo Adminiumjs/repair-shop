@@ -30,7 +30,7 @@ export const SAMPLE_MOMENT = Date.parse(instantIn(CLOCK.slice(0, 10), CLOCK.slic
 export const SAMPLE_PEOPLE: readonly SamplePerson[] = TEAM.map((p) => ({ id: p.key, name: p.name, email: p.email, roles: mayShowCodes(p.key) ? [p.role, "codes"] : [p.role] }));
 
 /** Tables in the order their rows can point at each other: whoever is named comes first, and what was paid before the handover that asks for it. */
-const ORDER = ["settings", "staff", "closures", "opening_hours", "kinds", "kind_fields", "kind_questions", "checklists", "checklist_items", "packages", "package_lines", "people", "items", "drop_offs", "signatures", "jobs", "item_values", "job_answers", "accessories", "marks", "job_checks", "times", "estimates", "estimate_lines", "findings", "approvals", "approval_lines", "job_notes", "job_lines", "job_parts", "invoices", "invoice_lines", "payments", "credits", "handovers", "left_items", "left_notices", "messages"];
+const ORDER = ["settings", "staff", "closures", "opening_hours", "kinds", "kind_fields", "kind_questions", "checklists", "checklist_items", "packages", "package_lines", "people", "items", "drop_offs", "signatures", "jobs", "item_values", "job_answers", "accessories", "marks", "job_checks", "times", "estimates", "estimate_lines", "findings", "approvals", "approval_lines", "spoken", "job_notes", "job_lines", "job_parts", "invoices", "invoice_lines", "payments", "credits", "handovers", "left_items", "left_notices", "messages"];
 export function sampleRows(): Sample {
   const s = new Sample();
   shopRows(s);

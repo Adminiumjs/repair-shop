@@ -77,8 +77,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
       // Every estimate goes out through the counter, whoever wrote it.
       draft: [{ to: "sent", roles: [COUNTER, MANAGER], requires: { children: { estimate_lines: 1 }, where: [{ column: "may_be_sent", eq: 1 }] } }],
       sent: [
-        // Only by an answer, and no later than its last day. A question or a wish for a call names no estimate: a row that does is an answer.
-        { to: "answered", requires: { children: { approvals: 1 }, notPast: "valid_until" } },
+        // Only by an answer: Adminium makes this move with its record, and nobody else can.
+        "answered",
         // A live EU form is an offer the shop is bound to: a new version stands beside it.
         { to: "superseded", ...NEVER_EU },
         { to: "taken_back", ...NEVER_EU },
@@ -93,9 +93,9 @@ export const STATES: Record<string, Record<string, unknown>> = {
       // In the same save as the new version goes out. If the earlier one was answered a second ago, the send is refused.
       effects: [{ on: { to: "sent" }, via: "replaces_id", set: { state: "superseded" } }],
       timed: [{ from: "sent", to: "expired", at: { column: "valid_until", time: "00:00", plus: { days: 1 } } }],
-      onlyLater: [{ column: "valid_until", in: ["sent"] }],
-      lock: { when: ["sent", "answered", "superseded", "taken_back", "expired"], except: ["valid_until", "remind_again_at"] },
-      children: { estimate_lines: { via: "estimate_id", lock: true }, approvals: { via: "estimate_id", createIn: ["sent"], moveOnCreate: "answered" } },
+      // The last day too: what was sent is what is answered, and more time is a new version.
+      lock: { when: ["sent", "answered", "superseded", "taken_back", "expired"], except: ["remind_again_at"] },
+      children: { estimate_lines: { via: "estimate_id", lock: true } },
       noDelete: { when: ["sent", "answered", "superseded", "taken_back", "expired"] },
     },
   ),
@@ -122,7 +122,7 @@ export const STATES: Record<string, Record<string, unknown>> = {
     starts: ["approved"],
     create: where({ column: "may_be_written", eq: 1 }),
     onlyLater: ["promised_until"],
-    lock: { when: ["written", "approved", "dropped"], except: ["part_due", "inventory_item_id", "warranty_months", "part_state", "minutes"] },
+    lock: { when: ["written", "approved", "dropped"], except: ["inventory_item_id", "warranty_months", "part_state", "minutes"] },
     noDelete: { when: ["approved"] },
   }),
   // Damage, pictures and what stays here, as on the slip: written and taken off until the customer has signed, then neither. What an

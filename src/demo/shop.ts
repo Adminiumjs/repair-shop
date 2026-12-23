@@ -60,6 +60,9 @@ export class DemoShop extends World {
   override save(who: Who, ref: string, values: Row, children: Children = {}, clientKey?: string): Row {
     return this.heard(() => super.save(who, ref, this.readable(values), this.below(children), clientKey));
   }
+  override answer(who: Who, estimateId: string, said: Parameters<World["answer"]>[2]): Row {
+    return this.heard(() => super.answer(who, estimateId, said));
+  }
   override update(who: Who, ref: string, id: string, patch: Row, from?: Row, seen?: Row): Row {
     return this.heard(() => super.update(who, ref, id, this.readable(patch), from, seen));
   }

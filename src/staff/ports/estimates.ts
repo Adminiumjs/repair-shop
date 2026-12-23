@@ -16,6 +16,8 @@ const eq = (column: string, value: unknown): Condition => ({ column, op: "eq", v
 const among = (column: string, value: readonly unknown[]): Condition => ({ column, op: "in", value });
 const ids = (rows: readonly Row[], column = "id"): string[] => [...new Set(rows.map((r) => idOf(r[column])).filter((id): id is string => id !== null))];
 const newest = (rows: readonly Row[], column: string): Row[] => [...rows].sort((a, b) => String(b[column] ?? b["created_at"]).localeCompare(String(a[column] ?? a["created_at"])) || Number(b["id"]) - Number(a["id"]));
+/** What a customer said, on their page or in person, the last first: two tables, so an id alone says nothing about the order. */
+export const lastSaid = (rows: readonly Row[]): Row[] => newest(rows, "said_at");
 export const todayAt = (port: StaffPort): string => dayIn(new Date(port.now()).toISOString(), port.zone());
 
 /** The job an address names, by its id or its number. */
@@ -23,9 +25,7 @@ export const jobFor = async (port: StaffPort, rest: string | null): Promise<Row 
 /** Whether whoever reads this row sees its money: Adminium leaves the columns out for a role that may not. */
 export const seesMoney = (row: Row | null | undefined): boolean => row != null && "price" in row;
 /** Who prices an estimate and sends it, and who notes an answer. */
-export const maySend = (port: StaffPort): boolean => port.me().can("approvals", "create");
-/** The page where customers answer online. While there is none, nothing here speaks of a link or of buttons to press. */
-export const answersOnline = (): boolean => false;
+export const maySend = (port: StaffPort): boolean => port.me().can("spoken", "create");
 
 // ── a save that got no answer ────────────────────────────────────────────────
 const lost = new Map<string, number>();
@@ -96,6 +96,10 @@ export interface EstimateRead {
   lines: Map<string, Row[]>;
   /** The answer to each estimate, by its id: Adminium takes one at most. */
   answers: Map<string, Row>;
+  /** What staff wrote down beside an answer they noted, by the estimate's id. */
+  noted: Map<string, Row>;
+  /** Customers answer on their own page: Adminium has an address on the internet. Else nothing here speaks of a link. */
+  online: boolean;
   /** What was said to each line, by its id. */
   said: Map<string, boolean>;
   packages: Package[];
@@ -112,7 +116,7 @@ export async function readEstimates(port: StaffPort, rest: string | null, locale
   if (job === null) return null;
   const id = job["id"];
   const may = (table: string) => port.me().can(table, "read");
-  const [estimates, lines, approvals, chosen, packages, settings, person, mails, server] = await Promise.all([
+  const [estimates, lines, approvals, chosen, packages, settings, person, mails, server, noted, online] = await Promise.all([
     port.rows("estimates", { where: [eq("job_id", id)] }),
     port.rows("estimate_lines", { where: [eq("job_id", id)], order: "position.asc" }),
     port.rows("approvals", { where: [eq("job_id", id), eq("kind", "answered")] }),
@@ -122,9 +126,12 @@ export async function readEstimates(port: StaffPort, rest: string | null, locale
     may("people") && idOf(job["person_id"]) !== null ? port.row("people", String(job["person_id"])) : null,
     may("messages") ? port.rows("messages", { where: [eq("job_id", id), among("kind", ["approve", "approve_reminder"])] }) : [],
     port.mails().catch(() => null),
+    may("spoken") ? port.rows("spoken", { where: [eq("job_id", id), eq("kind", "answer")] }) : [],
+    port.status.open().catch(() => false),
   ]);
   return {
-    job, person, shop: settings[0] ?? {}, noServer: server === false,
+    job, person, shop: settings[0] ?? {}, noServer: server === false, online,
+    noted: new Map(noted.flatMap((n) => (idOf(n["estimate_id"]) === null ? [] : [[String(n["estimate_id"]), n] as const]))),
     estimates: [...estimates].sort((a, b) => (num(a["version"]) ?? 0) - (num(b["version"]) ?? 0)),
     lines: groupBy([...lines].sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0) || Number(a["id"]) - Number(b["id"])), "estimate_id"),
     answers: new Map(approvals.flatMap((a) => (idOf(a["estimate_id"]) === null ? [] : [[String(a["estimate_id"]), a] as const]))),
@@ -154,7 +161,7 @@ export function answeredMeanwhile(read: EstimateRead, draft: Row | null): Row | 
   return before?.["state"] === "answered" ? before : null;
 }
 /** What is agreed already: the work on the job, or the answers when their work is not written yet. */
-export const agreedBefore = (read: EstimateRead): number => Math.max(num(read.job["approved_total"]) ?? 0, [...read.answers.values()].reduce((n, a) => n + Math.round((num(a["approved_total"]) ?? 0) * 100), 0) / 100);
+export const agreedBefore = (read: EstimateRead): number => Math.max(num(read.job["approved_total"]) ?? 0, [...read.answers.values()].reduce((n, a) => n + Math.round((num(a["gross"]) ?? 0) * 100), 0) / 100);
 const hasWork = (read: Pick<EstimateRead, "job" | "answers">): boolean => (num(read.job["live_lines"]) ?? 0) > 0 || [...read.answers.values()].some((a) => (num(a["lines_yes"]) ?? 0) > 0);
 export const draftOf = (read: Pick<EstimateRead, "estimates">): Row | null => [...read.estimates].reverse().find((e) => e["state"] === "draft") ?? null;
 /** The one an answer belongs to: the newest that waits for one, else the newest that ever went out. */
@@ -291,9 +298,9 @@ export interface Said {
 }
 /** They did not answer yet: they want to be called, or they asked something. It names the job alone, so the estimate stays open. */
 export const noteAsked = (port: StaffPort, asked: { estimate: Row; how: How | null; name: string; staffId: string | null; words: string }, key: string): Promise<Row> =>
-  port.save("approvals", {
-    job_id: asked.estimate["job_id"], kind: asked.words.trim() === "" ? "call_me" : "question", channel: asked.how ?? "phone", customer_name: asked.name, said_at: new Date(port.now()).toISOString(), noted_by_staff: asked.staffId,
-    ...(asked.words.trim() === "" ? {} : { question: asked.words.trim() }),
+  port.save("spoken", {
+    job_id: asked.estimate["job_id"], kind: asked.words.trim() === "" ? "call" : "question", channel: asked.how ?? "phone", name: asked.name, noted_by_staff: asked.staffId,
+    ...(asked.words.trim() === "" ? {} : { words: asked.words.trim() }),
   }, { clientKey: key });
 /** The shop's own reminder of an estimate that is out: Adminium writes it, with the lines and their prices. */
 export const remindAgain = (port: StaffPort, estimate: Row): Promise<Row> => port.update("estimates", String(estimate["id"]), { remind_again_at: new Date(port.now()).toISOString() });
@@ -302,16 +309,25 @@ export const newLastDay = (port: StaffPort, draft: Row): string => addDays(today
 
 /** The words of one answer: another choice is another press, so a second try never passes for the first one. */
 export const saidAs = (said: Said): string => JSON.stringify([said.estimate["id"], [...said.chosen], said.how, said.name, said.staffId, said.message, said.signature]);
-export async function noteAnswer(port: StaffPort, said: Said, key: string): Promise<Row> {
-  await waits(port, String(said.estimate["job_id"]));
-  return port.save(
-    "approvals",
-    {
-      job_id: said.estimate["job_id"], estimate_id: said.estimate["id"], kind: "answered", channel: said.how, customer_name: said.name, said_at: new Date(port.now()).toISOString(), noted_by_staff: said.staffId,
-      ...(said.message.trim() === "" ? {} : { question: said.message.trim() }), ...(said.signature === null ? {} : { signature: said.signature }),
-    },
-    { clientKey: key, children: { approval_lines: [...said.chosen].map(([line, yes_]) => ({ estimate_line_id: line, chosen: yes_ })) } },
-  );
+/**
+ * Adminium takes the answer as if it had been given on the customer's page, and the shop's own note stands beside it: who of
+ * the team it was, the words of a message, a signature. Tried again after the first half, only the second is made.
+ */
+export async function noteAnswer(port: StaffPort, said: Said, key: string): Promise<void> {
+  const jobId = String(said.estimate["job_id"]);
+  await waits(port, jobId);
+  // What is out never changes: these are the very lines that were read out.
+  const [job, asked] = await Promise.all([port.row("jobs", jobId), port.rows("estimate_lines", { where: [eq("estimate_id", said.estimate["id"])], order: "position.asc" })]);
+  const customer = idOf(job?.["person_id"]) === null ? null : await port.row("people", String(job!["person_id"])).catch(() => null);
+  const lines = asked.filter((l) => l["type"] !== "note").sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0) || Number(a["id"]) - Number(b["id"])).map((l) => ({ id: String(l["id"]), title: String(l["title"]), gross: num(l["gross"]) ?? 0, yes: said.chosen.get(String(l["id"])) === true }));
+  await port.status.note({
+    dropOff: String(job?.["drop_off_id"]), about: str(job?.["title_theirs"]), version: num(said.estimate["version"]) ?? 1, estimate: String(said.estimate["id"]), lines, channel: said.how,
+    name: said.name.trim() === "" || said.name === str(customer?.["name"]) ? null : said.name, key,
+  });
+  await port.save("spoken", {
+    job_id: jobId, estimate_id: said.estimate["id"], kind: "answer", channel: said.how, name: said.name, noted_by_staff: said.staffId,
+    ...(said.message.trim() === "" ? {} : { words: said.message.trim() }), ...(said.signature === null ? {} : { signature: said.signature }),
+  }, { clientKey: key });
 }
 const PLAIN = /^(yes|yep|yeah|ok|okay|sure|fine|ja|jo|jep|passt|gut|oui|ja tak|ano|نعم|好|好的|可以|是)$/iu;
 /** "Yes" to an estimate of several lines does not say which. */
@@ -330,7 +346,11 @@ export const mention = (person: Row): string => (str(person["user_id"]) === null
 
 export const addNote = (port: StaffPort, jobId: unknown, body: string): Promise<Row> => saveOnce(port, "job_notes", { job_id: jobId, body }, "job_id");
 /** Words to the customer, by mail or text as they want it; `answers`: the question these words answer. */
-export const writeTo = (port: StaffPort, jobId: unknown, body: string, answers: unknown = null): Promise<Row> => saveOnce(port, "job_notes", { job_id: jobId, body, to_customer: true, ...(answers === null ? {} : { answers_id: answers }) }, "job_id");
+export const writeTo = (port: StaffPort, jobId: unknown, body: string, answers: Row | null = null): Promise<Row> => saveOnce(port, "job_notes", { job_id: jobId, body, to_customer: true, ...(answers === null ? {} : answersTo(answers)) }, "job_id");
+/** A question comes from the customer's page or from a talk: the reply names the one it was. */
+export const answersTo = (asked: Row): Row => ("words" in asked ? { answers_spoken_id: asked["id"] } : { answers_id: asked["id"] });
+/** What was asked, wherever it was. */
+export const wordsAsked = (asked: Row | null | undefined): string | null => str(asked?.["words"]) ?? str(asked?.["question"]);
 
 // ── what waits ───────────────────────────────────────────────────────────────
 export interface Asking {
@@ -367,15 +387,16 @@ export async function readWaiting(port: StaffPort): Promise<WaitingRead> {
   const others = drafts.length === 0 ? [] : await port.rows("jobs", { where: [among("id", ids(drafts, "job_id"))] });
   const jobs = [...byId([...asked, ...stand, ...others]).values()].filter((j) => !yes(j["ended"]) && j["state"] !== "ready");
   const lacking = short.filter((j) => !yes(j["ended"]));
-  const [estimates, approvals, notes, mails, parts, people] = await Promise.all([
+  const [estimates, answered, spoken, notes, mails, parts, people] = await Promise.all([
     port.rows("estimates", { where: [among("job_id", ids(jobs))] }),
     port.rows("approvals", { where: [among("job_id", ids(jobs))] }),
+    port.rows("spoken", { where: [among("job_id", ids(jobs)), among("kind", ["call", "question"])] }),
     port.rows("job_notes", { where: [among("job_id", ids(jobs))] }),
     port.rows("messages", { where: [among("job_id", ids(jobs)), eq("kind", "approve_reminder"), eq("state", "sent")] }),
     port.rows("job_parts", { where: [among("job_id", ids(lacking)), eq("missing", 1)] }),
     port.rows("people", { where: [among("id", ids([...jobs, ...lacking], "person_id"))] }),
   ]);
-  const of = { estimates: groupBy(estimates, "job_id"), approvals: groupBy(approvals, "job_id"), notes: groupBy(notes, "job_id"), mails: groupBy(mails, "job_id"), people: byId(people) };
+  const of = { estimates: groupBy(estimates, "job_id"), approvals: groupBy([...answered, ...spoken], "job_id"), notes: groupBy(notes, "job_id"), mails: groupBy(mails, "job_id"), people: byId(people) };
   const today = todayAt(port);
   const isToday = (at: unknown) => str(at) !== null && dayIn(String(at), port.zone()) === today;
   const answers: Asking[] = [];
@@ -388,16 +409,17 @@ export async function readWaiting(port: StaffPort): Promise<WaitingRead> {
     const draft = versions.find((e) => e["state"] === "draft" && (num(e["lines_count"]) ?? 0) > 0);
     if (draft !== undefined) unsent.push({ job, person, estimate: draft, at: String(draft["created_at"]), stand: "draft", asks: null, approval: null, reminded: null, note: null });
     if (out === undefined) continue;
-    const said = newest(of.approvals.get(id) ?? [], "said_at");
+    const said = lastSaid(of.approvals.get(id) ?? []);
     const state = out["state"];
     const declined = state === "answered" && job["state"] === "waiting_approval" && (num(job["live_lines"]) ?? 0) === 0 && said.some((a) => String(a["estimate_id"]) === String(out["id"]) && a["kind"] === "answered" && (num(a["lines_yes"]) ?? 0) === 0);
     if (state !== "sent" && !declined && !(state === "expired" && draft === undefined)) continue;
     const at = String(out["sent_at"] ?? out["created_at"]);
-    const question = (num(job["questions_open"]) ?? 0) > 0 ? said.find((a) => a["kind"] === "question") : undefined;
-    const call = said[0]?.["kind"] === "call_me" ? said[0] : undefined;
+    const replied = new Set((of.notes.get(id) ?? []).flatMap((n) => [idOf(n["answers_id"]) === null ? [] : [`a${String(n["answers_id"])}`], idOf(n["answers_spoken_id"]) === null ? [] : [`s${String(n["answers_spoken_id"])}`]].flat()));
+    const question = (num(job["questions_open"]) ?? 0) > 0 ? said.find((a) => a["kind"] === "question" && !replied.has(`${"words" in a ? "s" : "a"}${String(a["id"])}`)) : undefined;
+    const call = said[0]?.["kind"] === "call" ? said[0] : undefined;
     const since = newest(of.notes.get(id) ?? [], "created_at").filter((n) => String(n["created_at"]) >= at);
     const own = newest(of.mails.get(id) ?? [], "sent_at").find((m) => isToday(m["sent_at"]));
-    const wrote = since.find((n) => yes(n["to_customer"]) && idOf(n["answers_id"]) === null && isToday(n["created_at"]))?.["created_at"] ?? (isToday(out["remind_again_at"]) ? out["remind_again_at"] : undefined);
+    const wrote = since.find((n) => yes(n["to_customer"]) && idOf(n["answers_id"]) === null && idOf(n["answers_spoken_id"]) === null && isToday(n["created_at"]))?.["created_at"] ?? (isToday(out["remind_again_at"]) ? out["remind_again_at"] : undefined);
     answers.push({
       job, person, estimate: out, at, stand: state === "sent" ? "open" : declined ? "declined" : "expired",
       asks: question !== undefined ? "question" : call !== undefined ? "call" : null, approval: question ?? call ?? null,

@@ -10,7 +10,7 @@ export type Section = (typeof SECTIONS)[number];
 /** Which section an address names; the first one for any other. */
 export const sectionOf = (rest: string | null): Section => SECTIONS.find((s) => s === rest) ?? "shop";
 
-export type As = "text" | "tel" | "email" | "area" | "country" | "price" | "percent" | "whole" | "time" | "priceType" | "pageLook" | "tick" | "iban" | "bic" | "account" | "bankCode";
+export type As = "text" | "tel" | "email" | "area" | "country" | "price" | "percent" | "whole" | "time" | "priceType" | "pageLook" | "tick" | "iban" | "bic" | "account" | "bankCode" | "url";
 export interface Item<C extends string = string> {
   column: C;
   as: As;
@@ -26,7 +26,7 @@ export const ITEMS = {
   shop: [item("shop_name", "text", { max: 120, required: true }), item("street", "text", { max: 160 }), item("city", "text", { max: 120 }), item("country", "country"), item("phone", "tel", { max: 40 }), item("reply_to", "email", { max: 254 })],
   prices: [
     item("tax_rate", "percent", { max: 100, start: 0, required: true }), item("prices_with_tax", "tick", { start: true }), item("price_type_default", "priceType", { start: "rough", required: true }), item("overrun_pct", "whole", { min: 0, max: 100, start: 10, required: true }),
-    item("check_fee", "price"), item("limit_offered", "tick", { start: true }), item("approve_reminder_on", "tick", { start: false }), item("answer_reminder_hours", "whole", { min: 1, max: 720, start: 48, required: true }),
+    item("check_fee", "price"), item("limit_offered", "tick", { start: true }), item("approve_reminder_on", "tick", { start: false }), item("answer_reminder_hours", "whole", { min: 1, max: 720, start: 48, required: true }), item("online_limit", "price"), item("terms_url", "url", { max: 300 }),
   ],
   invoices: [
     item("tax_number", "text", { max: 40 }), item("vat_id", "text", { max: 40 }),
@@ -84,7 +84,7 @@ export function shownOf(i: Item, shop: Row | null, locale: string): string | boo
   if (i.as === "iban") return (str(v) ?? "").replace(/(.{4})(?=.)/g, "$1 ");
   return i.as === "whole" ? String(num(v) ?? "") : (str(v) ?? "");
 }
-export type Fault = "required" | "price" | "percent" | "whole" | "time" | "email" | "order" | "iban" | "bic" | "account" | "bankCode";
+export type Fault = "required" | "price" | "percent" | "whole" | "time" | "email" | "order" | "iban" | "bic" | "account" | "bankCode" | "url";
 export function readOne(i: Item, said: string | boolean): { value: string | number | boolean | null } | { fault: Fault } {
   if (typeof said === "boolean") return { value: said };
   const text = said.trim();
@@ -107,6 +107,7 @@ export function readOne(i: Item, said: string | boolean): { value: string | numb
     }
     case "bic": return /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/i.test(text.replace(/\s/g, "")) ? { value: text.replace(/\s/g, "").toUpperCase() } : { fault: "bic" };
     case "account": return /^[0-9][0-9 -]{3,19}$/.test(text) ? { value: text } : { fault: "account" };
+    case "url": return /^https:\/\/[^\s/]+\.[^\s/]+(\/\S*)?$/i.test(text) ? { value: text } : { fault: "url" };
     case "bankCode": return /^[0-9][0-9 -]{2,11}$/.test(text) ? { value: text } : { fault: "bankCode" };
     default: return { value: text };
   }

@@ -13,7 +13,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, type StaffPort } from "../../staff/port.ts";
-import { addNote, copyDraft, draftOf, readEstimates, readWaiting, remindAgain, type Asking, type Lacking } from "../../staff/ports/estimates.ts";
+import { addNote, copyDraft, draftOf, readEstimates, readWaiting, remindAgain, wordsAsked, type Asking, type Lacking } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysAgo, itemOf, JobCell, LaterSheet, nameOf, onThePhone, reaches, Since, toReady, WriteSheet } from "./shared.tsx";
@@ -86,7 +86,7 @@ export default function Waiting({ port }: ScreenProps) {
         </div>
       )}
       {open?.do === "call" ? <CallSheet port={port} row={open.row} onClose={() => setOpen(null)} /> : null}
-      {open?.do === "answer" ? <WriteSheet port={port} job={open.row.job} title={t("estimates.waiting.answerTo", { who: nameOf(open.row.job, open.row.person) })} start="" quote={str(open.row.approval?.["question"])} answers={open.row.approval?.["id"]} done={t("estimates.sent")} onClose={() => setOpen(null)} /> : null}
+      {open?.do === "answer" ? <WriteSheet port={port} job={open.row.job} title={t("estimates.waiting.answerTo", { who: nameOf(open.row.job, open.row.person) })} start="" quote={wordsAsked(open.row.approval)} answers={open.row.approval} done={t("estimates.sent")} onClose={() => setOpen(null)} /> : null}
       {open?.do === "later" ? <LaterSheet port={port} job={open.row.job} person={open.row.person} reach={reaches(open.row.job, open.row.person, shop["day_moved_on"])} due={dueOf(open.row.part)} onClose={() => setOpen(null)} /> : null}
     </Page>
   );

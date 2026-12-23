@@ -19,7 +19,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.10",
+    "minAdminiumVersion": "0.4.13",
     "engines": [
       "sqlite",
       "postgres",
@@ -2185,6 +2185,33 @@
                 "min": 1,
                 "max": 720
               }
+            }
+          },
+          {
+            "ref": "online_limit",
+            "type": "money",
+            "label": {
+              "en-US": "Agreed online up to",
+              "de-DE": "Online freigeben bis"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "ref": "terms_url",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Address of the shop's terms",
+              "de-DE": "Adresse Ihrer AGB"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
             }
           },
           {
@@ -7037,6 +7064,39 @@
             }
           },
           {
+            "ref": "spoken_count",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Notes of talks",
+              "de-DE": "Gesprächsnotizen"
+            },
+            "rules": {
+              "rollup": {
+                "from": "spoken",
+                "via": "job_id",
+                "count": true
+              }
+            }
+          },
+          {
+            "ref": "heard_count",
+            "type": "int",
+            "label": {
+              "en-US": "Heard from the customer",
+              "de-DE": "Vom Kunden gehört"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "add": [
+                  "answers_count",
+                  "spoken_count"
+                ]
+              }
+            }
+          },
+          {
             "ref": "answered_count",
             "type": "int",
             "default": 0,
@@ -7316,12 +7376,32 @@
             "type": "int",
             "default": 0,
             "label": {
-              "en-US": "Questions asked",
-              "de-DE": "Gestellte Fragen"
+              "en-US": "Questions asked on their page",
+              "de-DE": "Fragen auf der Kundenseite"
             },
             "rules": {
               "rollup": {
                 "from": "approvals",
+                "via": "job_id",
+                "count": true,
+                "where": {
+                  "column": "kind",
+                  "eq": "question"
+                }
+              }
+            }
+          },
+          {
+            "ref": "questions_spoken",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Questions asked in person",
+              "de-DE": "Persönlich gestellte Fragen"
+            },
+            "rules": {
+              "rollup": {
+                "from": "spoken",
                 "via": "job_id",
                 "count": true,
                 "where": {
@@ -7365,7 +7445,12 @@
                   0,
                   {
                     "sub": [
-                      "questions",
+                      {
+                        "add": [
+                          "questions",
+                          "questions_spoken"
+                        ]
+                      },
                       "answers"
                     ]
                   }
@@ -7648,6 +7733,60 @@
                     ]
                   },
                   "fee_due"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "price_shown",
+            "type": "money",
+            "label": {
+              "en-US": "To pay, once it is ready",
+              "de-DE": "Zu zahlen, sobald es fertig ist"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  "price_total",
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "gt": [
+                              "price_total",
+                              0
+                            ]
+                          },
+                          {
+                            "or": [
+                              {
+                                "eq": [
+                                  "state",
+                                  "ready"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "state",
+                                  "collected"
+                                ]
+                              },
+                              {
+                                "eq": [
+                                  "state",
+                                  "left_behind"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
                 ]
               }
             }
@@ -9506,8 +9645,8 @@
                     "de-DE": "Bald"
                   },
                   "notice": {
-                    "en-US": "Notice",
-                    "de-DE": "Mitteilung"
+                    "en-US": "For information",
+                    "de-DE": "Zur Information"
                   }
                 },
                 "tones": {
@@ -9653,6 +9792,16 @@
             "nullable": true
           },
           {
+            "ref": "answers_spoken_id",
+            "type": "fk",
+            "references": "spoken",
+            "label": {
+              "en-US": "Answers what was asked in person",
+              "de-DE": "Beantwortet, was persönlich gefragt wurde"
+            },
+            "nullable": true
+          },
+          {
             "ref": "is_answer",
             "type": "int",
             "label": {
@@ -9664,7 +9813,14 @@
               "formula": {
                 "if": [
                   {
-                    "isNull": "answers_id"
+                    "and": [
+                      {
+                        "isNull": "answers_id"
+                      },
+                      {
+                        "isNull": "answers_spoken_id"
+                      }
+                    ]
                   },
                   0,
                   1
@@ -10662,6 +10818,23 @@
             }
           },
           {
+            "ref": "version_no",
+            "type": "int",
+            "label": {
+              "en-US": "Version shown",
+              "de-DE": "Angezeigte Version"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "coalesce": [
+                  "version",
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "kind",
             "type": "enum",
             "enum": [
@@ -11223,7 +11396,7 @@
             }
           },
           {
-            "ref": "content_hash",
+            "ref": "seal",
             "type": "text",
             "maxLength": 64,
             "label": {
@@ -11237,7 +11410,7 @@
                   "hashOf": {
                     "columns": [
                       "job_id",
-                      "version",
+                      "version_no",
                       "kind",
                       "price_type",
                       "intro",
@@ -11248,6 +11421,7 @@
                       "extras_text",
                       "info_text",
                       "check_fee",
+                      "valid_until",
                       "with_tax",
                       "net",
                       "tax",
@@ -11266,6 +11440,8 @@
                           "unit",
                           "price",
                           "tax_rate",
+                          "net",
+                          "tax",
                           "gross",
                           "part_state",
                           "warranty_months",
@@ -11320,15 +11496,7 @@
               }
             ],
             "sent": [
-              {
-                "to": "answered",
-                "requires": {
-                  "children": {
-                    "approvals": 1
-                  },
-                  "notPast": "valid_until"
-                }
-              },
+              "answered",
               {
                 "to": "superseded",
                 "requires": {
@@ -11390,14 +11558,6 @@
               }
             }
           ],
-          "onlyLater": [
-            {
-              "column": "valid_until",
-              "in": [
-                "sent"
-              ]
-            }
-          ],
           "lock": {
             "when": [
               "sent",
@@ -11407,7 +11567,6 @@
               "expired"
             ],
             "except": [
-              "valid_until",
               "remind_again_at"
             ]
           },
@@ -11415,13 +11574,6 @@
             "estimate_lines": {
               "via": "estimate_id",
               "lock": true
-            },
-            "approvals": {
-              "via": "estimate_id",
-              "createIn": [
-                "sent"
-              ],
-              "moveOnCreate": "answered"
             }
           },
           "noDelete": {
@@ -11971,8 +12123,8 @@
                     "de-DE": "Bald"
                   },
                   "notice": {
-                    "en-US": "Notice",
-                    "de-DE": "Mitteilung"
+                    "en-US": "For information",
+                    "de-DE": "Zur Information"
                   }
                 },
                 "tones": {
@@ -12067,20 +12219,6 @@
             }
           },
           {
-            "ref": "client_key",
-            "type": "text",
-            "maxLength": 64,
-            "nullable": true,
-            "unique": true,
-            "label": {
-              "en-US": "Action key",
-              "de-DE": "Schlüssel der Aktion"
-            },
-            "rules": {
-              "retryKey": true
-            }
-          },
-          {
             "ref": "estimate_id",
             "type": "fk",
             "references": "estimates",
@@ -12091,44 +12229,11 @@
             "nullable": true
           },
           {
-            "ref": "version",
-            "type": "int",
-            "label": {
-              "en-US": "Version",
-              "de-DE": "Fassung"
-            },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "estimate_id",
-                "from": "version",
-                "mode": "always"
-              }
-            }
-          },
-          {
-            "ref": "content_hash",
-            "type": "text",
-            "maxLength": 64,
-            "label": {
-              "en-US": "Fingerprint of what was answered",
-              "de-DE": "Fingerabdruck des Beantworteten"
-            },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "estimate_id",
-                "from": "content_hash",
-                "mode": "always"
-              }
-            }
-          },
-          {
             "ref": "kind",
             "type": "enum",
             "enum": [
               "answered",
-              "call_me",
+              "call",
               "question"
             ],
             "label": {
@@ -12143,7 +12248,7 @@
                     "en-US": "Answered",
                     "de-DE": "Beantwortet"
                   },
-                  "call_me": {
+                  "call": {
                     "en-US": "Please call me",
                     "de-DE": "Bitte rufen Sie mich an"
                   },
@@ -12154,7 +12259,7 @@
                 },
                 "tones": {
                   "answered": "pos",
-                  "call_me": "warn",
+                  "call": "warn",
                   "question": "warn"
                 }
               }
@@ -12173,7 +12278,7 @@
               "en-US": "By",
               "de-DE": "Von"
             },
-            "default": "counter",
+            "default": "link",
             "rules": {
               "enumLabels": {
                 "labels": {
@@ -12198,113 +12303,118 @@
             }
           },
           {
-            "ref": "customer_name",
-            "type": "text",
-            "maxLength": 160,
-            "label": {
-              "en-US": "Name",
-              "de-DE": "Name"
-            },
-            "nullable": true,
-            "rules": {
-              "personal": true
-            }
-          },
-          {
-            "ref": "signature",
-            "type": "text",
-            "maxLength": 64,
-            "nullable": true,
-            "label": {
-              "en-US": "Signature",
-              "de-DE": "Unterschrift"
-            },
-            "rules": {
-              "file": {
-                "accept": [
-                  "png"
-                ],
-                "maxBytes": 524288
-              }
-            }
-          },
-          {
             "ref": "said_at",
             "type": "timestamptz",
             "label": {
               "en-US": "Said on",
               "de-DE": "Gesagt am"
-            },
-            "nullable": true,
-            "rules": {
-              "notBefore": {
-                "column": "estimate_sent_at"
-              }
             }
           },
           {
-            "ref": "estimate_sent_at",
-            "type": "timestamptz",
+            "ref": "version",
+            "type": "int",
             "label": {
-              "en-US": "Estimate sent on",
-              "de-DE": "Kostenvoranschlag gesendet am"
+              "en-US": "Version",
+              "de-DE": "Fassung"
             },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "estimate_id",
-                "from": "sent_at",
-                "mode": "always"
-              }
-            }
+            "nullable": true
           },
           {
-            "ref": "noted_by",
+            "ref": "seal",
             "type": "text",
             "maxLength": 64,
             "label": {
-              "en-US": "Noted by",
-              "de-DE": "Notiert von"
-            },
-            "nullable": true,
-            "rules": {
-              "staff": true,
-              "stamp": {
-                "set": "user-id",
-                "on": "create"
-              }
-            }
-          },
-          {
-            "ref": "noted_by_staff",
-            "type": "fk",
-            "references": "staff",
-            "label": {
-              "en-US": "Who are you?",
-              "de-DE": "Wer sind Sie?"
+              "en-US": "Fingerprint of what was answered",
+              "de-DE": "Fingerabdruck des Beantworteten"
             },
             "nullable": true
           },
           {
-            "ref": "link_copied_at",
-            "type": "timestamptz",
+            "ref": "net",
+            "type": "money",
             "label": {
-              "en-US": "Link copied before, on",
-              "de-DE": "Link zuvor kopiert, am"
+              "en-US": "Approved, net",
+              "de-DE": "Freigegeben, netto"
             },
             "nullable": true
           },
           {
-            "ref": "link_copied_by",
+            "ref": "tax",
+            "type": "money",
+            "label": {
+              "en-US": "Approved, VAT",
+              "de-DE": "Freigegeben, MwSt."
+            },
+            "nullable": true
+          },
+          {
+            "ref": "gross",
+            "type": "money",
+            "label": {
+              "en-US": "Approved",
+              "de-DE": "Freigegeben"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "lines_yes",
+            "type": "int",
+            "label": {
+              "en-US": "Lines approved",
+              "de-DE": "Freigegebene Positionen"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "lines_no",
+            "type": "int",
+            "label": {
+              "en-US": "Lines declined",
+              "de-DE": "Abgelehnte Positionen"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "button",
             "type": "text",
             "maxLength": 120,
             "label": {
-              "en-US": "Link copied before, by",
-              "de-DE": "Link zuvor kopiert, von"
+              "en-US": "Words on the button",
+              "de-DE": "Text auf der Schaltfläche"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "question",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Question",
+              "de-DE": "Frage"
             },
             "nullable": true,
             "rules": {
-              "personal": false
+              "personal": true
             }
           },
           {
@@ -12317,137 +12427,68 @@
             },
             "nullable": true,
             "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "copied_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Link copied before, on",
+              "de-DE": "Link zuvor kopiert, am"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "copied_by",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Link copied before, by",
+              "de-DE": "Link zuvor kopiert, von"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true
+            }
+          },
+          {
+            "ref": "noted_by",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Noted by",
+              "de-DE": "Notiert von"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "once",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Key of the press",
+              "de-DE": "Schlüssel des Klicks"
+            },
+            "unique": true,
+            "rules": {
               "personal": false
-            }
-          },
-          {
-            "ref": "button_words",
-            "type": "text",
-            "maxLength": 120,
-            "label": {
-              "en-US": "Words on the button",
-              "de-DE": "Text auf der Schaltfläche"
-            },
-            "nullable": true
-          },
-          {
-            "ref": "legal_version",
-            "type": "text",
-            "maxLength": 40,
-            "label": {
-              "en-US": "Terms shown",
-              "de-DE": "Gezeigte Bedingungen"
-            },
-            "nullable": true
-          },
-          {
-            "ref": "question",
-            "type": "text",
-            "maxLength": 500,
-            "label": {
-              "en-US": "Question",
-              "de-DE": "Frage"
-            },
-            "nullable": true
-          },
-          {
-            "ref": "approved_net",
-            "type": "money",
-            "default": 0,
-            "label": {
-              "en-US": "Approved, net",
-              "de-DE": "Freigegeben, netto"
-            },
-            "rules": {
-              "rollup": {
-                "from": "approval_lines",
-                "via": "approval_id",
-                "sum": "net",
-                "where": {
-                  "column": "chosen",
-                  "eq": true
-                }
-              }
-            }
-          },
-          {
-            "ref": "approved_tax",
-            "type": "money",
-            "default": 0,
-            "label": {
-              "en-US": "Approved, VAT",
-              "de-DE": "Freigegeben, MwSt."
-            },
-            "rules": {
-              "rollup": {
-                "from": "approval_lines",
-                "via": "approval_id",
-                "sum": "tax",
-                "where": {
-                  "column": "chosen",
-                  "eq": true
-                }
-              }
-            }
-          },
-          {
-            "ref": "approved_total",
-            "type": "money",
-            "default": 0,
-            "label": {
-              "en-US": "Approved",
-              "de-DE": "Freigegeben"
-            },
-            "rules": {
-              "rollup": {
-                "from": "approval_lines",
-                "via": "approval_id",
-                "sum": "gross",
-                "where": {
-                  "column": "chosen",
-                  "eq": true
-                }
-              }
-            }
-          },
-          {
-            "ref": "lines_yes",
-            "type": "int",
-            "default": 0,
-            "label": {
-              "en-US": "Lines approved",
-              "de-DE": "Freigegebene Positionen"
-            },
-            "rules": {
-              "rollup": {
-                "from": "approval_lines",
-                "via": "approval_id",
-                "count": true,
-                "where": {
-                  "column": "chosen",
-                  "eq": true
-                }
-              }
-            }
-          },
-          {
-            "ref": "lines_no",
-            "type": "int",
-            "default": 0,
-            "label": {
-              "en-US": "Lines declined",
-              "de-DE": "Abgelehnte Positionen"
-            },
-            "rules": {
-              "rollup": {
-                "from": "approval_lines",
-                "via": "approval_id",
-                "count": true,
-                "where": {
-                  "column": "chosen",
-                  "eq": false
-                }
-              }
             }
           }
         ],
@@ -12488,24 +12529,6 @@
             "label": {
               "en-US": "Answer",
               "de-DE": "Antwort"
-            },
-            "rules": {
-              "linkable": {
-                "where": [
-                  {
-                    "column": "kind",
-                    "eq": "answered"
-                  },
-                  {
-                    "column": "lines_yes",
-                    "lte": 0
-                  },
-                  {
-                    "column": "lines_no",
-                    "lte": 0
-                  }
-                ]
-              }
             }
           },
           {
@@ -12583,29 +12606,12 @@
             }
           },
           {
-            "ref": "work_due",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Work to be written",
-              "de-DE": "Arbeit wird eingetragen"
-            }
-          },
-          {
             "ref": "title",
             "type": "text",
             "maxLength": 200,
             "label": {
               "en-US": "Title",
               "de-DE": "Titel"
-            },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "estimate_line_id",
-                "from": "title",
-                "mode": "always"
-              }
             }
           },
           {
@@ -12615,14 +12621,7 @@
               "en-US": "Net",
               "de-DE": "Netto"
             },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "estimate_line_id",
-                "from": "net",
-                "mode": "always"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "tax",
@@ -12631,14 +12630,7 @@
               "en-US": "VAT",
               "de-DE": "MwSt."
             },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "estimate_line_id",
-                "from": "tax",
-                "mode": "always"
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "gross",
@@ -12647,14 +12639,7 @@
               "en-US": "With VAT",
               "de-DE": "Mit MwSt."
             },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "estimate_line_id",
-                "from": "gross",
-                "mode": "always"
-              }
-            }
+            "nullable": true
           }
         ],
         "keyField": "title",
@@ -12663,6 +12648,258 @@
             "approval_id",
             "estimate_line_id"
           ]
+        ],
+        "keep": {
+          "law": "contract"
+        }
+      },
+      {
+        "ref": "spoken",
+        "label": {
+          "en-US": "Note of a talk",
+          "de-DE": "Gesprächsnotiz"
+        },
+        "labelPlural": {
+          "en-US": "Notes of talks",
+          "de-DE": "Gesprächsnotizen"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt"
+            }
+          },
+          {
+            "ref": "job_id",
+            "type": "fk",
+            "references": "jobs",
+            "label": {
+              "en-US": "Job",
+              "de-DE": "Auftrag"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Customer",
+              "de-DE": "Kunde"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_id",
+                "from": "person_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Schlüssel der Aktion"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          },
+          {
+            "ref": "kind",
+            "type": "enum",
+            "enum": [
+              "answer",
+              "call",
+              "question"
+            ],
+            "label": {
+              "en-US": "Kind",
+              "de-DE": "Art"
+            },
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "answer": {
+                    "en-US": "An answer",
+                    "de-DE": "Eine Antwort"
+                  },
+                  "call": {
+                    "en-US": "Please call me",
+                    "de-DE": "Bitte rufen Sie mich an"
+                  },
+                  "question": {
+                    "en-US": "Question",
+                    "de-DE": "Frage"
+                  }
+                },
+                "tones": {
+                  "answer": "pos",
+                  "call": "warn",
+                  "question": "warn"
+                }
+              }
+            }
+          },
+          {
+            "ref": "estimate_id",
+            "type": "fk",
+            "references": "estimates",
+            "label": {
+              "en-US": "Estimate",
+              "de-DE": "Kostenvoranschlag"
+            },
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "linkable": {
+                "where": [
+                  {
+                    "column": "state",
+                    "eq": "answered"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "channel",
+            "type": "enum",
+            "enum": [
+              "counter",
+              "phone",
+              "message"
+            ],
+            "label": {
+              "en-US": "By",
+              "de-DE": "Von"
+            },
+            "default": "counter",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "counter": {
+                    "en-US": "Counter",
+                    "de-DE": "Theke"
+                  },
+                  "phone": {
+                    "en-US": "Phone",
+                    "de-DE": "Telefon"
+                  },
+                  "message": {
+                    "en-US": "Message",
+                    "de-DE": "Nachricht"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Name",
+              "de-DE": "Name"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "words",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "In their words",
+              "de-DE": "In eigenen Worten"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true,
+              "requiredWhen": {
+                "column": "kind",
+                "in": [
+                  "question"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "signature",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Signature",
+              "de-DE": "Unterschrift"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "png"
+                ],
+                "maxBytes": 524288
+              }
+            }
+          },
+          {
+            "ref": "said_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Said on",
+              "de-DE": "Gesagt am"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "noted_by_staff",
+            "type": "fk",
+            "references": "staff",
+            "label": {
+              "en-US": "Who are you?",
+              "de-DE": "Wer sind Sie?"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "noted_by",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Noted by",
+              "de-DE": "Notiert von"
+            },
+            "nullable": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": "create"
+              }
+            }
+          }
         ],
         "keep": {
           "law": "contract"
@@ -12846,15 +13083,6 @@
                   0
                 ]
               }
-            }
-          },
-          {
-            "ref": "part_due",
-            "type": "bool",
-            "default": false,
-            "label": {
-              "en-US": "Part to be found",
-              "de-DE": "Teil wird gesucht"
             }
           },
           {
@@ -13765,7 +13993,6 @@
               "dropped"
             ],
             "except": [
-              "part_due",
               "inventory_item_id",
               "warranty_months",
               "part_state",
@@ -20192,6 +20419,58 @@
       }
     },
     {
+      "ref": "rep-talks",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.rep.talks",
+        "fallback": "Notes of talks"
+      },
+      "titles": {
+        "de-DE": "Gesprächsnotizen"
+      },
+      "nav": {
+        "group": "bench",
+        "icon": "message-square",
+        "order": 9
+      },
+      "bindings": {
+        "rows": "spoken"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "s1",
+              "fields": [
+                {
+                  "column": "job_id",
+                  "control": "reference"
+                },
+                {
+                  "column": "kind",
+                  "control": "select"
+                },
+                {
+                  "column": "channel",
+                  "control": "select"
+                },
+                {
+                  "column": "said_at",
+                  "control": "datetime"
+                },
+                {
+                  "column": "words",
+                  "control": "textarea",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
       "ref": "rep-invoices",
       "template": "page-crud",
       "title": {
@@ -20808,6 +21087,7 @@
         "table:@estimate_lines:read",
         "table:@approvals:read",
         "table:@approval_lines:read",
+        "table:@spoken:read",
         "table:@job_lines:read",
         "table:@job_parts:read",
         "table:@invoices:read",
@@ -20825,6 +21105,7 @@
         "table:@item_values:read_pii",
         "table:@handovers:read_pii",
         "table:@approvals:read_pii",
+        "table:@spoken:read_pii",
         "table:@invoices:read_pii",
         "table:@messages:read_pii",
         "table:@people:create",
@@ -20867,9 +21148,9 @@
         "table:@left_notices:update",
         "table:@estimate_lines:delete",
         "table:@job_lines:delete",
+        "answers:@:note",
         "table:@signatures:create",
-        "table:@approvals:create",
-        "table:@approval_lines:create",
+        "table:@spoken:create",
         "table:@handovers:create",
         "table:@invoices:create",
         "table:@invoice_lines:create",
@@ -20887,6 +21168,7 @@
         "page:@rep-parts:view",
         "page:@rep-estimates:view",
         "page:@rep-answers:view",
+        "page:@rep-talks:view",
         "page:@rep-invoices:view",
         "page:@rep-payments:view",
         "page:@rep-left:view"
@@ -21018,39 +21300,6 @@
             "with_tax",
             "is_warranty",
             "remind_again_at"
-          ]
-        },
-        "approvals": {
-          "creatable": [
-            "job_id",
-            "client_key",
-            "estimate_id",
-            "kind",
-            "channel",
-            "customer_name",
-            "signature",
-            "said_at",
-            "noted_by_staff",
-            "question"
-          ],
-          "creatableValues": {
-            "kind": [
-              "answered",
-              "question",
-              "call_me"
-            ],
-            "channel": [
-              "counter",
-              "phone",
-              "message"
-            ]
-          }
-        },
-        "approval_lines": {
-          "creatable": [
-            "approval_id",
-            "estimate_line_id",
-            "chosen"
           ]
         },
         "job_lines": {
@@ -21424,13 +21673,15 @@
             "job_id",
             "body",
             "to_customer",
-            "answers_id"
+            "answers_id",
+            "answers_spoken_id"
           ],
           "writable": [
             "job_id",
             "body",
             "to_customer",
-            "answers_id"
+            "answers_id",
+            "answers_spoken_id"
           ]
         },
         "handovers": {
@@ -21483,6 +21734,19 @@
             "warranty_months",
             "urgency",
             "photos"
+          ]
+        },
+        "spoken": {
+          "creatable": [
+            "job_id",
+            "client_key",
+            "kind",
+            "estimate_id",
+            "channel",
+            "name",
+            "words",
+            "signature",
+            "noted_by_staff"
           ]
         },
         "job_parts": {
@@ -21597,6 +21861,7 @@
         "table:@estimate_lines:read",
         "table:@approvals:read",
         "table:@approval_lines:read",
+        "table:@spoken:read",
         "table:@job_lines:read",
         "table:@job_parts:read",
         "table:@items:read_pii",
@@ -21744,6 +22009,8 @@
             "estimates_most",
             "estimates_left",
             "answers_count",
+            "spoken_count",
+            "heard_count",
             "answered_count",
             "by_word",
             "live_lines",
@@ -21757,6 +22024,7 @@
             "untold_checks",
             "left_closed",
             "questions",
+            "questions_spoken",
             "answers",
             "questions_open",
             "go",
@@ -21818,6 +22086,7 @@
             "overrun_pct",
             "limit_offered",
             "answer_reminder_hours",
+            "terms_url",
             "eu_form_on",
             "invoice_due_days",
             "till_receipts_on",
@@ -21890,6 +22159,7 @@
             "client_key",
             "begun_by",
             "version",
+            "version_no",
             "kind",
             "replaces_id",
             "state",
@@ -21909,7 +22179,7 @@
             "remind_again_at",
             "answered_at",
             "is_out",
-            "content_hash"
+            "seal"
           ],
           "creatable": [
             "job_id",
@@ -22004,23 +22274,38 @@
             "created_at",
             "job_id",
             "person_id",
-            "client_key",
             "estimate_id",
-            "version",
-            "content_hash",
             "kind",
             "channel",
             "said_at",
-            "estimate_sent_at",
-            "noted_by",
-            "noted_by_staff",
-            "link_copied_at",
-            "link_copied_by",
-            "button_words",
-            "legal_version",
-            "question",
+            "version",
+            "seal",
+            "currency",
             "lines_yes",
-            "lines_no"
+            "lines_no",
+            "button",
+            "language",
+            "question",
+            "copied_at",
+            "copied_by",
+            "noted_by",
+            "once"
+          ]
+        },
+        "spoken": {
+          "readable": [
+            "id",
+            "created_at",
+            "job_id",
+            "person_id",
+            "client_key",
+            "kind",
+            "estimate_id",
+            "channel",
+            "words",
+            "said_at",
+            "noted_by_staff",
+            "noted_by"
           ]
         },
         "approval_lines": {
@@ -22033,7 +22318,6 @@
             "person_id",
             "chosen",
             "line_source",
-            "work_due",
             "title"
           ]
         },
@@ -22048,7 +22332,6 @@
             "package_line_id",
             "job_by_word",
             "may_be_written",
-            "part_due",
             "type",
             "inventory_item_id",
             "title",
@@ -22291,13 +22574,15 @@
             "job_id",
             "body",
             "to_customer",
-            "answers_id"
+            "answers_id",
+            "answers_spoken_id"
           ],
           "writable": [
             "job_id",
             "body",
             "to_customer",
-            "answers_id"
+            "answers_id",
+            "answers_spoken_id"
           ]
         }
       }
@@ -22339,6 +22624,7 @@
         "table:@estimate_lines:read",
         "table:@approvals:read",
         "table:@approval_lines:read",
+        "table:@spoken:read",
         "table:@job_lines:read",
         "table:@job_parts:read",
         "table:@items:read_pii",
@@ -22446,6 +22732,7 @@
             "overrun_pct",
             "limit_offered",
             "answer_reminder_hours",
+            "terms_url",
             "eu_form_on",
             "invoice_due_days",
             "till_receipts_on",
@@ -22596,26 +22883,41 @@
             "created_at",
             "job_id",
             "person_id",
-            "client_key",
             "estimate_id",
-            "version",
-            "content_hash",
             "kind",
             "channel",
             "said_at",
-            "estimate_sent_at",
-            "noted_by",
-            "noted_by_staff",
-            "link_copied_at",
-            "link_copied_by",
-            "button_words",
-            "legal_version",
-            "question",
-            "approved_net",
-            "approved_tax",
-            "approved_total",
+            "version",
+            "seal",
+            "net",
+            "tax",
+            "gross",
+            "currency",
             "lines_yes",
-            "lines_no"
+            "lines_no",
+            "button",
+            "language",
+            "question",
+            "copied_at",
+            "copied_by",
+            "noted_by",
+            "once"
+          ]
+        },
+        "spoken": {
+          "readable": [
+            "id",
+            "created_at",
+            "job_id",
+            "person_id",
+            "client_key",
+            "kind",
+            "estimate_id",
+            "channel",
+            "words",
+            "said_at",
+            "noted_by_staff",
+            "noted_by"
           ]
         },
         "job_lines": {
@@ -22817,13 +23119,15 @@
             "job_id",
             "body",
             "to_customer",
-            "answers_id"
+            "answers_id",
+            "answers_spoken_id"
           ],
           "writable": [
             "job_id",
             "body",
             "to_customer",
-            "answers_id"
+            "answers_id",
+            "answers_spoken_id"
           ]
         }
       }
@@ -22872,6 +23176,7 @@
         "table:@estimate_lines:read",
         "table:@approvals:read",
         "table:@approval_lines:read",
+        "table:@spoken:read",
         "table:@job_lines:read",
         "table:@job_parts:read",
         "table:@invoices:read",
@@ -22889,6 +23194,7 @@
         "table:@item_values:read_pii",
         "table:@handovers:read_pii",
         "table:@approvals:read_pii",
+        "table:@spoken:read_pii",
         "table:@invoices:read_pii",
         "table:@messages:read_pii",
         "table:@settings:create",
@@ -22969,9 +23275,9 @@
         "table:@job_lines:delete",
         "table:@times:delete",
         "table:@sign_in_wishes:delete",
+        "answers:@:note",
         "table:@signatures:create",
-        "table:@approvals:create",
-        "table:@approval_lines:create",
+        "table:@spoken:create",
         "table:@handovers:create",
         "table:@invoice_lines:create",
         "table:@credits:create",
@@ -22988,6 +23294,7 @@
         "page:@rep-parts:view",
         "page:@rep-estimates:view",
         "page:@rep-answers:view",
+        "page:@rep-talks:view",
         "page:@rep-invoices:view",
         "page:@rep-payments:view",
         "page:@rep-credits:view",
@@ -23024,6 +23331,8 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
+            "online_limit",
+            "terms_url",
             "invoice_prefix",
             "credit_prefix",
             "invoice_first_number",
@@ -23085,6 +23394,8 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
+            "online_limit",
+            "terms_url",
             "invoice_prefix",
             "credit_prefix",
             "invoice_first_number",
@@ -23175,39 +23486,6 @@
             "with_tax",
             "is_warranty",
             "remind_again_at"
-          ]
-        },
-        "approvals": {
-          "creatable": [
-            "job_id",
-            "client_key",
-            "estimate_id",
-            "kind",
-            "channel",
-            "customer_name",
-            "signature",
-            "said_at",
-            "noted_by_staff",
-            "question"
-          ],
-          "creatableValues": {
-            "kind": [
-              "answered",
-              "question",
-              "call_me"
-            ],
-            "channel": [
-              "counter",
-              "phone",
-              "message"
-            ]
-          }
-        },
-        "approval_lines": {
-          "creatable": [
-            "approval_id",
-            "estimate_line_id",
-            "chosen"
           ]
         },
         "job_lines": {
@@ -23883,13 +24161,15 @@
             "job_id",
             "body",
             "to_customer",
-            "answers_id"
+            "answers_id",
+            "answers_spoken_id"
           ],
           "writable": [
             "job_id",
             "body",
             "to_customer",
-            "answers_id"
+            "answers_id",
+            "answers_spoken_id"
           ]
         },
         "handovers": {
@@ -23942,6 +24222,19 @@
             "warranty_months",
             "urgency",
             "photos"
+          ]
+        },
+        "spoken": {
+          "creatable": [
+            "job_id",
+            "client_key",
+            "kind",
+            "estimate_id",
+            "channel",
+            "name",
+            "words",
+            "signature",
+            "noted_by_staff"
           ]
         },
         "job_parts": {
@@ -24122,6 +24415,8 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
+            "online_limit",
+            "terms_url",
             "invoice_prefix",
             "credit_prefix",
             "invoice_first_number",
@@ -24183,6 +24478,8 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
+            "online_limit",
+            "terms_url",
             "invoice_prefix",
             "credit_prefix",
             "invoice_first_number",
@@ -24520,8 +24817,32 @@
         },
         {
           "table": "approvals",
-          "column": "customer_name",
+          "column": "name",
           "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "approvals",
+          "column": "question",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "approvals",
+          "column": "sent_to",
+          "holds": "email",
+          "via": "person_id"
+        },
+        {
+          "table": "spoken",
+          "column": "name",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "spoken",
+          "column": "words",
+          "holds": "details",
           "via": "person_id"
         },
         {
@@ -24592,13 +24913,15 @@
         "estimates",
         "estimate_lines",
         "approvals",
-        "approval_lines"
+        "approval_lines",
+        "spoken"
       ],
       "person": {
         "estimates": "person_id",
         "estimate_lines": "person_id",
         "approvals": "person_id",
-        "approval_lines": "person_id"
+        "approval_lines": "person_id",
+        "spoken": "person_id"
       },
       "keep": {
         "n": 7,
@@ -25056,19 +25379,11 @@
       "key": "approved-work",
       "when": {
         "table": "approval_lines",
-        "column": "work_due",
+        "column": "chosen",
         "to": [
           true
         ]
       },
-      "where": [
-        {
-          "column": "chosen",
-          "in": [
-            true
-          ]
-        }
-      ],
       "make": "job_lines",
       "link": "approval_line_id",
       "values": {
@@ -25149,46 +25464,6 @@
           "from": "quantity"
         }
       }
-    },
-    {
-      "key": "part-of-a-new-job",
-      "when": {
-        "table": "job_lines",
-        "column": "part_due",
-        "to": [
-          true
-        ]
-      },
-      "where": [
-        {
-          "column": "job_id.quick",
-          "in": [
-            false
-          ]
-        },
-        {
-          "column": "type",
-          "in": [
-            "part"
-          ]
-        }
-      ],
-      "make": "job_parts",
-      "link": "job_line_id",
-      "values": {
-        "job_id": {
-          "from": "job_id"
-        },
-        "title": {
-          "from": "title"
-        },
-        "inventory_item_id": {
-          "from": "inventory_item_id"
-        },
-        "qty": {
-          "from": "quantity"
-        }
-      }
     }
   ],
   "legal": {
@@ -25209,6 +25484,303 @@
       "phone": "phone"
     }
   },
+  "statusPages": [
+    {
+      "id": "drop-off",
+      "table": "drop_offs",
+      "title": {
+        "en-US": "Your repair",
+        "de-DE": "Ihre Reparatur"
+      },
+      "show": [
+        {
+          "column": "number",
+          "label": {
+            "en-US": "Drop-off",
+            "de-DE": "Annahme"
+          }
+        }
+      ],
+      "lines": {
+        "table": "jobs",
+        "via": "drop_off_id",
+        "steps": {
+          "column": "state",
+          "path": [
+            {
+              "in": [
+                "received"
+              ],
+              "label": {
+                "en-US": "Received",
+                "de-DE": "Angenommen"
+              },
+              "at": "received_at"
+            },
+            {
+              "in": [
+                "checking"
+              ],
+              "label": {
+                "en-US": "Being checked",
+                "de-DE": "Wird geprüft"
+              },
+              "at": "checked_at"
+            },
+            {
+              "in": [
+                "waiting_approval"
+              ],
+              "label": {
+                "en-US": "Waiting for your answer",
+                "de-DE": "Wartet auf Ihre Antwort"
+              },
+              "at": "asked_at"
+            },
+            {
+              "in": [
+                "waiting_parts"
+              ],
+              "label": {
+                "en-US": "Waiting for parts",
+                "de-DE": "Wartet auf Teile"
+              },
+              "at": "parts_waited_at"
+            },
+            {
+              "in": [
+                "to_do"
+              ],
+              "label": {
+                "en-US": "On the list for the workshop",
+                "de-DE": "Auf der Liste der Werkstatt"
+              },
+              "at": "to_do_at"
+            },
+            {
+              "in": [
+                "in_work"
+              ],
+              "label": {
+                "en-US": "In work",
+                "de-DE": "In Arbeit"
+              },
+              "at": "in_work_at"
+            },
+            {
+              "in": [
+                "ready"
+              ],
+              "label": {
+                "en-US": "Ready for pickup",
+                "de-DE": "Abholbereit"
+              },
+              "at": "ready_at"
+            },
+            {
+              "in": [
+                "collected"
+              ],
+              "label": {
+                "en-US": "Collected",
+                "de-DE": "Abgeholt"
+              },
+              "at": "collected_at"
+            }
+          ],
+          "stopped": [
+            {
+              "in": [
+                "left_behind"
+              ],
+              "label": {
+                "en-US": "Not collected",
+                "de-DE": "Nicht abgeholt"
+              },
+              "at": "ended_at"
+            },
+            {
+              "in": [
+                "voided"
+              ],
+              "label": {
+                "en-US": "Repair cancelled",
+                "de-DE": "Reparatur abgebrochen"
+              },
+              "at": "ended_at"
+            }
+          ]
+        },
+        "show": [
+          {
+            "column": "title_theirs",
+            "label": {
+              "en-US": "Item",
+              "de-DE": "Stück"
+            }
+          },
+          {
+            "column": "number",
+            "label": {
+              "en-US": "Job",
+              "de-DE": "Auftrag"
+            }
+          },
+          {
+            "column": "promised_at",
+            "label": {
+              "en-US": "Promised for",
+              "de-DE": "Zugesagt für"
+            }
+          },
+          {
+            "column": "outcome",
+            "label": {
+              "en-US": "How it ended",
+              "de-DE": "Wie es ausging"
+            }
+          },
+          {
+            "column": "price_shown",
+            "label": {
+              "en-US": "Comes to",
+              "de-DE": "Kostet zusammen"
+            }
+          }
+        ]
+      },
+      "answers": {
+        "table": "estimates",
+        "via": "job_id",
+        "title": {
+          "en-US": "Your estimate",
+          "de-DE": "Ihr Kostenvoranschlag"
+        },
+        "state": {
+          "column": "state",
+          "open": [
+            "sent"
+          ],
+          "to": "answered"
+        },
+        "version": "version_no",
+        "seal": "seal",
+        "validUntil": "valid_until",
+        "while": {
+          "column": "state",
+          "in": [
+            "received",
+            "checking",
+            "waiting_approval",
+            "waiting_parts",
+            "to_do",
+            "in_work"
+          ]
+        },
+        "show": [
+          {
+            "column": "intro",
+            "label": {
+              "en-US": "From the shop",
+              "de-DE": "Von der Werkstatt"
+            }
+          },
+          {
+            "column": "days",
+            "label": {
+              "en-US": "Days it takes",
+              "de-DE": "Dauer in Tagen"
+            }
+          },
+          {
+            "column": "max_price",
+            "label": {
+              "en-US": "Most it can cost",
+              "de-DE": "Höchstbetrag"
+            }
+          },
+          {
+            "column": "check_fee",
+            "label": {
+              "en-US": "Check fee, if you decline",
+              "de-DE": "Prüfpauschale, wenn Sie ablehnen"
+            }
+          },
+          {
+            "column": "extras_text",
+            "label": {
+              "en-US": "Other services",
+              "de-DE": "Weitere Leistungen"
+            }
+          },
+          {
+            "column": "info_text",
+            "label": {
+              "en-US": "More information",
+              "de-DE": "Weitere Angaben"
+            }
+          }
+        ],
+        "lines": {
+          "table": "estimate_lines",
+          "via": "estimate_id",
+          "orderBy": "position",
+          "title": "title",
+          "note": "note",
+          "marks": [
+            "urgency",
+            "part_state"
+          ],
+          "pictures": "photos",
+          "net": "net",
+          "tax": "tax",
+          "gross": "gross",
+          "choose": {
+            "unless": {
+              "column": "type",
+              "in": [
+                "note"
+              ]
+            }
+          }
+        },
+        "before": "approved_total",
+        "button": "orderWork",
+        "say": [
+          "call",
+          "question"
+        ],
+        "upTo": {
+          "table": "settings",
+          "column": "online_limit"
+        },
+        "terms": {
+          "table": "settings",
+          "column": "terms_url"
+        },
+        "record": {
+          "table": "approvals",
+          "row": "job_id",
+          "of": "estimate_id",
+          "lines": {
+            "table": "approval_lines",
+            "via": "approval_id",
+            "of": "estimate_line_id"
+          }
+        }
+      },
+      "pay": {
+        "table": "invoices",
+        "via": "drop_off_id"
+      },
+      "language": "language",
+      "person": "person_id",
+      "until": {
+        "after": "closed_at",
+        "days": 30
+      }
+    }
+  ],
   "outbox": {
     "table": "messages",
     "columns": {
@@ -25359,6 +25931,158 @@
       "approve_text",
       "approve_again_text",
       "link_again_text"
+    ],
+    "statusLinks": [
+      {
+        "kind": "received",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "approve",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "approve_reminder",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "approve_again",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "answer_receipt",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "waiting",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "day_moved",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "ready",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "left_1",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "left_2",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "left_3",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "shop_writes",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "link_again",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "received_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "approve_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "approve_reminder_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "approve_again_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "waiting_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "day_moved_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "ready_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "left_1_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "left_2_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "left_3_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "shop_writes_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      },
+      {
+        "kind": "link_again_text",
+        "page": "drop-off",
+        "link": "drop_off",
+        "orWithout": true
+      }
     ],
     "producers": [
       {
@@ -27170,6 +27894,17 @@
                   "amount": "{{row.promised_at.date}}"
                 }
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -27223,6 +27958,17 @@
                   "amount": "{{row.promised_at.date}}"
                 }
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -27252,7 +27998,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, we have looked at your item and worked out what it costs. You find each piece of work with its price below. Please tell us which of them we should do: call us on {{practice.phone|}} or come by. Until then we do nothing."
+                  "Hello {{recipient.name}}, we have looked at your item and worked out what it costs. You find each piece of work with its price below. Please tell us which of them we should do. Until then we do nothing."
                 ]
               }
             },
@@ -27297,6 +28043,37 @@
                   "amount": "{{row.gross.money}}"
                 }
               }
+            },
+            {
+              "block": "email.text",
+              "id": "online",
+              "data": {
+                "paras": [
+                  "Say yes or no to each piece of work on your page. You may also call us: {{practice.phone|}}"
+                ],
+                "onlyWith": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Call us on {{practice.phone|}} or come by."
+                ],
+                "onlyWithout": "status_link"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Answer now",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -27317,7 +28094,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, wir haben uns Ihr Stück angesehen und die Kosten berechnet. Unten finden Sie jede Arbeit mit ihrem Preis. Bitte sagen Sie uns, welche davon wir machen sollen: Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei. Bis dahin tun wir nichts."
+                  "Guten Tag {{recipient.name}}, wir haben uns Ihr Stück angesehen und die Kosten berechnet. Unten finden Sie jede Arbeit mit ihrem Preis. Bitte sagen Sie uns, welche davon wir machen sollen. Bis dahin tun wir nichts."
                 ]
               }
             },
@@ -27361,6 +28138,37 @@
                   "meta": "{{row.note|}}",
                   "amount": "{{row.gross.money}}"
                 }
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "online",
+              "data": {
+                "paras": [
+                  "Auf Ihrer Seite sagen Sie zu jeder Arbeit Ja oder Nein. Sie können uns auch anrufen: {{practice.phone|}}"
+                ],
+                "onlyWith": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Rufen Sie uns an unter {{practice.phone|}} oder kommen Sie vorbei."
+                ],
+                "onlyWithout": "status_link"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Jetzt antworten",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -27391,7 +28199,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, our estimate is still waiting for your answer. Call us on {{practice.phone|}} or come by."
+                  "Hello {{recipient.name}}, our estimate is still waiting for your answer."
                 ]
               }
             },
@@ -27436,6 +28244,37 @@
                   "amount": "{{row.gross.money}}"
                 }
               }
+            },
+            {
+              "block": "email.text",
+              "id": "online",
+              "data": {
+                "paras": [
+                  "Say yes or no to each piece of work on your page. You may also call us: {{practice.phone|}}"
+                ],
+                "onlyWith": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Call us on {{practice.phone|}} or come by."
+                ],
+                "onlyWithout": "status_link"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Answer now",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -27456,7 +28295,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, unser Kostenvoranschlag wartet noch auf Ihre Antwort. Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei."
+                  "Guten Tag {{recipient.name}}, unser Kostenvoranschlag wartet noch auf Ihre Antwort."
                 ]
               }
             },
@@ -27500,6 +28339,37 @@
                   "meta": "{{row.note|}}",
                   "amount": "{{row.gross.money}}"
                 }
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "online",
+              "data": {
+                "paras": [
+                  "Auf Ihrer Seite sagen Sie zu jeder Arbeit Ja oder Nein. Sie können uns auch anrufen: {{practice.phone|}}"
+                ],
+                "onlyWith": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Rufen Sie uns an unter {{practice.phone|}} oder kommen Sie vorbei."
+                ],
+                "onlyWithout": "status_link"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Jetzt antworten",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -27530,7 +28400,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, we can only go on with your repair once we have your answer. Please tell us which of the work below we should do: call us on {{practice.phone|}} or come by."
+                  "Hello {{recipient.name}}, we can only go on with your repair once we have your answer. Please tell us which of the work below we should do."
                 ]
               }
             },
@@ -27575,6 +28445,37 @@
                   "amount": "{{row.gross.money}}"
                 }
               }
+            },
+            {
+              "block": "email.text",
+              "id": "online",
+              "data": {
+                "paras": [
+                  "Say yes or no to each piece of work on your page. You may also call us: {{practice.phone|}}"
+                ],
+                "onlyWith": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Call us on {{practice.phone|}} or come by."
+                ],
+                "onlyWithout": "status_link"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Answer now",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -27595,7 +28496,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, wir können erst weiterarbeiten, wenn wir Ihre Antwort haben. Bitte sagen Sie uns, welche der Arbeiten unten wir machen sollen: Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei."
+                  "Guten Tag {{recipient.name}}, wir können erst weiterarbeiten, wenn wir Ihre Antwort haben. Bitte sagen Sie uns, welche der Arbeiten unten wir machen sollen."
                 ]
               }
             },
@@ -27639,6 +28540,37 @@
                   "meta": "{{row.note|}}",
                   "amount": "{{row.gross.money}}"
                 }
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "online",
+              "data": {
+                "paras": [
+                  "Auf Ihrer Seite sagen Sie zu jeder Arbeit Ja oder Nein. Sie können uns auch anrufen: {{practice.phone|}}"
+                ],
+                "onlyWith": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "call",
+              "data": {
+                "paras": [
+                  "Rufen Sie uns an unter {{practice.phone|}} oder kommen Sie vorbei."
+                ],
+                "onlyWithout": "status_link"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Jetzt antworten",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -27688,11 +28620,11 @@
                   },
                   {
                     "label": "When",
-                    "amount": "{{answer.created_at.date}}, {{answer.created_at.time}}"
+                    "amount": "{{answer.said_at.date}}, {{answer.said_at.time}}"
                   },
                   {
                     "label": "Approved",
-                    "amount": "{{answer.approved_total.money}}"
+                    "amount": "{{answer.gross.money}}"
                   }
                 ]
               }
@@ -27713,6 +28645,17 @@
                   "meta": "{{row.chosen}}",
                   "amount": "{{row.gross.money}}"
                 }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -27753,11 +28696,11 @@
                   },
                   {
                     "label": "Wann",
-                    "amount": "{{answer.created_at.date}}, {{answer.created_at.time}}"
+                    "amount": "{{answer.said_at.date}}, {{answer.said_at.time}}"
                   },
                   {
                     "label": "Freigegeben",
-                    "amount": "{{answer.approved_total.money}}"
+                    "amount": "{{answer.gross.money}}"
                   }
                 ]
               }
@@ -27778,6 +28721,17 @@
                   "meta": "{{row.chosen}}",
                   "amount": "{{row.gross.money}}"
                 }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -27827,6 +28781,17 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -27865,6 +28830,17 @@
                     "amount": "{{job.title_theirs}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -27918,6 +28894,17 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -27960,6 +28947,17 @@
                     "amount": "{{job.promised_at.date}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -28021,6 +29019,17 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -28072,6 +29081,17 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -28120,6 +29140,17 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -28158,6 +29189,17 @@
                     "amount": "{{job.title_theirs}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -28207,6 +29249,17 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -28245,6 +29298,17 @@
                     "amount": "{{job.title_theirs}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -28294,6 +29358,17 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -28332,6 +29407,17 @@
                     "amount": "{{job.title_theirs}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -29735,6 +30821,17 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -29782,6 +30879,17 @@
                     "amount": "{{job.title_theirs}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -29907,7 +31015,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, here are the details of your repair again. For questions call us on {{practice.phone|}}."
+                  "Hello {{recipient.name}}, here is your repair again. For questions call us on {{practice.phone|}}."
                 ]
               }
             },
@@ -29925,6 +31033,17 @@
                     "amount": "{{job.title_theirs}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "See your repair",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -29946,7 +31065,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, hier sind noch einmal die Angaben zu Ihrer Reparatur. Bei Fragen rufen Sie uns an: {{practice.phone|}}"
+                  "Guten Tag {{recipient.name}}, hier ist noch einmal Ihre Reparatur. Bei Fragen rufen Sie uns an: {{practice.phone|}}"
                 ]
               }
             },
@@ -29964,6 +31083,17 @@
                     "amount": "{{job.title_theirs}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "page",
+              "data": {
+                "label": "Ihre Reparatur ansehen",
+                "url": "{{status_link}}"
+              },
+              "showWhen": {
+                "var": "status_link"
               }
             }
           ],
@@ -29996,10 +31126,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: we have your item ({{drop_off.number}})."
+          "body": "{{appName}}: we have your item ({{drop_off.number}}). {{status_link|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: Ihr Stück ist bei uns ({{drop_off.number}})."
+          "body": "{{appName}}: Ihr Stück ist bei uns ({{drop_off.number}}). {{status_link|}}"
         }
       }
     },
@@ -30011,10 +31141,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: we need your answer to our estimate for {{job.number}}: {{estimate.total.money}}. Please call {{practice.phone|}}. A reply to this text is no approval."
+          "body": "{{appName}}: we need your answer to our estimate for {{job.number}}: {{estimate.total.money}}. How to answer: {{status_link|please call us}} Phone {{practice.phone|}}. A reply to this text is no approval."
         },
         "de-DE": {
-          "body": "{{appName}}: Wir brauchen Ihre Antwort zum Kostenvoranschlag {{job.number}}: {{estimate.total.money}}. Bitte rufen Sie an: {{practice.phone|}}. Eine Antwort auf diese SMS ist keine Freigabe."
+          "body": "{{appName}}: Wir brauchen Ihre Antwort zum Kostenvoranschlag {{job.number}}: {{estimate.total.money}}. So antworten Sie: {{status_link|bitte anrufen}} Telefon {{practice.phone|}}. Eine Antwort auf diese SMS ist keine Freigabe."
         }
       }
     },
@@ -30026,10 +31156,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: our estimate for {{job.number}} still waits for your answer. {{practice.phone|}}"
+          "body": "{{appName}}: our estimate for {{job.number}} still waits for your answer. How to answer: {{status_link|please call us}} Phone {{practice.phone|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: Unser Kostenvoranschlag zu {{job.number}} wartet noch auf Ihre Antwort. {{practice.phone|}}"
+          "body": "{{appName}}: Unser Kostenvoranschlag zu {{job.number}} wartet noch auf Ihre Antwort. So antworten Sie: {{status_link|bitte anrufen}} Telefon {{practice.phone|}}"
         }
       }
     },
@@ -30041,10 +31171,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: we need your answer to our estimate for {{job.number}} before we can go on. Please call {{practice.phone|}}."
+          "body": "{{appName}}: we need your answer to our estimate for {{job.number}} before we can go on. How to answer: {{status_link|please call us}} Phone {{practice.phone|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: Wir brauchen Ihre Antwort zum Kostenvoranschlag {{job.number}}, bevor wir weitermachen. Bitte rufen Sie an: {{practice.phone|}}."
+          "body": "{{appName}}: Wir brauchen Ihre Antwort zum Kostenvoranschlag {{job.number}}, bevor wir weitermachen. So antworten Sie: {{status_link|bitte anrufen}} Telefon {{practice.phone|}}"
         }
       }
     },
@@ -30056,10 +31186,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: {{job.number}} is waiting for a part. We go on as soon as it is here."
+          "body": "{{appName}}: {{job.number}} is waiting for a part. We go on as soon as it is here. {{status_link|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: {{job.number}} wartet auf ein Teil. Wir machen weiter, sobald es da ist."
+          "body": "{{appName}}: {{job.number}} wartet auf ein Teil. Wir machen weiter, sobald es da ist. {{status_link|}}"
         }
       }
     },
@@ -30071,10 +31201,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: {{job.number}} should now be ready on {{job.promised_at.date}}."
+          "body": "{{appName}}: {{job.number}} should now be ready on {{job.promised_at.date}}. {{status_link|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: {{job.number}} soll jetzt am {{job.promised_at.date}} fertig sein."
+          "body": "{{appName}}: {{job.number}} soll jetzt am {{job.promised_at.date}} fertig sein. {{status_link|}}"
         }
       }
     },
@@ -30086,10 +31216,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: {{job.number}} is ready for pickup."
+          "body": "{{appName}}: {{job.number}} is ready for pickup. {{status_link|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: {{job.number}} ist abholbereit."
+          "body": "{{appName}}: {{job.number}} ist abholbereit. {{status_link|}}"
         }
       }
     },
@@ -30101,10 +31231,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: Your item is still here ({{job.number}}). Questions? {{practice.phone|}}"
+          "body": "{{appName}}: Your item is still here ({{job.number}}). Questions? {{practice.phone|}} {{status_link|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: Ihr Stück ist noch hier ({{job.number}}). Fragen? {{practice.phone|}}"
+          "body": "{{appName}}: Ihr Stück ist noch hier ({{job.number}}). Fragen? {{practice.phone|}} {{status_link|}}"
         }
       }
     },
@@ -30116,10 +31246,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: Your item is still waiting for you ({{job.number}}). Questions? {{practice.phone|}}"
+          "body": "{{appName}}: Your item is still waiting for you ({{job.number}}). Questions? {{practice.phone|}} {{status_link|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: Ihr Stück wartet noch auf Sie ({{job.number}}). Fragen? {{practice.phone|}}"
+          "body": "{{appName}}: Ihr Stück wartet noch auf Sie ({{job.number}}). Fragen? {{practice.phone|}} {{status_link|}}"
         }
       }
     },
@@ -30131,10 +31261,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: Please collect your item ({{job.number}}). Questions? {{practice.phone|}}"
+          "body": "{{appName}}: Please collect your item ({{job.number}}). Questions? {{practice.phone|}} {{status_link|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: Bitte holen Sie Ihr Stück ab ({{job.number}}). Fragen? {{practice.phone|}}"
+          "body": "{{appName}}: Bitte holen Sie Ihr Stück ab ({{job.number}}). Fragen? {{practice.phone|}} {{status_link|}}"
         }
       }
     },
@@ -30146,10 +31276,10 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}} about {{job.number}}: {{note.body}}"
+          "body": "{{appName}} about {{job.number}}: {{note.body}} {{status_link|}}"
         },
         "de-DE": {
-          "body": "{{appName}} zu {{job.number}}: {{note.body}}"
+          "body": "{{appName}} zu {{job.number}}: {{note.body}} {{status_link|}}"
         }
       }
     },
@@ -30161,114 +31291,16 @@
       },
       "locales": {
         "en-US": {
-          "body": "{{appName}}: your repair {{job.number}}. Questions? {{practice.phone|}}"
+          "body": "{{appName}}: your repair {{job.number}}. Questions? {{practice.phone|}} {{status_link|}}"
         },
         "de-DE": {
-          "body": "{{appName}}: Ihre Reparatur {{job.number}}. Fragen? {{practice.phone|}}"
+          "body": "{{appName}}: Ihre Reparatur {{job.number}}. Fragen? {{practice.phone|}} {{status_link|}}"
         }
       }
     }
   ],
   "textReplies": "on",
   "automations": [
-    {
-      "key": "work",
-      "name": {
-        "en-US": "An approved line becomes work",
-        "de-DE": "Eine bestätigte Position wird zur Arbeit"
-      },
-      "enabled": true,
-      "trigger": {
-        "kind": "record",
-        "event": "created",
-        "table": "approval_lines",
-        "when": [
-          {
-            "left": {
-              "field": "chosen"
-            },
-            "op": "is",
-            "right": "true"
-          }
-        ]
-      },
-      "graph": {
-        "version": 1,
-        "nodes": [
-          {
-            "id": "t",
-            "kind": "trigger",
-            "title": {
-              "en-US": "An approved line becomes work",
-              "de-DE": "Eine bestätigte Position wird zur Arbeit"
-            }
-          },
-          {
-            "id": "a",
-            "kind": "action",
-            "title": {
-              "en-US": "Write it on the job",
-              "de-DE": "Beim Auftrag eintragen"
-            },
-            "action": {
-              "kind": "record.update",
-              "values": {
-                "work_due": "true"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "key": "parts",
-      "name": {
-        "en-US": "A part that came in with its job is looked for",
-        "de-DE": "Ein Teil, das mit dem Auftrag kam, wird gesucht"
-      },
-      "enabled": true,
-      "trigger": {
-        "kind": "record",
-        "event": "created",
-        "table": "job_lines",
-        "when": [
-          {
-            "left": {
-              "field": "type"
-            },
-            "op": "is",
-            "right": "part"
-          }
-        ]
-      },
-      "graph": {
-        "version": 1,
-        "nodes": [
-          {
-            "id": "t",
-            "kind": "trigger",
-            "title": {
-              "en-US": "A part that came in with its job is looked for",
-              "de-DE": "Ein Teil, das mit dem Auftrag kam, wird gesucht"
-            }
-          },
-          {
-            "id": "a",
-            "kind": "action",
-            "title": {
-              "en-US": "Look for the part",
-              "de-DE": "Teil suchen"
-            },
-            "action": {
-              "kind": "record.update",
-              "values": {
-                "part_due": "true"
-              }
-            }
-          }
-        ]
-      }
-    },
     {
       "key": "go",
       "name": {

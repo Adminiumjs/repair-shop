@@ -191,6 +191,8 @@ export const JOBS: Table = table(
     int("estimates_most", "Estimates out at a time", { default: 1 }),
     int("estimates_left", "Estimates that may still go out", { default: 1 }),
     count("answers_count", "Answers", "approvals", "job_id"),
+    count("spoken_count", "Notes of talks", "spoken", "job_id"),
+    int("heard_count", "Heard from the customer", { default: 0, rules: { formula: { add: ["answers_count", "spoken_count"] } } }),
     count("answered_count", "Estimates answered", "approvals", "job_id", { where: { column: "kind", eq: "answered" } }),
     // Work agreed on by word of mouth is written while the item is taken in. Later, the customer is asked with an estimate.
     flag("by_word", "Work may be agreed by word", { and: [{ gt: ["taking_in", 0] }, { lte: ["answered_count", 0] }] }),
@@ -205,9 +207,10 @@ export const JOBS: Table = table(
     int("unsafe_checks", "Goes back not safe", { default: 0, rules: { formula: { if: [eq("outcome", "repaired"), zero("unsafe_after"), zero("unsafe_all")] } } }),
     int("untold_checks", "Goes back not safe, and the customer does not know", { default: 0, rules: { formula: { if: [eq("outcome", "repaired"), zero("untold_after"), zero("untold_all")] } } }),
     count("left_closed", "Not-collected case closed", "left_items", "job_id", { where: { column: "is_closed", eq: 1 } }),
-    count("questions", "Questions asked", "approvals", "job_id", { where: { column: "kind", eq: "question" } }),
+    count("questions", "Questions asked on their page", "approvals", "job_id", { where: { column: "kind", eq: "question" } }),
+    count("questions_spoken", "Questions asked in person", "spoken", "job_id", { where: { column: "kind", eq: "question" } }),
     count("answers", "Questions answered", "job_notes", "job_id", { where: { column: "is_answer", eq: 1 } }),
-    int("questions_open", "Questions open", { default: 0, rules: { formula: { max: [0, { sub: ["questions", "answers"] }] } } }),
+    int("questions_open", "Questions open", { default: 0, rules: { formula: { max: [0, { sub: [{ add: ["questions", "questions_spoken"] }, "answers"] }] } } }),
     heard("go", "Approved: goes on", GO),
     heard("park", "Parts missing: waits", PARK),
     heard("wake", "Nothing missing: goes on", WAKE),
@@ -222,6 +225,8 @@ export const JOBS: Table = table(
     // The agreed fee is owed by whoever declined, and is part of the sum they are told.
     worked("fee_due", "Check fee owed", { if: [eq("outcome", "declined"), zero("check_fee_agreed"), 0] }),
     worked("price_total", "Comes to", { add: [zero("work_total"), "fee_due"] }),
+    // On the customer's page once the item is ready, and only where there is something to pay.
+    money("price_shown", "To pay, once it is ready", { ...opt, rules: { formula: { div: ["price_total", { if: [{ and: [{ gt: ["price_total", 0] }, among("state", "ready", "collected", "left_behind")] }, 1, 0] }] } } }),
     sum("to_bill", "Not billed yet", "job_lines", "job_id", "open_gross"),
     count("billed_lines", "Lines billed", "job_lines", "job_id", { where: { column: "billed", eq: 1 } }),
     worked("covered", "Covered by an answer or the limit", { add: [zero("approved_total"), { min: [zero("limit_total"), zero("limit_amount")] }] }),
@@ -284,7 +289,7 @@ export const JOB_NOTES: Table = table(
   "job_notes",
   "Note",
   "Notes",
-  aboutJob({ ...longText("body", "Note", { rules: { mentions: { about: "job_id" } } }), nullable: undefined as never }, bool("to_customer", "Sent to the customer", false), fk("answers_id", "approvals", "Answers the question", true), int("is_answer", "Is an answer", { default: 0, rules: { formula: { if: [{ isNull: "answers_id" }, 0, 1] } } }), JOB_CHANNEL, by),
+  aboutJob({ ...longText("body", "Note", { rules: { mentions: { about: "job_id" } } }), nullable: undefined as never }, bool("to_customer", "Sent to the customer", false), fk("answers_id", "approvals", "Answers the question", true), fk("answers_spoken_id", "spoken", "Answers what was asked in person", true), int("is_answer", "Is an answer", { default: 0, rules: { formula: { if: [{ and: [{ isNull: "answers_id" }, { isNull: "answers_spoken_id" }] }, 0, 1] } } }), JOB_CHANNEL, by),
   { keyField: "body" },
 );
 export const TIMES: Table = table(

@@ -45,5 +45,11 @@ export const TEXT_KINDS: Kind[] = [
   kind("shop_writes_text", "Text: message from the shop"),
   kind("link_again_text", "Text: link sent again"),
 ];
+/**
+ * What leads to the customer's page: a mail and its text alike. Not an invoice or a receipt, which may be about a quick job
+ * that has no page, and has a way to pay of its own.
+ */
+const LED = ["received", "approve", "approve_reminder", "approve_again", "answer_receipt", "waiting", "day_moved", "ready", "left_1", "left_2", "left_3", "shop_writes", "link_again"];
+export const LEADS: string[] = [...MAIL_KINDS, ...TEXT_KINDS].map((k) => k.kind).filter((k) => LED.includes(k.replace(/_text$/, "")));
 /** `slot_booked` → `repairs-slot-booked`. */
 export const templateKey = (key: string): string => `repairs-${key.replaceAll("_", "-")}`;

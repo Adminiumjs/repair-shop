@@ -830,7 +830,7 @@ export async function readFigures(port: StaffPort, shop: Row, { from, to }: Peri
   const makers = byId(first);
   return {
     finished: done.length, cameIn: came.length, wentOut: over.length, days: daysOf(long), late: lateOf(long),
-    approved: asked === 0 ? null : { got: answers.reduce((n, a) => n + cents(a["approved_total"]), 0) / 100, of: asked / 100 },
+    approved: asked === 0 ? null : { got: answers.reduce((n, a) => n + cents(a["gross"]), 0) / 100, of: asked / 100 },
     time: long.length < ENOUGH ? null : { customer: mean("asked_at"), parts: mean("parts_waited_at"), bench: mean("in_work_at") },
     comebacks: back.length, billed: billed / 100, paid: invoices.reduce((n, i) => n + cents(i["paid"]) - cents(i["refunded"]), 0) / 100, open: invoices.reduce((n, i) => n + Math.max(0, cents(i["balance"])), 0) / 100, toGive: invoices.reduce((n, i) => n + cents(i["to_give_back"]), 0) / 100,
     shelf: left.filter(stillThere).length,

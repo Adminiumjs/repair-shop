@@ -17,6 +17,7 @@ import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf } from "../../staff/port.ts";
 import { called, type Call } from "../../staff/ports/calls.ts";
 import { openOn, readHours, readToday, today as dayNow, type Need, type StaffPort } from "../../staff/ports/counter.ts";
+import { answersTo, wordsAsked } from "../../staff/ports/estimates.ts";
 import { makeReady } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -131,7 +132,7 @@ export default function Today({ port }: ScreenProps) {
           <Tag no={String(n.job["number"])} />
         </div>
         <p>
-          <Icon name={n.kind === "question" ? "message-square" : n.kind === "call" ? "phone-call" : "circle-x"} size={16} className="c-in" style={{ display: "inline-block" }} /> {n.kind === "question" ? str(n.approval["question"]) : rich(n.kind === "call" ? "counter.today.callAsked" : "counter.today.allDeclined", { t: f.time(n.at) })}
+          <Icon name={n.kind === "question" ? "message-square" : n.kind === "call" ? "phone-call" : "circle-x"} size={16} className="c-in" style={{ display: "inline-block" }} /> {n.kind === "question" ? wordsAsked(n.approval) : rich(n.kind === "call" ? "counter.today.callAsked" : "counter.today.allDeclined", { t: f.time(n.at) })}
         </p>
         {failed(`ready-${id}`)}
         {n.kind === "question" ? (
@@ -309,7 +310,7 @@ function AnswerSheet({ port, need, onClose }: SheetProps & { need: Need }) {
   const saving = useSaving();
   const send = () =>
     void saving.run(async () => {
-      await port.save("job_notes", { job_id: need.job["id"], body: body.trim(), to_customer: true, answers_id: need.approval["id"] });
+      await port.save("job_notes", { job_id: need.job["id"], body: body.trim(), to_customer: true, ...answersTo(need.approval) });
       tell(t("counter.today.answerSent"));
       changed();
       onClose();
@@ -320,7 +321,7 @@ function AnswerSheet({ port, need, onClose }: SheetProps & { need: Need }) {
         <Tag no={String(need.job["number"])} />
         <span>{str(need.job["public_title"])}</span>
       </div>
-      <blockquote className="c-quote">{str(need.approval["question"])}</blockquote>
+      <blockquote className="c-quote">{wordsAsked(need.approval)}</blockquote>
       <TextArea label={t("counter.today.yourAnswer")} value={body} onChange={(e) => setBody(e.target.value)} autoFocus />
       <Failed saving={saving} />
     </Sheet>

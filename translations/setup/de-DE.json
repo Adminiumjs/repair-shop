@@ -551,5 +551,13 @@
   "setup.wish.gone": "Das wurde inzwischen zurückgenommen.",
   "setup.wish.other": "Dieser Name oder diese Person wurde inzwischen verbunden.",
   "setup.wish.mail": "Anmeldung mit {a}.",
-  "setup.wish.noMail": "Die Adresse der Anmeldung ist hier nicht bekannt."
+  "setup.wish.noMail": "Die Adresse der Anmeldung ist hier nicht bekannt.",
+  "setup.set.online_limit": "Online freigeben bis",
+  "setup.set.online_limit.sub": "Darüber, alle Kostenvoranschläge eines Stücks zusammen, bittet die Seite den Kunden anzurufen. Leer: keine Grenze.",
+  "setup.set.terms_url": "Adresse deiner AGB",
+  "setup.set.terms_url.sub": "Steht über dem Knopf, mit dem ein Kunde zustimmt. Muss mit https:// beginnen.",
+  "setup.set.bad.url": "Bitte eine ganze Adresse, wie https://www.example.com/agb",
+  "setup.answers.offline": "Kunden können noch nicht online antworten",
+  "setup.answers.offlineSub": "Adminium hat keine Adresse im Internet. Bis dahin bitten E-Mails und SMS deine Kunden, anzurufen.",
+  "setup.answers.terms": "Die AGB deiner Kundenseite nehmen"
 }

@@ -106,5 +106,12 @@
   "tax.type": "Eintragen",
   "tax.noneYou": "Auf eine Rechnung gehört deine Steuernummer oder deine USt-IdNr. In den Einstellungen steht noch keine von beiden.",
   "tax.noneThey": "Auf eine Rechnung gehört die Steuernummer oder die USt-IdNr. der Werkstatt. In den Einstellungen steht noch keine von beiden: Sag es der Werkstattleitung.",
-  "money.taxOn": "MwSt. {rate} % auf {x}"
+  "money.taxOn": "MwSt. {rate} % auf {x}",
+  "page.copy": "Link für den Kunden kopieren",
+  "page.copySub": "Die Seite zeigt, wie weit die Reparatur ist. Wer den Link hat, kann auch Ja zu einem Kostenvoranschlag sagen.",
+  "page.copied": "Kopiert. Schick ihn nur dem Kunden.",
+  "page.byHand": "Dieser Browser lässt uns nicht kopieren. Markiere die Adresse und kopiere sie selbst.",
+  "page.often": "Du hast heute 20 Links kopiert. Morgen geht es weiter.",
+  "page.closed": "Diese Seite ist zu: Die Reparatur ist schon länger vorbei, oder Adminium hat keine Adresse im Internet.",
+  "page.failed": "Keine Antwort von Adminium. Versuch es noch einmal."
 }

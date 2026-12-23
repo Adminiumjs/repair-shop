@@ -68,6 +68,9 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   money("check_fee", "Check fee", { ...opt, ...positive }),
   bool("limit_offered", "Offer a spending limit at drop-off", true),
   int("answer_reminder_hours", "Remind about an open estimate after (hours)", { default: 48, rules: { validation: { min: 1, max: 720 } } }),
+  // Over this much under one job a link agrees to nothing: the customer is asked to call.
+  money("online_limit", "Agreed online up to", { ...opt, ...positive }),
+  text("terms_url", 300, "Address of the shop's terms", { ...opt, rules: { personal: false } }),
   bool("eu_form_on", "EU repair form offered", false),
   // Invoices
   text("invoice_prefix", 12, "Invoice prefix", { ...opt, default: "RE-" }),

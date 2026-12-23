@@ -4,7 +4,11 @@
  */
 import { useEffect, useState } from "react";
 
+import { pathForParam } from "@adminiumjs/app-kit/url";
+
+import { CUSTOMER_PARAMS } from "../../app/address.ts";
 import type { ScreenProps } from "../../app/staffScreens.ts";
+import { useOnline } from "../../components/PageLink.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { useSaving } from "../../components/saving.tsx";
 import { Btn, Card, Chip, Empty, Icon, Say, SelectField, type IconName } from "../../components/ui.tsx";
@@ -15,7 +19,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { nameOf, readSettings, saveSettings, type StaffPort } from "../../staff/ports/setup.ts";
 import { goStaff, tell } from "../../staff/state.ts";
-import { PageSays } from "./CustomerPage.tsx";
+import { ADMINIUM, isAtHome, PageSays } from "./CustomerPage.tsx";
 import { keepTyped, typedBefore } from "./kept.ts";
 import { MemberSheet } from "./Member.tsx";
 import { onEnter, refresh, toFault, useShop, Wrong } from "./parts.tsx";
@@ -59,6 +63,7 @@ export default function Settings({ port, rest }: ScreenProps) {
   const { t, locale } = useI18n();
   const section = sectionOf(rest);
   const saving = useSaving();
+  const online = useOnline(port);
   const [typed, setTyped] = useState<Typed>(() => typedBefore(port));
   useEffect(() => keepTyped(port, typed), [port, typed]);
   const [tried, setTried] = useState(false);
@@ -108,6 +113,8 @@ export default function Settings({ port, rest }: ScreenProps) {
   const again = () => void refresh(port);
   // How a bank account is written goes by the country, also by one just typed.
   const bank = bankFields({ ...shop, ...patch }).map((i) => i.column);
+  // The shop's terms stand on its own page for customers already: their address need not be typed.
+  const own = page?.state === "on" && page.url !== null && page.url.startsWith("https://") && !isAtHome(page.url) ? `${page.url}${pathForParam(CUSTOMER_PARAMS, "legal", "terms") ?? ""}` : null;
   const items = (ITEMS[section] as readonly Item<SettingColumn>[]).filter((i) => !isBank(i.column) || bank.includes(i.column));
   const act = n === 0 && !saving.failed ? undefined : (
     <>
@@ -146,11 +153,13 @@ export default function Settings({ port, rest }: ScreenProps) {
                   <div key={i.column} className="su-item">
                     {HEADS[i.column] === undefined ? null : <h3>{t(HEADS[i.column]!)}</h3>}
                     <Setting i={i} draft={draft} />
+                    {i.column === "terms_url" && own !== null && (typed.terms_url ?? shop?.["terms_url"] ?? "") === "" ? <Btn icon="link" onClick={() => draft.put("terms_url", own)}>{t("setup.answers.terms")}</Btn> : null}
                   </div>
                 ))}
               </div>
             </Card>
           )}
+          {section === "prices" && online === false ? <Say tone="warn" icon="link" title={t("setup.answers.offline")} act={money.mayChange ? <a className="btn" href={ADMINIUM.page} target="_top">{t("setup.page.do")}</a> : undefined}>{t("setup.answers.offlineSub")}</Say> : null}
           {section === "prices" ? <Say tone={money.currency === null ? "warn" : "n"} icon="wallet" act={<Btn onClick={() => goStaff("setup", "country")}>{t("setup.miss.currency.do")}</Btn>}>{money.currency === null ? t("setup.miss.currency") : t("setup.country.is", { c: money.currency })}</Say> : null}
           {section === "shop" ? <Say tone="n" icon="clock" act={<Btn onClick={() => goStaff("hours")}>{t("nav.hours")}</Btn>}>{t("setup.set.hours")}</Say> : null}
           {section === "shop" ? <Say tone="n" icon="scale" act={<a className="btn" href="/studio/legal" target="_top">{t("setup.miss.terms.do")}</a>}>{t("setup.set.terms")}</Say> : null}

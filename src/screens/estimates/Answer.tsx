@@ -128,8 +128,10 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
   const boss = above ? whoMay(team, sum.total) : null;
   const mail = str(read.person?.["email"]);
   const state = String(estimate["state"]);
-  const over = state !== "sent";
   const said = answerTo(read, estimate);
+  // Their own answer is in, and the line broke before the shop's note beside it was: the same press goes on.
+  const half = state === "answered" && saving.failed && press.current !== null && said !== null && str(said["noted_by"]) === port.me().id;
+  const over = state !== "sent" && !half;
   const lacks = open.length > 0 ? "lines" : who === null ? "who" : how === null ? "how" : how === "message" && message.trim() === "" ? "message" : name === "" ? "name" : null;
 
   const save = () => {
@@ -141,7 +143,7 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
         const picture = (await pad.current?.picture()) ?? null;
         if (picture !== null) {
           // Sent once: a second try after a broken save names the same file.
-          if (signature.current === null || signature.current.of.size !== picture.size) signature.current = { of: picture, ref: await port.upload("approvals", "signature", picture, "signature.png") };
+          if (signature.current === null || signature.current.of.size !== picture.size) signature.current = { of: picture, ref: await port.upload("spoken", "signature", picture, "signature.png") };
           ref = signature.current.ref;
         }
       }
@@ -314,20 +316,24 @@ function Given({ port, read, trouble, estimate, print, onPrinted }: { port: Staf
       </Head>
     );
   }
-  const total = num(said["approved_total"]) ?? 0;
-  const by = str(team.find((p) => String(p["id"]) === String(said["noted_by_staff"] ?? ""))?.["name"]);
-  const name = str(said["customer_name"]) ?? nameOf(job, read.person);
+  const total = num(said["gross"]) ?? 0;
+  // What staff wrote down beside it. An answer pressed on the page has no such note.
+  const note = read.noted.get(String(estimate["id"])) ?? null;
+  const accountOf = (user: unknown) => (str(user) === null ? null : str(team.find((p) => String(p["user_id"] ?? "") === String(user))?.["name"]));
+  const by = str(team.find((p) => String(p["id"]) === String(note?.["noted_by_staff"] ?? ""))?.["name"]) ?? accountOf(said["noted_by"]);
+  const copier = accountOf(said["copied_by"]);
+  const name = str(said["name"]) ?? str(note?.["name"]) ?? nameOf(job, read.person);
   const channel = (["link", "counter", "phone", "message"] as const).find((c) => c === said["channel"]) ?? "counter";
   const fee = num(job["check_fee_agreed"]) ?? 0;
   const over = stand === "declined" && job["state"] === "waiting_approval" && (num(job["live_lines"]) ?? 0) === 0;
-  const signature = port.fileUrl(said["signature"]);
+  const signature = port.fileUrl(note?.["signature"]);
   const facts: [string, ReactNode][] = [
     [t("estimates.given.who"), <bdi key="w">{name}</bdi>],
     [t("estimates.given.how"), t(`estimates.given.how.${channel}`)],
     [t("estimates.given.when"), f.when(String(said["said_at"] ?? said["created_at"]))],
     ...(by === null ? [] : [[t("estimates.given.by"), by] as [string, ReactNode]]),
-    ...(str(said["question"]) === null ? [] : [[t("estimates.given.words"), `“${str(said["question"])!}”`] as [string, ReactNode]]),
-    ...(str(said["link_copied_at"]) === null ? [] : [[t("estimates.given.copied"), t("estimates.given.copiedBy", { who: str(said["link_copied_by"]) ?? "", at: f.when(String(said["link_copied_at"])) })] as [string, ReactNode]]),
+    ...(str(note?.["words"]) === null ? [] : [[t("estimates.given.words"), `“${str(note?.["words"])!}”`] as [string, ReactNode]]),
+    ...(str(said["copied_at"]) === null ? [] : [[t("estimates.given.copied"), copier === null ? f.when(String(said["copied_at"])) : t("estimates.given.copiedBy", { who: copier, at: f.when(String(said["copied_at"])) })] as [string, ReactNode]]),
   ];
   const list = (paper: boolean) => (
     <ul className="es-lines">

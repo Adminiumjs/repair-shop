@@ -551,5 +551,13 @@
   "setup.wish.gone": "They took it back in the meantime.",
   "setup.wish.other": "This name, or this person, was tied in the meantime.",
   "setup.wish.mail": "They sign in with {a}.",
-  "setup.wish.noMail": "Their sign-in address is not known here."
+  "setup.wish.noMail": "Their sign-in address is not known here.",
+  "setup.set.online_limit": "Agree online up to",
+  "setup.set.online_limit.sub": "Over this sum, all estimates of one item together, the customer’s page asks them to call. Empty: no limit.",
+  "setup.set.terms_url": "Address of your terms",
+  "setup.set.terms_url.sub": "Shown above the button with which a customer agrees. Has to begin with https://",
+  "setup.set.bad.url": "Type a whole address, like https://www.example.com/terms",
+  "setup.answers.offline": "Customers cannot answer online yet",
+  "setup.answers.offlineSub": "Adminium has no address on the internet. Until it has one, mails and texts ask your customers to call.",
+  "setup.answers.terms": "Take the terms from your page for customers"
 }

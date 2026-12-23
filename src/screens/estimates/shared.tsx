@@ -110,7 +110,7 @@ export function reaches(job: Row, person: Row | null, on: unknown): boolean {
   return channel === "both" ? mail || phone : channel === "text" ? phone : mail;
 }
 /** Words of the shop to one customer, read once more before they go. */
-export function WriteSheet({ port, job, title, start, quote, answers = null, done, onClose }: { port: StaffPort; job: Row; title: ReactNode; start: string; quote?: string | null; answers?: unknown; done: string; onClose: () => void }) {
+export function WriteSheet({ port, job, title, start, quote, answers = null, done, onClose }: { port: StaffPort; job: Row; title: ReactNode; start: string; quote?: string | null; answers?: Row | null; done: string; onClose: () => void }) {
   const { t } = useI18n();
   const [body, setBody] = useState(start);
   const typed = useRef(false);

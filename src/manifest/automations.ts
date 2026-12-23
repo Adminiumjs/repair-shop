@@ -31,9 +31,6 @@ const FRONT = [COUNTER, MANAGER];
 const BENCH = [TECHNICIAN, TECHNICIAN_PRICES];
 
 export const AUTOMATIONS = [
-  // ── work written from work: a rule hears a row saved below another one, and says so on the row (`issues.ts`) ──
-  rule("work", "An approved line becomes work", created("approval_lines", is("chosen", "true")), "Write it on the job", set({ work_due: "true" })),
-  rule("parts", "A part that came in with its job is looked for", created("job_lines", is("type", "part")), "Look for the part", set({ part_due: "true" })),
   // ── moves ──
   rule("go", "An approved job goes on", updated("jobs", "go", is("go", 1)), "Put it on the bench's list", set({ state: "to_do" })),
   rule("park", "A job without its parts waits", updated("jobs", "park", is("park", 1)), "Let it wait for parts", set({ state: "waiting_parts" })),

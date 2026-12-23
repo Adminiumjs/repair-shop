@@ -17,7 +17,7 @@ import { NOW, PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing
 
 const n = (value: unknown) => Number(value ?? 0);
 const on = (value: unknown) => value === true || n(value) === 1;
-const PRICES = ["price", "net", "tax", "gross", "total", "net_price", "price_type", "max_price", "loan_cost", "check_fee", "limit_amount", "check_fee_agreed", "approved_total", "approved_net", "approved_tax", "limit_total", "limit_gross", "work_total", "to_bill", "balance", "deposit"];
+const PRICES = ["price", "net", "tax", "gross", "total", "net_price", "price_type", "max_price", "loan_cost", "check_fee", "limit_amount", "check_fee_agreed", "approved_total", "limit_total", "limit_gross", "work_total", "to_bill", "balance", "deposit"];
 const status = async (work: Promise<unknown>): Promise<number | undefined> => work.then(() => 200, (error: unknown) => refusalOf(error)?.status);
 const moved = async (work: Promise<unknown>) => work.then(() => null, (error: unknown) => (error instanceof Moved ? error.why : error));
 const picture = () => new Blob([Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"))], { type: "image/png" });
@@ -118,7 +118,7 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           expect(await status(noteAnswer(ports.counter, said(shown, [true, true, true]), newKey()))).toBe(409);
           expect(await mine("approvals", id)).toEqual([]);
           await noteAnswer(ports.counter, said(after, [true, true]), newKey());
-          expect((await mine("approvals", id)).map((a) => n(a["approved_total"]))).toEqual([78]);
+          expect((await mine("approvals", id)).map((a) => n(a["gross"]))).toEqual([78]);
         });
         it("a new version is not sent over an answer that came first; what is new goes on alone", async () => {
           const { id, shown } = await out();
@@ -158,16 +158,15 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           const blind: EstimateRead = { ...shown, estimates: shown.estimates.filter((e) => e["state"] === "draft") };
           expect(await moved(sendEstimate({ ...ports.counter, rows: async (table, query) => (await ports.counter.rows(table, query)).filter((r) => table !== "estimates" || r["state"] === "draft") }, { read: blind, draft: left }))).toBe("other");
         });
-        it("a draft whose last day is over gets a new one from the counter, and an estimate that is out only a later one", async () => {
+        it("the counter sets a draft's last day, and nobody moves it once the estimate is out", async () => {
           const id = (await job())["id"];
           await beginDraft(ports.counter, await read(id), THREE, newKey());
           const draft = draftOf(await read(id))!;
           await ports.counter.update("estimates", String(draft["id"]), { valid_until: "2027-03-20" });
           await send(id);
           expect(String(askedOf(await read(id))!["valid_until"]).slice(0, 10)).toBe("2027-03-20");
-          expect(await status(ports.counter.update("estimates", String(draft["id"]), { valid_until: "2027-03-15" }))).toBeGreaterThanOrEqual(400);
-          await ports.counter.update("estimates", String(draft["id"]), { valid_until: "2027-03-25" });
-          expect(await status(ports.priced.update("estimates", String(draft["id"]), { valid_until: "2027-04-25" }))).toBe(403);
+          // What was sent is what is answered: more time is a new version.
+          for (const day of ["2027-03-15", "2027-03-25"]) for (const who of ["counter", "manager", "priced"] as const) expect(await status(ports[who].update("estimates", String(draft["id"]), { valid_until: day })), `${who} ${day}`).toBeGreaterThanOrEqual(400);
         });
         it("a wish for a call and a question are kept as such, and the estimate stays open", async () => {
           const { id, shown } = await out();
@@ -176,11 +175,13 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           const key = newKey();
           await noteAsked(ports.counter, asks, key);
           await noteAsked(ports.counter, asks, key);
-          expect((await mine("approvals", id)).map((a) => a["kind"])).toEqual(["call_me"]);
+          expect([(await mine("spoken", id)).map((a) => a["kind"]), await mine("approvals", id)]).toEqual([["call"], []]);
           const waits = async () => (await readWaiting(ports.manager)).answers.find((a) => String(a.job["id"]) === String(id))!;
           expect(await waits()).toMatchObject({ stand: "open", asks: "call" });
           await noteAsked(ports.counter, { ...asks, words: "Is it still safe?" }, newKey());
-          expect(await waits()).toMatchObject({ stand: "open", asks: "question", approval: { question: "Is it still safe?" } });
+          expect(await waits()).toMatchObject({ stand: "open", asks: "question", approval: { words: "Is it still safe?" } });
+          await writeTo(ports.counter, id, "Yes, for a week or two.", (await waits()).approval);
+          expect([(await waits()).asks, n((await shop.row("jobs", id))["questions_open"])]).toEqual([null, 0]);
           expect((await mine("estimates", id)).map((e) => e["state"])).toEqual(["sent"]);
           await noteAnswer(ports.counter, said(shown, [true, true, true]), newKey());
         });
@@ -215,15 +216,17 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
         it("of some yes makes work of those lines alone, with their sum, and stays as it was said", async () => {
           const { id, shown } = await out();
           const key = newKey();
-          const signature = await ports.counter.upload("approvals", "signature", picture(), "signature.png");
+          const signature = await ports.counter.upload("spoken", "signature", picture(), "signature.png");
           const answer = said(shown, [true, true, false], { how: "counter", signature });
           await noteAnswer(ports.counter, answer, key);
-          await noteAnswer(ports.counter, answer, key).catch(() => undefined);
+          await noteAnswer(ports.counter, answer, key);
           const [kept, ...more] = await mine("approvals", id);
           expect(more).toEqual([]);
-          expect([kept!["channel"], kept!["customer_name"], n(kept!["approved_total"]), n(kept!["approved_tax"]), n(kept!["lines_yes"]), n(kept!["lines_no"])]).toEqual(["counter", "Lena Krause", 78, 12.46, 2, 1]);
-          expect([String(kept!["noted_by_staff"]), kept!["signature"]]).toEqual([String(shop.staff.counter.row["id"]), expect.any(String)]);
-          expect(await status(ports.manager.update("approvals", String(kept!["id"]), { customer_name: "Somebody" }))).toBeGreaterThanOrEqual(400);
+          expect([kept!["channel"], kept!["name"], n(kept!["gross"]), n(kept!["tax"]), n(kept!["lines_yes"]), n(kept!["lines_no"])]).toEqual(["counter", "Lena Krause", 78, 12.46, 2, 1]);
+          expect([kept!["noted_by"], String(kept!["seal"]).length]).toEqual([shop.staff.counter.id, 64]);
+          const beside = await mine("spoken", id);
+          expect(beside.map((s) => [s["kind"], String(s["noted_by_staff"]), s["name"], s["signature"]])).toEqual([["answer", String(shop.staff.counter.row["id"]), "Lena Krause", expect.any(String)]]);
+          for (const [table, row] of [["approvals", kept!], ["spoken", beside[0]!]] as const) for (const who of ["counter", "manager"] as const) expect(await status(ports[who].update(table, String(row["id"]), { name: "Somebody" })), `${who} ${table}`).toBeGreaterThanOrEqual(400);
           const after = await read(id);
           expect(linesOf(after, askedOf(after)).map((l) => after.said.get(String(l["id"])))).toEqual([true, true, false]);
           const lines = await shop.until(async () => { const made = await mine("job_lines", id); return made.length >= 2 ? made : undefined; }, "the approved work", 150_000, 1_000);
@@ -231,17 +234,23 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           const [part] = await shop.until(async () => { const made = await mine("job_parts", id); return made.length > 0 ? made : undefined; }, "the part to find", 60_000, 1_000);
           expect([part!["title"], n(part!["qty"])]).toEqual(["Rear brake disc", 1]);
         }, 260_000);
-        it("takes no line afterwards, and a question none at all; a draft takes them until it goes out", async () => {
+        it("is nobody's to write by hand, the estimate moves by nothing else, and takes no line afterwards", async () => {
           const { jobs } = await shop.dropOff();
           const draft = await shop.make("estimates", { job_id: jobs[0]!["id"] }, { estimate_lines: [{ type: "work", title: "Chain", quantity: 1, price: 42 }] }, as("counter"));
           ok(await shop.save(as("counter"), "estimate_lines", { estimate_id: draft["id"], type: "work", title: "Grips", quantity: 1, price: 24 }), 201);
           await shop.set("estimates", draft["id"], { state: "sent" }, as("counter"));
           const lines = (await shop.rows("estimate_lines")).filter((r) => r["estimate_id"] === draft["id"]);
-          const asked = ok(await shop.save(as("counter"), "approvals", { job_id: jobs[0]!["id"], kind: "question", channel: "phone", question: "How long?" }), 201).data;
-          const said = ok(await shop.save(as("counter"), "approvals", { estimate_id: draft["id"], job_id: jobs[0]!["id"], kind: "answered", channel: "counter" }, { approval_lines: [{ estimate_line_id: lines[0]!["id"], chosen: false }] }), 201).data;
+          const by = { estimate_id: draft["id"], job_id: jobs[0]!["id"], kind: "answered", channel: "counter", said_at: new Date(shop.now()).toISOString(), once: `by-hand-${engine}` };
+          for (const [who, caller] of [["counter", as("counter")], ["manager", as("manager")], ["the owner", shop.owner]] as const) {
+            expect((await shop.save(caller, "approvals", by)).status, who).toBeGreaterThanOrEqual(400);
+            expect((await shop.change(caller, "estimates", draft["id"], { state: "answered" })).status, who).toBeGreaterThanOrEqual(400);
+            expect((await shop.save(caller, "spoken", { job_id: jobs[0]!["id"], estimate_id: draft["id"], kind: "answer", channel: "counter" })).status, `${who}, beside no answer`).toBeGreaterThanOrEqual(400);
+          }
+          const [one, two] = (await shop.rows("estimate_lines")).filter((r) => r["estimate_id"] === draft["id"]).sort((a, b) => Number(a["position"]) - Number(b["position"]) || Number(a["id"]) - Number(b["id"]));
+          const said = ok(await shop.answer({ estimate: await shop.row("estimates", draft["id"]), lines: [one!, two!] }, [false, true]), 201).data;
           for (const [who, caller] of [["counter", as("counter")], ["manager", as("manager")], ["the owner", shop.owner]] as const) {
             expect((await shop.save(caller, "estimate_lines", { estimate_id: draft["id"], type: "work", title: "More", quantity: 1, price: 5 })).status, who).toBe(409);
-            for (const to of [said, asked]) expect((await shop.save(caller, "approval_lines", { approval_id: to["id"], estimate_line_id: lines[1]!["id"], chosen: true })).status, who).toBe(422);
+            expect((await shop.save(caller, "approval_lines", { approval_id: said["id"], estimate_line_id: lines[0]!["id"], chosen: true, title: "Chain" })).status, who).toBeGreaterThanOrEqual(400);
           }
         }, 60_000);
         it("noted by two people at once is one answer, and the second is told", async () => {
@@ -305,7 +314,7 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           expect([e.estimates.length, linesOf(e, askedOf(e)).length, e.person, p.prices]).toEqual([1, 3, null, false]);
           const keys = new Set([e.job, e.shop, p.job, f.job, ...e.estimates, ...[...e.lines.values()].flat(), ...e.answers.values(), ...p.parts, ...[...p.lines.values()].flat(), ...p.coming].flatMap((r) => Object.keys(r)));
           for (const hidden of PRICES) expect([...keys], hidden).not.toContain(hidden);
-          for (const [table, column] of [["estimates", "total"], ["estimate_lines", "price"], ["approvals", "approved_total"], ["jobs", "limit_amount"], ["packages", "price"]] as const) {
+          for (const [table, column] of [["estimates", "total"], ["estimate_lines", "price"], ["approvals", "gross"], ["jobs", "limit_amount"], ["packages", "price"]] as const) {
             expect(await status(ports.bench.rows(table, { where: [{ column, op: "not_null" }] })), `${table}.${column}`).toBeGreaterThanOrEqual(400);
           }
           // One who sees them reads the same estimate with its sums.

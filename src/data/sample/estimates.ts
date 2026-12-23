@@ -1,5 +1,5 @@
 /** What was asked, what was answered, and the work and parts that came of it. */
-import { addDays, both, dayOf, euros, jobLabel, later, link, OPEN, OVER, packageLine, stories, type Both, type Line, type Made, type Sample } from "./maker.ts";
+import { addDays, both, dayOf, euros, jobLabel, later, link, OPEN, OVER, packageLine, Person, stories, type Both, type Line, type Made, type Sample } from "./maker.ts";
 
 interface Asked {
   no: string;
@@ -18,6 +18,15 @@ const workRow = (l: Line): Made => ({
 });
 const lineRow = (kind: string, l: Line): Made => ({ ...workRow(l), ...(l.package === undefined ? {} : { package_id: link(`package:${kind}:${l.package}`) }) });
 
+/** What Adminium keeps of an answer: the line as it was read, its price, and the sum of what was wanted. */
+const taxIn = (gross: number): number => Math.round(gross - gross / 1.19);
+export const chosenRow = (l: { title: Both; gross: number }): Made => ({ title: both(l.title), net: euros(l.gross - taxIn(l.gross)), tax: euros(taxIn(l.gross)), gross: euros(l.gross) });
+export function answerRow(no: string, version: number, lines: readonly { gross: number }[], yes: readonly boolean[]): Made {
+  const wanted = lines.filter((_, i) => yes[i] === true).map((l) => l.gross);
+  const [gross, tax] = [wanted.reduce((n, g) => n + g, 0), wanted.reduce((n, g) => n + taxIn(g), 0)];
+  return { kind: "answered", version, seal: `sample-${no}-${String(version)}`, currency: "EUR", net: euros(gross - tax), tax: euros(tax), gross: euros(gross), lines_yes: wanted.length, lines_no: lines.length - wanted.length, language: "de-DE", once: `sample-${no}-${String(version)}` };
+}
+
 export function estimateRows(s: Sample): void {
   const wrote = (no: string, l: Line, source: string, at: string, more: Made = {}, label?: string) => s.add("job_lines", { ...workRow(l), job_id: link(jobLabel(no)), source, created_at: at, ...more }, label);
   /** An estimate with its lines and its answer; a line that was wanted becomes work on the job. */
@@ -25,13 +34,13 @@ export function estimateRows(s: Sample): void {
     const label = `estimate:${a.no}:${String(a.version)}`;
     const state = a.state ?? (a.answer !== undefined ? "answered" : a.sent !== undefined ? "sent" : "draft");
     const made = a.sent ?? "2027-03-09 09:30";
-    s.add("estimates", { job_id: link(jobLabel(a.no)), version: a.version, kind: a.extra === true ? "extra" : "first", ...(a.version > 1 && a.extra !== true ? { replaces_id: link(`estimate:${a.no}:${String(a.version - 1)}`) } : {}), price_type: "rough", state, with_tax: true, valid_until: addDays(dayOf(made), 21), created_at: later(made, -10), ...(a.sent === undefined ? {} : { sent_at: a.sent, remind_at: later(a.sent, 48 * 60), content_hash: `sample-${a.no}-${String(a.version)}` }), ...(a.answer === undefined ? {} : { answered_at: a.answer.at }) }, label);
+    s.add("estimates", { job_id: link(jobLabel(a.no)), version: a.version, kind: a.extra === true ? "extra" : "first", ...(a.version > 1 && a.extra !== true ? { replaces_id: link(`estimate:${a.no}:${String(a.version - 1)}`) } : {}), price_type: "rough", state, with_tax: true, valid_until: addDays(dayOf(made), 21), created_at: later(made, -10), ...(a.sent === undefined ? {} : { sent_at: a.sent, remind_at: later(a.sent, 48 * 60), seal: `sample-${a.no}-${String(a.version)}` }), ...(a.answer === undefined ? {} : { answered_at: a.answer.at }) }, label);
     a.lines.forEach((l, i) => s.add("estimate_lines", { ...lineRow(a.kind, l), estimate_id: link(label), position: i + 1, note: l.note === undefined ? null : both(l.note), urgency: l.urgency }, `line:${a.no}:${String(a.version)}:${String(i + 1)}`));
     if (a.answer === undefined) return;
     const { at, way, yes } = a.answer;
-    const said = s.add("approvals", { job_id: link(jobLabel(a.no)), estimate_id: link(label), kind: "answered", channel: way, said_at: at, created_at: at, ...(a.no === "R-1042" ? { link_copied_at: stories.r1042.v1.copied.at, link_copied_by: "Miriam Roth" } : {}) });
+    const said = s.add("approvals", { ...answerRow(a.no, a.version, a.lines, yes), job_id: link(jobLabel(a.no)), estimate_id: link(label), channel: way, said_at: at, created_at: at, ...(a.no === "R-1042" ? { copied_at: stories.r1042.v1.copied.at, copied_by: new Person("miriam") } : {}) });
     a.lines.forEach((l, i) => {
-      const line = s.add("approval_lines", { approval_id: said, estimate_line_id: link(`line:${a.no}:${String(a.version)}:${String(i + 1)}`), chosen: yes[i] === true, created_at: at });
+      const line = s.add("approval_lines", { approval_id: said, estimate_line_id: link(`line:${a.no}:${String(a.version)}:${String(i + 1)}`), ...chosenRow(l), chosen: yes[i] === true, created_at: at });
       if (yes[i] === true) wrote(a.no, l, "approved", at, { approval_line_id: line }, `work:${a.no}:${String(a.version)}:${String(i + 1)}`);
     });
   };
@@ -65,5 +74,5 @@ export function estimateRows(s: Sample): void {
     for (const [i, l] of own.entries()) wrote(j.no, l, l.source ?? (l.package === undefined ? "agreed" : "package"), j.received, {}, `agreed:${j.no}:${String(i + 1)}`);
   }
   for (const j of OVER) for (const [i, l] of j.lines.entries()) s.add("job_lines", { ...workRow(l), job_id: link(jobLabel(j.no)), source: l.package === undefined ? "agreed" : "package", created_at: j.received }, `done:${j.no}:${String(i + 1)}`);
-  s.add("approvals", { job_id: link(jobLabel("R-1040")), estimate_id: link("estimate:R-1040:2"), kind: "question", channel: "link", question: both(OPEN.find((j) => j.no === "R-1040")!.question!), said_at: "2027-03-09 10:07", created_at: "2027-03-09 10:07" });
+  s.add("approvals", { job_id: link(jobLabel("R-1040")), estimate_id: link("estimate:R-1040:2"), kind: "question", channel: "link", once: "sample-question-R-1040", question: both(OPEN.find((j) => j.no === "R-1040")!.question!), said_at: "2027-03-09 10:07", created_at: "2027-03-09 10:07" });
 }

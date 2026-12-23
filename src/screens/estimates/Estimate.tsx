@@ -8,6 +8,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Failed, useEvery, useLast, useSaving } from "../../components/saving.tsx";
 import { Money, Tag, UrgencyChip } from "../../components/job.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
+import { CopyPageLink } from "../../components/PageLink.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Choose, classes, Empty, Icon, IconBtn, Mono, Say, SelectField, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
@@ -17,7 +18,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import {
-  addNote, agreedAlready, agreedBefore, answeredMeanwhile, answersOnline, besideOf, copyDraft, draftOf, keepNewLines, linesOf, maySend, moneyOf, Moved, newLastDay, photosIn, reachOf, readEstimates, replacedBy, seesMoney, sendEstimate, standOf, sumOf, sumTyped, todayAt, veiled,
+  addNote, agreedAlready, agreedBefore, answeredMeanwhile, besideOf, copyDraft, draftOf, keepNewLines, linesOf, maySend, moneyOf, Moved, newLastDay, photosIn, reachOf, readEstimates, replacedBy, seesMoney, sendEstimate, standOf, sumOf, sumTyped, todayAt, veiled,
   type EstimateRead, type Package, type Stand,
 } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
@@ -167,6 +168,7 @@ function Out({ port, read, trouble, estimate, justSent, tabs, hasDraft, onNew }:
             })}
           </ul>
           <p className="mut sm es-after">{t("estimates.stays")}</p>
+          {stand === "sent" ? <CopyPageLink port={port} dropOff={str(read.job["drop_off_id"])} /> : null}
         </Card>
         <Seen><Preview port={port} read={read} estimate={estimate} lines={lines} sum={sum} grossOf={(l) => num(l["gross"]) ?? 0} /></Seen>
       </div>
@@ -313,7 +315,7 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
     >
       {trouble}
       {banner}
-      {late === null && replaced !== null && sends ? <Over title={t("estimates.replaces", { a: num(draft?.["version"]) ?? (num(replaced["version"]) ?? 1) + 1, b: num(replaced["version"]) ?? 1 })}>{rich("estimates.replacesSub", { at: <Since at={String(replaced["sent_at"])} now={port.now()} /> })}{answersOnline() ? ` ${t("estimates.replacesLink", { a: num(draft?.["version"]) ?? 2 })}` : ""}</Over> : null}
+      {late === null && replaced !== null && sends ? <Over title={t("estimates.replaces", { a: num(draft?.["version"]) ?? (num(replaced["version"]) ?? 1) + 1, b: num(replaced["version"]) ?? 1 })}>{rich("estimates.replacesSub", { at: <Since at={String(replaced["sent_at"])} now={port.now()} /> })}{read.online ? ` ${t("estimates.replacesLink", { a: num(draft?.["version"]) ?? 2 })}` : ""}</Over> : null}
       {beside !== null && str(beside["valid_until"]) !== null ? <Say tone="info" icon="file-text" title={rich("estimates.beside", { day: <span className="d">{f.day(str(beside["valid_until"])!)}</span> })}>{t("estimates.besideSub")}</Say> : null}
       {doubled.length > 0 && sends ? <Say tone="warn" icon="circle-alert" title={t("estimates.doubled")} act={<Btn busy={saving.busy} onClick={() => goOn(() => keepNewLines(port, read, draft!))}>{t("estimates.keepNew")}</Btn>}>{doubled.map((l) => str(l["title"])).join(", ")}</Say> : null}
       {editor.failed && !saving.failed ? <Say tone="danger" icon={refusalOf(editor.error) === null ? "wifi-off" : "circle-x"} title={t("estimates.lineLost")} act={<Btn icon="refresh-cw" busy={editor.busy} onClick={editor.again}>{t("common.tryAgain")}</Btn>}>{t("estimates.lineLostSub")}</Say> : null}

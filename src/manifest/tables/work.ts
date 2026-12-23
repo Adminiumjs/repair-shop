@@ -23,7 +23,6 @@ export const JOB_LINES: Table = table(
     int("job_by_word", "The job takes work agreed by word", { ...opt, rules: always("job_id", "by_word") }),
     flag("may_be_written", "May be written", { or: [{ and: [{ neq: ["source", "agreed"] }, { neq: ["source", "package"] }] }, { gt: ["job_by_word", 0] }] }),
     // Set by the rule `parts` for a part that came in with its job, in one save.
-    bool("part_due", "Part to be found", false),
     choice("type", "Type", { work: "Work", part: "Part", check: "Check", note: "Note" }, { default: "work" }),
     addOnLink("inventory_item_id", "inventory", "items", "Item in stock"),
     text("title", 200, "Title"),

@@ -32,6 +32,7 @@ const SPECS: Spec[] = [
   page("parts", "Parts of jobs", "bench", "cog", 2, "job_parts", [title("title"), ref("job_id"), num("qty"), sel("state"), yes("here"), day("part_due"), sel("old_part")]),
   page("estimates", "Estimates", "bench", "file-text", 3, "estimates", [ref("job_id"), sel("kind"), sel("price_type"), sel("state"), wide("intro"), day("valid_until")]),
   page("answers", "Answers", "bench", "check-check", 4, "approvals", [ref("job_id"), ref("estimate_id"), sel("kind"), sel("channel"), when("said_at"), wide("question")]),
+  page("talks", "Notes of talks", "bench", "message-square", 9, "spoken", [ref("job_id"), sel("kind"), sel("channel"), when("said_at"), wide("words")]),
   page("invoices", "Invoices", "money", "receipt", 1, "invoices", [ref("drop_off_id"), ref("job_id"), ref("person_id"), sel("state"), f("buyer_name"), wide("buyer_address"), wide("void_reason")]),
   page("payments", "Payments", "money", "credit-card", 2, "payments", [ref("invoice_id"), sumOf("amount"), sel("way"), f("till_receipt_no"), when("paid_at"), yes("voided"), wide("void_reason")]),
   page("credits", "Credit notes", "money", "undo-2", 3, "credits", [ref("invoice_id"), sumOf("amount"), f("reason"), ref("payment_id")]),

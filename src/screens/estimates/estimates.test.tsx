@@ -79,7 +79,9 @@ describe("an answer on the phone", () => {
     await twice(control(page, "Write down the answer"));
     expect(all(world, "approvals")).toHaveLength(before + 1);
     const got = all(world, "approvals").at(-1)!;
-    expect([got["channel"], got["customer_name"], num(got["approved_total"]), got["noted_by_staff"] !== null]).toEqual(["phone", "Lena Krause", 78, true]);
+    expect([got["channel"], got["name"], num(got["gross"]), got["noted_by"]]).toEqual(["phone", null, 78, "jonas"]);
+    expect(all(world, "spoken")).toHaveLength(1);
+    expect(all(world, "spoken")[0]).toMatchObject({ kind: "answer", estimate_id: got["estimate_id"], name: "Lena Krause", channel: "phone" });
     expect(main()).toContain("Lena said yes to €78.00.");
     expect(main()).toContain("Jonas Weber");
     expect(has(page, "Write down the answer")).toBe(false);
@@ -89,7 +91,7 @@ describe("an answer on the phone", () => {
     await say(true, false, false);
     await press(control(page, "On the phone"));
     const before = all(world, "approvals").length;
-    const up = down("approvals", true);
+    const up = down("spoken", true);
     await press(control(page, "Write down the answer"));
     expect(main()).toContain("No connection");
     expect(yn(0, true).getAttribute("aria-pressed")).toBe("true");
@@ -169,10 +171,10 @@ describe("an answer on the phone", () => {
   it("that is only a wish for a call leaves the estimate open", async () => {
     const { page, world } = await openStaff("answer", { rest: "R-1042" });
     await press(control(page, "They want a call back"));
-    const before = all(world, "approvals").length;
+    const before = all(world, "spoken").length;
     await press(control(page, "Save the note"));
-    expect(all(world, "approvals")).toHaveLength(before + 1);
-    expect(all(world, "approvals").at(-1)).toMatchObject({ kind: "call_me", estimate_id: null, customer_name: "Lena Krause" });
+    expect(all(world, "spoken")).toHaveLength(before + 1);
+    expect(all(world, "spoken").at(-1)).toMatchObject({ kind: "call", estimate_id: null, name: "Lena Krause" });
     expect(of(world, "estimates", "R-1042").at(-1)!["state"]).toBe("sent");
   });
   it("that is a question is kept in their words", async () => {
@@ -180,7 +182,7 @@ describe("an answer on the phone", () => {
     await press(control(page, "They want a call back"));
     await type(field(page, "What do they want to know?"), "Is it still safe?");
     await press(control(page, "Save the note"));
-    expect(all(world, "approvals").at(-1)).toMatchObject({ kind: "question", question: "Is it still safe?", estimate_id: null });
+    expect(all(world, "spoken").at(-1)).toMatchObject({ kind: "question", words: "Is it still safe?", estimate_id: null });
   });
 });
 

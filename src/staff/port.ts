@@ -5,6 +5,7 @@
  *
  * What a part of the app needs beyond rows is a function over this port, in `ports/<part>.ts`.
  */
+import type { StatusDoor } from "./ports/status.ts";
 import type { TableAction } from "@adminiumjs/app-kit/staff";
 
 import type { Row } from "../data/rows.ts";
@@ -92,6 +93,8 @@ export interface StaffPort {
   addresses(): Promise<ReadonlyMap<string, string> | null>;
   /** Pay links and money that goes back: Adminium's own payments. */
   readonly desk?: PayDesk;
+  /** The customer's own page: its link, and answers noted for whoever gave them in person. */
+  readonly status: StatusDoor;
   signOut(): Promise<void>;
 }
 export const SHOP_TEXTS = ["terms", "privacy", "legal_notice"] as const;

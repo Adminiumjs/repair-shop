@@ -6,7 +6,8 @@
  * words, photos, an identifier, another person's name or an internal note.
  */
 import { setting } from "./columns.ts";
-import { MAIL_KINDS, templateKey, TEXT_KINDS } from "./message-kinds.ts";
+import { LEADS, MAIL_KINDS, templateKey, TEXT_KINDS } from "./message-kinds.ts";
+import { STATUS_PAGE } from "./status-pages.ts";
 import { ENDED } from "./tables/shared.ts";
 
 type Word = Record<string, unknown>;
@@ -119,5 +120,7 @@ export const OUTBOX = {
   channels: Object.fromEntries(TEXT_KINDS.map((k) => [k.kind, "sms"])),
   classes: Object.fromEntries(ALL.map((kind) => [kind, "service"])),
   waiting: ["approve_text", "approve_again_text", "link_again_text"],
+  // Where nobody outside can reach the shop's Adminium, the message goes without its link and says to call.
+  statusLinks: LEADS.map((kind) => ({ kind, page: STATUS_PAGE, link: "drop_off", orWithout: true })),
   producers: PRODUCERS,
 };

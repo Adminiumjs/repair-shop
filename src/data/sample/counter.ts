@@ -1,5 +1,6 @@
 /** What the counter keeps: customers and their items, drop-offs, and the jobs with what was written at the drop-off. */
 import { shortName } from "../rows.ts";
+import { answerRow, chosenRow } from "./estimates.ts";
 import { addDays, both, dayOf, euros, jobLabel, later, link, OPEN, openDay, OVER, REGULARS, seqOf, stories, TODAY, type Both, type Made, type Sample, type Story } from "./maker.ts";
 
 const STREETS = ["Ahornweg", "Marktgasse", "Am Teich", "Birkenallee", "Hafenstraße", "Beispielweg", "Probestraße", "Am Muster", "Lindenhof", "Rosengang"];
@@ -123,12 +124,12 @@ export function counterRows(s: Sample): void {
       promised_at: `${h.collected} 17:00`, promised_at_ready: `${h.collected} 17:00`, created_at: came, received_at: came, checked_at: later(came, 60), asked_at: later(came, 90), to_do_at: said, in_work_at: said, first_ready_at: later(gone, -60), ready_at: later(gone, -60), collected_at: gone, ended_at: gone, number_seq: seqOf(h.no), number: h.no,
     }, jobLabel(h.no));
     const work = (l: { type: string; title: string[]; gross: number }): Made => ({ type: l.type, title: both(l.title as unknown as Both), quantity: 1, price: euros(l.gross), tax_rate: 19, with_tax: true, warranty_months: 24, ...(l.type === "part" ? { part_state: "new" } : {}) });
-    s.add("estimates", { job_id: link(jobLabel(h.no)), version: 1, kind: "first", price_type: "rough", state: "answered", with_tax: true, valid_until: addDays(dayOf(came), 21), created_at: later(came, 80), sent_at: later(came, 90), answered_at: said, content_hash: `sample-${h.no}-1` }, asked);
-    const answer = s.add("approvals", { job_id: link(jobLabel(h.no)), estimate_id: link(asked), kind: "answered", channel: "link", said_at: said, created_at: said });
+    s.add("estimates", { job_id: link(jobLabel(h.no)), version: 1, kind: "first", price_type: "rough", state: "answered", with_tax: true, valid_until: addDays(dayOf(came), 21), created_at: later(came, 80), sent_at: later(came, 90), answered_at: said, seal: `sample-${h.no}-1` }, asked);
+    const answer = s.add("approvals", { ...answerRow(h.no, 1, [...h.lines, h.declined], h.lines.map(() => true)), job_id: link(jobLabel(h.no)), estimate_id: link(asked), channel: "link", said_at: said, created_at: said });
     for (const [i, l] of [...h.lines, { type: "part", ...h.declined }].entries()) {
       const no = `line:${h.no}:1:${String(i + 1)}`;
       s.add("estimate_lines", { ...work(l), estimate_id: link(asked), position: i + 1, urgency: "urgency" in l ? l.urgency : "soon" }, no);
-      const chosen = s.add("approval_lines", { approval_id: answer, estimate_line_id: link(no), chosen: i < h.lines.length, created_at: said });
+      const chosen = s.add("approval_lines", { approval_id: answer, estimate_line_id: link(no), ...chosenRow(l as unknown as Parameters<typeof chosenRow>[0]), chosen: i < h.lines.length, created_at: said });
       if (i < h.lines.length) s.add("job_lines", { ...work(l), job_id: link(jobLabel(h.no)), source: "approved", state: "approved", approval_line_id: chosen, created_at: said });
     }
   }
@@ -139,5 +140,5 @@ export function counterRows(s: Sample): void {
     s.add("messages", { kind, state: error === undefined ? "sent" : "failed", person_id: link(`person:${who}`), drop_off_id: link(`drop:${dropOff ?? no}`), job_id: link(jobLabel(no)), to_address: `${fold(who)}@example.com`, language: "de-DE", due_at: at, created_at: at, ...(error === undefined ? { sent_at: at } : { error }) });
   }
   // Who rang the shop's bell instead of answering: "please call" is an answer to an estimate too.
-  for (const j of OPEN as (Story & { call?: string })[]) if (j.call !== undefined) s.add("approvals", { job_id: link(jobLabel(j.no)), estimate_id: link(`estimate:${j.no}:1`), kind: "call_me", channel: "link", said_at: j.call, created_at: j.call }, `call:${j.no}`);
+  for (const j of OPEN as (Story & { call?: string })[]) if (j.call !== undefined) s.add("approvals", { job_id: link(jobLabel(j.no)), estimate_id: link(`estimate:${j.no}:1`), kind: "call", channel: "link", once: `sample-call-${j.no}`, said_at: j.call, created_at: j.call }, `call:${j.no}`);
 }

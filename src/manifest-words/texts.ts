@@ -1,8 +1,15 @@
-/** The shop's texts: short, with the job's number and no link until a job has a page of its own. Adminium adds how to stop. */
+/** The shop's texts: short, with the job's number and, last, the way to the customer's page where there is one. Adminium adds how to stop. */
 import { LOCALES, type Labels } from "../manifest/labels.ts";
-import { TEXT_KINDS, templateKey } from "../manifest/message-kinds.ts";
+import { LEADS, TEXT_KINDS, templateKey } from "../manifest/message-kinds.ts";
 import { fill, LAYOUTS } from "./emails.ts";
 import { MAIL_WORDS } from "./words.ts";
+
+/** A text about an estimate says how to answer: the link, or, where there is none, to call. Any other only ends with the link. */
+const said = (kind: string, words: Record<string, string | undefined>, marks: Record<string, string>): string => {
+  const text = words[`${kind}.text`]!;
+  if (text.includes("{ANSWER}")) return fill(text, { ...marks, "{ANSWER}": `{{status_link|${words["page.byPhone"] ?? ""}}}` });
+  return `${fill(text, marks)}${LEADS.includes(kind) ? " {{status_link|}}" : ""}`;
+};
 
 export const textTemplates = (l: (label: string) => Labels) =>
   TEXT_KINDS.map(({ kind, name }) => {
@@ -11,6 +18,6 @@ export const textTemplates = (l: (label: string) => Labels) =>
     return {
       key: templateKey(kind),
       name: l(name),
-      locales: Object.fromEntries(LOCALES.filter((tag) => MAIL_WORDS[tag][`${kind}.text`] !== undefined).map((tag) => [tag, { body: fill(MAIL_WORDS[tag][`${kind}.text`]!, marks) }])),
+      locales: Object.fromEntries(LOCALES.filter((tag) => MAIL_WORDS[tag][`${kind}.text`] !== undefined).map((tag) => [tag, { body: said(kind, MAIL_WORDS[tag], marks) }])),
     };
   });

@@ -98,8 +98,22 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     return { estimate: sent, lines: (await rows("estimate_lines")).filter((line) => line["estimate_id"] === sent["id"]).sort((a, b) => Number(a["position"]) - Number(b["position"])) };
   };
   /** The customer's answer as the counter notes it: which lines are a yes. */
-  const answer = (out: { estimate: Row; lines: Row[] }, yes: readonly boolean[], caller: Caller = staff.counter.caller, more: Row = {}): Promise<Reply<{ data: Row }>> =>
-    save(caller, "approvals", { estimate_id: out.estimate["id"], job_id: out.estimate["job_id"], kind: "answered", channel: "counter", ...more }, { approval_lines: out.lines.map((line, i) => ({ estimate_line_id: line["id"], chosen: yes[i] === true })) });
+  const answer = async (out: { estimate: Row; lines: Row[] }, yes: readonly boolean[], caller: Caller = staff.counter.caller, more: { channel?: string; name?: string; key?: string } = {}): Promise<Reply<{ data: Row }>> => {
+    const job = await row("jobs", out.estimate["job_id"]);
+    const open = (await cards(job, caller)).cards.find((c) => c.state === "open" && c.about?.value === job["title_theirs"] && Number(c.version?.value) === Number(out.estimate["version"]));
+    const asked = (open?.lines ?? []).filter((l) => l.adds !== null);
+    const gross = asked.reduce((n, l, i) => n + (yes[i] === true ? Math.round(Number(l.adds!.gross) * 1e6) : 0), 0) / 1e6;
+    const reply = await caller.post<{ data: Row }>("/api/v1/status-answers", { connection: connectionId, table: ids["drop_offs"], row: String(job["drop_off_id"]), proof: open?.proof ?? "none", choices: out.lines.map((_, i) => yes[i] === true), gross: gross.toFixed(6), key: more.key ?? crypto.randomUUID(), channel: more.channel ?? "counter", ...(more.name === undefined ? {} : { name: more.name }) });
+    if (reply.status !== 200) return reply;
+    const kept = (await rows("approvals")).find((a) => String(a["estimate_id"]) === String(out.estimate["id"]))!;
+    return { ...reply, status: 201, body: { data: kept } } as Reply<{ data: Row }>;
+  };
+  interface Card { state: string; proof?: string; about: { value: unknown } | null; version: { value: unknown } | null; lines?: { adds: { gross: string } | null }[] }
+  /** What the customer's page asks about a drop-off, as this person reads it. */
+  const cards = async (job: Row, caller: Caller = staff.counter.caller): Promise<{ cards: Card[]; unshown: number; mayNote: boolean }> => {
+    const reply = await caller.get<{ data: { cards: Card[]; unshown: number; mayNote: boolean } }>(`/api/v1/status-answers?${new URLSearchParams({ connection: connectionId, table: ids["drop_offs"]!, row: String(job["drop_off_id"]) }).toString()}`);
+    return reply.status === 200 ? reply.body.data : { cards: [], unshown: 0, mayNote: false };
+  };
 
   const hire = async (who: StaffKey) => {
     const roles = ok(await owner.get<{ roles: { id: string; name: string }[] }>("/api/v1/roles")).roles;
@@ -166,7 +180,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
     await booted?.stop();
   });
-  return { base, server: up, owner, at, staff, now, later, url, rows, row, save, change, make, set, person, dropOff, estimate, answer, ids: () => ids, connection: () => connectionId, until };
+  return { base, server: up, owner, at, staff, now, later, url, rows, row, save, change, make, set, person, dropOff, estimate, answer, cards, ids: () => ids, connection: () => connectionId, until };
 }
 /** "Lena Krause" is "Lena K." at the bench. */
 export const shortName = (name: string): string => { const [first = "", ...rest] = name.trim().split(/\s+/); return rest.length === 0 ? first : `${first} ${rest.at(-1)![0]!.toUpperCase()}.`; };

@@ -5,6 +5,7 @@ import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Mono, Say, Segments, TextField } from "../../components/ui.tsx";
 import { num, str, theirTitle, yes, type Row } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
+import { CopyPageLink } from "../../components/PageLink.tsx";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
@@ -147,6 +148,7 @@ function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload
               </div>
             </Card>
           ) : null}
+          <CopyPageLink port={port} dropOff={id} />
           {printed ? <Say tone="n" icon="printer" title={t("counter.slip.nothing")}>{t("counter.slip.nothingSub")}</Say> : null}
         </div>
       </div>

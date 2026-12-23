@@ -126,6 +126,37 @@ export class World {
       throw error;
     }
   }
+  /**
+   * An answer to an estimate, as Adminium takes it: the record with a line for each piece, and the estimate's move, in one
+   * save that no role can make by itself.
+   */
+  answer(who: Who, estimateId: string, said: { chosen: ReadonlyMap<string, boolean>; channel: string; name?: string | undefined; once: string }): Row {
+    if (who.roles.length > 0 && !ROLES.some((r) => who.roles.includes(r.key) && r.permissions.includes("answers:@:note"))) refuse(403, "FORBIDDEN", "You may not note answers for somebody else.");
+    const before = this.rows.get("approvals")!.find((r) => r["once"] === said.once);
+    if (before !== undefined) return { ...before };
+    const estimate = this.one("estimates", estimateId);
+    if (estimate["state"] !== "sent") refuse(409, "CONFLICT", "It is no longer waiting for an answer.", { why: estimate["state"] === "answered" ? "answered" : "gone" });
+    const adminium: Who = { id: "", name: "Adminium", roles: [] };
+    const kept = this.copy();
+    try {
+      const lines = this.rows.get("estimate_lines")!.filter((l) => String(l["estimate_id"]) === estimateId && l["type"] !== "note").map((line) => ({ line, chosen: said.chosen.get(String(line["id"])) === true }));
+      const sum = (column: string) => Math.round(lines.reduce((n, l) => n + (l.chosen ? Number(l.line[column] ?? 0) * 100 : 0), 0)) / 100;
+      const wanted = lines.filter((l) => l.chosen).length;
+      const row = this.insert(adminium, "approvals", {
+        job_id: estimate["job_id"], estimate_id: estimateId, kind: "answered", channel: said.channel, said_at: new Date(this.now()).toISOString(), version: estimate["version"], seal: estimate["seal"],
+        net: sum("net"), tax: sum("tax"), gross: sum("gross"), currency: "EUR", lines_yes: wanted, lines_no: lines.length - wanted, noted_by: who.id, name: said.name ?? null, once: said.once,
+      }, { approval_lines: lines.map(({ line, chosen }) => ({ estimate_line_id: line["id"], chosen, title: line["title"], net: line["net"], tax: line["tax"], gross: line["gross"] })) }, kept, true);
+      const was = { ...estimate };
+      estimate["state"] = "answered";
+      this.stamp(adminium, table("estimates"), estimate, was);
+      this.settle();
+      this.afterwards();
+      return { ...row };
+    } catch (error) {
+      this.back(kept);
+      throw error;
+    }
+  }
   /** `seen` is what the screen showed of the row: moved on since, the change is refused. */
   update(who: Who, ref: string, id: string, patch: Row, from?: Row, seen?: Row): Row {
     this.need(who, ref, "update");
@@ -499,9 +530,7 @@ export class World {
       let made = false;
       for (const issue of ISSUES as readonly { when: { table: string; column: string; to: unknown[] }; where?: { column: string; in: unknown[] }[]; make: string; link: string; values: Record<string, { from: string }> }[]) {
         const links = table(issue.when.table);
-        // The mark a rule sets is what it stands for: a yes, or a part.
-        const column = issue.when.column === "work_due" ? "chosen" : issue.when.column === "part_due" ? "type" : issue.when.column;
-        const to = issue.when.column === "part_due" ? ["part"] : issue.when.to;
+        const { column, to } = issue.when;
         const at = (row: Row, path: string): unknown => {
           const [first, second] = path.split(".") as [string, string | undefined];
           if (second === undefined) return row[first] ?? null;

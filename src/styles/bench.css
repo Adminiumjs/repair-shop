@@ -919,3 +919,23 @@ body {
     color: #000;
   }
 }
+
+/* The customer's own link, handed over by hand. */
+.rs .pagelink {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+}
+.rs .pagelink code {
+  max-width: 100%;
+  padding: 8px 10px;
+  font: 500 15px/1.4 var(--font-mono);
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

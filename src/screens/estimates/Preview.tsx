@@ -3,7 +3,7 @@ import { Chip, Icon, type IconName, type Tone } from "../../components/ui.tsx";
 import { num, str, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
 import type { StaffPort } from "../../staff/port.ts";
-import { answersOnline, type EstimateRead, type Sum } from "../../staff/ports/estimates.ts";
+import { type EstimateRead, type Sum } from "../../staff/ports/estimates.ts";
 import { countText, itemOf, partWord, Picture, useTheirWords } from "./shared.tsx";
 
 const URGENT = { safety: { icon: "shield-alert", tone: "danger" }, soon: { icon: "clock", tone: "warn" }, notice: { icon: "info", tone: "info" } } as const satisfies Record<string, { icon: IconName; tone: Tone }>;
@@ -47,7 +47,7 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
                 </div>
                 {str(l["photos"]) !== null || (Array.isArray(l["photos"]) && l["photos"].length > 0) ? <Picture port={port} photos={l["photos"]} type={String(l["type"])} label="" /> : null}
               </div>
-              {answersOnline() && !paper && l["type"] !== "note" ? <div className="yn"><span>{t("common.yes")}</span><span>{t("common.no")}</span></div> : null}
+              {read.online && !paper && l["type"] !== "note" ? <div className="yn"><span>{t("common.yes")}</span><span>{t("common.no")}</span></div> : null}
             </li>
           ))}
         </ol>
@@ -58,7 +58,7 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
           </div>
         )}
         <p className="mut">{t(kind === "rough" ? "estimates.preview.rough" : kind === "eu_form" ? "estimates.preview.eu" : "estimates.preview.fixed")}{until === null ? "" : ` ${t("estimates.preview.until", { day: f.day(until) })}`}</p>
-        {answersOnline() ? null : <p className="tell"><Icon name="phone" size={20} /><span>{t("estimates.preview.tell", { phone })}</span></p>}
+        {read.online && !paper ? null : <p className="tell"><Icon name="phone" size={20} /><span>{t("estimates.preview.tell", { phone })}</span></p>}
       </div>
     </div>
   );

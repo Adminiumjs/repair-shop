@@ -30,6 +30,8 @@ export const ESTIMATES: Table = table(
     // Whose draft it is: from the bench, a line is taken out of an own one only.
     staffUser("begun_by", "Begun by", { ...opt, rules: { stamp: { set: "user-id", on: "create", strict: true } } }),
     int("version", "Version", { ...opt, rules: { sequence: { gapless: true, start: 1, scope: "job_id", sample: true } } }),
+    // The same number, never empty: the customer's page names the version it shows.
+    int("version_no", "Version shown", { default: 0, rules: { formula: { coalesce: ["version", 0] } } }),
     choice("kind", "Kind", { first: "First estimate", extra: "Extra work" }, { default: "first" }),
     fk("replaces_id", "estimates", "Replaces", true),
     choice("price_type", "Kind of price", PRICE_TYPES, { ...opt, rules: copied("job_id", "price_type") }),
@@ -62,14 +64,14 @@ export const ESTIMATES: Table = table(
     at("answered_at", "Answered on", { ...opt, rules: stampNow("state", ["answered"]) }),
     // An EU form is an offer that stays beside a newer one; of all others one is out at a time (`estimates_out` on the job).
     flag("is_out", "Waits for an answer", { and: [eq("state", "sent"), { neq: ["price_type", "eu_form"] }] }),
-    text("content_hash", 64, "Fingerprint of what was sent", {
+    text("seal", 64, "Fingerprint of what was sent", {
       ...opt,
       rules: {
         stamp: {
           set: {
             hashOf: {
-              columns: ["job_id", "version", "kind", "price_type", "intro", "max_price", "days", "loan_item", "loan_cost", "extras_text", "info_text", "check_fee", "with_tax", "net", "tax", "total"],
-              children: [{ table: "estimate_lines", via: "estimate_id", columns: ["position", "type", "title", "note", "quantity", "unit", "price", "tax_rate", "gross", "part_state", "warranty_months", "urgency"], orderBy: "position" }],
+              columns: ["job_id", "version_no", "kind", "price_type", "intro", "max_price", "days", "loan_item", "loan_cost", "extras_text", "info_text", "check_fee", "valid_until", "with_tax", "net", "tax", "total"],
+              children: [{ table: "estimate_lines", via: "estimate_id", columns: ["position", "type", "title", "note", "quantity", "unit", "price", "tax_rate", "net", "tax", "gross", "part_state", "warranty_months", "urgency"], orderBy: "position" }],
             },
           },
           on: { column: "state", values: ["sent"] },
@@ -114,35 +116,36 @@ export const ESTIMATE_LINES: Table = table(
   { keyField: "title", keep: { law: "contract" }, belongs: [{ via: "estimate_id" }] },
 );
 
-/** What the customer said, however they said it. Nobody changes one. */
+/**
+ * What the customer answered, or asked, on their own page or as staff noted it. Adminium alone writes it, with the answer and
+ * in one save: its columns are Adminium's, and no role, rule or key makes such a row.
+ */
 export const APPROVALS: Table = table(
   "approvals",
   "Answer",
   "Answers",
   aboutJob(
-    clientKey,
     fk("estimate_id", "estimates", "Estimate", true),
-    int("version", "Version", { ...opt, rules: always("estimate_id", "version") }),
-    text("content_hash", 64, "Fingerprint of what was answered", { ...opt, rules: always("estimate_id", "content_hash") }),
-    choice("kind", "Kind", { answered: "Answered", call_me: "Please call me", question: "Question" }, { default: "answered", tones: { answered: "pos", call_me: "warn", question: "warn" } }),
-    choice("channel", "By", CHANNELS_OF_ANSWER, { default: "counter" }),
-    text("customer_name", 160, "Name", { ...opt, rules: personal }),
-    signature(),
-    at("said_at", "Said on", { ...opt, rules: { notBefore: { column: "estimate_sent_at" } } }),
-    at("estimate_sent_at", "Estimate sent on", { ...opt, rules: always("estimate_id", "sent_at") }),
-    staffUser("noted_by", "Noted by", { ...opt, rules: { stamp: { set: "user-id", on: "create" } } }),
-    fk("noted_by_staff", "staff", "Who are you?", true),
-    at("link_copied_at", "Link copied before, on", opt),
-    text("link_copied_by", 120, "Link copied before, by", { ...opt, rules: { personal: false } }),
-    text("sent_to", 120, "Link sent to", { ...opt, rules: { personal: false } }),
-    text("button_words", 120, "Words on the button", opt),
-    text("legal_version", 40, "Terms shown", opt),
-    text("question", 500, "Question", opt),
-    sum("approved_net", "Approved, net", "approval_lines", "approval_id", "net", { where: { column: "chosen", eq: true } }),
-    sum("approved_tax", "Approved, VAT", "approval_lines", "approval_id", "tax", { where: { column: "chosen", eq: true } }),
-    sum("approved_total", "Approved", "approval_lines", "approval_id", "gross", { where: { column: "chosen", eq: true } }),
-    count("lines_yes", "Lines approved", "approval_lines", "approval_id", { where: { column: "chosen", eq: true } }),
-    count("lines_no", "Lines declined", "approval_lines", "approval_id", { where: { column: "chosen", eq: false } }),
+    choice("kind", "Kind", { answered: "Answered", call: "Please call me", question: "Question" }, { default: "answered", tones: { answered: "pos", call: "warn", question: "warn" } }),
+    choice("channel", "By", CHANNELS_OF_ANSWER, { default: "link" }),
+    at("said_at", "Said on", {}),
+    int("version", "Version", opt),
+    text("seal", 64, "Fingerprint of what was answered", opt),
+    money("net", "Approved, net", opt),
+    money("tax", "Approved, VAT", opt),
+    money("gross", "Approved", opt),
+    text("currency", 3, "Currency", opt),
+    int("lines_yes", "Lines approved", opt),
+    int("lines_no", "Lines declined", opt),
+    text("button", 120, "Words on the button", opt),
+    text("language", 16, "Language", opt),
+    text("question", 500, "Question", { ...opt, rules: personal }),
+    text("sent_to", 120, "Link sent to", { ...opt, rules: personal }),
+    at("copied_at", "Link copied before, on", opt),
+    staffUser("copied_by", "Link copied before, by", opt),
+    staffUser("noted_by", "Noted by", opt),
+    text("name", 160, "Name", { ...opt, rules: personal }),
+    text("once", 64, "Key of the press", { unique: true, rules: { personal: false } }),
   ),
   { keep: { law: "contract" } },
 );
@@ -154,21 +157,42 @@ export const APPROVAL_LINES: Table = table(
   [
     id,
     createdAt,
-    // What was answered is written with the answer, in one save: a question has no lines, and an answer that has some takes no more.
-    fk("approval_id", "approvals", "Answer", false, { rules: { linkable: { where: [{ column: "kind", eq: "answered" }, { column: "lines_yes", lte: 0 }, { column: "lines_no", lte: 0 }] } } }),
+    fk("approval_id", "approvals", "Answer"),
     fk("estimate_line_id", "estimate_lines", "Estimate line"),
     { ...fk("job_id", "jobs", "Job", true), rules: always("approval_id", "job_id") },
     personVia("approval_id"),
     bool("chosen", "Approved", false),
     // The row Adminium makes on the job says where it came from: this is the only place that says "approved".
     choice("line_source", "Source", { approved: "Approved" }, { default: "approved" }),
-    // Set by the rule `work` for a yes, and heard by `issues.ts`: a row saved below another one is heard by rules alone.
-    bool("work_due", "Work to be written", false),
-    text("title", 200, "Title", { ...opt, rules: always("estimate_line_id", "title") }),
-    money("net", "Net", { ...opt, rules: always("estimate_line_id", "net") }),
-    money("tax", "VAT", { ...opt, rules: always("estimate_line_id", "tax") }),
-    money("gross", "With VAT", { ...opt, rules: always("estimate_line_id", "gross") }),
+    text("title", 200, "Title"),
+    money("net", "Net", opt),
+    money("tax", "VAT", opt),
+    money("gross", "With VAT", opt),
   ],
   { keyField: "title", unique: [["approval_id", "estimate_line_id"]], keep: { law: "contract" } },
 );
-export const ESTIMATE_TABLES = [ESTIMATES, ESTIMATE_LINES, APPROVALS, APPROVAL_LINES];
+
+/**
+ * What staff write down of a talk: beside an answer they noted the signature, the customer's own words and which of the team
+ * it was; and by itself a question, or a wish to be called. Only added to, never changed.
+ */
+export const SPOKEN: Table = table(
+  "spoken",
+  "Note of a talk",
+  "Notes of talks",
+  aboutJob(
+    clientKey,
+    choice("kind", "Kind", { answer: "An answer", call: "Please call me", question: "Question" }, { tones: { answer: "pos", call: "warn", question: "warn" } }),
+    // Beside an answer that is there, and one note to each.
+    fk("estimate_id", "estimates", "Estimate", true, { unique: true, rules: { linkable: { where: [{ column: "state", eq: "answered" }] } } }),
+    choice("channel", "By", { counter: "Counter", phone: "Phone", message: "Message" }, { default: "counter" }),
+    text("name", 160, "Name", { ...opt, rules: personal }),
+    text("words", 500, "In their words", { ...opt, rules: { ...personal, requiredWhen: { column: "kind", in: ["question"] } } }),
+    signature(),
+    at("said_at", "Said on", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),
+    fk("noted_by_staff", "staff", "Who are you?", true),
+    staffUser("noted_by", "Noted by", { ...opt, rules: { stamp: { set: "user-id", on: "create" } } }),
+  ),
+  { keep: { law: "contract" } },
+);
+export const ESTIMATE_TABLES = [ESTIMATES, ESTIMATE_LINES, APPROVALS, APPROVAL_LINES, SPOKEN];

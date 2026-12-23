@@ -40,6 +40,7 @@ export function Setting({ i, draft }: { i: Item<SettingColumn>; draft: Draft }) 
     case "bic": return <TextField {...shared} mono spellCheck={false} autoCapitalize="characters" autoComplete="off" value={said} maxLength={i.max} onChange={set} />;
     case "account":
     case "bankCode": return <TextField {...shared} className="su-short" mono inputMode="numeric" autoComplete="off" value={said} maxLength={i.max} onChange={set} />;
+    case "url": return <TextField {...shared} type="url" spellCheck={false} autoCapitalize="none" value={said} maxLength={i.max} onChange={set} />;
     default: return <TextField {...shared} type={i.as === "text" ? undefined : i.as} value={said} maxLength={i.max} onChange={set} />;
   }
 }

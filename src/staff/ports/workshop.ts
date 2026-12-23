@@ -480,6 +480,8 @@ export interface JobRead {
   estimates: Row[];
   estimateLines: Row[];
   approvals: Row[];
+  /** Questions and wishes for a call that staff wrote down. */
+  spoken: Row[];
   declined: { line: Row; approval: Row }[];
   parts: Row[];
   /** The kind's own fields of a job, and what is filled in. */
@@ -511,8 +513,8 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
   const ofJob = (table: string, order?: string) => port.rows(table, { where: [{ column: "job_id", op: "eq", value: id }], ...(order === undefined ? {} : { order }) });
   const listed = (table: string) => port.rows(table, { where: [{ column: "job_id", op: "eq", value: id }, { column: "state", op: "eq", value: "written" }], order: "id.asc" });
   const back = idOf(job["comeback_of"]);
-  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, approvalLines, parts, found, marks, notes, times, fields, values, comebackOf, takenIn, stays, answers, questions, person] = await Promise.all([
-    readChecks(port, job), port.row("kinds", String(job["kind_id"])), port.rows("staff"), port.rows("opening_hours"), ofJob("job_lines"), ofJob("estimates"), ofJob("estimate_lines"), ofJob("approvals"),
+  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, spoken, approvalLines, parts, found, marks, notes, times, fields, values, comebackOf, takenIn, stays, answers, questions, person] = await Promise.all([
+    readChecks(port, job), port.row("kinds", String(job["kind_id"])), port.rows("staff"), port.rows("opening_hours"), ofJob("job_lines"), ofJob("estimates"), ofJob("estimate_lines"), ofJob("approvals"), port.me().can("spoken", "read") ? ofJob("spoken") : [],
     ofJob("approval_lines"), ofJob("job_parts"), ofJob("findings"), listed("marks"), ofJob("job_notes", "created_at.desc"), ofJob("times", "started_at.asc"),
     port.rows("kind_fields", { where: [{ column: "kind_id", op: "eq", value: String(job["kind_id"]) }, { column: "active", op: "eq", value: true }] }), ofJob("item_values"), back === null ? null : port.row("jobs", back), idOf(job["drop_off_id"]) === null ? null : port.row("drop_offs", String(job["drop_off_id"])),
     listed("accessories"), ofJob("job_answers", "id.asc"), port.rows("kind_questions", { where: [{ column: "kind_id", op: "eq", value: String(job["kind_id"]) }], order: "position.asc" }), idOf(job["person_id"]) === null || !port.me().can("people", "read") ? null : port.row("people", String(job["person_id"])),
@@ -529,7 +531,7 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
       return line === undefined || approval === undefined ? [] : [{ line, approval }];
     });
   return {
-    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => num(l["live"]) === 1), estimates, estimateLines, approvals, declined, parts, fields, values, findings, notes, times, comebackOf, takenIn, person, stays, marks,
+    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => num(l["live"]) === 1), estimates, estimateLines, approvals, spoken: spoken.filter((s) => s["kind"] !== "answer"), declined, parts, fields, values, findings, notes, times, comebackOf, takenIn, person, stays, marks,
     asTaken: pictures.flatMap((p) => str(p["photo"]) ?? []), later: found.filter((x) => yes(x["seen_later"])),
     asked: questions.flatMap((question) => { const said = str(answers.find((a) => idOf(a["question_id"]) === idOf(question["id"]))?.["answer"]); return said === null ? [] : [{ question, answer: said }]; }),
     photos: [...marks, ...checks.map((c) => c.row ?? {}), ...findings].flatMap((r) => [...refsIn(r["photo"]), ...refsIn(r["photos"])]),
@@ -546,8 +548,8 @@ export type Past = { at: string } & (
   | { kind: "asked" | "callMe" }
 );
 /** What happened to a job, the last thing first. */
-export function pastOf(read: Pick<JobRead, "job" | "estimates" | "estimateLines" | "approvals" | "findings" | "times"> & Partial<Pick<JobRead, "takenIn">>): Past[] {
-  const { job, estimates, estimateLines, approvals, findings, times } = read;
+export function pastOf(read: Pick<JobRead, "job" | "estimates" | "estimateLines" | "approvals" | "findings" | "times" | "team"> & Partial<Pick<JobRead, "takenIn" | "spoken">>): Past[] {
+  const { job, estimates, estimateLines, approvals, findings, times, team } = read;
   const versions = new Map(estimates.map((e) => [String(e["id"]), n0(e["version"])]));
   const linesOf = groupBy(estimateLines, "estimate_id");
   const past: (Past | null)[] = [];
@@ -556,9 +558,9 @@ export function pastOf(read: Pick<JobRead, "job" | "estimates" | "estimateLines"
   when(times.map((t) => String(t["started_at"])).sort()[0] ?? job["in_work_at"], (at) => ({ kind: "started", at }));
   when(job["ready_at"], (at) => ({ kind: "ready", at }));
   for (const e of estimates) when(e["sent_at"], (at) => (e["kind"] === "extra" ? { kind: "extra", at, n: linesOf.get(String(e["id"]))?.length ?? 0 } : { kind: "sent", at, version: n0(e["version"]), replaces: versions.get(String(e["replaces_id"])) ?? null }));
-  for (const a of approvals)
+  for (const a of [...approvals, ...(read.spoken ?? [])])
     when(a["said_at"] ?? a["created_at"], (at) =>
-      a["kind"] === "question" ? { kind: "asked", at } : a["kind"] === "call_me" ? { kind: "callMe", at } : { kind: "answered", at, channel: str(a["channel"]) ?? "counter", yes: n0(a["lines_yes"]), all: n0(a["lines_yes"]) + n0(a["lines_no"]), copiedBy: str(a["link_copied_by"]), copiedAt: str(a["link_copied_at"]) },
+      a["kind"] === "question" ? { kind: "asked", at } : a["kind"] === "call" ? { kind: "callMe", at } : { kind: "answered", at, channel: str(a["channel"]) ?? "counter", yes: n0(a["lines_yes"]), all: n0(a["lines_yes"]) + n0(a["lines_no"]), copiedBy: str(team.find((p) => idOf(p["user_id"]) === idOf(a["copied_by"]))?.["name"]), copiedAt: str(a["copied_at"]) },
     );
   const found = new Map<string, { at: string; n: number; by: string | null }>();
   for (const f of findings) {

@@ -129,12 +129,13 @@ describe("an answer", () => {
     const r = await read(port, "R-1042");
     const before = all(world, "approvals").length;
     const answer = said(r, [true, true, false]);
-    await expect(noteAnswer(broken(port, "save", "approvals", "lost"), answer, "one-press-0000000000000001")).rejects.toThrow();
+    // The line broke before the shop's own note was kept, and once more after it was.
+    for (const how of ["never", "lost"] as const) await expect(noteAnswer(broken(port, "save", "spoken", how), answer, "one-press-0000000000000001")).rejects.toThrow();
     await noteAnswer(port, answer, "one-press-0000000000000001");
-    expect(all(world, "approvals")).toHaveLength(before + 1);
+    expect([all(world, "approvals").length, all(world, "spoken").length]).toEqual([before + 1, 1]);
     const after = await read(port, "R-1042");
     const got = after.answers.get(String(answer.estimate["id"]))!;
-    expect([num(got["approved_total"]), num(got["approved_tax"]), num(got["lines_yes"])]).toEqual([78, 12.46, 2]);
+    expect([num(got["gross"]), num(got["tax"]), num(got["lines_yes"])]).toEqual([78, 12.46, 2]);
     expect([...answer.chosen.keys()].map((id) => after.said.get(id))).toEqual([true, true, false]);
   });
   it("is taken from the first of two people, and the second is refused", async () => {
@@ -143,7 +144,7 @@ describe("an answer", () => {
     const r = await read(jonas, "R-1042");
     await noteAnswer(jonas, said(r, [true, false, false]), "from-jonas-000000000000001");
     expect(await refused(noteAnswer(miriam, said(r, [true, true, true]), "from-miriam-00000000000001"))).toBe(409);
-    expect(num((await read(miriam, "R-1042")).answers.get(String(askedOf(r)!["id"]))!["approved_total"])).toBe(36);
+    expect(num((await read(miriam, "R-1042")).answers.get(String(askedOf(r)!["id"]))!["gross"])).toBe(36);
   });
   it("of no to everything makes no work; the item goes back", async () => {
     const { port, world } = at();

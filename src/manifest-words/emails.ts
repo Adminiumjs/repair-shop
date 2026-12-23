@@ -6,7 +6,7 @@
  * photos, an identifier, another person's name or an internal note.
  */
 import { LOCALES, type Labels, type Tag } from "../manifest/labels.ts";
-import { MAIL_KINDS, templateKey } from "../manifest/message-kinds.ts";
+import { LEADS, MAIL_KINDS, templateKey } from "../manifest/message-kinds.ts";
 import { MAIL_WORDS } from "./words.ts";
 
 interface Block { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string }; otherwise?: string }
@@ -36,6 +36,8 @@ const only = (name: string) => ({ onlyWith: name });
 const text = (id: string, para: string, data: Record<string, unknown> = {}, var_?: string): Block => ({ block: "email.text", id, data: { paras: [para], ...data }, ...(var_ === undefined ? {} : { showWhen: { var: var_ } }) });
 const facts = (id: string, lines: readonly Fact[], data: Record<string, unknown> = {}, var_?: string): Block => ({ block: "email.tax-breakdown", id, data: { lines: lines.map(([label, amount]) => ({ label, amount })), ...data }, ...(var_ === undefined ? {} : { showWhen: { var: var_ } }) });
 const OPEN = "invoice.to_pay";
+/** The way to the customer's own page: empty where nobody outside reaches the shop's Adminium. */
+const LINK = "status_link";
 /**
  * The mail is the invoice: who sells and who buys, each line, the VAT of each rate, and how to pay. No paper hangs on it: the
  * add-on that could draw one knows the shop's name, address and currency from settings of its own only.
@@ -101,7 +103,7 @@ export const LAYOUTS: Record<string, Layout> = {
   approve_reminder: ESTIMATE,
   approve_again: ESTIMATE,
   answer_receipt: {
-    marks: { "{N}": "{{job.number}}", "{TOTAL}": "{{answer.approved_total.money}}", "{HOW}": "{{answer.channel.label}}", "{WHEN}": "{{answer.created_at.date}}, {{answer.created_at.time}}" },
+    marks: { "{N}": "{{job.number}}", "{TOTAL}": "{{answer.gross.money}}", "{HOW}": "{{answer.channel.label}}", "{WHEN}": "{{answer.said_at.date}}, {{answer.said_at.time}}" },
     facts: [["job", "{N}"], ["how", "{HOW}"], ["when", "{WHEN}"], ["approved", "{TOTAL}"]],
     rows: { link: "answer", table: "approval_lines", via: "approval_id", title: "{{row.title}}", meta: "{{row.chosen}}", amount: "{{row.gross.money}}" },
   },
@@ -138,6 +140,11 @@ function letter(kind: string, tag: Tag) {
   if (layout.rows !== undefined) {
     const { link, table, via, orderBy = "id", ...row } = layout.rows;
     blocks.push({ block: "email.rows", id: "rows", data: { from: { link, table, via, orderBy, limit: 30 }, row } });
+  }
+  if (LEADS.includes(kind)) {
+    // An estimate is answered on the page; where there is no way to it, by a call.
+    if (kind.startsWith("approve")) for (const [key, when] of [["online", "onlyWith"], ["call", "onlyWithout"]] as const) if (w[`page.${key}`] !== undefined) blocks.push(text(key, fill(w[`page.${key}`]!, layout.marks), { [when]: LINK }));
+    blocks.push({ block: "email.button", id: "page", data: { label: label(kind.startsWith("approve") ? "answer" : "page"), url: `{{${LINK}}}` }, showWhen: { var: LINK } });
   }
   if (layout.more !== undefined) blocks.push(...layout.more({ label, say }));
   if (layout.pay === true) blocks.push({ block: "email.button", id: "pay", data: { label: label("payNow"), url: "{{pay_url}}" }, showWhen: { var: "pay_url" } });

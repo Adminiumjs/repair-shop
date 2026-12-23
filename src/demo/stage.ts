@@ -48,7 +48,7 @@ export const progress = (): Progress => progressOf(theShop(), marks);
 export const personOf = (id: string) => SAMPLE_PEOPLE.find((p) => p.id === id)!;
 /** The sample's port, with what several people at one shop need: a photo one of them took is seen by the others. */
 function portOf(id: string): StaffPort {
-  const port = sampleStaff(theShop(), personOf(id));
+  const port = sampleStaff(theShop(), personOf(id), { online: false });
   return {
     ...port,
     upload: async (table, column, file, name) => {

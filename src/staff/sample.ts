@@ -35,7 +35,7 @@ function heldNow(person: SamplePerson): SamplePerson {
   const roles = person.roles.filter((key) => !ROLES.some((r) => r.key === key && r.secondFactor === true));
   return { ...person, roles: roles.length > 0 ? roles : ["none"] };
 }
-export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[] } = {}): StaffPort {
+export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[], online = true } = {}): StaffPort {
   const files = new Map<string, string>();
   let currency = "EUR";
   const person = heldNow(someone);
@@ -87,6 +87,11 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] a
     addresses: async () => null,
     signIns: async () => [{ id: person.id, name: person.name }, ...(await rows("staff")).flatMap((p) => (typeof p["user_id"] === "string" && p["user_id"] !== person.id ? [{ id: p["user_id"], name: String(p["name"]) }] : []))],
     desk: sampleDesk(world, person),
+    status: {
+      open: async () => online,
+      note: (said) => later(() => void world.answer(person, said.estimate, { chosen: new Map(said.lines.map((l) => [l.id, l.yes])), channel: said.channel, name: said.name ?? undefined, once: said.key })),
+      link: (dropOff) => later(() => ({ link: `https://shop.example/x/status#sample-${dropOff}`, endsAt: null })),
+    },
     signOut: async () => undefined,
   };
 }

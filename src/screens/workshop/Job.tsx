@@ -6,6 +6,7 @@ import { hrefOf } from "../../app/address.ts";
 import { StateChip, SumBox, Tag, Timeline, UrgencyChip, Money, type Moment } from "../../components/job.tsx";
 import { Facts } from "../../components/fields.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
+import { CopyPageLink } from "../../components/PageLink.tsx";
 import { Loading, NotRead, Refused, wordsFor } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Go, Icon, Mono, Say, TextArea, type IconName } from "../../components/ui.tsx";
 import { dueOf, groupBy, idOf, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
@@ -418,6 +419,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
             <MoreRow icon="arrow-right-left" onClick={() => { setSheetSays(null); setOpen("move"); }}>{t("workshop.moveTo")}</MoreRow>
             <MoreRow icon="user-round" onClick={() => setOpen("hand")}>{t("workshop.handTo")}</MoreRow>
             {state !== "ready" ? <MoreRow icon="ban" onClick={() => { act.clear(); setOnly(["not_repairable", "returned_as_is", "declined"]); setOpen("outcome"); }}>{t("workshop.endOther")}</MoreRow> : null}
+            <CopyPageLink port={port} dropOff={str(job["drop_off_id"])} />
           </div>
         </Sheet>
       ) : null}

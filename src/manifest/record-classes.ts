@@ -17,7 +17,7 @@ const cls = (key: string, label: string, tables: string[], n: number, unit: "day
 
 export const RECORD_CLASSES = [
   cls("accounting", "Invoices and payments", ["invoices", "invoice_lines", "payments", "credits", "money_events"], 9, "years", ["issued_on"], { law: "tax" }),
-  cls("answers", "Estimates and answers", ["estimates", "estimate_lines", "approvals", "approval_lines"], 7, "years", OF_JOB, { law: "contract" }),
+  cls("answers", "Estimates and answers", ["estimates", "estimate_lines", "approvals", "approval_lines", "spoken"], 7, "years", OF_JOB, { law: "contract" }),
   cls("handover", "Handovers and items not collected", ["handovers", "left_items", "left_notices"], 42, "months", OF_JOB, { law: "contract" }),
   cls("work", "Photos, notes and checks", ["findings", "marks", "job_photos", "job_checks", "job_answers", "job_notes", "accessories", "times", "job_lines", "job_parts"], 30, "months", OF_JOB),
   // A job stays with its item; how the item looked when it came in goes with the bench's photos.

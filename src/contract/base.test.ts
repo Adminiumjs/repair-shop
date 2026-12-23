@@ -203,7 +203,7 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           const { jobs } = await shop.dropOff(who);
           const id = jobs[0]!["id"];
           const out = await shop.estimate(jobs[0]!, [{ title: "Chain", price: 42 }]);
-          ok(await shop.answer(out, [true], undefined, { customer_name: "Quentin Unforgettable" }), 201);
+          ok(await shop.answer(out, [true], undefined, { name: "Quentin Unforgettable" }), 201);
           await forget(who);
           const left = await everyWord(WHERE);
           expect(left).not.toMatch(/Unforgettable|quentin|0341 0000 990/i);
