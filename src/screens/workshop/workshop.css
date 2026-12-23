@@ -513,18 +513,6 @@
   flex-direction: column;
   gap: 4px;
 }
-.rs .ws-asks > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
-}
-.rs .ws-asks dd {
-  margin: 0;
-  font-weight: 600;
-  text-align: end;
-}
 .rs .ws-strip {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
@@ -748,4 +736,19 @@
   .rs .ws-code {
     display: none;
   }
+}
+
+.rs .ws-asked-in {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.ws-asked-in > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ws-asked-in dd {
+  margin: 0;
+  text-align: end;
 }

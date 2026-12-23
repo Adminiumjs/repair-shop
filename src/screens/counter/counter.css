@@ -129,6 +129,10 @@
   color: var(--fg-muted);
   object-fit: cover;
 }
+/* A white item is drawn on a dark ground, or nobody sees it. */
+.rs .c-pic.none.pale {
+  background: #23292b;
+}
 
 /* The steps of a drop-off stand above whose it is. */
 .rs .c-flow .p-head > .steps {
@@ -303,7 +307,12 @@
   display: block;
 }
 .rs .c-msg .grow {
-  min-width: 180px;
+  min-width: 230px;
+  overflow-wrap: anywhere;
+}
+/* Alone in its row it is a button, and as large as one. */
+.rs :is(.c-msg, .head) > .c-link {
+  min-height: 44px;
 }
 
 /* 2 · Who is it? */
@@ -736,7 +745,7 @@
 .rs .c-paper.roll header {
   flex-direction: column;
 }
-.rs .c-paper h3 {
+.rs .c-paper h2 {
   margin: 14px 0 2px;
   font: 600 15px/1.3 var(--font-text);
   border-bottom: 1px solid #000;
@@ -1097,7 +1106,16 @@
     padding-block: 12px;
   }
   .rs .c-found .c-late {
+    order: 6;
     flex-basis: 100%;
+  }
+  /* Picture, number and state on one line, the name whole under them. */
+  .rs .c-found:has(> .tag) > .grow {
+    order: 5;
+    flex: 1 0 100%;
+  }
+  .rs .c-found:has(> .tag) > .tag {
+    margin-inline-end: auto;
   }
   .rs .c-big {
     gap: 12px !important;

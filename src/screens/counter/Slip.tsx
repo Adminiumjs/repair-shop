@@ -188,14 +188,14 @@ export function SlipPaper({ taken, shop, size, currency }: { taken: Taken; shop:
         </div>
         <Qr text={number} size={size === "a5" ? 132 : 150} />
       </header>
-      <h3>{t("counter.slip.items")}</h3>
+      <h2>{t("counter.slip.items")}</h2>
       {jobs.map((j) => <div key={String(j["id"])}><span className="m">{str(j["number"])}</span> {theirTitle(j)}</div>)}
       {faults.map((x) => <div key={x}>{t("counter.slip.told")}: <q>{x}</q></div>)}
-      <h3>{t("counter.slip.damage")}</h3>
+      <h2>{t("counter.slip.damage")}</h2>
       <div>{marks.length === 0 ? t("counter.slip.none") : list(marks)}</div>
-      <h3>{t("counter.slip.stays")}</h3>
+      <h2>{t("counter.slip.stays")}</h2>
       <div>{stays.length === 0 ? t("counter.slip.onlyItem") : list(stays)}</div>
-      <h3>{t("counter.slip.agreed")}</h3>
+      <h2>{t("counter.slip.agreed")}</h2>
       {by === null ? null : <div>{rich("counter.slip.ready", { d: <b>{f.when(by)}</b> })}</div>}
       {limit === null ? null : <div>{rich("counter.slip.limit", { s: <b>{f.money(limit)}</b> })}</div>}
       {fee === null ? null : <div>{rich("counter.slip.fee", { s: <b>{f.money(fee)}</b> })}</div>}

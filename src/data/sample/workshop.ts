@@ -1,5 +1,5 @@
 /** What the bench writes: checks, findings and working time, and the way to an unlock code, which the sample only plays. */
-import { instantIn } from "../../i18n/format.ts";
+import { addDays, dayIn } from "../../i18n/format.ts";
 import type { KeptCode, Look } from "../../staff/ports/workshop.ts";
 import type { Row } from "../rows.ts";
 import { both, jobLabel, later, link, OVER, Person, SAMPLE_ZONE, stories, words, type Both, type Sample } from "./maker.ts";
@@ -41,16 +41,21 @@ function phoneChecks(s: Sample): void {
 }
 
 // ── an unlock code: what the sample plays, in memory alone, and never one that opens anything ──
-const at = (moment: string): string => instantIn(moment.slice(0, 10), moment.slice(11), SAMPLE_ZONE);
-const KEPT: Record<string, { reason: Both; given: string; until: string; deleted?: string }> = { "R-1039": { reason: ["Function test after the repair", "Funktionstest nach der Reparatur"], given: "2027-03-08 14:05", until: "2027-04-07" } };
-const looks = new Map<string, Look[]>([["R-1039", [{ name: "Sofia Marek", at: at("2027-03-08 14:06") }]]]);
+/** Told from the day the item came in, so it stays true in a week the sample was moved to. */
+const KEPT: Record<string, { reason: Both; days: number }> = { "R-1039": { reason: ["Function test after the repair", "Funktionstest nach der Reparatur"], days: 30 } };
+const MINUTE = 60_000;
+/** Who looked, by the job's row: another shop in memory starts without the looks of the last one. */
+const looks = new Map<string, Look[]>();
+export const forgetLooks = (): void => looks.clear();
 export function sampleCode(job: Row, locale: string, now: number): KeptCode {
   const no = String(job["number"]);
   const kept = KEPT[no];
   if (kept === undefined) return { state: "none" };
-  const seen = (looks.get(no) ?? []).filter((l) => Date.parse(l.at) <= now);
-  const gone = ["collected", "left_behind", "voided"].includes(String(job["state"])) ? String(job["ended_at"] ?? new Date(now).toISOString()) : null;
-  return { state: gone === null ? "kept" : "deleted", reason: kept.reason[locale.startsWith("de") ? 1 : 0], givenAt: at(kept.given), until: kept.until, ...(gone === null ? {} : { deletedAt: gone }), looks: seen };
+  const given = Date.parse(String(job["received_at"] ?? job["created_at"]));
+  const iso = (moment: number) => new Date(moment).toISOString();
+  const seen = [...(looks.get(no) ?? []), { name: "Sofia Marek", at: iso(given + MINUTE) }].filter((l) => Date.parse(l.at) <= now);
+  const gone = ["collected", "left_behind", "voided"].includes(String(job["state"])) ? String(job["ended_at"] ?? iso(now)) : null;
+  return { state: gone === null ? "kept" : "deleted", reason: kept.reason[locale.startsWith("de") ? 1 : 0], givenAt: iso(given), until: addDays(dayIn(iso(given), SAMPLE_ZONE), kept.days), ...(gone === null ? {} : { deletedAt: gone }), looks: seen };
 }
 export function sampleLook(job: Row, by: string, now: number): { code: string; at: string } | null {
   const no = String(job["number"]);

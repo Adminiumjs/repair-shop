@@ -26,6 +26,7 @@ export function ScanField({ value, onChange, onEnter, big = false, listen = fals
   return (
     <form
       role="search"
+      aria-label={label ?? t(big ? "staff.scanBig" : "staff.scan")}
       className={classes("scan", big && "big")}
       onSubmit={(e) => {
         e.preventDefault();

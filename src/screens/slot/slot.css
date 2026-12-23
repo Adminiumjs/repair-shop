@@ -309,7 +309,7 @@
 .rs .sl-shop a {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
+  min-height: 44px;
 }
 .rs .sl-done {
   display: flex;

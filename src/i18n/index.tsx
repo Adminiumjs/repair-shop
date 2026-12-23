@@ -24,10 +24,11 @@ function lastOf(node: ReactNode): string {
 }
 export function fill(raw: string, params?: Params): string {
   if (params === undefined) return raw;
-  return raw.replace(/\{(\w+)\}/g, (hole, name: string, at: number) => {
+  // A German day ends in a full stop of its own ("5. Jan."): the sentence does not put a second one behind it.
+  return raw.replace(/\{(\w+)\}(\.(?!\.))?/g, (hole, name: string, stop = "") => {
     if (!(name in params)) return hole;
     const value = String(params[name]);
-    return raw[at + hole.length] === "." && value.endsWith(".") ? value.slice(0, -1) : value;
+    return value.endsWith(".") ? value : value + stop;
   });
 }
 

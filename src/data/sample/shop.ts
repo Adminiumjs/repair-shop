@@ -16,7 +16,7 @@ export function shopRows(s: Sample): void {
   });
   staff.forEach((p, i) => s.add("staff", { user_id: new Person(p.id), name: p.name, colour: COLOURS[i]!, role_note: p.role, phone_answer_limit: p.role === "counter" ? 200 : null, at_counter: p.role === "counter" || p.role === "manager" }, `staff:${p.id}`));
   for (const [weekday, hours] of Object.entries(shop.hours)) s.add("opening_hours", { weekday, open: hours !== null, opens: hours?.[0], closes: hours?.[1] });
-  s.add("closures", { from_on: "2027-03-26", to_on: "2027-03-29", reason: both(["Easter", "Ostern"]) });
+  s.add("closures", { from_on: "2027-03-26", to_on: "2027-03-29", reason: both(["Stocktaking", "Inventur"]) });
 
   for (const seed of KIND_SEEDS) {
     const { kind, fields, questions, checklists, packages } = rowsOf(seed);

@@ -324,3 +324,38 @@ describe("the website's card", () => {
     expect(has(page(), "Open the drop-off")).toBe(true);
   });
 });
+
+describe("what the counter agrees", () => {
+  it("is told in one mail: the day in it is not told again as a new one", () => {
+    const shop = theShop();
+    const miriam = personOf("miriam");
+    const kind = shop.job("R-1042")["kind_id"];
+    const person = shop.save(miriam, "people", { name: "Robin Test", email: "robin@example.com", language: "en-US", channel: "mail" });
+    const drop = shop.save(miriam, "drop_offs", { source: "counter", state: "arrived", person_id: person["id"], channel: "mail", kind_id: kind }, { jobs: [{ kind_id: kind, fault: "Squeaks.", public_title: "Blue bike" }] });
+    const job = shop.rows.get("jobs")!.at(-1)!;
+    const told = () => messagesOf({ side: "customer", id: String(person["id"]) }).map((m) => m["kind"]).filter((k) => k !== "booked");
+    const day = (n: number) => new Date(shop.opened + n * 86_400_000).toISOString();
+    shop.update(miriam, "jobs", String(job["id"]), { promised_at: day(2) });
+    shop.update(miriam, "drop_offs", String(drop["id"]), { intake_done: true });
+    expect(told()).toEqual(["received"]);
+    shop.update(miriam, "jobs", String(job["id"]), { promised_at: day(3) });
+    expect(told()).toEqual(["day_moved", "received"]);
+  });
+  it("is on the job for whoever repairs it", async () => {
+    await draw(<DemoRoot />);
+    await open("phone", "shop");
+    expect(main()).toMatch(/Repair mode[^.]*Yes/i);
+  });
+  it("a code's days go with the week, and a new start forgets who looked", async () => {
+    await draw(<DemoRoot />);
+    const { sampleCode, sampleLook } = await import("../data/sample/workshop.ts");
+    const shop = theShop();
+    const job = shop.job("R-1039");
+    sampleLook(job, "Henrik Lund", shop.now());
+    const code = sampleCode(job, "en-US", shop.now()) as { givenAt: string; until: string; looks: unknown[] };
+    expect([dayIn(code.givenAt, shop.zone), code.looks.length]).toEqual([dayIn(String(job["received_at"]), shop.zone), 2]);
+    expect(code.until).toBe(addDays(dayIn(code.givenAt, shop.zone), 30));
+    await act(async () => { await startOver(); });
+    expect((sampleCode(theShop().job("R-1039"), "en-US", theShop().now()) as { looks: unknown[] }).looks).toHaveLength(1);
+  });
+});

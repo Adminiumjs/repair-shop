@@ -106,8 +106,10 @@ function Week({ port, rows, closures, shop }: { port: StaffPort; rows: readonly 
             {words === null && follows ? null : text === inWords(hours) ? null : <Btn kind="quiet" icon="refresh-cw" onClick={() => setWords(inWords(hours))}>{t("setup.hours.again")}</Btn>}
           </Card>
         </div>
-        <Closed port={port} days={closures} />
-        <PublicHolidays port={port} country={str(shop?.["country"])} days={closures} />
+        <div className="col">
+          <Closed port={port} days={closures} />
+          <PublicHolidays port={port} country={str(shop?.["country"])} days={closures} />
+        </div>
       </div>
     </Page>
   );

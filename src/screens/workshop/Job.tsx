@@ -8,7 +8,7 @@ import { Facts } from "../../components/fields.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Refused, wordsFor } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Go, Icon, Mono, Say, TextArea, type IconName } from "../../components/ui.tsx";
-import { dueOf, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { dueOf, groupBy, idOf, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -17,6 +17,7 @@ import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import {
   codeOf, firstOpen, fitPart, forgotten, giveJob, isDone, makeReady, measures, moveJob, myClock, openChecks, pastOf, phaseOf, readJob, runs, sendPhoto, stateOf, stopClock, toldOf, twice, waysOf, workedMinutes, type JobRead, type KeptCode, type Outcome, type Past, type Result, type Telling, type Urgency, type Way,
 } from "../../staff/ports/workshop.ts";
+import { listIn } from "../../staff/ports/fields.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { clockNow, press, useKept, useSending, withKept } from "./kept.ts";
 import { byName, CheckBtn, customerOf, firstName, isDevice, KeptBar, MoveSheet, okWords, OutcomeSheet, PhotoButton, PhotosSent, planned, sayRefused, Since, Strip, textOfCheck, Timer, titleOf, usePhotos, WhenStopped, Who, whyWords } from "./parts.tsx";
@@ -25,6 +26,8 @@ import { jobIdOf, jump, useAct, useAgain, useNow, useRead } from "./use.ts";
 
 const LINE_ICON: Record<string, IconName> = { work: "wrench", part: "package", check: "clipboard-check", note: "info" };
 type Open = "more" | "move" | "outcome" | "hand" | null;
+
+const choiceOf = (question: Row, key: string): unknown => listIn(question["choices"]).find((c) => c["key"] === key)?.["label"];
 
 export default function Job({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -283,6 +286,16 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
         <div>
           <Card title={t("workshop.said")}>
             {str(job["fault"]) !== null ? <p style={{ fontSize: 17 }}>“{str(job["fault"])}”</p> : <p className="mut">{t("workshop.saidNothing")}</p>}
+            {read.asked.length === 0 ? null : (
+              <dl className="ws-asked-in">
+                {read.asked.map(({ question, answer }) => (
+                  <div key={String(question["id"])}>
+                    <dt className="mut sm">{wordsIn(question["text"], locale)}</dt>
+                    <dd>{question["answer"] === "yes_no" && (answer === "yes" || answer === "no") ? t(`common.${answer}`) : question["answer"] === "choice" ? wordsIn(choiceOf(question, answer), locale) || answer : answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </Card>
           {read.findings.length === 0 ? null : (
             <Card title={t("workshop.findings")}>

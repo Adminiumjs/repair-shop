@@ -94,7 +94,8 @@ export function HoursRows({ hours, onChange, short = false }: { hours: readonly 
         const fault = faultOf(d);
         const id = `su-h-${d.day}`;
         return (
-          <li key={d.day} role="group" aria-label={name}>
+          <li key={d.day}>
+            <div role="group" aria-label={name}>
             <label className="tick grow">
               <input type="checkbox" className="vh" checked={d.open} onChange={(e) => set({ open: e.target.checked, ...(e.target.checked && d.opens === "" ? { opens: "09:00", closes: "18:00" } : {}) })} />
               <span className={classes("box", d.open && "on")} aria-hidden="true">{d.open ? <Icon name="check" /> : null}</span>
@@ -111,6 +112,7 @@ export function HoursRows({ hours, onChange, short = false }: { hours: readonly 
               </span>
             ) : <span className="mut su-times">{t("setup.hours.closed")}</span>}
             {fault === null ? null : <span className="err" id={id}><Icon name="circle-alert" /><span>{t(fault === "time" ? "setup.hours.badTime" : "setup.hours.badOrder")}</span></span>}
+            </div>
           </li>
         );
       })}

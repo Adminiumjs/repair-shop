@@ -136,7 +136,7 @@
 .rs .su-hours {
   padding: 6px 18px;
 }
-.rs .su-hours li {
+.rs .su-hours li > div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

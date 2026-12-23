@@ -20,7 +20,7 @@ import { CLOCK, daysTo, Link, Person, Sample, SAMPLE_ZONE, type Value } from "./
 import { moneyRows } from "./money.ts";
 import { shopRows } from "./shop.ts";
 import { mayShowCodes, TEAM } from "./team.ts";
-import { workshopRows } from "./workshop.ts";
+import { forgetLooks, workshopRows } from "./workshop.ts";
 
 export { SAMPLE_ZONE };
 export { SAMPLE_FILE } from "./file.ts";
@@ -67,6 +67,7 @@ export type DayMove = (day: string) => string;
  * puts it.
  */
 export function memoryRows(locale = "en-US", on: DayMove = (day) => day): Rows {
+  forgetLooks();
   const s = sampleRows();
   const ids = new Map([...s.tables].flatMap(([, list]) => list.map((r, i) => [r.label, String(i + 1)] as const)));
   const out: Rows = new Map();

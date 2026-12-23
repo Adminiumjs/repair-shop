@@ -91,7 +91,7 @@ function Counts({ here, last, owed, now, lastName, until }: { here: Counted; las
       <div className="mo-cols even">
         <div className="col">
           <Card title={t("money.fig.byKind")}>
-            <div className="mo-scroll"><Table label={t("money.fig.byKind")} heads={[{ label: t("money.fig.kind") }, { label: t("money.fig.in1"), end: true }, { label: t("money.fig.out1"), end: true }, { label: t("money.fig.daysHead"), end: true }, { label: t("money.fig.late"), end: true }, { label: t("money.fig.billedHead"), end: true }]} rows={[...here.kinds.map((k) => ({ key: String(k.kind["id"]), cells: [<b key="n">{wordsIn(k.kind["name"], locale)}</b>, k.cameIn, k.wentOut, k.days === null ? "–" : one.format(k.days), k.late === null ? "–" : k.late.n, <Money key="m" of={k.billed} />] })), ...(cents(here.restBilled) === 0 ? [] : [{ key: "rest", cells: [t("money.fig.rest"), "", "", "", "", <Money key="m" of={here.restBilled} />] }])]} /></div>
+            <div className="mo-scroll" tabIndex={0} role="group" aria-label={t("money.fig.byKind")}><Table label={t("money.fig.byKind")} heads={[{ label: t("money.fig.kind") }, { label: t("money.fig.in1"), end: true }, { label: t("money.fig.out1"), end: true }, { label: t("money.fig.daysHead"), end: true }, { label: t("money.fig.late"), end: true }, { label: t("money.fig.billedHead"), end: true }]} rows={[...here.kinds.map((k) => ({ key: String(k.kind["id"]), cells: [<b key="n">{wordsIn(k.kind["name"], locale)}</b>, k.cameIn, k.wentOut, k.days === null ? "–" : one.format(k.days), k.late === null ? "–" : k.late.n, <Money key="m" of={k.billed} />] })), ...(cents(here.restBilled) === 0 ? [] : [{ key: "rest", cells: [t("money.fig.rest"), "", "", "", "", <Money key="m" of={here.restBilled} />] }])]} /></div>
             {here.kinds.some((k) => k.days === null) ? <p className="sm mut mo-gap">{t("money.fig.dash", { n: ENOUGH })}</p> : null}
           </Card>
           <Card title={t("money.fig.byPerson")}>
@@ -101,7 +101,7 @@ function Counts({ here, last, owed, now, lastName, until }: { here: Counted; las
           </Card>
         </div>
         <Card title={t("money.fig.byPackage")}>
-          {here.packages.length === 0 ? <p className="mut">{t("money.fig.noPackages")}</p> : <><p className="sm mut mo-sub">{t("money.fig.packageSub")}</p><div className="mo-scroll"><Table label={t("money.fig.byPackage")} heads={[{ label: t("money.fig.package") }, { label: t("money.fig.jobs"), end: true }, { label: t("money.fig.comebacks"), end: true }, { label: t("money.fig.billedHead"), end: true }]} rows={here.packages.map((p) => ({ key: String(p.pack["id"]), cells: [wordsIn(p.pack["name"], locale), p.jobs, p.comebacks === 0 ? "–" : p.comebacks, <Money key="m" of={p.billed} />] }))} /></div></>}
+          {here.packages.length === 0 ? <p className="mut">{t("money.fig.noPackages")}</p> : <><p className="sm mut mo-sub">{t("money.fig.packageSub")}</p><div className="mo-scroll" tabIndex={0} role="group" aria-label={t("money.fig.byKind")}><Table label={t("money.fig.byPackage")} heads={[{ label: t("money.fig.package") }, { label: t("money.fig.jobs"), end: true }, { label: t("money.fig.comebacks"), end: true }, { label: t("money.fig.billedHead"), end: true }]} rows={here.packages.map((p) => ({ key: String(p.pack["id"]), cells: [wordsIn(p.pack["name"], locale), p.jobs, p.comebacks === 0 ? "–" : p.comebacks, <Money key="m" of={p.billed} />] }))} /></div></>}
         </Card>
       </div>
     </>

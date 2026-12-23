@@ -55,7 +55,7 @@ export function estimateRows(s: Sample): void {
   for (const j of OPEN.filter((o) => o.state === "waiting_parts")) {
     const more: Line[] = j.no === "R-1036" ? [part(["Brake pads, set", "Bremsbeläge, Satz"], 3800)] : [];
     asked({ no: j.no, kind: j.kind, version: 1, lines: [{ type: "part", title: both(j.part!.name), gross: prices[j.no]! }, ...more], sent: later(j.since!, -120), answer: { at: j.since!, way: "link", yes: [true, true] } });
-    s.add("job_parts", { job_id: link(jobLabel(j.no)), job_line_id: link(`work:${j.no}:1:1`), title: both(j.part!.name), qty: 1, state: "typed", here: false, part_due: j.part!.due, created_at: j.since });
+    s.add("job_parts", { job_id: link(jobLabel(j.no)), job_line_id: link(`work:${j.no}:1:1`), title: both(j.part!.name), qty: 1, state: "typed", here: false, expected_on: j.part!.due, created_at: j.since });
   }
 
   // Agreed at the counter: no estimate.

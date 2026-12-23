@@ -15,7 +15,7 @@ export interface Field {
 export type Values = Record<string, string>;
 export type Owner = { item_id: string } | { job_id: string };
 
-const listIn = (v: unknown): Row[] => {
+export const listIn = (v: unknown): Row[] => {
   const list: unknown = typeof v === "string" ? JSON.parse(v) : v;
   return Array.isArray(list) ? (list as Row[]) : [];
 };

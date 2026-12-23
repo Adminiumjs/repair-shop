@@ -112,7 +112,7 @@ export default function Today({ port }: ScreenProps) {
           <b className="who">
             <Short name={b["new_name"]} />
           </b>
-          <span className="mut">{str(b["item_words"]) ?? str(b["fault_words"])}</span>
+          <span className="mut">{[str(b["item_words"]), str(b["fault_words"])].filter((x) => x !== null).join(": ")}</span>
         </span>
         <Icon name="chevron-right" size={20} />
       </button>
@@ -188,7 +188,7 @@ export default function Today({ port }: ScreenProps) {
           </b>
           {slot === null ? null : <b className="sm">{f.day(slot)}</b>}
         </div>
-        <div className="mut">{str(r["item_words"]) ?? str(r["fault_words"])}</div>
+        <div className="mut">{[str(r["item_words"]), str(r["fault_words"])].filter((x) => x !== null).join(": ")}</div>
         {full.includes(id) && slot !== null ? (
           <>
             <Say tone="danger" icon="calendar-x" title={t("counter.today.dayFull", { d: f.day(slot) })}>

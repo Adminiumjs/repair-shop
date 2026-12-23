@@ -66,7 +66,7 @@ export function Facts({ port, fields: rows, values: stored, owner, title, writes
   return (
     <section className={classes("facts", card && "card pad")} aria-label={title}>
       <div className="row">
-        <h3 className="grow">{title}</h3>
+        <h2 className="h3 grow">{title}</h2>
         {writes ? <Btn kind="quiet" icon="pencil" aria-label={`${t("fields.change")}: ${title}`} onClick={() => setTyped({})}>{t("fields.change")}</Btn> : null}
       </div>
       {filled.length === 0 ? <p className="mut">{t("fields.none")}</p> : <dl>{filled.map((one) => <div key={one.id}><dt>{one.label}</dt><dd><bdi>{said(one)}</bdi></dd></div>)}</dl>}

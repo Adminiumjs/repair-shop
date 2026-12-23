@@ -148,6 +148,10 @@ body {
   --shadow-md: 0 6px 18px -6px rgba(0, 0, 0, .8);
   --shadow-lg: 0 20px 50px -14px rgba(0, 0, 0, .9);
 }
+/* What the browser draws itself (a calendar's icon, a list's arrow, scroll bars) is dark too. */
+.rs[data-theme="dark"] :is(input, select, textarea) {
+  color-scheme: dark;
+}
 
 .rs {
   display: flex;
@@ -550,7 +554,7 @@ body {
   background: transparent;
   color: var(--fg);
   font: 600 15px/1 var(--font-text);
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 14px;
   cursor: pointer;
   display: inline-flex;
