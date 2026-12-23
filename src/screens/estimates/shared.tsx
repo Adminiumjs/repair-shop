@@ -41,6 +41,16 @@ export const JobTitle = ({ job, children }: { job: Row; children?: ReactNode }) 
     <span>{children ?? itemOf(job)}</span>
   </span>
 );
+/** Whose it is, with the number to call, for whoever may know it. */
+export function Whose({ job, person }: { job: Row; person: Row | null }) {
+  const phone = str(person?.["phone"]);
+  return (
+    <>
+      <bdi>{nameOf(job, person)}</bdi>
+      {phone === null ? null : <> · <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}><Mono>{phone}</Mono></a></>}
+    </>
+  );
+}
 /** A job in a list: its tag, what it is and whose. */
 export const JobCell = ({ job, person, tight = false }: { job: Row; person: Row | null; tight?: boolean }) => (
   <span className={classes("es-job", tight && "tight")}>

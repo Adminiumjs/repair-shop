@@ -19,7 +19,7 @@ import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import { addNote, answerTo, askedOf, isPlainYes, limitOf, linesOf, mention, noteAnswer, noteAsked, readEstimates, saidAs, standOf, sumOf, todayAt, whoMay, type EstimateRead, type How, type Said } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, staff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { daysAgo, firstOf, itemOf, JobTitle, nameOf, onThePhone, Since, Told, toReady, useTheirWords, WriteSheet } from "./shared.tsx";
+import { daysAgo, firstOf, itemOf, JobTitle, nameOf, onThePhone, Since, Told, toReady, useTheirWords, WriteSheet, Whose } from "./shared.tsx";
 
 const HOW = [["phone", "phone"], ["counter", "store"], ["message", "message-square"]] as const;
 
@@ -50,7 +50,7 @@ export default function Answer({ port, rest }: ScreenProps) {
   const props = { port, read: last, trouble: read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : null };
   if (mine === null) {
     return (
-      <Page title={<JobTitle job={last.job} />} sub={<bdi>{nameOf(last.job, last.person)}</bdi>} onBack={() => goStaff("waiting")}>
+      <Page title={<JobTitle job={last.job} />} sub={<Whose job={last.job} person={last.person} />} onBack={() => goStaff("waiting")}>
         <Card>
           <Empty act={<Btn size="big" icon="arrow-right" onClick={() => goStaff("estimate", String(last.job["id"]))}>{t("estimates.answer.toEstimate")}</Btn>}>{t("estimates.answer.nothingSent")}</Empty>
         </Card>
@@ -81,7 +81,7 @@ const Head = ({ port, read, estimate, children, act }: { port: StaffPort; read: 
     <Page
       className="es-page"
       title={<JobTitle job={read.job} />}
-      sub={<><bdi>{nameOf(read.job, read.person)}</bdi> · {rich("estimates.answer.sub", { n: num(estimate["version"]) ?? 1, at: <Since at={String(estimate["sent_at"] ?? estimate["created_at"])} now={port.now()} /> })}</>}
+      sub={<><Whose job={read.job} person={read.person} /> · {rich("estimates.answer.sub", { n: num(estimate["version"]) ?? 1, at: <Since at={String(estimate["sent_at"] ?? estimate["created_at"])} now={port.now()} /> })}</>}
       onBack={() => goStaff("waiting")}
       act={act}
     >

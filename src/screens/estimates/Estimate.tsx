@@ -23,7 +23,7 @@ import {
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { sameLines, useEditor, type Editor, type Line } from "./draft.ts";
-import { firstOf, inside, itemOf, nameOf, Over, PART_STATES, partWord, Picture, Since, Told, TYPE_ICON } from "./shared.tsx";
+import { firstOf, inside, itemOf, nameOf, Over, PART_STATES, partWord, Picture, Since, Told, TYPE_ICON, Whose } from "./shared.tsx";
 import { Preview } from "./Preview.tsx";
 
 /** From here on the lines are set tight, and their words are opened one at a time. */
@@ -94,7 +94,7 @@ function Head({ port, read, tabs, act, className, children }: { port: StaffPort;
     <Page
       className={classes("es-page", className)}
       title={<span className="es-title"><Tag no={str(job["number"]) ?? ""} big /><span>{t("estimates.estimate.of", { item: inside(itemOf(job), locale) })}</span></span>}
-      sub={<bdi>{nameOf(job, read.person)}</bdi>}
+      sub={<Whose job={job} person={read.person} />}
       actions={tabs}
       onBack={() => goStaff(maySend(port) ? "waiting" : "job", maySend(port) ? undefined : String(job["id"]))}
       act={act}
