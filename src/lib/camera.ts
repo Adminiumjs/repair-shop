@@ -31,7 +31,11 @@ async function nativeDetector(): Promise<Detector | null> {
 let reader: Promise<typeof import("jsqr")> | null = null;
 /** The reader for browsers without one: a frame drawn to a canvas, its pixels read. */
 async function canvasDetector(): Promise<Detector> {
-  reader ??= import("jsqr");
+  // One that did not come is asked for again the next time.
+  reader ??= import("jsqr").catch((error: unknown) => {
+    reader = null;
+    throw error;
+  });
   const { default: jsQR } = await reader;
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });

@@ -1,5 +1,6 @@
 /** Where a drop-off begins: with a booking of today, with a person, or with what another page knows already. */
 import { idOf, str, type Row } from "../../data/rows.ts";
+import { carry } from "../../lib/pieces.tsx";
 import { emptyItem, emptyPerson, newDraft, personOf, type Draft, type DraftItem, type DraftPerson, type StaffPort } from "../../staff/ports/counter.ts";
 import { goStaff } from "../../staff/state.ts";
 import { keepDraft } from "./drafts.ts";
@@ -9,6 +10,10 @@ export const from: { booking: Row | null; items: DraftItem[] | null } = { bookin
 
 /** What was typed about an item before it turned out to be a comeback: the page "It came back" begins with it. */
 export const again: { jobId: string | null; fault: string } = { jobId: null, fault: "" };
+carry("begun", () => (from.booking === null && from.items === null && again.fault === "" ? undefined : { from, again }), (before) => {
+  Object.assign(from, before.from);
+  Object.assign(again, before.again);
+});
 
 export function begin(port: StaffPort, person: DraftPerson, items?: DraftItem[], bookingId: string | null = null): Draft {
   const draft = newDraft(port, person, items, bookingId);

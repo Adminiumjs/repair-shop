@@ -10,6 +10,7 @@ import { mayOpen, menuOf } from "../staff/nav.ts";
 import { isShutOut } from "../staff/roles.ts";
 import { goStaff, staff, useStaff } from "../staff/state.ts";
 import type { StaffView } from "../surface-nav.ts";
+import { Caught } from "./Caught.tsx";
 import { STAFF_SCREENS } from "./staffScreens.ts";
 
 /** Pages whose parts are one form: what is typed stays while somebody goes from one part to another. */
@@ -38,9 +39,11 @@ export function StaffApp() {
           // Adminium answers nothing until it is set up: the frame says so and leads there, and no page complains beside it.
           <Page title={t("app.name")}>{null}</Page>
         ) : allowed ? (
-          <Suspense fallback={<Loading />}>
-            <Screen key={ONE_FORM.includes(view) ? view : `${view}/${rest ?? ""}`} port={port} rest={rest} />
-          </Suspense>
+          <Caught side="staff" at={`${view}/${rest ?? ""}`} page={(said) => <Page title={t("app.name")}>{said}</Page>}>
+            <Suspense fallback={<Loading />}>
+              <Screen key={ONE_FORM.includes(view) ? view : `${view}/${rest ?? ""}`} port={port} rest={rest} />
+            </Suspense>
+          </Caught>
         ) : me.role === null ? (
           <Page title={t("app.name")}>
             <Empty>

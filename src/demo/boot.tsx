@@ -7,20 +7,22 @@
  */
 import "./demo.css";
 
-import { lazy, Suspense, useEffect, useReducer } from "react";
+import { Suspense, useEffect, useReducer } from "react";
 
 import { setBase } from "../app/address.ts";
+import { Caught } from "../app/Caught.tsx";
 import { StaffApp } from "../app/StaffApp.tsx";
 import { Loading } from "../components/States.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { languageStore } from "../i18n/locale.ts";
+import { piece } from "../lib/pieces.tsx";
 import { staff, useStaff } from "../staff/state.ts";
 import { Bar, Own, Sheets, Strip } from "./Bar.tsx";
 import { attachBridge } from "./bridge.ts";
 import { setTheme, speak, startOver, tellStory, useStage } from "./stage.ts";
 
 /** The customers' side comes when somebody first looks through a customer's eyes. */
-const CustomerSide = lazy(() => import("./Customer.tsx"));
+const CustomerSide = piece(() => import("./Customer.tsx"));
 
 export function DemoRoot() {
   const { dir } = useI18n();
@@ -41,7 +43,7 @@ export function DemoRoot() {
     <div className="demo" dir={dir}>
       <Own className="dm-top"><Bar /></Own>
       <Own className="dm-under"><Strip /></Own>
-      {eyes.side === "shop" ? <StaffApp key={turn} /> : <Suspense fallback={<Own className="dm-page"><Loading /></Own>}><CustomerSide key={turn} /></Suspense>}
+      {eyes.side === "shop" ? <StaffApp key={turn} /> : <Caught side="customer" at={`${eyes.side}/${turn}`} page={(said) => <Own className="dm-page">{said}</Own>}><Suspense fallback={<Own className="dm-page"><Loading /></Own>}><CustomerSide key={turn} /></Suspense></Caught>}
       <Own className="dm-over"><Sheets /></Own>
     </div>
   );

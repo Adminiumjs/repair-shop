@@ -4,18 +4,19 @@
  *
  * Demo build only.
  */
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 
 import { Loading } from "../components/States.tsx";
 import { Btn, Card, Icon, Mono } from "../components/ui.tsx";
 import { idOf, num, str, type Row } from "../data/rows.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { FormatProvider, useFormat } from "../i18n/useFormat.tsx";
+import { piece } from "../lib/pieces.tsx";
 import { firstOf, Own, useDemoWords } from "./Bar.tsx";
 import { letterOf, type Letter, type Part } from "./letter.ts";
 import { asShop, asSite, messagesOf, nameOf, stage, theShop, useStage, waitsForAnswer, type Eyes } from "./stage.ts";
 
-const Site = lazy(() => import("./Site.tsx"));
+const Site = piece(() => import("./Site.tsx"));
 
 function PartOf({ part }: { part: Part }) {
   if (part.is === "heading") return <h3>{part.text}</h3>;

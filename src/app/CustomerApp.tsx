@@ -3,6 +3,7 @@ import { FormatProvider } from "../i18n/useFormat.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import SlotApp from "../screens/slot/SlotApp.tsx";
 import { useCustomer } from "../state/customer.ts";
+import { Caught } from "./Caught.tsx";
 
 export function CustomerApp() {
   const { locale, dir } = useI18n();
@@ -11,7 +12,9 @@ export function CustomerApp() {
   return (
     <FormatProvider zone={port.zone()} currency={port.currency()}>
       <div className="rs customer" data-side="customer" data-theme={theme} dir={dir} lang={locale}>
-        <SlotApp port={port} view={view} rest={rest} />
+        <Caught side="customer" at={`${view}/${rest ?? ""}`} page={(said) => <main className="s-main">{said}</main>}>
+          <SlotApp port={port} view={view} rest={rest} />
+        </Caught>
       </div>
     </FormatProvider>
   );
