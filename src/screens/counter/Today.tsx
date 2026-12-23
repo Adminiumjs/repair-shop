@@ -230,12 +230,12 @@ export default function Today({ port }: ScreenProps) {
       </div>
       {early && lists !== null ? (
         <Say tone="n" icon="house" title={rich("counter.today.opensAt", { t: open_.opens })}>
-          {t(lists.coming.length === 1 ? "counter.today.bookedOne" : "counter.today.bookedMany", { n: lists.coming.length })}
+          {t("counter.today.booked", { n: lists.coming.length })}
         </Say>
       ) : answered !== null ? (
         <button type="button" className="say info c-strip" onClick={() => goStaff("job", String(answered.job["id"]))}>
           <Icon name="bell" size={20} />
-          <span className="grow">{rich(minutesSince(port, answered.at) === 1 ? "counter.today.answeredOne" : "counter.today.answered", { who: <b><bdi>{str(answered.job["customer_short"])}</bdi></b>, m: minutesSince(port, answered.at), n: answered.yes, all: answered.lines })}</span>
+          <span className="grow">{rich("counter.today.answered", { who: <b><bdi>{str(answered.job["customer_short"])}</bdi></b>, n: minutesSince(port, answered.at), lines: <>{t("counter.today.linesYes", { yes: answered.yes, n: answered.lines })}</> })}</span>
           <Tag no={String(answered.job["number"])} />
           <Icon name="chevron-right" size={20} />
         </button>
@@ -413,7 +413,7 @@ function MoveSheet({ port, drop, onClose }: SheetProps & { drop: Row }) {
         {days.status === "ready" ? days.value.map((d) => (
           <Btn key={d.day} size="big" busy={saving.busy && busy === d.at} disabled={saving.busy} onClick={() => pick(d.at)}>
             {f.day(d.day)}
-            <span className="c-under">{t(d.left === 1 ? "counter.today.slotLeft" : "counter.today.slotsLeft", { n: d.left })}</span>
+            <span className="c-under">{t("counter.today.slotsLeft", { n: d.left })}</span>
           </Btn>
         )) : null}
       </div>

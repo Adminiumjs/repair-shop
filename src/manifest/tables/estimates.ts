@@ -129,7 +129,7 @@ export const APPROVALS: Table = table(
   aboutJob(
     fk("estimate_id", "estimates", "Estimate", true),
     choice("kind", "Kind", { answered: "Answered", call: "Please call me", question: "Question" }, { default: "answered", tones: { answered: "pos", call: "warn", question: "warn" } }),
-    choice("channel", "By", CHANNELS_OF_ANSWER, { default: "link" }),
+    choice("channel", "Through", CHANNELS_OF_ANSWER, { default: "link" }),
     at("said_at", "Said on", {}),
     int("version", "Version", opt),
     text("seal", 64, "Fingerprint of what was answered", opt),
@@ -187,7 +187,7 @@ export const SPOKEN: Table = table(
     choice("kind", "Kind", { answer: "An answer", call: "Please call me", question: "Question" }, { tones: { answer: "pos", call: "warn", question: "warn" } }),
     // Beside an answer that is there, and one note to each.
     fk("estimate_id", "estimates", "Estimate", true, { unique: true, rules: { linkable: { where: [{ column: "state", eq: "answered" }] } } }),
-    choice("channel", "By", { counter: "Counter", phone: "Phone", message: "Message" }, { default: "counter" }),
+    choice("channel", "Through", { counter: "Counter", phone: "Phone", message: "Message" }, { default: "counter" }),
     text("name", 160, "Name", { ...opt, rules: personal }),
     text("words", 500, "In their words", { ...opt, rules: { ...personal, requiredWhen: { column: "kind", in: ["question"] } } }),
     signature(),

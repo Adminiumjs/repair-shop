@@ -212,7 +212,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
       actions={
         <div className="ws-acts">
           <span className="row">{more}{main}</span>
-          {state === "in_work" && left.length > 0 ? <span className="mut sm">{t(left.length === 1 ? "workshop.why.checks1" : "workshop.why.checks", { n: left.length })}</span> : null}
+          {state === "in_work" && left.length > 0 ? <span className="mut sm">{t("workshop.why.checks", { n: left.length })}</span> : null}
         </div>
       }
       act={more === null && main === null ? undefined : <span className="row"><span className="grow ws-fill">{main ?? more}</span>{main === null ? null : more}</span>}
@@ -398,7 +398,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
               <SumBox row={{ net: sumOf(read.lines, "net"), tax: sumOf(read.lines, "tax"), total: sumOf(read.lines, "gross") }} rate={oneRate(read.lines)} label={yes(job["warranty_case"]) ? t("workshop.warranty") : t("workshop.agreed")} />
               {extra.filter((e) => (num(e["total"]) ?? 0) > 0).map((e) => (
                 <p key={String(e["id"])} className="mut sm" style={{ borderTop: "1px solid var(--border)", marginTop: 14, paddingTop: 14 }}>
-                  {e["kind"] !== "extra" ? rich("workshop.askedSum", { sum: f.money(num(e["total"]) ?? 0) }) : rich((linesOf.get(String(e["id"]))?.length ?? 0) === 1 ? "workshop.withExtra1" : "workshop.withExtra", { n: <>{linesOf.get(String(e["id"]))?.length ?? 0}</>, sum: f.money(sumOf(read.lines, "gross") + (num(e["total"]) ?? 0)) })}
+                  {e["kind"] !== "extra" ? rich("workshop.askedSum", { sum: f.money(num(e["total"]) ?? 0) }) : rich("workshop.withExtra", { n: <>{linesOf.get(String(e["id"]))?.length ?? 0}</>, sum: f.money(sumOf(read.lines, "gross") + (num(e["total"]) ?? 0)) })}
                 </p>
               ))}
             </Card>
@@ -575,12 +575,12 @@ function PastWords({ past: p, now }: { past: Past; now: number }) {
   const { t, rich } = useI18n();
   switch (p.kind) {
     case "sent": return <>{p.replaces === null ? t("workshop.past.sent", { n: p.version }) : t("workshop.past.sentAgain", { n: p.version, old: p.replaces })}</>;
-    case "extra": return <>{t(p.n === 1 ? "workshop.past.extra1" : "workshop.past.extra", { n: p.n })}</>;
-    case "findings": return <>{p.by === null ? t("workshop.past.findingsN", { n: p.n }) : t(p.n === 1 ? "workshop.past.finding1" : "workshop.past.findings", { n: p.n, by: byName(p.by) })}</>;
+    case "extra": return <>{t("workshop.past.extra", { n: p.n })}</>;
+    case "findings": return <>{p.by === null ? t("workshop.past.findingsN", { n: p.n }) : t("workshop.past.findings", { n: p.n, by: byName(p.by) })}</>;
     case "answered":
       return (
         <>
-          {t(`workshop.past.answered.${["link", "phone", "message"].includes(p.channel) ? (p.channel as "link") : "counter"}`, { a: p.yes, b: p.all })}
+          {t(`workshop.past.answered.${["link", "phone", "message"].includes(p.channel) ? (p.channel as "link") : "counter"}`, { a: p.yes, n: p.all })}
           {p.copiedBy !== null && p.copiedAt !== null ? <span className="mut sm" style={{ display: "block" }}>{rich("workshop.past.copied", { by: <>{byName(p.copiedBy)}</>, at: <Since at={p.copiedAt} now={now} /> })}</span> : null}
         </>
       );

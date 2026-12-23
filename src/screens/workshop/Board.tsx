@@ -287,7 +287,7 @@ export default function Board({ port }: ScreenProps) {
   );
 
   if (value === null && error !== null) return <Page title={t("workshop.board.title")} className="ws-board"><NotRead error={error} onRetry={reload} /></Page>;
-  const wide = <>{value === null ? "–" : shown.length} {t(shown.length === 1 && value !== null ? "workshop.openJob" : "workshop.openJobs")}</>;
+  const wide = value === null ? "–" : t("workshop.openJobs", { n: shown.length });
   return (
     <Page
       className="ws-board"

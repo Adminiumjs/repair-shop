@@ -13,8 +13,10 @@
   "counter.messages.title": "Nachrichten",
   "counter.people.title": "Kunden",
   "counter.openJob": "Auftrag öffnen",
-  "counter.job1": "1 Auftrag",
-  "counter.jobs": "{n} Aufträge",
+  "counter.jobs": {
+    "one": "{n} Auftrag",
+    "other": "{n} Aufträge"
+  },
   "counter.lastHere": "zuletzt hier {d}",
   "counter.mail": "E-Mail",
   "counter.text": "SMS",
@@ -74,7 +76,10 @@
   "counter.today.allDeclined": "Um {t} wurde alles abgelehnt. Anrufen oder fertig melden.",
   "counter.today.toPay": "{sum} zu zahlen",
   "counter.today.nothingToPay": "Nichts zu zahlen",
-  "counter.today.daysHere": "seit {n} Tagen hier",
+  "counter.today.daysHere": {
+    "one": "seit {n} Tag hier",
+    "other": "seit {n} Tagen hier"
+  },
   "counter.today.since": "seit {t}",
   "counter.today.decline": "Absagen",
   "counter.today.dayFull": "{d} ist voll.",
@@ -86,10 +91,18 @@
   "counter.today.newDropOff": "Neue Annahme",
   "counter.today.quick": "Schnellauftrag",
   "counter.today.opensAt": "Die Werkstatt öffnet um {t}.",
-  "counter.today.bookedOne": "Für heute ist 1 Person angemeldet.",
-  "counter.today.bookedMany": "Für heute sind {n} Personen angemeldet.",
-  "counter.today.answered": "{who} hat vor {m} Minuten geantwortet: {n} von {all} Positionen.",
-  "counter.today.answeredOne": "{who} hat vor einer Minute geantwortet: {n} von {all} Positionen.",
+  "counter.today.booked": {
+    "one": "Für heute ist {n} Person angemeldet.",
+    "other": "Für heute sind {n} Personen angemeldet."
+  },
+  "counter.today.answered": {
+    "one": "{who} hat vor einer Minute geantwortet: Ja zu {lines}.",
+    "other": "{who} hat vor {n} Minuten geantwortet: Ja zu {lines}."
+  },
+  "counter.today.linesYes": {
+    "one": "{yes} von {n} Position",
+    "other": "{yes} von {n} Positionen"
+  },
   "counter.today.coming": "Kommen heute",
   "counter.today.noneComing": "Für heute ist sonst niemand angemeldet.",
   "counter.today.needs": "Braucht eine Antwort",
@@ -112,8 +125,10 @@
   "counter.today.reasonKind": "Das reparieren wir nicht.",
   "counter.today.moveTitle": "Ein anderer Tag für {who}",
   "counter.today.moveHint": "Der Kunde bekommt eine E-Mail mit dem neuen Tag.",
-  "counter.today.slotLeft": "1 Termin frei",
-  "counter.today.slotsLeft": "{n} Termine frei",
+  "counter.today.slotsLeft": {
+    "one": "{n} Termin frei",
+    "other": "{n} Termine frei"
+  },
   "counter.who.new": "Neuer Kunde",
   "counter.who.thisPerson": "Das ist die Person",
   "counter.who.find": "Telefon, Name oder E-Mail",
@@ -167,14 +182,21 @@
   "counter.intake.askLater": "Die Fragen kommen, sobald klar ist, was es ist.",
   "counter.intake.reach": "Wo erreichen wir Sie in der Zwischenzeit?",
   "counter.intake.newCustomer": "Neuer Kunde",
-  "counter.intake.job1Before": "1 früherer Auftrag",
-  "counter.intake.jobsBefore": "{n} frühere Aufträge",
-  "counter.intake.items": "{n} Gegenstände",
+  "counter.intake.jobsBefore": {
+    "one": "{n} früherer Auftrag",
+    "other": "{n} frühere Aufträge"
+  },
+  "counter.intake.items": {
+    "one": "{n} Gegenstand",
+    "other": "{n} Gegenstände"
+  },
   "counter.intake.kept": "auf diesem Gerät gespeichert seit {t}",
   "counter.intake.saved": "{no} gespeichert {t}",
   "counter.intake.add": "Weiteren Gegenstand hinzufügen",
-  "counter.intake.oneMissing": "Eines fehlt noch: {x}",
-  "counter.intake.someMissing": "{n} Angaben fehlen noch, zuerst {x}",
+  "counter.intake.missing": {
+    "one": "Eines fehlt noch: {x}",
+    "other": "{n} Angaben fehlen noch, zuerst {x}"
+  },
   "counter.intake.next": "Weiter: Fotos am Tablet",
   "counter.intake.warranty": "Unter Gewährleistung",
   "counter.intake.comeback": "Reklamation",
@@ -212,7 +234,10 @@
   "counter.photos.landed": "Bilder vom Tablet erscheinen hier, sobald sie ankommen. Das letzte kam um {t}.",
   "counter.photos.refused": "Dieses Bild wurde nicht angenommen. Ein Foto als JPG, PNG oder WebP geht.",
   "counter.photos.hint": "Zwei bis vier Bilder: erst der ganze Gegenstand, dann der Schaden.",
-  "counter.photos.enough": "Mehr als {n} Bilder gehen nicht.",
+  "counter.photos.enough": {
+    "one": "Mehr als {n} Bild geht nicht.",
+    "other": "Mehr als {n} Bilder gehen nicht."
+  },
   "counter.photos.choose": "Bilder auswählen",
   "counter.photos.back": "Zurück zu Gegenstand und Fehler",
   "counter.photos.turn": "Weiter: Tablet zum Kunden drehen",
@@ -294,7 +319,10 @@
   "counter.test.noneSub": "Dann können wir nicht alles testen.",
   "counter.slip.size": "Papier",
   "counter.slip.label": "Etikett",
-  "counter.slip.labels": "{n} Etiketten",
+  "counter.slip.labels": {
+    "one": "{n} Etikett",
+    "other": "{n} Etiketten"
+  },
   "counter.slip.labelSub": "62 × 29 mm. Es kommt an den Gegenstand, deshalb steht kein Name darauf.",
   "counter.slip.noPaper": "Kein Papier",
   "counter.slip.noPaperSub": "Der Annahmeschein geht als E-Mail hinaus, mit demselben Inhalt und dem Link zur Seite.",
@@ -305,7 +333,10 @@
   "counter.slip.mailOnly": "Nur per E-Mail",
   "counter.slip.without": "Ohne Drucken abschließen",
   "counter.slip.print": "Beides drucken",
-  "counter.slip.printMany": "Schein und {n} Etiketten drucken",
+  "counter.slip.printMany": {
+    "one": "Schein und {n} Etikett drucken",
+    "other": "Schein und {n} Etiketten drucken"
+  },
   "counter.slip.again": "Noch einmal drucken",
   "counter.slip.finish": "Abschließen",
   "counter.slip.send": "Annahmeschein senden, Etikett drucken",
@@ -334,8 +365,10 @@
   "counter.hand.alreadySub": "{t}, von {who}.",
   "counter.hand.notReady": "{no} ist nicht fertig: {state}",
   "counter.hand.promised": "Zugesagt {t}.",
-  "counter.hand.check1": "Eine Prüfung ist offen.",
-  "counter.hand.checks": "{n} Prüfungen sind offen.",
+  "counter.hand.checks": {
+    "one": "Eine Prüfung ist offen.",
+    "other": "{n} Prüfungen sind offen."
+  },
   "counter.hand.done": "Ausgegeben {t}",
   "counter.hand.warranty": "Gewährleistung bis {d}.",
   "counter.hand.invoiceMade": "Rechnung {n} wurde erstellt.",
@@ -372,7 +405,10 @@
   "counter.hand.unsafeTitle": "„{x}“ ist nicht in Ordnung",
   "counter.hand.unsafeSay": "Was dem Kunden gesagt wird",
   "counter.hand.titleMany": "Ausgabe {no}",
-  "counter.hand.ticked": "{a} von {b} Gegenständen abgehakt",
+  "counter.hand.ticked": {
+    "one": "{a} von {n} Gegenstand abgehakt",
+    "other": "{a} von {n} Gegenständen abgehakt"
+  },
   "counter.hand.open": "Noch offen: {x}",
   "counter.hand.lackItem": "was zurückgeht",
   "counter.hand.lackSafety": "was dem Kunden gesagt wird",
@@ -485,8 +521,10 @@
   "counter.history.work": "Arbeit",
   "counter.history.first": "Zum ersten Mal hier.",
   "counter.history.firstSub": "Was jetzt gemacht wird, steht danach hier.",
-  "counter.history.before1": "Ein älterer Auftrag gehört dem früheren Kunden.",
-  "counter.history.before": "{n} ältere Aufträge gehören dem früheren Kunden.",
+  "counter.history.before": {
+    "one": "Ein älterer Auftrag gehört dem früheren Kunden.",
+    "other": "{n} ältere Aufträge gehören dem früheren Kunden."
+  },
   "counter.history.beforeSub": "Sie bleiben dort. Hier siehst du, was seit {d} gemacht wurde.",
   "counter.history.serial": "Seriennummer …{n}",
   "counter.history.today": "seit heute hier",

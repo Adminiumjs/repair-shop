@@ -55,7 +55,7 @@ export default function Waiting({ port }: ScreenProps) {
                   {last.drafts.map((d) => (
                     <li key={String(d.estimate["id"])}>
                       <ToEstimate row={d} />
-                      <span className="said">{t(num(d.estimate["unpriced"]) === 0 ? "estimates.waiting.draftReady" : num(d.estimate["unpriced"]) === 1 ? "estimates.waiting.draftOne" : "estimates.waiting.draftMany", { n: num(d.estimate["unpriced"]) ?? 0 })}</span>
+                      <span className="said">{t(num(d.estimate["unpriced"]) === 0 ? "estimates.waiting.draftReady" : "estimates.waiting.draft", { n: num(d.estimate["unpriced"]) ?? 0 })}</span>
                       <span className="acts"><Btn icon="pencil" onClick={() => goStaff("estimate", String(d.job["id"]))}>{t("estimates.waiting.open")}</Btn></span>
                     </li>
                   ))}

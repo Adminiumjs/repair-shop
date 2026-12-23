@@ -6,8 +6,10 @@
   "money.leftitem.title": "Ikke afhentet",
   "money.load.title": "Belastning og tider",
   "money.figures.title": "Tal",
-  "money.more1": "og 1 genstand mere",
-  "money.more": "og {n} genstande mere",
+  "money.more": {
+    "one": "og {n} genstand mere",
+    "other": "og {n} genstande mere"
+  },
   "money.checkFee": "Undersøgelsesgebyr",
   "money.still": "Restbeløb",
   "money.amount": "Beløb",
@@ -217,12 +219,16 @@
   "money.paper.quantity": "Antal",
   "money.paper.credit": "Kreditnota {n}: {x}",
   "money.paper.due": "Betal senest {d}, og oplys nummeret {n}.",
-  "money.ready.count1": "1 afhentning",
-  "money.ready.count": "{n} afhentninger",
+  "money.ready.count": {
+    "one": "{n} afhentning",
+    "other": "{n} afhentninger"
+  },
   "money.ready.late": "Ikke afhentet: {n}",
   "money.ready.none": "Intet venter på at blive hentet.",
-  "money.ready.others1": "1 genstand mere fra denne indlevering er ikke klar",
-  "money.ready.others": "{n} genstande mere fra denne indlevering er ikke klar",
+  "money.ready.others": {
+    "one": "{n} genstand mere fra denne indlevering er ikke klar",
+    "other": "{n} genstande mere fra denne indlevering er ikke klar"
+  },
   "money.ready.toBill": "skal faktureres",
   "money.ready.nothing": "intet at betale",
   "money.ready.unpaid": "Mangler at blive betalt",
@@ -235,7 +241,7 @@
   "money.find.label": "Købers nummer eller navn",
   "money.find.none": "Ingen faktura med det.",
   "money.left.longest": "længst tid først",
-  "money.left.days": "dage",
+  "money.left.days": "{n} dage",
   "money.left.open": "Åbn",
   "money.left.openNo": "Åbn {n}",
   "money.left.remind": "Påmind",
@@ -245,8 +251,10 @@
   "money.left.reminded": "Påmindelsen til {who} er på vej.",
   "money.left.owed": "skyldigt",
   "money.left.nothing": "intet skyldigt",
-  "money.left.sent1": "1 sendt, den {d}",
-  "money.left.sent": "{n} sendt, den seneste {d}",
+  "money.left.sent": {
+    "one": "{n} sendt, den {d}",
+    "other": "{n} sendt, den seneste {d}"
+  },
   "money.left.noneSent": "Ingen påmindelse endnu",
   "money.left.next": "næste: {d}",
   "money.left.noMore": "Der sendes ikke flere af sig selv.",
@@ -302,8 +310,10 @@
   "money.step.done": "færdig",
   "money.step.remind": "Påmind kunden",
   "money.step.remindSub": "på mail eller i telefonen",
-  "money.step.once": "én gang, den {d}",
-  "money.step.times": "{n} gange, senest den {d}",
+  "money.step.times": {
+    "one": "én gang, den {d}",
+    "other": "{n} gange, senest den {d}"
+  },
   "money.step.deadline": "Sæt en frist",
   "money.step.deadlineSub": "med brev, tre uger",
   "money.step.deadlineIs": "den udløber {d}",
@@ -365,24 +375,32 @@
   "money.load.day": "Dag",
   "money.load.slots": "Tider",
   "money.load.of": "{a} af {b}",
-  "money.load.slotsOf": "{a} af {b} tider",
-  "money.load.hours": "{a} af {b} timer",
-  "money.load.only": "{a} timer",
+  "money.load.slotsOf": "{a} af {n} tider",
+  "money.load.hours": "{a} af {n} timer",
+  "money.load.only": "{n} timer",
   "money.load.overFull": "overfyldt",
-  "money.load.over": "{d}, {k}: {a} af {b} timer.",
+  "money.load.over": "{d}, {k}: {a} af {n} timer.",
   "money.load.overSub": "Du kan stadig bekræfte. Noget rykker så til næste dag.",
-  "money.load.late1": "1 opgave er forsinket",
-  "money.load.late": "{n} opgaver er forsinkede",
+  "money.load.late": {
+    "one": "{n} opgave er forsinket",
+    "other": "{n} opgaver er forsinkede"
+  },
   "money.load.closed": "lukket",
   "money.load.closedFor": "Lukket: {x}.",
-  "money.load.need1": "1 kunde med en tid skal have en anden dag.",
-  "money.load.need": "{n} kunder med en tid skal have en anden dag.",
-  "money.load.promised1": "1 opgave er lovet til denne dag.",
-  "money.load.promised": "{n} opgaver er lovet til denne dag.",
+  "money.load.need": {
+    "one": "{n} kunde med en tid skal have en anden dag.",
+    "other": "{n} kunder med en tid skal have en anden dag."
+  },
+  "money.load.promised": {
+    "one": "{n} opgave er lovet til denne dag.",
+    "other": "{n} opgaver er lovet til denne dag."
+  },
   "money.load.how": "Planlagte timer på de opgaver, der er lovet til en dag, ud af det, I nåede i den travleste af de sidste fire uger.",
   "money.load.unknown": "For lidt er blevet færdigt til at sige, hvor meget der er plads til: {k}.",
-  "money.load.undated1": "1 opgave har ingen lovet dag og tælles ikke med.",
-  "money.load.undated": "{n} opgaver har ingen lovet dag og tælles ikke med.",
+  "money.load.undated": {
+    "one": "{n} opgave har ingen lovet dag og tælles ikke med.",
+    "other": "{n} opgaver har ingen lovet dag og tælles ikke med."
+  },
   "money.load.asked": "Har bedt om en tid",
   "money.load.none": "Ingen forespørgsler. Nye kommer fra jeres hjemmeside.",
   "money.load.stranded": "Booket på en lukket dag",
@@ -425,8 +443,10 @@
   "money.fig.nothingYet": "Der er ikke noget i denne periode endnu.",
   "money.fig.goBack": "Gå til {p}",
   "money.fig.soFar": "Indtil nu, til {d}. Nedenunder står hele perioden før.",
-  "money.fig.early1": "For tidligt til nogle af tallene: 1 opgave blev klar.",
-  "money.fig.early": "For tidligt til nogle af tallene: {n} opgaver blev klar.",
+  "money.fig.early": {
+    "one": "For tidligt til nogle af tallene: {n} opgave blev klar.",
+    "other": "For tidligt til nogle af tallene: {n} opgaver blev klar."
+  },
   "money.fig.earlySub": "Dage, forsinkelser og ventetider kræver mindst {n}.",
   "money.fig.few": "kræver {n} opgaver",
   "money.fig.noMeasure": "{m}: for få opgaver at sammenligne med",
@@ -448,9 +468,11 @@
   "money.fig.time.parts": "Dele",
   "money.fig.time.bench": "Værksted",
   "money.fig.timeSub": "dage, en færdig opgave i gennemsnit ventede eller blev arbejdet på",
-  "money.fig.right": "til højre: {m}",
-  "money.fig.day1": "{n} dag",
-  "money.fig.days": "{n} dage",
+  "money.fig.right": "andet tal: {m}",
+  "money.fig.days": {
+    "one": "{n} dag",
+    "other": "{n} dage"
+  },
   "money.fig.comebacks": "Reklamationer",
   "money.fig.comebacksSub": "kom tilbage i garantiperioden",
   "money.fig.billed": "Faktureret og betalt",

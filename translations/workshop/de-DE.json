@@ -15,7 +15,10 @@
   "workshop.since": "seit {when}",
   "workshop.noPromise": "kein Tag zugesagt",
   "workshop.promised": "zugesagt {day}",
-  "workshop.daysHere": "{n} Tage hier",
+  "workshop.daysHere": {
+    "one": "{n} Tag hier",
+    "other": "{n} Tage hier"
+  },
   "workshop.nobodyYet": "Noch niemand",
   "workshop.somebody": "Jemand",
   "workshop.noJob": "Diesen Auftrag gibt es nicht.",
@@ -25,14 +28,20 @@
   "workshop.why.noEstimate": "Es wartet kein Kostenvoranschlag",
   "workshop.why.noWork": "Noch nichts vereinbart",
   "workshop.why.noneMissing": "Es fehlt kein Teil",
-  "workshop.why.missing1": "Ein Teil fehlt noch",
-  "workshop.why.missing": "{n} Teile fehlen noch",
-  "workshop.why.checks1": "Noch eine Prüfung offen",
-  "workshop.why.checks": "Noch {n} Prüfungen offen",
+  "workshop.why.missing": {
+    "one": "Ein Teil fehlt noch",
+    "other": "{n} Teile fehlen noch"
+  },
+  "workshop.why.checks": {
+    "one": "Noch eine Prüfung offen",
+    "other": "Noch {n} Prüfungen offen"
+  },
   "workshop.why.first": "Erst kommt es nach „Zu tun“",
   "workshop.why.isReady": "Er ist fertig; die Theke kann ihn zurückholen",
-  "workshop.kept1": "Eine Eingabe wartet auf diesem Gerät und geht raus, sobald wieder Verbindung da ist.",
-  "workshop.kept": "{n} Eingaben warten auf diesem Gerät und gehen raus, sobald wieder Verbindung da ist.",
+  "workshop.kept": {
+    "one": "Eine Eingabe wartet auf diesem Gerät und geht raus, sobald wieder Verbindung da ist.",
+    "other": "{n} Eingaben warten auf diesem Gerät und gehen raus, sobald wieder Verbindung da ist."
+  },
   "workshop.noConnection": "Keine Verbindung. Noch einmal drücken, wenn sie wieder da ist.",
   "workshop.notSentYet": "Noch nicht gesendet",
   "workshop.late.check": "Eine Prüfung von vorhin konnte nicht gespeichert werden.",
@@ -75,14 +84,18 @@
   "workshop.worksOnIt": "{name} arbeitet daran seit {since}",
   "workshop.allDone": "Alles erledigt.",
   "workshop.noneFree": "Kein Auftrag ist frei.",
-  "workshop.oneFree": "Ein Auftrag ist frei.",
-  "workshop.nFree": "{n} Aufträge sind frei.",
+  "workshop.nFree": {
+    "one": "Ein Auftrag ist frei.",
+    "other": "{n} Aufträge sind frei."
+  },
   "workshop.partHere": "{part} ist da.",
   "workshop.allHere": "Alle Teile sind da.",
   "workshop.canGoOn": "{no} kann weitergehen: {title}.",
   "workshop.notInTeam": "Du bist noch nicht im Team dieser Werkstatt. Wer die Werkstatt führt, trägt dich unter Einstellungen ein.",
-  "workshop.openJob": "offener Auftrag",
-  "workshop.openJobs": "offene Aufträge",
+  "workshop.openJobs": {
+    "one": "{n} offener Auftrag",
+    "other": "{n} offene Aufträge"
+  },
   "workshop.bench": "Werkbank",
   "workshop.person": "Person",
   "workshop.all": "Alle",
@@ -103,7 +116,10 @@
   "workshop.movedYes": "{no} ist jetzt in „{state}“: Der Kunde hat Ja gesagt.",
   "workshop.nothing": "Nichts hier.",
   "workshop.noParts": "Nichts wartet auf Teile.",
-  "workshop.more": "{n} weitere",
+  "workshop.more": {
+    "one": "{n} weiterer",
+    "other": "{n} weitere"
+  },
   "workshop.moreBtn": "Mehr",
   "workshop.startWork": "Anfangen",
   "workshop.startCheck": "Prüfung beginnen",
@@ -166,13 +182,19 @@
   "workshop.notOk": "Nicht OK",
   "workshop.na": "Entfällt",
   "workshop.naShort": "Entfällt",
-  "workshop.okCount1": "1 ist OK",
-  "workshop.okCount": "{n} sind OK",
+  "workshop.okCount": {
+    "one": "{n} ist OK",
+    "other": "{n} sind OK"
+  },
   "workshop.allOk": "Alle {n} sind OK",
-  "workshop.notOkCount1": "1 ist nicht OK",
-  "workshop.notOkCount": "{n} sind nicht OK",
-  "workshop.naCount1": "1 entfällt",
-  "workshop.naCount": "{n} entfallen",
+  "workshop.notOkCount": {
+    "one": "{n} ist nicht OK",
+    "other": "{n} sind nicht OK"
+  },
+  "workshop.naCount": {
+    "one": "{n} entfällt",
+    "other": "{n} entfallen"
+  },
   "workshop.show": "Zeigen",
   "workshop.hide": "Verbergen",
   "workshop.noChecks": "Für diese Art gibt es keine Prüfungen.",
@@ -184,7 +206,10 @@
   "workshop.beforeAfter": "Vorher und nachher",
   "workshop.before": "Vorher",
   "workshop.after": "Nachher",
-  "workshop.afterWork": "Nach der Arbeit: {n} Prüfungen",
+  "workshop.afterWork": {
+    "one": "Nach der Arbeit: {n} Prüfung",
+    "other": "Nach der Arbeit: {n} Prüfungen"
+  },
   "workshop.noFullTest": "Kein Code: voller Test nicht möglich.",
   "workshop.noFullTestSub": "Was du nicht testen kannst, bekommt „Entfällt“.",
   "workshop.notes": "Notizen",
@@ -194,8 +219,10 @@
   "workshop.findings": "Befunde",
   "workshop.money": "Geld",
   "workshop.agreed": "Vereinbart",
-  "workshop.withExtra": "Mit allen {n} weiteren Positionen: {sum}",
-  "workshop.withExtra1": "Mit der weiteren Position: {sum}",
+  "workshop.withExtra": {
+    "one": "Mit der weiteren Position: {sum}",
+    "other": "Mit allen {n} weiteren Positionen: {sum}"
+  },
   "workshop.askedSum": "Gefragt, noch keine Antwort: {sum}",
   "workshop.past": "Was geschah",
   "workshop.past.takenIn": "Angenommen",
@@ -204,15 +231,31 @@
   "workshop.past.ready": "Fertig",
   "workshop.past.sent": "Kostenvoranschlag {n} gesendet",
   "workshop.past.sentAgain": "Kostenvoranschlag {n} gesendet, er ersetzt {old}",
-  "workshop.past.extra1": "Mehrarbeit angefragt: eine Sache",
-  "workshop.past.extra": "Mehrarbeit angefragt: {n} Sachen",
-  "workshop.past.finding1": "Ein Befund von {by}",
-  "workshop.past.findings": "{n} Befunde von {by}",
+  "workshop.past.extra": {
+    "one": "Mehrarbeit angefragt: eine Sache",
+    "other": "Mehrarbeit angefragt: {n} Sachen"
+  },
+  "workshop.past.findings": {
+    "one": "Ein Befund von {by}",
+    "other": "{n} Befunde von {by}"
+  },
   "workshop.past.findingsN": "Befunde: {n}",
-  "workshop.past.answered.link": "Antwort per Link: {a} von {b} Positionen Ja",
-  "workshop.past.answered.phone": "Antwort am Telefon: {a} von {b} Positionen Ja",
-  "workshop.past.answered.message": "Antwort per Nachricht: {a} von {b} Positionen Ja",
-  "workshop.past.answered.counter": "Antwort an der Theke: {a} von {b} Positionen Ja",
+  "workshop.past.answered.link": {
+    "one": "Antwort per Link: {a} von {n} Position Ja",
+    "other": "Antwort per Link: {a} von {n} Positionen Ja"
+  },
+  "workshop.past.answered.phone": {
+    "one": "Antwort am Telefon: {a} von {n} Position Ja",
+    "other": "Antwort am Telefon: {a} von {n} Positionen Ja"
+  },
+  "workshop.past.answered.message": {
+    "one": "Antwort per Nachricht: {a} von {n} Position Ja",
+    "other": "Antwort per Nachricht: {a} von {n} Positionen Ja"
+  },
+  "workshop.past.answered.counter": {
+    "one": "Antwort an der Theke: {a} von {n} Position Ja",
+    "other": "Antwort an der Theke: {a} von {n} Positionen Ja"
+  },
   "workshop.past.copied": "Der Link wurde von {by} kopiert, {at}",
   "workshop.past.asked": "Der Kunde hat etwas gefragt",
   "workshop.past.callMe": "Der Kunde bittet um einen Anruf",
@@ -221,7 +264,10 @@
   "workshop.codeGiven": "Erhalten {given}. Spätestens {until} gelöscht.",
   "workshop.showCode": "Code zeigen",
   "workshop.everyLook": "Jeder Blick wird mit deinem Namen notiert.",
-  "workshop.showFor": "{n} Sekunden zeigen",
+  "workshop.showFor": {
+    "one": "{n} Sekunde zeigen",
+    "other": "{n} Sekunden zeigen"
+  },
   "workshop.hideCode": "Verbergen",
   "workshop.hiddenAt": "Wieder verborgen um {time}",
   "workshop.secondsLeft": "noch {n} s",
@@ -254,8 +300,10 @@
   "workshop.answerIn": "Die Antwort ist da",
   "workshop.answerInSub": "Der Auftrag geht gleich von selbst weiter.",
   "workshop.partUnseen": "Noch hat niemand nachgesehen, ob es da ist.",
-  "workshop.slow1": "Eine Eingabe ist noch unterwegs.",
-  "workshop.slow": "{n} Eingaben sind noch unterwegs.",
+  "workshop.slow": {
+    "one": "Eine Eingabe ist noch unterwegs.",
+    "other": "{n} Eingaben sind noch unterwegs."
+  },
   "workshop.codeAs": "Du siehst ihn als {by} an.",
   "workshop.later": "Später gesehen",
   "workshop.later.add": "Später gesehener Schaden",

@@ -4,7 +4,7 @@ import { num, str, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { type EstimateRead, type Sum } from "../../staff/ports/estimates.ts";
-import { countText, itemOf, partWord, Picture, useTheirWords } from "./shared.tsx";
+import { itemOf, partWord, Picture, useTheirWords } from "./shared.tsx";
 
 const URGENT = { safety: { icon: "shield-alert", tone: "danger" }, soon: { icon: "clock", tone: "warn" }, notice: { icon: "info", tone: "info" } } as const satisfies Record<string, { icon: IconName; tone: Tone }>;
 export interface Shown {
@@ -36,7 +36,7 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
               <div className="about_">
                 {str(l["urgency"]) !== null && !paper ? <Chip {...URGENT[l["urgency"] as "safety"]}>{t(`job.urgency.${l["urgency"] as "safety"}`)}</Chip> : null}
                 {l["type"] === "part" ? <span className="mut">{partWord(t, l["part_state"])}</span> : null}
-                {(num(l["quantity"]) ?? 1) === 1 ? null : <span className="mut">{t("estimates.pieces", { n: countText(num(l["quantity"]) ?? 1, locale) })}</span>}
+                {(num(l["quantity"]) ?? 1) === 1 ? null : <span className="mut">{t("estimates.pieces", { n: num(l["quantity"]) ?? 1 })}</span>}
                 {bare(l) ? <b className="grow">{str(l["title"])}</b> : <span className="grow" />}
                 {l["type"] === "note" || sum === null || num(l["price"]) === null ? null : <bdi dir="ltr" className="m">{f.money(grossOf(l))}</bdi>}
               </div>

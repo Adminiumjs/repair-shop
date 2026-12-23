@@ -81,7 +81,7 @@ export const JOB_PARTS: Table = table(
     choice("state", "State", { typed: "Noted", wanted: "Wanted", fitted: "Fitted", given_back: "Given back" }, { default: "typed", tones: { typed: "neutral", wanted: "warn", fitted: "pos", given_back: "neutral" } }),
     // A hold cannot be moved, so it is asked for five years; the end of the job lets go of it.
     date("hold_until", "Set aside until", { ...opt, rules: { stamp: { set: { addDays: { date: "created_at", days: 1826 } }, on: "create" } } }),
-    choice("part_state", "In stock", { waiting: "Waiting", ordered: "Ordered", held: "Set aside", fulfilled: "Used", released: "Let go" }, { ...opt, tones: { waiting: "warn", ordered: "info", held: "pos", fulfilled: "neutral", released: "neutral" } }),
+    choice("part_state", "In stock", { waiting: "Waiting", ordered: "Ordered", held: "Set aside", fulfilled: "Used", released: "No longer reserved" }, { ...opt, tones: { waiting: "warn", ordered: "info", held: "pos", fulfilled: "neutral", released: "neutral" } }),
     decimal("part_got", "Got so far", 3, opt),
     date("part_due", "Expected on, says the stock", opt),
     text("supplier", 160, "Supplier", { ...opt, rules: { personal: false } }),

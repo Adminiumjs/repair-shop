@@ -15,8 +15,8 @@
   "estimates.answer.callBack": "Rückruf gewünscht",
   "estimates.answer.agree": "Du bestätigst: {who} hat {sum} zugesagt.",
   "estimates.answer.agreeNo": "Du bestätigst: {who} hat alles abgelehnt.",
-  "estimates.answer.receipt": "{who} bekommt jetzt einen Beleg.",
-  "estimates.answer.printed": "Der Beleg wird jetzt gedruckt.",
+  "estimates.answer.receipt": "{who} bekommt jetzt eine Bestätigung.",
+  "estimates.answer.printed": "Die Bestätigung wird jetzt gedruckt.",
   "estimates.answer.save": "Antwort eintragen",
   "estimates.answer.savePrint": "Eintragen und drucken",
   "estimates.answer.saveNote": "Notiz speichern",
@@ -50,7 +50,10 @@
   "estimates.answer.backSub": "Der Kostenvoranschlag bleibt offen. Der Auftrag steht bei „Wartet“ ganz oben.",
   "estimates.answer.backAfterAll": "Doch eine Antwort eintragen",
   "estimates.answer.backDone": "Es ist notiert. Der Kostenvoranschlag bleibt offen.",
-  "estimates.answer.allLines": "Bei {n} Positionen fehlt Ja oder Nein.",
+  "estimates.answer.allLines": {
+    "one": "Bei {n} Position fehlt Ja oder Nein.",
+    "other": "Bei {n} Positionen fehlt Ja oder Nein."
+  },
   "estimates.answer.oneOpen": "Ja oder Nein fehlt: {line}.",
   "estimates.answer.lacks.who": "Wähle aus, wer du bist.",
   "estimates.answer.lacks.how": "Wähle aus, wie die Antwort kam.",
@@ -100,9 +103,14 @@
   "estimates.toJob": "Zurück zum Auftrag",
   "estimates.toWaiting": "Zu „Wartet“",
   "estimates.vatIn": "enthält {sum} MwSt.",
-  "estimates.times": "{n} mal",
-  "estimates.piece": "1 Stück",
-  "estimates.pieces": "{n} Stück",
+  "estimates.times": {
+    "one": "{n} mal",
+    "other": "{n} mal"
+  },
+  "estimates.pieces": {
+    "one": "{n} Stück",
+    "other": "{n} Stück"
+  },
   "estimates.ranOutYesterday": "Gestern abgelaufen.",
   "estimates.ranOutOn": "Abgelaufen am {day}.",
   "estimates.estimate.title": "Kostenvoranschlag",
@@ -152,8 +160,10 @@
   "estimates.lacks.title": "Eine Position hat noch keinen Namen.",
   "estimates.lacks.number": "Eine Zahl hier ist nicht möglich.",
   "estimates.lacks.minus": "Zieh einen Nachlass vom Preis seiner Position ab, nicht als eigene Position.",
-  "estimates.lacks.price": "Eine Position hat noch keinen Preis.",
-  "estimates.lacks.prices": "{n} Positionen haben noch keinen Preis.",
+  "estimates.lacks.prices": {
+    "one": "Eine Position hat noch keinen Preis.",
+    "other": "{n} Positionen haben noch keinen Preis."
+  },
   "estimates.lacks.free": "Das kostet nichts. Hake an, dass es unter Gewährleistung läuft.",
   "estimates.lacks.max": "Der Höchstpreis liegt unter der Summe.",
   "estimates.replaces": "Version {a} ersetzt Version {b}.",
@@ -192,8 +202,10 @@
   "estimates.details": "Details",
   "estimates.detailsOf": "Details: {line}",
   "estimates.removeLine": "Position entfernen: {line}",
-  "estimates.photo": "{n} Foto für den Kunden",
-  "estimates.photos": "{n} Fotos für den Kunden",
+  "estimates.photos": {
+    "one": "{n} Foto für den Kunden",
+    "other": "{n} Fotos für den Kunden"
+  },
   "estimates.addPhoto": "Foto dazu",
   "estimates.removePhoto": "Foto entfernen",
   "estimates.note": "Notiz für den Kunden",
@@ -246,15 +258,20 @@
   "estimates.findings.onDraft": "Es steht im Entwurf.",
   "estimates.findings.openPrices": "Bei Positionen ohne Preis trägt ihn die Theke ein.",
   "estimates.findings.noPhotos": "Die Positionen sind gespeichert. Ein Foto kam nicht mit. Füg es im Kostenvoranschlag hinzu.",
-  "estimates.findings.noteDone": "Der Kostenvoranschlag ist geschrieben, Positionen: {n}. Bitte Preise eintragen und senden.",
+  "estimates.findings.noteDone": {
+    "one": "Der Kostenvoranschlag ist geschrieben, mit {n} Position. Bitte Preise eintragen und senden.",
+    "other": "Der Kostenvoranschlag ist geschrieben, mit {n} Positionen. Bitte Preise eintragen und senden."
+  },
   "estimates.waiting.title": "Wartet",
   "estimates.waiting.answers": "Auf Antwort",
   "estimates.waiting.parts": "Auf Teile",
   "estimates.waiting.drafts": "Preise eintragen und senden",
   "estimates.waiting.draftsSub": "Entwürfe",
   "estimates.waiting.draftReady": "jede Position hat einen Preis",
-  "estimates.waiting.draftOne": "{n} Position ohne Preis",
-  "estimates.waiting.draftMany": "{n} Positionen ohne Preis",
+  "estimates.waiting.draft": {
+    "one": "{n} Position ohne Preis",
+    "other": "{n} Positionen ohne Preis"
+  },
   "estimates.waiting.open": "Öffnen",
   "estimates.waiting.oldest": "Älteste zuerst",
   "estimates.waiting.job": "Auftrag",
@@ -332,8 +349,10 @@
   "estimates.place.fitted": "Eingebaut",
   "estimates.place.back": "Zurückgegeben",
   "estimates.place.expected": "Erwartet {day}",
-  "estimates.place.late1": "Erwartet {day}, {n} Tag zu spät",
-  "estimates.place.late": "Erwartet {day}, {n} Tage zu spät",
+  "estimates.place.late": {
+    "one": "Erwartet {day}, {n} Tag zu spät",
+    "other": "Erwartet {day}, {n} Tage zu spät"
+  },
   "estimates.euform.title": "EU-Reparaturformular",
   "estimates.euform.none": "Kein Kostenvoranschlag dieses Auftrags nutzt das EU-Formular. Wähle es im Entwurf.",
   "estimates.euform.off": "Das EU-Formular ist in den Einstellungen ausgeschaltet.",

@@ -157,7 +157,7 @@ export default function DropOff({ port }: ScreenProps) {
                         {h.item === null ? null : <span>{str(h.item["public_name"])}</span>}
                         {h.last === null ? null : <span className="sm mut">{t("counter.lastHere", { d: shortMonth(locale, f.dayOf(h.last)) })}</span>}
                       </span>
-                      <span className="mut n">{t(h.jobs === 1 ? "counter.job1" : "counter.jobs", { n: h.jobs })}</span>
+                      <span className="mut n">{t("counter.jobs", { n: h.jobs })}</span>
                       <Icon name="chevron-right" size={22} />
                     </button>
                   </li>

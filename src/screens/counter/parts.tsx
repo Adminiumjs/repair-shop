@@ -7,7 +7,6 @@ import { iconOf } from "../../components/icons.ts";
 import { StepBar } from "../../components/job.tsx";
 import { Icon, type IconName } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
-import type { MessageKey } from "../../i18n/en.ts";
 import { translator, useI18n, type T } from "../../i18n/index.tsx";
 import { matchLanguage } from "../../i18n/locale.ts";
 import { leadsTo } from "../../staff/find.ts";
@@ -76,7 +75,6 @@ export function DropSteps({ at }: { at: number }) {
   const { t } = useI18n();
   return <StepBar steps={STEPS.map((s) => t(`counter.step.${s}`))} at={at} />;
 }
-export const Counted = ({ n, one, many }: { n: number; one: MessageKey; many: MessageKey }) => <>{useI18n().rich(n === 1 ? one : many, { n })}</>;
 
 /**
  * What a scan at the counter opens: an item that is ready is handed over, any other job is opened, a slip opens what its

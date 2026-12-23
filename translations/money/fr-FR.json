@@ -6,8 +6,10 @@
   "money.leftitem.title": "Non retiré",
   "money.load.title": "Charge et créneaux",
   "money.figures.title": "Chiffres",
-  "money.more1": "et 1 autre objet",
-  "money.more": "et {n} autres objets",
+  "money.more": {
+    "one": "et {n} autre objet",
+    "other": "et {n} autres objets"
+  },
   "money.checkFee": "Frais de diagnostic",
   "money.still": "Reste à payer",
   "money.amount": "Montant",
@@ -217,12 +219,16 @@
   "money.paper.quantity": "Quantité",
   "money.paper.credit": "Avoir {n} : {x}",
   "money.paper.due": "Merci de payer au plus tard le {d}, en indiquant le numéro {n}.",
-  "money.ready.count1": "1 retrait",
-  "money.ready.count": "{n} retraits",
+  "money.ready.count": {
+    "one": "{n} retrait",
+    "other": "{n} retraits"
+  },
   "money.ready.late": "Non retirés : {n}",
   "money.ready.none": "Rien n’attend d’être retiré.",
-  "money.ready.others1": "1 autre objet de ce dépôt n’est pas prêt",
-  "money.ready.others": "{n} autres objets de ce dépôt ne sont pas prêts",
+  "money.ready.others": {
+    "one": "{n} autre objet de ce dépôt n’est pas prêt",
+    "other": "{n} autres objets de ce dépôt ne sont pas prêts"
+  },
   "money.ready.toBill": "à facturer",
   "money.ready.nothing": "rien à payer",
   "money.ready.unpaid": "Reste à payer",
@@ -235,7 +241,7 @@
   "money.find.label": "Numéro ou nom de l’acheteur",
   "money.find.none": "Aucune facture ne correspond.",
   "money.left.longest": "les plus anciens d’abord",
-  "money.left.days": "jours",
+  "money.left.days": "{n} jours",
   "money.left.open": "Ouvrir",
   "money.left.openNo": "Ouvrir {n}",
   "money.left.remind": "Relancer",
@@ -245,8 +251,10 @@
   "money.left.reminded": "Le rappel pour {who} est en route.",
   "money.left.owed": "dû",
   "money.left.nothing": "rien de dû",
-  "money.left.sent1": "1 envoyé, le {d}",
-  "money.left.sent": "{n} envoyés, le dernier le {d}",
+  "money.left.sent": {
+    "one": "{n} envoyé, le {d}",
+    "other": "{n} envoyés, le dernier le {d}"
+  },
   "money.left.noneSent": "Pas encore de rappel",
   "money.left.next": "prochain : {d}",
   "money.left.noMore": "Plus aucun ne part tout seul.",
@@ -302,8 +310,10 @@
   "money.step.done": "fait",
   "money.step.remind": "Relancer",
   "money.step.remindSub": "par e-mail ou par téléphone",
-  "money.step.once": "une fois, le {d}",
-  "money.step.times": "{n} fois, la dernière le {d}",
+  "money.step.times": {
+    "one": "une fois, le {d}",
+    "other": "{n} fois, la dernière le {d}"
+  },
   "money.step.deadline": "Fixer un délai",
   "money.step.deadlineSub": "par courrier, trois semaines",
   "money.step.deadlineIs": "il se termine le {d}",
@@ -365,24 +375,32 @@
   "money.load.day": "Jour",
   "money.load.slots": "Créneaux",
   "money.load.of": "{a} sur {b}",
-  "money.load.slotsOf": "{a} créneaux sur {b}",
-  "money.load.hours": "{a} h sur {b}",
-  "money.load.only": "{a} h",
+  "money.load.slotsOf": "{a} créneaux sur {n}",
+  "money.load.hours": "{a} h sur {n}",
+  "money.load.only": "{n} h",
   "money.load.overFull": "surchargé",
-  "money.load.over": "{d}, {k} : {a} h sur {b}.",
+  "money.load.over": "{d}, {k} : {a} h sur {n}.",
   "money.load.overSub": "Vous pouvez quand même confirmer. Quelque chose passera au lendemain.",
-  "money.load.late1": "1 dossier en retard",
-  "money.load.late": "{n} dossiers en retard",
+  "money.load.late": {
+    "one": "{n} dossier en retard",
+    "other": "{n} dossiers en retard"
+  },
   "money.load.closed": "fermé",
   "money.load.closedFor": "Fermé : {x}.",
-  "money.load.need1": "1 client avec un créneau a besoin d’un autre jour.",
-  "money.load.need": "{n} clients avec un créneau ont besoin d’un autre jour.",
-  "money.load.promised1": "1 dossier est promis pour ce jour.",
-  "money.load.promised": "{n} dossiers sont promis pour ce jour.",
+  "money.load.need": {
+    "one": "{n} client avec un créneau a besoin d’un autre jour.",
+    "other": "{n} clients avec un créneau ont besoin d’un autre jour."
+  },
+  "money.load.promised": {
+    "one": "{n} dossier est promis pour ce jour.",
+    "other": "{n} dossiers sont promis pour ce jour."
+  },
   "money.load.how": "Heures prévues des dossiers promis pour un jour, par rapport à votre semaine la plus chargée des quatre dernières.",
   "money.load.unknown": "Trop peu de dossiers terminés pour dire ce qui tient : {k}.",
-  "money.load.undated1": "1 dossier n’a pas de jour promis et n’est pas compté.",
-  "money.load.undated": "{n} dossiers n’ont pas de jour promis et ne sont pas comptés.",
+  "money.load.undated": {
+    "one": "{n} dossier n’a pas de jour promis et n’est pas compté.",
+    "other": "{n} dossiers n’ont pas de jour promis et ne sont pas comptés."
+  },
   "money.load.asked": "Créneaux demandés",
   "money.load.none": "Aucune demande. Les nouvelles arrivent par votre site.",
   "money.load.stranded": "Réservés un jour de fermeture",
@@ -425,8 +443,10 @@
   "money.fig.nothingYet": "Rien encore pour cette période.",
   "money.fig.goBack": "Aller à : {p}",
   "money.fig.soFar": "Jusqu’ici, au {d}. En dessous, toute la période d’avant.",
-  "money.fig.early1": "Trop tôt pour certains chiffres : 1 dossier est devenu prêt.",
-  "money.fig.early": "Trop tôt pour certains chiffres : {n} dossiers sont devenus prêts.",
+  "money.fig.early": {
+    "one": "Trop tôt pour certains chiffres : {n} dossier est devenu prêt.",
+    "other": "Trop tôt pour certains chiffres : {n} dossiers sont devenus prêts."
+  },
   "money.fig.earlySub": "Les jours, les retards et les attentes demandent au moins {n} dossiers.",
   "money.fig.few": "demande {n} dossiers",
   "money.fig.noMeasure": "{m} : trop peu de dossiers pour comparer",
@@ -448,9 +468,11 @@
   "money.fig.time.parts": "Pièces",
   "money.fig.time.bench": "Atelier",
   "money.fig.timeSub": "jours d’attente ou de travail d’un dossier terminé, en moyenne",
-  "money.fig.right": "à droite : {m}",
-  "money.fig.day1": "{n} jour",
-  "money.fig.days": "{n} jours",
+  "money.fig.right": "deuxième chiffre : {m}",
+  "money.fig.days": {
+    "one": "{n} jour",
+    "other": "{n} jours"
+  },
   "money.fig.comebacks": "Retours",
   "money.fig.comebacksSub": "revenus pendant la garantie",
   "money.fig.billed": "Facturé et payé",

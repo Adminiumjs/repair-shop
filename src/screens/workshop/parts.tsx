@@ -63,8 +63,8 @@ export const customerOf = (job: Row): string => shortName(str(job["customer_shor
 export const textOfCheck = (check: Check, locale: string): string => wordsIn(check.item["text"], locale);
 export function whyWords(t: T, why: Why): string {
   const n = why.n ?? 1;
-  if (why.key === "missing") return n === 1 ? t("workshop.why.missing1") : t("workshop.why.missing", { n });
-  if (why.key === "checks") return n === 1 ? t("workshop.why.checks1") : t("workshop.why.checks", { n });
+  if (why.key === "missing") return t("workshop.why.missing", { n });
+  if (why.key === "checks") return t("workshop.why.checks", { n });
   return t(`workshop.why.${why.key}`);
 }
 
@@ -77,10 +77,10 @@ export function KeptBar({ port }: { port: StaffPort }) {
     <>
       {offline || list.length > 0 ? (
         <Say tone="warn" icon="wifi-off" title={t("state.offline")} act={<Btn icon="refresh-cw" onClick={() => void send(port)}>{t("common.tryAgain")}</Btn>}>
-          {list.length === 0 ? t("state.offlineSub") : list.length === 1 ? t("workshop.kept1") : t("workshop.kept", { n: list.length })}
+          {list.length === 0 ? t("state.offlineSub") : t("workshop.kept", { n: list.length })}
         </Say>
       ) : null}
-      {!offline && list.length === 0 && slow > 0 ? <Say tone="n" icon="clock">{slow === 1 ? t("workshop.slow1") : t("workshop.slow", { n: slow })}</Say> : null}
+      {!offline && list.length === 0 && slow > 0 ? <Say tone="n" icon="clock">{t("workshop.slow", { n: slow })}</Say> : null}
       {refused.map(({ press, error }) => (
         <Say key={press.id} tone="danger" icon="circle-x" title={t(`workshop.late.${press.act.do}`)}>
           {refusalOf(error) === null ? null : wordsFor(t, refusalOf(error)!)}
@@ -430,5 +430,5 @@ export function okWords(t: T, checks: readonly Check[]): string | null {
   if (done.length === 0) return null;
   if (n("ok") === checks.length) return t("workshop.allOk", { n: checks.length });
   const said = [["workshop.okCount", n("ok")], ["workshop.notOkCount", n("not_ok")], ["workshop.naCount", n("not_applicable")]] as const;
-  return said.filter(([, many]) => many > 0).map(([key, many]) => t(many === 1 ? `${key}1` : key, { n: many })).join(", ");
+  return said.filter(([, many]) => many > 0).map(([key, many]) => t(key, { n: many })).join(", ");
 }

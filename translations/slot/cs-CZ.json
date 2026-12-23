@@ -43,7 +43,7 @@
   "slot.send": "Poptat tento den",
   "slot.sending": "Okamžik…",
   "slot.use": "Použijeme to jen k tomu, abychom vám odpověděli.",
-  "slot.kept": "Pokud z toho nic nebude, údaje po {days} dnech smažeme.",
+  "slot.kept": "Pokud z toho nic nebude, údaje po {n} dnech smažeme.",
   "slot.look": "Nahoře ještě něco chybí.",
   "slot.many": "Příliš mnoho pokusů.",
   "slot.manyIn": "Zkuste to znovu za {time}.",

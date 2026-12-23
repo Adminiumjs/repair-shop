@@ -25,14 +25,20 @@
   "workshop.why.noEstimate": "Intet overslag venter",
   "workshop.why.noWork": "Intet er aftalt endnu",
   "workshop.why.noneMissing": "Der mangler ingen del",
-  "workshop.why.missing1": "Der mangler stadig en del",
-  "workshop.why.missing": "Der mangler stadig {n} dele",
-  "workshop.why.checks1": "Et tjek er stadig åbent",
-  "workshop.why.checks": "{n} tjek er stadig åbne",
+  "workshop.why.missing": {
+    "one": "Der mangler stadig en del",
+    "other": "Der mangler stadig {n} dele"
+  },
+  "workshop.why.checks": {
+    "one": "Et tjek er stadig åbent",
+    "other": "{n} tjek er stadig åbne"
+  },
   "workshop.why.first": "Den skal til “Skal laves” først",
   "workshop.why.isReady": "Den er klar. Skranken kan tage den tilbage",
-  "workshop.kept1": "Ét tryk venter på denne enhed og sendes, når du er forbundet igen.",
-  "workshop.kept": "{n} tryk venter på denne enhed og sendes, når du er forbundet igen.",
+  "workshop.kept": {
+    "one": "Ét tryk venter på denne enhed og sendes, når du er forbundet igen.",
+    "other": "{n} tryk venter på denne enhed og sendes, når du er forbundet igen."
+  },
   "workshop.noConnection": "Ingen forbindelse. Tryk igen, når den er tilbage.",
   "workshop.notSentYet": "Ikke sendt endnu",
   "workshop.late.check": "Et tidligere tjek kunne ikke gemmes.",
@@ -75,14 +81,18 @@
   "workshop.worksOnIt": "{name} arbejder på den siden {since}",
   "workshop.allDone": "Alt er færdigt.",
   "workshop.noneFree": "Ingen opgave er ledig.",
-  "workshop.oneFree": "Én opgave er ledig.",
-  "workshop.nFree": "{n} opgaver er ledige.",
+  "workshop.nFree": {
+    "one": "Én opgave er ledig.",
+    "other": "{n} opgaver er ledige."
+  },
   "workshop.partHere": "{part} er kommet.",
   "workshop.allHere": "Alle dele er her.",
   "workshop.canGoOn": "{no} kan fortsætte: {title}.",
   "workshop.notInTeam": "Du er ikke i værkstedets team endnu. Den, der leder værkstedet, tilføjer dig under Indstillinger.",
-  "workshop.openJob": "åben opgave",
-  "workshop.openJobs": "åbne opgaver",
+  "workshop.openJobs": {
+    "one": "{n} åben opgave",
+    "other": "{n} åbne opgaver"
+  },
   "workshop.bench": "Værksted",
   "workshop.person": "Person",
   "workshop.all": "Alle",
@@ -165,14 +175,20 @@
   "workshop.ok": "OK",
   "workshop.notOk": "Ikke OK",
   "workshop.na": "Ikke relevant",
-  "workshop.naShort": "Ikke testet",
-  "workshop.okCount1": "1 er OK",
-  "workshop.okCount": "{n} er OK",
+  "workshop.naShort": "Ikke relevant",
+  "workshop.okCount": {
+    "one": "{n} er OK",
+    "other": "{n} er OK"
+  },
   "workshop.allOk": "Alle {n} er OK",
-  "workshop.notOkCount1": "1 er ikke OK",
-  "workshop.notOkCount": "{n} er ikke OK",
-  "workshop.naCount1": "1 er ikke relevant",
-  "workshop.naCount": "{n} er ikke relevante",
+  "workshop.notOkCount": {
+    "one": "{n} er ikke OK",
+    "other": "{n} er ikke OK"
+  },
+  "workshop.naCount": {
+    "one": "{n} er ikke relevant",
+    "other": "{n} er ikke relevante"
+  },
   "workshop.show": "Vis",
   "workshop.hide": "Skjul",
   "workshop.noChecks": "Denne type har ingen tjek.",
@@ -194,8 +210,10 @@
   "workshop.findings": "Fund",
   "workshop.money": "Penge",
   "workshop.agreed": "Aftalt",
-  "workshop.withExtra": "Med alle {n} ekstra linjer: {sum}",
-  "workshop.withExtra1": "Med den ekstra linje: {sum}",
+  "workshop.withExtra": {
+    "one": "Med den ekstra linje: {sum}",
+    "other": "Med alle {n} ekstra linjer: {sum}"
+  },
   "workshop.askedSum": "Spurgt, intet svar endnu: {sum}",
   "workshop.past": "Hvad der er sket",
   "workshop.past.takenIn": "Modtaget",
@@ -204,15 +222,19 @@
   "workshop.past.ready": "Klar",
   "workshop.past.sent": "Overslag {n} sendt",
   "workshop.past.sentAgain": "Overslag {n} sendt, det erstatter {old}",
-  "workshop.past.extra1": "Ekstra arbejde spurgt: én ting",
-  "workshop.past.extra": "Ekstra arbejde spurgt: {n} ting",
-  "workshop.past.finding1": "Ét fund af {by}",
-  "workshop.past.findings": "{n} fund af {by}",
+  "workshop.past.extra": {
+    "one": "Ekstra arbejde spurgt: én ting",
+    "other": "Ekstra arbejde spurgt: {n} ting"
+  },
+  "workshop.past.findings": {
+    "one": "Ét fund af {by}",
+    "other": "{n} fund af {by}"
+  },
   "workshop.past.findingsN": "Fund: {n}",
-  "workshop.past.answered.link": "Svar via link: ja til {a} af {b} linjer",
-  "workshop.past.answered.phone": "Svar i telefonen: ja til {a} af {b} linjer",
-  "workshop.past.answered.message": "Svar i en besked: ja til {a} af {b} linjer",
-  "workshop.past.answered.counter": "Svar ved skranken: ja til {a} af {b} linjer",
+  "workshop.past.answered.link": "Svar via link: ja til {a} af {n} linjer",
+  "workshop.past.answered.phone": "Svar i telefonen: ja til {a} af {n} linjer",
+  "workshop.past.answered.message": "Svar i en besked: ja til {a} af {n} linjer",
+  "workshop.past.answered.counter": "Svar ved skranken: ja til {a} af {n} linjer",
   "workshop.past.copied": "Linket blev kopieret af {by}, {at}",
   "workshop.past.asked": "Kunden stillede et spørgsmål",
   "workshop.past.callMe": "Kunden beder om et opkald",
@@ -254,8 +276,10 @@
   "workshop.answerIn": "Svaret er kommet",
   "workshop.answerInSub": "Opgaven går videre af sig selv om et øjeblik.",
   "workshop.partUnseen": "Ingen har set efter endnu, om den er her.",
-  "workshop.slow1": "Én indtastning er stadig på vej.",
-  "workshop.slow": "{n} indtastninger er stadig på vej.",
+  "workshop.slow": {
+    "one": "Én indtastning er stadig på vej.",
+    "other": "{n} indtastninger er stadig på vej."
+  },
   "workshop.codeAs": "Du ser den som {by}.",
   "workshop.later": "Set senere",
   "workshop.later.add": "Skade set senere",

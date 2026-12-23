@@ -13,8 +13,10 @@
   "counter.messages.title": "Beskeder",
   "counter.people.title": "Kunder",
   "counter.openJob": "Åbn opgaven",
-  "counter.job1": "1 opgave",
-  "counter.jobs": "{n} opgaver",
+  "counter.jobs": {
+    "one": "{n} opgave",
+    "other": "{n} opgaver"
+  },
   "counter.lastHere": "sidst her {d}",
   "counter.mail": "Mail",
   "counter.text": "Sms",
@@ -86,10 +88,15 @@
   "counter.today.newDropOff": "Ny indlevering",
   "counter.today.quick": "Hurtig opgave",
   "counter.today.opensAt": "Værkstedet åbner kl. {t}.",
-  "counter.today.bookedOne": "1 person har en tid i dag.",
-  "counter.today.bookedMany": "{n} personer har en tid i dag.",
-  "counter.today.answered": "{who} svarede for {m} minutter siden: {n} af {all} linjer.",
-  "counter.today.answeredOne": "{who} svarede for et minut siden: {n} af {all} linjer.",
+  "counter.today.booked": {
+    "one": "{n} person har en tid i dag.",
+    "other": "{n} personer har en tid i dag."
+  },
+  "counter.today.answered": "{who} svarede for {n} minutter siden og sagde ja til {lines}.",
+  "counter.today.linesYes": {
+    "one": "{yes} af {n} linje",
+    "other": "{yes} af {n} linjer"
+  },
   "counter.today.coming": "Kommer i dag",
   "counter.today.noneComing": "Ingen andre har en tid i dag.",
   "counter.today.needs": "Mangler et svar",
@@ -112,8 +119,10 @@
   "counter.today.reasonKind": "Det reparerer vi ikke.",
   "counter.today.moveTitle": "En anden dag til {who}",
   "counter.today.moveHint": "Kunden får en mail med den nye dag.",
-  "counter.today.slotLeft": "1 ledig tid",
-  "counter.today.slotsLeft": "{n} ledige tider",
+  "counter.today.slotsLeft": {
+    "one": "{n} ledig tid",
+    "other": "{n} ledige tider"
+  },
   "counter.who.new": "Ny kunde",
   "counter.who.thisPerson": "Det er denne person",
   "counter.who.find": "Telefon, navn eller mail",
@@ -167,14 +176,18 @@
   "counter.intake.askLater": "Spørgsmålene kommer, når det er klart, hvad det er.",
   "counter.intake.reach": "Hvor kan vi få fat i dig imens?",
   "counter.intake.newCustomer": "Ny kunde",
-  "counter.intake.job1Before": "1 tidligere opgave",
-  "counter.intake.jobsBefore": "{n} tidligere opgaver",
+  "counter.intake.jobsBefore": {
+    "one": "{n} tidligere opgave",
+    "other": "{n} tidligere opgaver"
+  },
   "counter.intake.items": "{n} genstande",
   "counter.intake.kept": "gemt på denne enhed siden {t}",
   "counter.intake.saved": "{no} gemt {t}",
   "counter.intake.add": "Tilføj en genstand",
-  "counter.intake.oneMissing": "Der mangler én ting: {x}",
-  "counter.intake.someMissing": "Der mangler {n} ting, først {x}",
+  "counter.intake.missing": {
+    "one": "Der mangler én ting: {x}",
+    "other": "Der mangler {n} ting, først {x}"
+  },
   "counter.intake.next": "Næste: fotos på tablet",
   "counter.intake.warranty": "På garanti",
   "counter.intake.comeback": "Reklamation",
@@ -334,8 +347,10 @@
   "counter.hand.alreadySub": "{t}, af {who}.",
   "counter.hand.notReady": "{no} er ikke klar: {state}",
   "counter.hand.promised": "Lovet {t}.",
-  "counter.hand.check1": "Ét tjek er åbent.",
-  "counter.hand.checks": "{n} tjek er åbne.",
+  "counter.hand.checks": {
+    "one": "Ét tjek er åbent.",
+    "other": "{n} tjek er åbne."
+  },
   "counter.hand.done": "Udleveret {t}",
   "counter.hand.warranty": "Garanti til {d}.",
   "counter.hand.invoiceMade": "Faktura {n} er oprettet.",
@@ -372,7 +387,7 @@
   "counter.hand.unsafeTitle": "“{x}” er ikke i orden",
   "counter.hand.unsafeSay": "Det får kunden at vide",
   "counter.hand.titleMany": "Udlevering {no}",
-  "counter.hand.ticked": "{a} af {b} genstande afkrydset",
+  "counter.hand.ticked": "{a} af {n} genstande afkrydset",
   "counter.hand.open": "Mangler stadig: {x}",
   "counter.hand.lackItem": "hvad der udleveres",
   "counter.hand.lackSafety": "hvad kunden får at vide",
@@ -485,8 +500,10 @@
   "counter.history.work": "Arbejde",
   "counter.history.first": "Her for første gang.",
   "counter.history.firstSub": "Det, der laves nu, står her bagefter.",
-  "counter.history.before1": "En ældre opgave hører til den tidligere kunde.",
-  "counter.history.before": "{n} ældre opgaver hører til den tidligere kunde.",
+  "counter.history.before": {
+    "one": "En ældre opgave hører til den tidligere kunde.",
+    "other": "{n} ældre opgaver hører til den tidligere kunde."
+  },
   "counter.history.beforeSub": "De bliver der. Her ser du, hvad der er lavet siden {d}.",
   "counter.history.serial": "Serienummer …{n}",
   "counter.history.today": "her siden i dag",

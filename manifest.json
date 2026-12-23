@@ -3515,14 +3515,14 @@
             "ref": "to_on",
             "type": "date",
             "label": {
-              "en-US": "To",
-              "de-DE": "An",
-              "fr-FR": "À",
-              "da-DK": "Til",
-              "cs-CZ": "Komu / do",
-              "ar-EG": "إلى",
-              "zh-CN": "至",
-              "zh-TW": "至"
+              "en-US": "Until",
+              "de-DE": "Bis",
+              "fr-FR": "Jusqu’au",
+              "da-DK": "Til og med",
+              "cs-CZ": "Do",
+              "ar-EG": "حتى",
+              "zh-CN": "截止",
+              "zh-TW": "截止"
             },
             "rules": {
               "notBefore": {
@@ -6170,14 +6170,14 @@
               "online"
             ],
             "label": {
-              "en-US": "Came by",
-              "de-DE": "Kam über",
+              "en-US": "Came in through",
+              "de-DE": "Eingang über",
               "fr-FR": "Arrivé par",
-              "da-DK": "Kom via",
-              "cs-CZ": "Přišlo přes",
-              "ar-EG": "حضر إلى المحل",
-              "zh-CN": "到店",
-              "zh-TW": "到店"
+              "da-DK": "Kom ind via",
+              "cs-CZ": "Přijato přes",
+              "ar-EG": "وصل عبر",
+              "zh-CN": "接收途径",
+              "zh-TW": "收件途徑"
             },
             "default": "counter",
             "rules": {
@@ -7674,7 +7674,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -10792,14 +10792,14 @@
             "type": "money",
             "default": 0,
             "label": {
-              "en-US": "Comes to",
-              "de-DE": "Kostet zusammen",
-              "fr-FR": "Revient à",
-              "da-DK": "I alt",
-              "cs-CZ": "Dohromady",
+              "en-US": "Total price",
+              "de-DE": "Gesamtpreis",
+              "fr-FR": "Prix total",
+              "da-DK": "Samlet pris",
+              "cs-CZ": "Celková cena",
               "ar-EG": "التكلفة الإجمالية",
-              "zh-CN": "合计费用",
-              "zh-TW": "合計費用"
+              "zh-CN": "总价",
+              "zh-TW": "總價"
             },
             "rules": {
               "formula": {
@@ -11875,14 +11875,14 @@
                     "zh-TW": "寫下時間"
                   },
                   "removed": {
-                    "en-US": "Taken off",
-                    "de-DE": "Abgezogen",
+                    "en-US": "Removed",
+                    "de-DE": "Entfernt",
                     "fr-FR": "Retiré",
                     "da-DK": "Fjernet",
                     "cs-CZ": "Odebráno",
-                    "ar-EG": "المخصوم",
-                    "zh-CN": "减免",
-                    "zh-TW": "減免"
+                    "ar-EG": "أُزيل",
+                    "zh-CN": "已移除",
+                    "zh-TW": "已移除"
                   }
                 }
               }
@@ -12096,14 +12096,14 @@
                     "zh-TW": "寫下時間"
                   },
                   "removed": {
-                    "en-US": "Taken off",
-                    "de-DE": "Abgezogen",
+                    "en-US": "Removed",
+                    "de-DE": "Entfernt",
                     "fr-FR": "Retiré",
                     "da-DK": "Fjernet",
                     "cs-CZ": "Odebráno",
-                    "ar-EG": "المخصوم",
-                    "zh-CN": "减免",
-                    "zh-TW": "減免"
+                    "ar-EG": "أُزيل",
+                    "zh-CN": "已移除",
+                    "zh-TW": "已移除"
                   }
                 }
               }
@@ -12478,14 +12478,14 @@
                     "zh-TW": "寫下時間"
                   },
                   "removed": {
-                    "en-US": "Taken off",
-                    "de-DE": "Abgezogen",
+                    "en-US": "Removed",
+                    "de-DE": "Entfernt",
                     "fr-FR": "Retiré",
                     "da-DK": "Fjernet",
                     "cs-CZ": "Odebráno",
-                    "ar-EG": "المخصوم",
-                    "zh-CN": "减免",
-                    "zh-TW": "減免"
+                    "ar-EG": "أُزيل",
+                    "zh-CN": "已移除",
+                    "zh-TW": "已移除"
                   }
                 }
               }
@@ -12526,7 +12526,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -13141,7 +13141,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -13436,7 +13436,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -13729,7 +13729,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -14139,10 +14139,10 @@
                     "zh-TW": "功能測試"
                   },
                   "data_transfer": {
-                    "en-US": "Moving data",
+                    "en-US": "Data transfer",
                     "de-DE": "Datenübertragung",
                     "fr-FR": "Transfert de données",
-                    "da-DK": "Overførsel af data",
+                    "da-DK": "Dataoverførsel",
                     "cs-CZ": "Přenos dat",
                     "ar-EG": "نقل البيانات",
                     "zh-CN": "数据迁移",
@@ -14942,7 +14942,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -17183,14 +17183,14 @@
               "message"
             ],
             "label": {
-              "en-US": "By",
-              "de-DE": "Von",
+              "en-US": "Through",
+              "de-DE": "Über",
               "fr-FR": "Par",
-              "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
-              "ar-EG": "بواسطة",
-              "zh-CN": "操作人",
-              "zh-TW": "操作者"
+              "da-DK": "Via",
+              "cs-CZ": "Přes",
+              "ar-EG": "عبر",
+              "zh-CN": "途径",
+              "zh-TW": "途徑"
             },
             "default": "link",
             "rules": {
@@ -17981,14 +17981,14 @@
               "message"
             ],
             "label": {
-              "en-US": "By",
-              "de-DE": "Von",
+              "en-US": "Through",
+              "de-DE": "Über",
               "fr-FR": "Par",
-              "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
-              "ar-EG": "بواسطة",
-              "zh-CN": "操作人",
-              "zh-TW": "操作者"
+              "da-DK": "Via",
+              "cs-CZ": "Přes",
+              "ar-EG": "عبر",
+              "zh-CN": "途径",
+              "zh-TW": "途徑"
             },
             "default": "counter",
             "rules": {
@@ -20140,14 +20140,14 @@
                     "zh-TW": "二手"
                   },
                   "released": {
-                    "en-US": "Let go",
+                    "en-US": "No longer reserved",
                     "de-DE": "Nicht mehr reserviert",
-                    "fr-FR": "Plus réservée",
-                    "da-DK": "Ikke reserveret længere",
-                    "cs-CZ": "Uvolněno",
-                    "ar-EG": "حُرّرت",
-                    "zh-CN": "已释放",
-                    "zh-TW": "已釋出"
+                    "fr-FR": "N’est plus réservé",
+                    "da-DK": "Ikke længere reserveret",
+                    "cs-CZ": "Už není rezervováno",
+                    "ar-EG": "لم تعد محجوزة",
+                    "zh-CN": "不再预留",
+                    "zh-TW": "不再預留"
                   }
                 },
                 "tones": {
@@ -22219,7 +22219,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -22552,11 +22552,11 @@
                     "zh-TW": "檢測費"
                   },
                   "credit": {
-                    "en-US": "Taken off",
+                    "en-US": "Deducted",
                     "de-DE": "Abgezogen",
-                    "fr-FR": "Retiré",
-                    "da-DK": "Fjernet",
-                    "cs-CZ": "Odebráno",
+                    "fr-FR": "Déduit",
+                    "da-DK": "Fratrukket",
+                    "cs-CZ": "Odečteno",
                     "ar-EG": "المخصوم",
                     "zh-CN": "减免",
                     "zh-TW": "減免"
@@ -24156,7 +24156,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -25524,7 +25524,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -25857,12 +25857,12 @@
               "dispute"
             ],
             "label": {
-              "en-US": "By",
-              "de-DE": "Von",
-              "fr-FR": "Par",
-              "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
-              "ar-EG": "بواسطة",
+              "en-US": "Done by",
+              "de-DE": "Durch",
+              "fr-FR": "Fait par",
+              "da-DK": "Udført af",
+              "cs-CZ": "Provedl(a)",
+              "ar-EG": "نفّذه",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
             },
@@ -26345,7 +26345,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -26790,7 +26790,7 @@
               "de-DE": "Von",
               "fr-FR": "Par",
               "da-DK": "Af",
-              "cs-CZ": "Kdo / jak",
+              "cs-CZ": "Kdo",
               "ar-EG": "بواسطة",
               "zh-CN": "操作人",
               "zh-TW": "操作者"
@@ -27385,7 +27385,7 @@
               "de-DE": "An",
               "fr-FR": "À",
               "da-DK": "Til",
-              "cs-CZ": "Komu / do",
+              "cs-CZ": "Komu",
               "ar-EG": "إلى",
               "zh-CN": "至",
               "zh-TW": "至"
@@ -36613,7 +36613,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، كنت تريد إحضار غرض في {{drop_off.slot_at.date}}. إن لم يعد ذلك يناسبك، فمن فضلك اتصل بنا: {{practice.phone|}}"
+                  "مرحبًا {{recipient.name}}، كنت تريد إحضار غرض في {{drop_off.slot_at.date}}. إن لم يعد ذلك يناسبك، فمن فضلك اتصل بنا: ⁦{{practice.phone|}}⁩"
                 ]
               }
             }
@@ -37755,7 +37755,7 @@
               "id": "online",
               "data": {
                 "paras": [
-                  "قل نعم أو لا لكل عمل في صفحتك. ويمكنك أيضًا الاتصال بنا: {{practice.phone|}}"
+                  "قل نعم أو لا لكل عمل في صفحتك. ويمكنك أيضًا الاتصال بنا: ⁦{{practice.phone|}}⁩"
                 ],
                 "onlyWith": "status_link"
               }
@@ -37765,7 +37765,7 @@
               "id": "call",
               "data": {
                 "paras": [
-                  "اتصل بنا على {{practice.phone|}} أو تفضّل بزيارتنا."
+                  "اتصل بنا على ⁦{{practice.phone|}}⁩ أو تفضّل بزيارتنا."
                 ],
                 "onlyWithout": "status_link"
               }
@@ -38538,7 +38538,7 @@
               "id": "online",
               "data": {
                 "paras": [
-                  "قل نعم أو لا لكل عمل في صفحتك. ويمكنك أيضًا الاتصال بنا: {{practice.phone|}}"
+                  "قل نعم أو لا لكل عمل في صفحتك. ويمكنك أيضًا الاتصال بنا: ⁦{{practice.phone|}}⁩"
                 ],
                 "onlyWith": "status_link"
               }
@@ -38548,7 +38548,7 @@
               "id": "call",
               "data": {
                 "paras": [
-                  "اتصل بنا على {{practice.phone|}} أو تفضّل بزيارتنا."
+                  "اتصل بنا على ⁦{{practice.phone|}}⁩ أو تفضّل بزيارتنا."
                 ],
                 "onlyWithout": "status_link"
               }
@@ -39321,7 +39321,7 @@
               "id": "online",
               "data": {
                 "paras": [
-                  "قل نعم أو لا لكل عمل في صفحتك. ويمكنك أيضًا الاتصال بنا: {{practice.phone|}}"
+                  "قل نعم أو لا لكل عمل في صفحتك. ويمكنك أيضًا الاتصال بنا: ⁦{{practice.phone|}}⁩"
                 ],
                 "onlyWith": "status_link"
               }
@@ -39331,7 +39331,7 @@
               "id": "call",
               "data": {
                 "paras": [
-                  "اتصل بنا على {{practice.phone|}} أو تفضّل بزيارتنا."
+                  "اتصل بنا على ⁦{{practice.phone|}}⁩ أو تفضّل بزيارتنا."
                 ],
                 "onlyWithout": "status_link"
               }
@@ -39953,7 +39953,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، هذا هو الرد الذي سجّلناه. إن كان هناك خطأ هنا، فأخبرنا فورًا: {{practice.phone|}}"
+                  "مرحبًا {{recipient.name}}، هذا هو الرد الذي سجّلناه. إن كان هناك خطأ هنا، فأخبرنا فورًا: ⁦{{practice.phone|}}⁩"
                 ]
               }
             },
@@ -41819,7 +41819,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، غرضك جاهز منذ مدة. من فضلك استلمه، أو اتصل بنا على {{practice.phone|}}."
+                  "مرحبًا {{recipient.name}}، غرضك جاهز منذ مدة. من فضلك استلمه، أو اتصل بنا على ⁦{{practice.phone|}}⁩."
                 ]
               }
             },
@@ -42234,7 +42234,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، غرضك جاهز منذ مدة. من فضلك استلمه، أو اتصل بنا على {{practice.phone|}}."
+                  "مرحبًا {{recipient.name}}، غرضك جاهز منذ مدة. من فضلك استلمه، أو اتصل بنا على ⁦{{practice.phone|}}⁩."
                 ]
               }
             },
@@ -42649,7 +42649,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، غرضك جاهز منذ مدة. من فضلك استلمه، أو اتصل بنا على {{practice.phone|}}."
+                  "مرحبًا {{recipient.name}}، غرضك جاهز منذ مدة. من فضلك استلمه، أو اتصل بنا على ⁦{{practice.phone|}}⁩."
                 ]
               }
             },
@@ -49185,7 +49185,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "مرحبًا {{recipient.name}}، إليك رابط إصلاحك مرة أخرى. لأي سؤال اتصل بنا على {{practice.phone|}}."
+                  "مرحبًا {{recipient.name}}، إليك رابط إصلاحك مرة أخرى. لأي سؤال اتصل بنا على ⁦{{practice.phone|}}⁩."
                 ]
               }
             },
@@ -49352,7 +49352,7 @@
           "body": "{{appName}}: čekáme vás {{drop_off.slot_at.date}}. Už se vám to nehodí? {{practice.phone|}}"
         },
         "ar-EG": {
-          "body": "{{appName}}: نحن في انتظارك في {{drop_off.slot_at.date}}. لم يعد يناسبك؟ {{practice.phone|}}"
+          "body": "{{appName}}: نحن في انتظارك في {{drop_off.slot_at.date}}. لم يعد يناسبك؟ ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "body": "{{appName}}：我们 {{drop_off.slot_at.date}} 等您来。不方便了？{{practice.phone|}}"
@@ -49430,7 +49430,7 @@
           "body": "{{appName}}: potřebujeme vaši odpověď na kalkulaci k {{job.number}}: {{estimate.total.money}}. Jak odpovědět: {{status_link|zavolejte nám prosím}} Telefon {{practice.phone|}}. Odpověď na tuto SMS není schválení."
         },
         "ar-EG": {
-          "body": "{{appName}}: نحتاج إلى ردك على عرض السعر الخاص بـ {{job.number}}: {{estimate.total.money}}. للرد: {{status_link|من فضلك اتصل بنا}} الهاتف {{practice.phone|}}. الرد على هذه الرسالة لا يُعد موافقة."
+          "body": "{{appName}}: نحتاج إلى ردك على عرض السعر الخاص بـ {{job.number}}: {{estimate.total.money}}. للرد: {{status_link|من فضلك اتصل بنا}} الهاتف ⁦{{practice.phone|}}⁩. الرد على هذه الرسالة لا يُعد موافقة."
         },
         "zh-CN": {
           "body": "{{appName}}：请回复 {{job.number}} 的报价单：{{estimate.total.money}}。回复方式：{{status_link|请给我们打电话}} 电话 {{practice.phone|}}。直接回复本短信不算同意。"
@@ -49469,7 +49469,7 @@
           "body": "{{appName}}: naše kalkulace k {{job.number}} stále čeká na vaši odpověď. Jak odpovědět: {{status_link|zavolejte nám prosím}} Telefon {{practice.phone|}}"
         },
         "ar-EG": {
-          "body": "{{appName}}: ما زال عرض السعر الخاص بـ {{job.number}} بانتظار ردك. للرد: {{status_link|من فضلك اتصل بنا}} الهاتف {{practice.phone|}}"
+          "body": "{{appName}}: ما زال عرض السعر الخاص بـ {{job.number}} بانتظار ردك. للرد: {{status_link|من فضلك اتصل بنا}} الهاتف ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "body": "{{appName}}：{{job.number}} 的报价单还在等您的回复。回复方式：{{status_link|请给我们打电话}} 电话 {{practice.phone|}}"
@@ -49508,7 +49508,7 @@
           "body": "{{appName}}: než budeme pokračovat, potřebujeme vaši odpověď na kalkulaci k {{job.number}}. Jak odpovědět: {{status_link|zavolejte nám prosím}} Telefon {{practice.phone|}}"
         },
         "ar-EG": {
-          "body": "{{appName}}: نحتاج إلى ردك على عرض السعر الخاص بـ {{job.number}} حتى نتابع. للرد: {{status_link|من فضلك اتصل بنا}} الهاتف {{practice.phone|}}"
+          "body": "{{appName}}: نحتاج إلى ردك على عرض السعر الخاص بـ {{job.number}} حتى نتابع. للرد: {{status_link|من فضلك اتصل بنا}} الهاتف ⁦{{practice.phone|}}⁩"
         },
         "zh-CN": {
           "body": "{{appName}}：请先回复 {{job.number}} 的报价单，我们才能继续。回复方式：{{status_link|请给我们打电话}} 电话 {{practice.phone|}}"
@@ -49664,7 +49664,7 @@
           "body": "{{appName}}: vaše věc je stále u nás ({{job.number}}). Dotazy? {{practice.phone|}} {{status_link|}}"
         },
         "ar-EG": {
-          "body": "{{appName}}: غرضك ما زال لدينا ({{job.number}}). لأي سؤال: {{practice.phone|}} {{status_link|}}"
+          "body": "{{appName}}: غرضك ما زال لدينا ({{job.number}}). لأي سؤال: ⁦{{practice.phone|}}⁩ {{status_link|}}"
         },
         "zh-CN": {
           "body": "{{appName}}：您的物品还在店里（{{job.number}}）。如有疑问：{{practice.phone|}} {{status_link|}}"
@@ -49703,7 +49703,7 @@
           "body": "{{appName}}: vaše věc na vás stále čeká ({{job.number}}). Dotazy? {{practice.phone|}} {{status_link|}}"
         },
         "ar-EG": {
-          "body": "{{appName}}: غرضك ما زال بانتظارك ({{job.number}}). لأي سؤال: {{practice.phone|}} {{status_link|}}"
+          "body": "{{appName}}: غرضك ما زال بانتظارك ({{job.number}}). لأي سؤال: ⁦{{practice.phone|}}⁩ {{status_link|}}"
         },
         "zh-CN": {
           "body": "{{appName}}：您的物品还在等您来取（{{job.number}}）。如有疑问：{{practice.phone|}} {{status_link|}}"
@@ -49742,7 +49742,7 @@
           "body": "{{appName}}: vyzvedněte si prosím svou věc ({{job.number}}). Dotazy? {{practice.phone|}} {{status_link|}}"
         },
         "ar-EG": {
-          "body": "{{appName}}: من فضلك استلم غرضك ({{job.number}}). لأي سؤال: {{practice.phone|}} {{status_link|}}"
+          "body": "{{appName}}: من فضلك استلم غرضك ({{job.number}}). لأي سؤال: ⁦{{practice.phone|}}⁩ {{status_link|}}"
         },
         "zh-CN": {
           "body": "{{appName}}：请来取走您的物品（{{job.number}}）。如有疑问：{{practice.phone|}} {{status_link|}}"
@@ -49820,7 +49820,7 @@
           "body": "{{appName}}: vaše oprava {{job.number}}. Dotazy? {{practice.phone|}} {{status_link|}}"
         },
         "ar-EG": {
-          "body": "{{appName}}: إصلاحك {{job.number}}. لأي سؤال: {{practice.phone|}} {{status_link|}}"
+          "body": "{{appName}}: إصلاحك {{job.number}}. لأي سؤال: ⁦{{practice.phone|}}⁩ {{status_link|}}"
         },
         "zh-CN": {
           "body": "{{appName}}：您的维修 {{job.number}}。如有疑问：{{practice.phone|}} {{status_link|}}"

@@ -34,7 +34,7 @@ export const Which = ({ port, job, item, kind, who, more = 0 }: { port: StaffPor
       <div className="grow">
         <Tag no={String(job["number"])} />
         <b>{str(job["public_title"])}</b>
-        <span className="sm sub"><bdi>{who}</bdi>{more > 0 ? ` · ${t(more === 1 ? "money.more1" : "money.more", { n: more })}` : ""}</span>
+        <span className="sm sub"><bdi>{who}</bdi>{more > 0 ? ` · ${t("money.more", { n: more })}` : ""}</span>
       </div>
     </div>
   );

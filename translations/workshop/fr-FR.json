@@ -25,14 +25,20 @@
   "workshop.why.noEstimate": "Aucun devis en attente",
   "workshop.why.noWork": "Rien n’est encore convenu",
   "workshop.why.noneMissing": "Aucune pièce ne manque",
-  "workshop.why.missing1": "Il manque encore une pièce",
-  "workshop.why.missing": "Il manque encore {n} pièces",
-  "workshop.why.checks1": "Un contrôle reste à faire",
-  "workshop.why.checks": "{n} contrôles restent à faire",
+  "workshop.why.missing": {
+    "one": "Il manque encore une pièce",
+    "other": "Il manque encore {n} pièces"
+  },
+  "workshop.why.checks": {
+    "one": "Un contrôle reste à faire",
+    "other": "{n} contrôles restent à faire"
+  },
   "workshop.why.first": "Il passe d’abord par « À faire »",
   "workshop.why.isReady": "Il est prêt ; l’accueil peut le reprendre",
-  "workshop.kept1": "Une saisie attend sur cet appareil et partira dès le retour de la connexion.",
-  "workshop.kept": "{n} saisies attendent sur cet appareil et partiront dès le retour de la connexion.",
+  "workshop.kept": {
+    "one": "Une saisie attend sur cet appareil et partira dès le retour de la connexion.",
+    "other": "{n} saisies attendent sur cet appareil et partiront dès le retour de la connexion."
+  },
   "workshop.noConnection": "Pas de connexion. Appuyez de nouveau quand elle est revenue.",
   "workshop.notSentYet": "Pas encore envoyé",
   "workshop.late.check": "Un contrôle précédent n’a pas pu être enregistré.",
@@ -75,14 +81,18 @@
   "workshop.worksOnIt": "{name} y travaille depuis {since}",
   "workshop.allDone": "Tout est fait.",
   "workshop.noneFree": "Aucun dossier n’est libre.",
-  "workshop.oneFree": "Un dossier est libre.",
-  "workshop.nFree": "{n} dossiers sont libres.",
+  "workshop.nFree": {
+    "one": "Un dossier est libre.",
+    "other": "{n} dossiers sont libres."
+  },
   "workshop.partHere": "{part} : la pièce est là.",
   "workshop.allHere": "Toutes les pièces sont là.",
   "workshop.canGoOn": "{no} peut continuer : {title}.",
   "workshop.notInTeam": "Vous n’êtes pas encore dans l’équipe de cet atelier. La personne qui le dirige vous ajoute dans les Réglages.",
-  "workshop.openJob": "dossier ouvert",
-  "workshop.openJobs": "dossiers ouverts",
+  "workshop.openJobs": {
+    "one": "{n} dossier ouvert",
+    "other": "{n} dossiers ouverts"
+  },
   "workshop.bench": "Atelier",
   "workshop.person": "Personne",
   "workshop.all": "Tous",
@@ -165,14 +175,20 @@
   "workshop.ok": "OK",
   "workshop.notOk": "Pas OK",
   "workshop.na": "Sans objet",
-  "workshop.naShort": "Non testé",
-  "workshop.okCount1": "1 est OK",
-  "workshop.okCount": "{n} sont OK",
+  "workshop.naShort": "Sans objet",
+  "workshop.okCount": {
+    "one": "{n} est OK",
+    "other": "{n} sont OK"
+  },
   "workshop.allOk": "Tous OK ({n})",
-  "workshop.notOkCount1": "1 n’est pas OK",
-  "workshop.notOkCount": "{n} ne sont pas OK",
-  "workshop.naCount1": "1 est sans objet",
-  "workshop.naCount": "{n} sont sans objet",
+  "workshop.notOkCount": {
+    "one": "{n} n’est pas OK",
+    "other": "{n} ne sont pas OK"
+  },
+  "workshop.naCount": {
+    "one": "{n} est sans objet",
+    "other": "{n} sont sans objet"
+  },
   "workshop.show": "Afficher",
   "workshop.hide": "Masquer",
   "workshop.noChecks": "Ce type d’objet n’a pas de contrôles.",
@@ -194,8 +210,10 @@
   "workshop.findings": "Constats",
   "workshop.money": "Argent",
   "workshop.agreed": "Convenu",
-  "workshop.withExtra": "Avec les {n} lignes en plus : {sum}",
-  "workshop.withExtra1": "Avec la ligne en plus : {sum}",
+  "workshop.withExtra": {
+    "one": "Avec la ligne en plus : {sum}",
+    "other": "Avec les {n} lignes en plus : {sum}"
+  },
   "workshop.askedSum": "Demandé, pas encore de réponse : {sum}",
   "workshop.past": "Ce qui s’est passé",
   "workshop.past.takenIn": "Reçu",
@@ -204,15 +222,19 @@
   "workshop.past.ready": "Prêt",
   "workshop.past.sent": "Devis {n} envoyé",
   "workshop.past.sentAgain": "Devis {n} envoyé, il remplace {old}",
-  "workshop.past.extra1": "Travail en plus demandé : une chose",
-  "workshop.past.extra": "Travail en plus demandé : {n} choses",
-  "workshop.past.finding1": "Un constat par {by}",
-  "workshop.past.findings": "{n} constats par {by}",
+  "workshop.past.extra": {
+    "one": "Travail en plus demandé : une chose",
+    "other": "Travail en plus demandé : {n} choses"
+  },
+  "workshop.past.findings": {
+    "one": "Un constat par {by}",
+    "other": "{n} constats par {by}"
+  },
   "workshop.past.findingsN": "Constats : {n}",
-  "workshop.past.answered.link": "Réponse par lien : oui à {a} lignes sur {b}",
-  "workshop.past.answered.phone": "Réponse par téléphone : oui à {a} lignes sur {b}",
-  "workshop.past.answered.message": "Réponse par message : oui à {a} lignes sur {b}",
-  "workshop.past.answered.counter": "Réponse à l’accueil : oui à {a} lignes sur {b}",
+  "workshop.past.answered.link": "Réponse par lien : oui à {a} lignes sur {n}",
+  "workshop.past.answered.phone": "Réponse par téléphone : oui à {a} lignes sur {n}",
+  "workshop.past.answered.message": "Réponse par message : oui à {a} lignes sur {n}",
+  "workshop.past.answered.counter": "Réponse à l’accueil : oui à {a} lignes sur {n}",
   "workshop.past.copied": "Lien copié par {by}, {at}",
   "workshop.past.asked": "Le client a posé une question",
   "workshop.past.callMe": "Le client demande un appel",
@@ -254,8 +276,10 @@
   "workshop.answerIn": "La réponse est arrivée",
   "workshop.answerInSub": "Le dossier avance tout seul dans un instant.",
   "workshop.partUnseen": "Personne n’a encore vérifié si elle est là.",
-  "workshop.slow1": "Une saisie est encore en route.",
-  "workshop.slow": "{n} saisies sont encore en route.",
+  "workshop.slow": {
+    "one": "Une saisie est encore en route.",
+    "other": "{n} saisies sont encore en route."
+  },
   "workshop.codeAs": "Vous regardez en tant que {by}.",
   "workshop.later": "Vu plus tard",
   "workshop.later.add": "Dégât vu plus tard",

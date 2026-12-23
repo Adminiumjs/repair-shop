@@ -7,13 +7,18 @@ import { join } from "node:path";
 
 import { LANGUAGES } from "./languages.ts";
 import { PARTS, type Part } from "./parts.ts";
+import type { Word, Words as Forms } from "./word.ts";
 
 type Words = Record<string, string>;
 const FOLDER = join(import.meta.dirname, "..", "..", "translations");
-export const wordsOf = (part: Part | "demo" | "manifest" | "mail", tag: string): Words => JSON.parse(readFileSync(join(FOLDER, part, `${tag}.json`), "utf8")) as Words;
+const read = (part: string, tag: string): unknown => JSON.parse(readFileSync(join(FOLDER, part, `${tag}.json`), "utf8"));
+export const wordsOf = (part: "demo" | "manifest" | "mail", tag: string): Words => read(part, tag) as Words;
 
-/** Each part in each language, as far as it is written. */
-export const WORDS: Record<string, Record<Part, Words>> = Object.fromEntries(LANGUAGES.map((tag) => [tag, Object.fromEntries(PARTS.map((part) => [part, wordsOf(part, tag)])) as Record<Part, Words>]));
-const all = (tag: string): Words => Object.assign({}, ...PARTS.map((part) => WORDS[tag]![part])) as Words;
+/** Each part in each language. */
+export const WORDS: Record<string, Record<Part, Forms>> = Object.fromEntries(LANGUAGES.map((tag) => [tag, Object.fromEntries(PARTS.map((part) => [part, read(part, tag)])) as Record<Part, Forms>]));
+const all = (tag: string): Forms => Object.assign({}, ...PARTS.map((part) => WORDS[tag]![part])) as Forms;
 /** Every language's words, flattened, a word that is still open in English. */
-export const MESSAGES: Record<string, Words> = Object.fromEntries(LANGUAGES.map((tag) => [tag, { ...all("en-US"), ...all(tag) }]));
+export const MESSAGES: Record<string, Forms> = Object.fromEntries(LANGUAGES.map((tag) => [tag, { ...all("en-US"), ...all(tag) }]));
+/** What Adminium shows of the app itself, its name and its menu: plain texts only. */
+const plain = (entry: [string, Word]): entry is [string, string] => typeof entry[1] === "string";
+export const SURFACE_MESSAGES: Record<string, Words> = Object.fromEntries(Object.entries(MESSAGES).map(([tag, words]) => [tag, Object.fromEntries(Object.entries(words).filter(plain))]));

@@ -20,18 +20,36 @@
   "setup.start.title": "Deine Werkstatt einrichten",
   "setup.start.what": "Was reparierst du?",
   "setup.start.whatSub": "Wähl eine oder mehrere. Alles lässt sich später ändern.",
-  "setup.start.asked": "{q} Fragen und Prüfungen",
-  "setup.start.packages": "{p} Pakete",
+  "setup.count.asked": {
+    "one": "{n} Frage oder Prüfung",
+    "other": "{n} Fragen und Prüfungen"
+  },
+  "setup.count.questions": {
+    "one": "{n} Frage",
+    "other": "{n} Fragen"
+  },
+  "setup.count.checks": {
+    "one": "{n} Prüfpunkt",
+    "other": "{n} Prüfpunkte"
+  },
+  "setup.count.packages": {
+    "one": "{n} Paket",
+    "other": "{n} Pakete"
+  },
   "setup.start.notKept": "Gegenstände werden nicht gemerkt",
   "setup.start.noCatalogue": "kein Teilekatalog",
   "setup.start.none": "Noch nichts gewählt",
-  "setup.start.one": "Eine Art gewählt",
-  "setup.start.many": "{n} Arten gewählt",
+  "setup.start.many": {
+    "one": "Eine Art gewählt",
+    "other": "{n} Arten gewählt"
+  },
   "setup.start.go": "Weiter",
   "setup.start.later": "Später",
   "setup.start.welcome": "Willkommen zurück.",
-  "setup.start.stillOne": "Deine Art ist noch gewählt.",
-  "setup.start.still": "Deine {n} Arten sind noch gewählt.",
+  "setup.start.still": {
+    "one": "Deine Art ist noch gewählt.",
+    "other": "Deine {n} Arten sind noch gewählt."
+  },
   "setup.start.name": "Name der Werkstatt",
   "setup.start.phone": "Telefon für Kunden",
   "setup.start.open": "Wann hast du geöffnet?",
@@ -45,14 +63,19 @@
   "setup.pay.onlineOn": "Ein Zahlungsanbieter ist verbunden.",
   "setup.price.title": "Ein Preis zum Anfang",
   "setup.price.sub": "Was kostet das bei dir? Die anderen haben Zeit.",
-  "setup.price.minutes": "{n} Minuten",
+  "setup.price.minutes": {
+    "one": "{n} Minute",
+    "other": "{n} Minuten"
+  },
   "setup.price.vat": "Dein MwSt.-Satz in %",
   "setup.price.vatSub": "Leer lassen, wenn du ihn gerade nicht weißt. Bis er eingetragen ist, wird keine MwSt. berechnet.",
   "setup.price.first": "Den ersten Gegenstand annehmen",
   "setup.price.save": "Preis speichern",
   "setup.price.noKind": "Ein Preis gehört zu einer Art. Wähl zuerst, was du reparierst.",
-  "setup.over.open": "{n} Dinge fehlen noch",
-  "setup.over.open1": "Eine Sache fehlt noch",
+  "setup.over.open": {
+    "one": "Eine Sache fehlt noch",
+    "other": "{n} Dinge fehlen noch"
+  },
   "setup.over.done": "Alles ist eingerichtet",
   "setup.over.all": "Alles ist eingerichtet.",
   "setup.over.doneSub": "Du kannst alles jederzeit ändern.",
@@ -64,8 +87,10 @@
   "setup.over.laterSub": "Wann immer es passt.",
   "setup.over.take": "Gegenstand annehmen",
   "setup.over.change": "Etwas ändern",
-  "setup.over.kind1": "Eine Art in Gebrauch",
-  "setup.over.kinds": "{n} Arten in Gebrauch",
+  "setup.over.kinds": {
+    "one": "Eine Art in Gebrauch",
+    "other": "{n} Arten in Gebrauch"
+  },
   "setup.over.hours": "Die Woche und die Tage, an denen du geschlossen hast",
   "setup.over.settings": "Werkstatt, MwSt., Rechnungen, Nachrichten, Team",
   "setup.miss.kinds": "Was du reparierst",
@@ -80,7 +105,10 @@
   "setup.miss.vat": "Dein MwSt.-Satz ist 0 %",
   "setup.miss.vat.sub": "Das stimmt nur, wenn deine Werkstatt keine MwSt. berechnet. Trag ihn ein, bevor der erste Preis an einen Kunden geht.",
   "setup.miss.vat.do": "Ansehen",
-  "setup.miss.prices": "{n} von {m} Paketen haben keinen Preis",
+  "setup.miss.prices": {
+    "one": "{a} von {n} Paket ohne Preis",
+    "other": "{a} von {n} Paketen ohne Preis"
+  },
   "setup.miss.prices.sub": "Bis dahin muss jemand den Preis jedes Mal eintippen.",
   "setup.miss.prices.do": "Eintragen",
   "setup.miss.hours": "Deine Öffnungszeiten",
@@ -103,7 +131,6 @@
   "setup.kinds.sub": "was du reparierst",
   "setup.kinds.inUse": "In Gebrauch",
   "setup.kinds.none": "Keine Art ist in Gebrauch, also kann nichts angenommen werden.",
-  "setup.kinds.count": "{q} Fragen, {c} Prüfpunkte, {p} Pakete",
   "setup.kinds.out": "Herausnehmen",
   "setup.kinds.outOf": "Aus dem Gebrauch nehmen: {n}",
   "setup.kinds.isOut": "{n}: wird nicht mehr angeboten. Aufträge und alles, was du geändert hast, bleiben.",
@@ -198,8 +225,10 @@
   "setup.part.gone": "{n}: entfernt.",
   "setup.part.hidden": "{n}: ausgeblendet. Alte Aufträge behalten es.",
   "setup.part.cannotGo": "„{n}“ kann nicht weg.",
-  "setup.part.usedBy": "{n} Aufträge oder Gegenstände benutzen es.",
-  "setup.part.used1": "Ein Auftrag oder Gegenstand benutzt es.",
+  "setup.part.usedBy": {
+    "one": "Ein Auftrag oder Gegenstand benutzt es.",
+    "other": "{n} Aufträge oder Gegenstände benutzen es."
+  },
   "setup.part.used": "Aufträge oder Gegenstände benutzen es.",
   "setup.part.canHide": "Du kannst es ausblenden: Alte Aufträge behalten es, neue fragen nicht danach.",
   "setup.pack.sub": "Deine Preisliste",
@@ -227,9 +256,14 @@
   "setup.pack.badNumber": "Bitte eine ganze Zahl.",
   "setup.pack.one": "Ein Preis geändert: {n}, {x}.",
   "setup.pack.oneAway": "Ein Preis entfernt: {n}.",
-  "setup.pack.changes": "{n} Änderungen nicht gespeichert",
-  "setup.pack.keep": "Schon vereinbarte Aufträge behalten {x}. Das sind {n}.",
-  "setup.pack.keep1": "Ein schon vereinbarter Auftrag behält {x}. Es gibt {n}.",
+  "setup.pack.changes": {
+    "one": "{n} Änderung nicht gespeichert",
+    "other": "{n} Änderungen nicht gespeichert"
+  },
+  "setup.pack.keep": {
+    "one": "Ein schon vereinbarter Auftrag behält {x}.",
+    "other": "{n} schon vereinbarte Aufträge behalten {x}."
+  },
   "setup.pack.keepAll": "Schon vereinbarte Aufträge behalten ihre Preise.",
   "setup.pack.save": "Preis speichern",
   "setup.pack.saveAll": "Preise speichern",
@@ -293,8 +327,10 @@
   "setup.group.repair": "Zur Reparatur",
   "setup.group.money": "Zu Geld und zu dem, was du schreibst",
   "setup.group.slots": "Zu Terminen für die Annahme",
-  "setup.set.one": "Eine Änderung nicht gespeichert",
-  "setup.set.many": "{n} Änderungen nicht gespeichert",
+  "setup.set.many": {
+    "one": "Eine Änderung nicht gespeichert",
+    "other": "{n} Änderungen nicht gespeichert"
+  },
   "setup.set.look": "Etwas stimmt noch nicht. Es ist rot markiert.",
   "setup.set.leave": "So lassen, wie es war",
   "setup.set.save": "Einstellungen speichern",
@@ -326,7 +362,7 @@
   "setup.set.price_type_default.sub": "Damit beginnt ein neuer Auftrag. Schon angenommene Aufträge behalten ihre.",
   "setup.set.overrun_pct": "Warnen, wenn ein unverbindlicher Kostenvoranschlag überschritten wird um mehr als, in %",
   "setup.set.overrun_pct.sub": "Eine Warnung für dich, auch bei Aufträgen, die schon da sind. Was vereinbart ist, ändert sich nicht.",
-  "setup.set.check_fee": "Gebühr für einen Kostenvoranschlag",
+  "setup.set.check_fee": "Prüfgebühr",
   "setup.set.check_fee.sub": "Wird ab der nächsten Annahme angeboten und ist nur geschuldet, wenn sie dort vereinbart wurde. Schon angenommene Aufträge behalten, was vereinbart ist. Leer: keine Gebühr.",
   "setup.set.limit_offered": "„Bis zu diesem Betrag einfach machen“ anbieten",
   "setup.set.limit_offered.sub": "Ab der nächsten Annahme. Eine schon genannte Grenze gilt weiter.",

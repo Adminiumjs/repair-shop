@@ -6,8 +6,10 @@
   "money.leftitem.title": "Nicht abgeholt",
   "money.load.title": "Auslastung und Termine",
   "money.figures.title": "Zahlen",
-  "money.more1": "und 1 weiterer Gegenstand",
-  "money.more": "und {n} weitere Gegenstände",
+  "money.more": {
+    "one": "und {n} weiterer Gegenstand",
+    "other": "und {n} weitere Gegenstände"
+  },
   "money.checkFee": "Prüfgebühr",
   "money.still": "Noch offen",
   "money.amount": "Betrag",
@@ -217,12 +219,16 @@
   "money.paper.quantity": "Menge",
   "money.paper.credit": "Gutschrift {n}: {x}",
   "money.paper.due": "Bitte bis {d} zahlen, mit der Nummer {n}.",
-  "money.ready.count1": "1 Abholung",
-  "money.ready.count": "{n} Abholungen",
+  "money.ready.count": {
+    "one": "{n} Abholung",
+    "other": "{n} Abholungen"
+  },
   "money.ready.late": "Nicht abgeholt: {n}",
   "money.ready.none": "Es wartet nichts auf Abholung.",
-  "money.ready.others1": "1 weiterer Gegenstand dieser Annahme ist nicht fertig",
-  "money.ready.others": "{n} weitere Gegenstände dieser Annahme sind nicht fertig",
+  "money.ready.others": {
+    "one": "{n} weiterer Gegenstand dieser Annahme ist nicht fertig",
+    "other": "{n} weitere Gegenstände dieser Annahme sind nicht fertig"
+  },
   "money.ready.toBill": "zu berechnen",
   "money.ready.nothing": "nichts zu zahlen",
   "money.ready.unpaid": "Noch zu bezahlen",
@@ -235,7 +241,10 @@
   "money.find.label": "Nummer oder Name des Käufers",
   "money.find.none": "Keine Rechnung dazu.",
   "money.left.longest": "am längsten zuerst",
-  "money.left.days": "Tage",
+  "money.left.days": {
+    "one": "{n} Tag",
+    "other": "{n} Tage"
+  },
   "money.left.open": "Öffnen",
   "money.left.openNo": "{n} öffnen",
   "money.left.remind": "Erinnern",
@@ -245,8 +254,10 @@
   "money.left.reminded": "Die Erinnerung an {who} ist unterwegs.",
   "money.left.owed": "offen",
   "money.left.nothing": "nichts offen",
-  "money.left.sent1": "1 gesendet, am {d}",
-  "money.left.sent": "{n} gesendet, zuletzt am {d}",
+  "money.left.sent": {
+    "one": "{n} gesendet, am {d}",
+    "other": "{n} gesendet, zuletzt am {d}"
+  },
   "money.left.noneSent": "Noch keine Erinnerung",
   "money.left.next": "nächste: {d}",
   "money.left.noMore": "Von selbst geht keine mehr.",
@@ -259,7 +270,10 @@
   "money.left.offSub": "Niemand erfährt, dass etwas wartet, außer du drückst auf Erinnern.",
   "money.left.switchOn": "In der Einrichtung einschalten",
   "money.left.none": "Alles hat nach Hause gefunden.",
-  "money.left.noneSub": "Ein Gegenstand kommt {n} Tage nach der Fertigstellung hierher.",
+  "money.left.noneSub": {
+    "one": "Ein Gegenstand kommt {n} Tag nach der Fertigstellung hierher.",
+    "other": "Ein Gegenstand kommt {n} Tage nach der Fertigstellung hierher."
+  },
   "money.left.fresh": "Fertig, noch nicht überfällig",
   "money.left.freshNone": "Sonst ist nichts fertig.",
   "money.left.leased": "Geleast",
@@ -302,8 +316,10 @@
   "money.step.done": "erledigt",
   "money.step.remind": "Erinnern",
   "money.step.remindSub": "per Mail oder am Telefon",
-  "money.step.once": "einmal, am {d}",
-  "money.step.times": "{n}-mal, zuletzt am {d}",
+  "money.step.times": {
+    "one": "einmal, am {d}",
+    "other": "{n}-mal, zuletzt am {d}"
+  },
   "money.step.deadline": "Frist setzen",
   "money.step.deadlineSub": "per Brief, drei Wochen",
   "money.step.deadlineIs": "sie endet am {d}",
@@ -365,24 +381,44 @@
   "money.load.day": "Tag",
   "money.load.slots": "Termine",
   "money.load.of": "{a} von {b}",
-  "money.load.slotsOf": "{a} von {b} Terminen",
-  "money.load.hours": "{a} von {b} Std.",
-  "money.load.only": "{a} Std.",
+  "money.load.slotsOf": {
+    "one": "{a} von {n} Termin",
+    "other": "{a} von {n} Terminen"
+  },
+  "money.load.hours": {
+    "one": "{a} von {n} Std.",
+    "other": "{a} von {n} Std."
+  },
+  "money.load.only": {
+    "one": "{n} Std.",
+    "other": "{n} Std."
+  },
   "money.load.overFull": "überfüllt",
-  "money.load.over": "{d}, {k}: {a} von {b} Std.",
+  "money.load.over": {
+    "one": "{d}, {k}: {a} von {n} Std.",
+    "other": "{d}, {k}: {a} von {n} Std."
+  },
   "money.load.overSub": "Du kannst trotzdem zusagen. Etwas rutscht dann auf den nächsten Tag.",
-  "money.load.late1": "1 Auftrag überfällig",
-  "money.load.late": "{n} Aufträge überfällig",
+  "money.load.late": {
+    "one": "{n} Auftrag überfällig",
+    "other": "{n} Aufträge überfällig"
+  },
   "money.load.closed": "geschlossen",
   "money.load.closedFor": "Geschlossen: {x}.",
-  "money.load.need1": "1 gebuchter Termin braucht einen anderen Tag.",
-  "money.load.need": "{n} gebuchte Termine brauchen einen anderen Tag.",
-  "money.load.promised1": "1 Auftrag ist für diesen Tag zugesagt.",
-  "money.load.promised": "{n} Aufträge sind für diesen Tag zugesagt.",
+  "money.load.need": {
+    "one": "{n} gebuchter Termin braucht einen anderen Tag.",
+    "other": "{n} gebuchte Termine brauchen einen anderen Tag."
+  },
+  "money.load.promised": {
+    "one": "{n} Auftrag ist für diesen Tag zugesagt.",
+    "other": "{n} Aufträge sind für diesen Tag zugesagt."
+  },
   "money.load.how": "Geplante Stunden der für den Tag zugesagten Aufträge, gemessen an eurer stärksten der letzten vier Wochen.",
   "money.load.unknown": "Noch zu wenig fertiggestellt, um zu sagen, wie viel passt: {k}.",
-  "money.load.undated1": "1 Auftrag hat keinen zugesagten Tag und zählt nicht mit.",
-  "money.load.undated": "{n} Aufträge haben keinen zugesagten Tag und zählen nicht mit.",
+  "money.load.undated": {
+    "one": "{n} Auftrag hat keinen zugesagten Tag und zählt nicht mit.",
+    "other": "{n} Aufträge haben keinen zugesagten Tag und zählen nicht mit."
+  },
   "money.load.asked": "Anfragen für einen Termin",
   "money.load.none": "Keine Anfragen. Neue kommen über deine Website.",
   "money.load.stranded": "An einem geschlossenen Tag gebucht",
@@ -425,10 +461,18 @@
   "money.fig.nothingYet": "In diesem Zeitraum ist noch nichts.",
   "money.fig.goBack": "Zu {p}",
   "money.fig.soFar": "Bisher, bis {d}. Darunter steht der ganze Zeitraum davor.",
-  "money.fig.early1": "Zu früh für manche Zahlen: 1 Auftrag wurde fertig.",
-  "money.fig.early": "Zu früh für manche Zahlen: {n} Aufträge wurden fertig.",
-  "money.fig.earlySub": "Tage, Verspätung und Wartezeit brauchen mindestens {n}.",
-  "money.fig.few": "braucht {n} Aufträge",
+  "money.fig.early": {
+    "one": "Zu früh für manche Zahlen: {n} Auftrag wurde fertig.",
+    "other": "Zu früh für manche Zahlen: {n} Aufträge wurden fertig."
+  },
+  "money.fig.earlySub": {
+    "one": "Tage, Verspätung und Wartezeit brauchen mindestens {n} Auftrag.",
+    "other": "Tage, Verspätung und Wartezeit brauchen mindestens {n} Aufträge."
+  },
+  "money.fig.few": {
+    "one": "braucht {n} Auftrag",
+    "other": "braucht {n} Aufträge"
+  },
   "money.fig.noMeasure": "{m}: zu wenige Aufträge zum Vergleich",
   "money.fig.wasNone": "{m}: keine Zahl",
   "money.fig.inOut": "Rein und raus",
@@ -438,7 +482,10 @@
   "money.fig.untilReady": "Tage bis fertig",
   "money.fig.middle": "der mittlere Auftrag, von Annahme bis fertig",
   "money.fig.late": "Zu spät",
-  "money.fig.ofJobs": "von {n} Aufträgen",
+  "money.fig.ofJobs": {
+    "one": "von {n} Auftrag",
+    "other": "von {n} Aufträgen"
+  },
   "money.fig.of": "{a} von {b}",
   "money.fig.lateSub": "fertig nach dem zugesagten Tag",
   "money.fig.approved": "Freigegebene Kostenvoranschläge, nach Wert",
@@ -448,9 +495,11 @@
   "money.fig.time.parts": "Teile",
   "money.fig.time.bench": "Werkbank",
   "money.fig.timeSub": "Tage, die ein fertiger Auftrag im Schnitt wartete oder in Arbeit war",
-  "money.fig.right": "rechts: {m}",
-  "money.fig.day1": "{n} Tag",
-  "money.fig.days": "{n} Tage",
+  "money.fig.right": "zweite Zahl: {m}",
+  "money.fig.days": {
+    "one": "{n} Tag",
+    "other": "{n} Tage"
+  },
   "money.fig.comebacks": "Reklamationen",
   "money.fig.comebacksSub": "in der Gewährleistung zurückgekommen",
   "money.fig.billed": "Berechnet und bezahlt",
@@ -468,7 +517,10 @@
   "money.fig.daysHead": "Tage",
   "money.fig.billedHead": "Berechnet",
   "money.fig.rest": "Gebühren und Gutschriften",
-  "money.fig.dash": "– heißt: weniger als {n} fertige Aufträge dieser Art.",
+  "money.fig.dash": {
+    "one": "– heißt: weniger als {n} fertiger Auftrag dieser Art.",
+    "other": "– heißt: weniger als {n} fertige Aufträge dieser Art."
+  },
   "money.fig.byPackage": "Nach Paket",
   "money.fig.package": "Paket",
   "money.fig.jobs": "Aufträge",

@@ -43,7 +43,7 @@
   "slot.send": "Demander ce jour",
   "slot.sending": "Un instant …",
   "slot.use": "Nous utilisons ces informations uniquement pour vous répondre.",
-  "slot.kept": "Sans suite, nous les supprimons après {days} jours.",
+  "slot.kept": "Sans suite, nous les supprimons après {n} jours.",
   "slot.look": "Il manque encore quelque chose plus haut.",
   "slot.many": "Trop d’essais.",
   "slot.manyIn": "Réessayez dans {time}.",

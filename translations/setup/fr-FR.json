@@ -20,18 +20,30 @@
   "setup.start.title": "Configurez votre atelier",
   "setup.start.what": "Que réparez-vous ?",
   "setup.start.whatSub": "Choisissez-en un ou plusieurs. Tout peut être modifié plus tard.",
-  "setup.start.asked": "{q} questions et contrôles",
-  "setup.start.packages": "{p} forfaits",
+  "setup.count.asked": "{n} questions et contrôles",
+  "setup.count.questions": {
+    "one": "{n} question",
+    "other": "{n} questions"
+  },
+  "setup.count.checks": {
+    "one": "{n} contrôle",
+    "other": "{n} contrôles"
+  },
+  "setup.count.packages": "{n} forfaits",
   "setup.start.notKept": "objets non mémorisés",
   "setup.start.noCatalogue": "pas de catalogue de pièces",
   "setup.start.none": "Rien de choisi",
-  "setup.start.one": "Un type choisi",
-  "setup.start.many": "{n} types choisis",
+  "setup.start.many": {
+    "one": "Un type choisi",
+    "other": "{n} types choisis"
+  },
   "setup.start.go": "Continuer",
   "setup.start.later": "Plus tard",
   "setup.start.welcome": "Nous revoilà.",
-  "setup.start.stillOne": "Votre type est toujours choisi.",
-  "setup.start.still": "Vos {n} types sont toujours choisis.",
+  "setup.start.still": {
+    "one": "Votre type est toujours choisi.",
+    "other": "Vos {n} types sont toujours choisis."
+  },
   "setup.start.name": "Nom de l’atelier",
   "setup.start.phone": "Téléphone pour les clients",
   "setup.start.open": "Quand êtes-vous ouvert ?",
@@ -51,8 +63,10 @@
   "setup.price.first": "Prendre le premier objet",
   "setup.price.save": "Enregistrer le prix",
   "setup.price.noKind": "Un prix va avec un type d’objet. Choisissez d’abord ce que vous réparez.",
-  "setup.over.open": "Il manque encore {n} choses",
-  "setup.over.open1": "Il manque encore une chose",
+  "setup.over.open": {
+    "one": "Il manque encore une chose",
+    "other": "Il manque encore {n} choses"
+  },
   "setup.over.done": "Tout est configuré",
   "setup.over.all": "Tout est configuré.",
   "setup.over.doneSub": "Vous pouvez tout modifier quand vous voulez.",
@@ -64,8 +78,10 @@
   "setup.over.laterSub": "Faites-le quand cela vous arrange.",
   "setup.over.take": "Prendre un objet",
   "setup.over.change": "Modifier quelque chose",
-  "setup.over.kind1": "Un type utilisé",
-  "setup.over.kinds": "{n} types utilisés",
+  "setup.over.kinds": {
+    "one": "Un type utilisé",
+    "other": "{n} types utilisés"
+  },
   "setup.over.hours": "La semaine et vos jours de fermeture",
   "setup.over.settings": "Atelier, TVA, factures, messages, équipe",
   "setup.miss.kinds": "Ce que vous réparez",
@@ -80,7 +96,7 @@
   "setup.miss.vat": "Votre taux de TVA est de 0 %",
   "setup.miss.vat.sub": "Ce n’est juste que si votre atelier ne facture pas de TVA. Réglez-le avant d’envoyer un premier prix à un client.",
   "setup.miss.vat.do": "Regarder",
-  "setup.miss.prices": "{n} forfaits sur {m} n’ont pas de prix",
+  "setup.miss.prices": "{a} forfaits sur {n} n’ont pas de prix",
   "setup.miss.prices.sub": "D’ici là, quelqu’un doit saisir le prix à chaque fois.",
   "setup.miss.prices.do": "Les saisir",
   "setup.miss.hours": "Vos horaires",
@@ -103,7 +119,6 @@
   "setup.kinds.sub": "ce que vous réparez",
   "setup.kinds.inUse": "Utilisés",
   "setup.kinds.none": "Aucun type n’est utilisé, rien ne peut donc être pris en dépôt.",
-  "setup.kinds.count": "{q} questions, {c} contrôles, {p} forfaits",
   "setup.kinds.out": "Retirer",
   "setup.kinds.outOf": "Ne plus utiliser : {n}",
   "setup.kinds.isOut": "{n} : n’est plus proposé. Les dossiers et tout ce que vous avez modifié restent.",
@@ -198,8 +213,10 @@
   "setup.part.gone": "{n} : retiré.",
   "setup.part.hidden": "{n} : masqué. Les anciens dossiers le gardent.",
   "setup.part.cannotGo": "« {n} » ne peut pas être retiré.",
-  "setup.part.usedBy": "{n} dossiers ou objets l’utilisent.",
-  "setup.part.used1": "Un dossier ou un objet l’utilise.",
+  "setup.part.usedBy": {
+    "one": "Un dossier ou un objet l’utilise.",
+    "other": "{n} dossiers ou objets l’utilisent."
+  },
   "setup.part.used": "Des dossiers ou des objets l’utilisent.",
   "setup.part.canHide": "Vous pouvez le masquer : les anciens dossiers le gardent, les nouveaux ne le demandent pas.",
   "setup.pack.sub": "votre liste de prix",
@@ -228,8 +245,10 @@
   "setup.pack.one": "Un prix modifié : {n}, {x}.",
   "setup.pack.oneAway": "Un prix retiré : {n}.",
   "setup.pack.changes": "{n} modifications non enregistrées",
-  "setup.pack.keep": "Les dossiers déjà convenus gardent {x}. Il y en a {n}.",
-  "setup.pack.keep1": "Un dossier déjà convenu garde {x}. Il y en a {n}.",
+  "setup.pack.keep": {
+    "one": "Un dossier déjà convenu garde {x}. Il y en a {n}.",
+    "other": "Les dossiers déjà convenus gardent {x}. Il y en a {n}."
+  },
   "setup.pack.keepAll": "Les dossiers déjà convenus gardent leurs prix.",
   "setup.pack.save": "Enregistrer le prix",
   "setup.pack.saveAll": "Enregistrer les prix",
@@ -293,8 +312,10 @@
   "setup.group.repair": "Sur la réparation",
   "setup.group.money": "Sur l’argent, et ce que vous écrivez",
   "setup.group.slots": "Sur les créneaux de dépôt",
-  "setup.set.one": "Une modification non enregistrée",
-  "setup.set.many": "{n} modifications non enregistrées",
+  "setup.set.many": {
+    "one": "Une modification non enregistrée",
+    "other": "{n} modifications non enregistrées"
+  },
   "setup.set.look": "Quelque chose n’est pas encore correct. C’est marqué en rouge.",
   "setup.set.leave": "Laisser comme c’était",
   "setup.set.save": "Enregistrer les réglages",
@@ -326,7 +347,7 @@
   "setup.set.price_type_default.sub": "Ce par quoi commence un nouveau dossier. Les dossiers déjà pris gardent le leur.",
   "setup.set.overrun_pct": "Avertir quand une estimation est dépassée de plus de, en %",
   "setup.set.overrun_pct.sub": "Un avertissement pour vous, aussi sur les dossiers déjà là. Ce qui a été convenu ne change pas.",
-  "setup.set.check_fee": "Frais pour un devis",
+  "setup.set.check_fee": "Frais de diagnostic",
   "setup.set.check_fee.sub": "Proposés dès le prochain dépôt, et dus seulement s’ils y ont été convenus. Les dossiers déjà pris gardent ce qui a été convenu. Vide : pas de frais.",
   "setup.set.limit_offered": "Proposer « allez-y jusqu’à » un montant",
   "setup.set.limit_offered.sub": "Dès le prochain dépôt. Une limite déjà donnée compte toujours.",

@@ -7,6 +7,7 @@ import { createContext, Fragment, isValidElement, useContext, useMemo, type Reac
 
 import { useLanguage } from "./locale.ts";
 import { EN, type MessageKey } from "./en.ts";
+import { formOf, type Words } from "./word.ts";
 
 export type Params = Record<string, string | number>;
 export type T = (key: MessageKey, params?: Params) => string;
@@ -22,6 +23,22 @@ function lastOf(node: ReactNode): string {
   if (Array.isArray(node)) return lastOf(node.at(-1) as ReactNode);
   return isValidElement<{ children?: ReactNode }>(node) ? lastOf(node.props.children) : "";
 }
+/** How many `{n}` stands for, whether a number was given or a node that shows one. */
+const manyOf = (n: ReactNode): number | null => {
+  const shown = lastOf(n);
+  return shown === "" || Number.isNaN(Number(shown)) ? null : Number(shown);
+};
+const figures = new Map<string, Intl.NumberFormat>();
+/** A number as the language writes it: 2.5 is "2,5" in German. Whole ones stand as they are. */
+function figure(locale: string, value: ReactNode): ReactNode {
+  if (typeof value !== "number" || Number.isInteger(value)) return value;
+  let f = figures.get(locale);
+  if (f === undefined) figures.set(locale, (f = new Intl.NumberFormat(locale.startsWith("ar") ? `${locale}-u-nu-latn` : locale, { maximumFractionDigits: 3 })));
+  return f.format(value);
+}
+const written = <V extends ReactNode>(locale: string, params: Record<string, V> | undefined): Record<string, V> | undefined =>
+  params === undefined ? undefined : (Object.fromEntries(Object.entries(params).map(([k, v]) => [k, figure(locale, v)])) as Record<string, V>);
+
 export function fill(raw: string, params?: Params): string {
   if (params === undefined) return raw;
   // A German day ends in a full stop of its own ("5. Jan."): the sentence does not put a second one behind it.
@@ -32,13 +49,16 @@ export function fill(raw: string, params?: Params): string {
   });
 }
 
-const loaded = new Map<string, Record<string, string>>();
-export const addWords = (locale: string, words: Record<string, string>): void => void loaded.set(locale, words);
+const loaded = new Map<string, Words>();
+export const addWords = (locale: string, words: Words): void => void loaded.set(locale, words);
 export const hasWords = (locale: string): boolean => loaded.has(locale);
-const wordFor = (locale: string, key: MessageKey): string => loaded.get(locale)?.[key] ?? EN[key];
+const wordFor = (locale: string, key: MessageKey, n?: ReactNode): string => {
+  const own = loaded.get(locale)?.[key];
+  return own === undefined ? formOf(EN[key], "en-US", manyOf(n)) : formOf(own, locale, manyOf(n));
+};
 
 export function translator(locale: string): T {
-  return (key, params) => fill(wordFor(locale, key), params);
+  return (key, params) => fill(wordFor(locale, key, params?.["n"]), written(locale, params));
 }
 
 /**
@@ -67,9 +87,24 @@ export interface I18n {
   rich: Rich;
   locale: string;
   dir: "ltr" | "rtl";
+  /** "Saddle, lock and pump": several things in one line. */
+  list: (rows: readonly string[]) => string;
+  /** What stands between two things said in one breath, "Card, 9 Mar", and before what a word tells, "Yes: chain". */
+  comma: string;
+  colon: string;
 }
+const lists = new Map<string, Intl.ListFormat>();
+/** A list of short things as the language writes one. */
+export function listText(locale: string, rows: readonly string[]): string {
+  let f = lists.get(locale);
+  // Chinese has no mark at all in the short list, so it takes the one with 、 and 和.
+  if (f === undefined) lists.set(locale, (f = new Intl.ListFormat(locale, locale.startsWith("zh") ? { type: "conjunction", style: "long" } : { type: "unit", style: "short" })));
+  return f.format(rows);
+}
+const COMMA: Record<string, string> = { ar: "، ", zh: "，" };
+const COLON: Record<string, string> = { fr: "\u00a0: ", zh: "：" };
 /** Everything said in one language, for a paper or a page that is not in this page's own. */
-export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key), params), locale, dir: dirFor(locale) });
+export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), comma: COMMA[locale.split("-")[0]!] ?? ", ", colon: COLON[locale.split("-")[0]!] ?? ": " });
 
 const Ctx = createContext<I18n>(speak("en-US"));
 

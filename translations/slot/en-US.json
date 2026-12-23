@@ -43,7 +43,10 @@
   "slot.send": "Ask for this day",
   "slot.sending": "One moment …",
   "slot.use": "We use this only to answer you.",
-  "slot.kept": "If nothing comes of it, we delete it after {days} days.",
+  "slot.kept": {
+    "one": "If nothing comes of it, we delete it after {n} day.",
+    "other": "If nothing comes of it, we delete it after {n} days."
+  },
   "slot.look": "Something is still missing above.",
   "slot.many": "Too many tries.",
   "slot.manyIn": "Try again in {time}.",

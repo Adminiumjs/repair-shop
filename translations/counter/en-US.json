@@ -4,7 +4,7 @@
   "counter.intake.title": "Item and fault",
   "counter.photos.title": "Photos",
   "counter.promise.title": "Promise and signature",
-  "counter.slip.title": "Slip",
+  "counter.slip.title": "Drop-off slip",
   "counter.jobs.title": "Find a job",
   "counter.handover.title": "Hand over",
   "counter.quick.title": "Quick job",
@@ -13,8 +13,10 @@
   "counter.messages.title": "Messages",
   "counter.people.title": "Customers",
   "counter.openJob": "Open the job",
-  "counter.job1": "1 job",
-  "counter.jobs": "{n} jobs",
+  "counter.jobs": {
+    "one": "{n} job",
+    "other": "{n} jobs"
+  },
   "counter.lastHere": "last here {d}",
   "counter.mail": "Mail",
   "counter.text": "Text",
@@ -74,7 +76,10 @@
   "counter.today.allDeclined": "Everything was declined at {t}. Call, or set Ready.",
   "counter.today.toPay": "{sum} to pay",
   "counter.today.nothingToPay": "Nothing to pay",
-  "counter.today.daysHere": "{n} days here",
+  "counter.today.daysHere": {
+    "one": "{n} day here",
+    "other": "{n} days here"
+  },
   "counter.today.since": "since {t}",
   "counter.today.decline": "Decline",
   "counter.today.dayFull": "{d} is full.",
@@ -86,10 +91,18 @@
   "counter.today.newDropOff": "New drop-off",
   "counter.today.quick": "Quick job",
   "counter.today.opensAt": "The shop opens at {t}.",
-  "counter.today.bookedOne": "1 person is booked for today.",
-  "counter.today.bookedMany": "{n} people are booked for today.",
-  "counter.today.answered": "{who} answered {m} minutes ago: {n} of {all} lines.",
-  "counter.today.answeredOne": "{who} answered a minute ago: {n} of {all} lines.",
+  "counter.today.booked": {
+    "one": "{n} person is booked for today.",
+    "other": "{n} people are booked for today."
+  },
+  "counter.today.answered": {
+    "one": "{who} answered a minute ago and said yes to {lines}.",
+    "other": "{who} answered {n} minutes ago and said yes to {lines}."
+  },
+  "counter.today.linesYes": {
+    "one": "{yes} of {n} line",
+    "other": "{yes} of {n} lines"
+  },
   "counter.today.coming": "Coming today",
   "counter.today.noneComing": "Nobody else is booked for today.",
   "counter.today.needs": "Needs an answer",
@@ -112,8 +125,10 @@
   "counter.today.reasonKind": "We do not repair this.",
   "counter.today.moveTitle": "Another day for {who}",
   "counter.today.moveHint": "The customer gets a mail with the new day.",
-  "counter.today.slotLeft": "1 slot left",
-  "counter.today.slotsLeft": "{n} slots left",
+  "counter.today.slotsLeft": {
+    "one": "{n} slot left",
+    "other": "{n} slots left"
+  },
   "counter.who.new": "New customer",
   "counter.who.thisPerson": "It is this person",
   "counter.who.find": "Phone, name or mail",
@@ -130,7 +145,7 @@
   "counter.who.twins": "Two people have this name. The street and the last item tell them apart.",
   "counter.who.kept": "Begun on this device",
   "counter.who.keptSince": "kept since {t}",
-  "counter.who.letGo": "Let go",
+  "counter.who.letGo": "Discard",
   "counter.who.booked": "Booked for today",
   "counter.new.short": "This number is too short. Read it back to them.",
   "counter.new.badMail": "This mail address cannot be right.",
@@ -145,8 +160,8 @@
   "counter.new.language": "Language",
   "counter.intake.gone": "This drop-off is not on this device any more.",
   "counter.intake.colour": "Colour",
-  "counter.intake.otherColour": "Another colour",
-  "counter.intake.anotherColour": "Which colour?",
+  "counter.intake.otherColour": "Which colour?",
+  "counter.intake.anotherColour": "Another colour",
   "counter.intake.noColour": "Choose a colour. It is on the label.",
   "counter.intake.kind": "What is it?",
   "counter.intake.noItem": "Choose the item.",
@@ -167,14 +182,21 @@
   "counter.intake.askLater": "The questions come once it is clear what it is.",
   "counter.intake.reach": "Where can we reach you meanwhile?",
   "counter.intake.newCustomer": "New customer",
-  "counter.intake.job1Before": "1 job before",
-  "counter.intake.jobsBefore": "{n} jobs before",
-  "counter.intake.items": "{n} items",
+  "counter.intake.jobsBefore": {
+    "one": "{n} job before",
+    "other": "{n} jobs before"
+  },
+  "counter.intake.items": {
+    "one": "{n} item",
+    "other": "{n} items"
+  },
   "counter.intake.kept": "kept on this device since {t}",
   "counter.intake.saved": "{no} saved {t}",
   "counter.intake.add": "Add another item",
-  "counter.intake.oneMissing": "One thing is missing: {x}",
-  "counter.intake.someMissing": "{n} things are missing, first {x}",
+  "counter.intake.missing": {
+    "one": "One thing is missing: {x}",
+    "other": "{n} things are missing, first {x}"
+  },
   "counter.intake.next": "Next: photos on the tablet",
   "counter.intake.warranty": "Under warranty",
   "counter.intake.comeback": "Comeback",
@@ -212,7 +234,10 @@
   "counter.photos.landed": "Pictures from the tablet appear here as they land. The last one came at {t}.",
   "counter.photos.refused": "This picture was not taken. A photo as JPG, PNG or WebP works.",
   "counter.photos.hint": "Two to four pictures: the whole item, then the damage.",
-  "counter.photos.enough": "{n} pictures are the most.",
+  "counter.photos.enough": {
+    "one": "{n} picture is the most.",
+    "other": "{n} pictures are the most."
+  },
   "counter.photos.choose": "Choose pictures",
   "counter.photos.back": "Back to item and fault",
   "counter.photos.turn": "Next: turn the tablet to the customer",
@@ -294,7 +319,10 @@
   "counter.test.noneSub": "Then we cannot test everything.",
   "counter.slip.size": "Paper",
   "counter.slip.label": "Label",
-  "counter.slip.labels": "{n} labels",
+  "counter.slip.labels": {
+    "one": "{n} label",
+    "other": "{n} labels"
+  },
   "counter.slip.labelSub": "62 × 29 mm. It goes on the item, so it carries no name.",
   "counter.slip.noPaper": "No paper",
   "counter.slip.noPaperSub": "The slip goes out as a mail, with the same content and the link to the page.",
@@ -305,7 +333,10 @@
   "counter.slip.mailOnly": "By mail only",
   "counter.slip.without": "Finish without printing",
   "counter.slip.print": "Print both",
-  "counter.slip.printMany": "Print the slip and {n} labels",
+  "counter.slip.printMany": {
+    "one": "Print the slip and {n} label",
+    "other": "Print the slip and {n} labels"
+  },
   "counter.slip.again": "Print again",
   "counter.slip.finish": "Finish",
   "counter.slip.send": "Send the slip, print the label",
@@ -334,8 +365,10 @@
   "counter.hand.alreadySub": "{t}, by {who}.",
   "counter.hand.notReady": "{no} is not ready: {state}",
   "counter.hand.promised": "Promised {t}.",
-  "counter.hand.check1": "One check is open.",
-  "counter.hand.checks": "{n} checks are open.",
+  "counter.hand.checks": {
+    "one": "One check is open.",
+    "other": "{n} checks are open."
+  },
   "counter.hand.done": "Handed over {t}",
   "counter.hand.warranty": "Warranty until {d}.",
   "counter.hand.invoiceMade": "Invoice {n} was made.",
@@ -372,7 +405,10 @@
   "counter.hand.unsafeTitle": "“{x}” is not all right",
   "counter.hand.unsafeSay": "What the customer is told",
   "counter.hand.titleMany": "Handover {no}",
-  "counter.hand.ticked": "{a} of {b} items ticked",
+  "counter.hand.ticked": {
+    "one": "{a} of {n} item ticked",
+    "other": "{a} of {n} items ticked"
+  },
   "counter.hand.open": "Still open: {x}",
   "counter.hand.lackItem": "what goes back",
   "counter.hand.lackSafety": "what the customer is told",
@@ -485,8 +521,10 @@
   "counter.history.work": "Work",
   "counter.history.first": "First time here.",
   "counter.history.firstSub": "What is done now appears here afterwards.",
-  "counter.history.before1": "One older job belongs to the customer before.",
-  "counter.history.before": "{n} older jobs belong to the customer before.",
+  "counter.history.before": {
+    "one": "One older job belongs to the customer before.",
+    "other": "{n} older jobs belong to the customer before."
+  },
   "counter.history.beforeSub": "They stay there. Here you see what was done since {d}.",
   "counter.history.serial": "Serial …{n}",
   "counter.history.today": "here since today",

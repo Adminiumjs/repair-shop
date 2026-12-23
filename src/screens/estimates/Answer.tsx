@@ -245,7 +245,7 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
               return (
                 <li key={id} className="es-say">
                   <span className="what">
-                    <span className="row wrap"><b>{title}</b>{str(l["urgency"]) !== null ? <UrgencyChip urgency={l["urgency"] as "safety"} /> : null}{(num(l["quantity"]) ?? 1) !== 1 ? <span className="mut">{t("estimates.times", { n: String(num(l["quantity"])) })}</span> : null}</span>
+                    <span className="row wrap"><b>{title}</b>{str(l["urgency"]) !== null ? <UrgencyChip urgency={l["urgency"] as "safety"} /> : null}{(num(l["quantity"]) ?? 1) !== 1 ? <span className="mut">{t("estimates.times", { n: num(l["quantity"]) ?? 1 })}</span> : null}</span>
                     {str(l["note"]) !== null ? <span className="mut">{str(l["note"])}</span> : null}
                   </span>
                   {isNote ? null : <span className="sum_"><Money of={l["gross"]} /></span>}

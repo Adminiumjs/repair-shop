@@ -15,8 +15,8 @@
   "estimates.answer.callBack": "Kunden vil ringes op",
   "estimates.answer.agree": "Du bekræfter, at {who} har sagt ja til {sum}.",
   "estimates.answer.agreeNo": "Du bekræfter, at {who} har sagt nej til det hele.",
-  "estimates.answer.receipt": "{who} får en kvittering nu.",
-  "estimates.answer.printed": "Kvitteringen udskrives nu.",
+  "estimates.answer.receipt": "{who} får en bekræftelse nu.",
+  "estimates.answer.printed": "Bekræftelsen udskrives nu.",
   "estimates.answer.save": "Skriv svaret ned",
   "estimates.answer.savePrint": "Skriv ned, og udskriv",
   "estimates.answer.saveNote": "Gem notatet",
@@ -101,8 +101,10 @@
   "estimates.toWaiting": "Gå til “Venter”",
   "estimates.vatIn": "heraf moms {sum}",
   "estimates.times": "{n} gange",
-  "estimates.piece": "1 stk.",
-  "estimates.pieces": "{n} stk.",
+  "estimates.pieces": {
+    "one": "{n} stk.",
+    "other": "{n} stk."
+  },
   "estimates.ranOutYesterday": "Udløb i går.",
   "estimates.ranOutOn": "Udløb {day}.",
   "estimates.estimate.title": "Overslag",
@@ -152,8 +154,10 @@
   "estimates.lacks.title": "En linje mangler et navn.",
   "estimates.lacks.number": "Et tal her er ikke muligt.",
   "estimates.lacks.minus": "Træk et afslag fra prisen på dets linje, ikke som en linje for sig.",
-  "estimates.lacks.price": "Én linje har ingen pris endnu.",
-  "estimates.lacks.prices": "{n} linjer har ingen pris endnu.",
+  "estimates.lacks.prices": {
+    "one": "Én linje har ingen pris endnu.",
+    "other": "{n} linjer har ingen pris endnu."
+  },
   "estimates.lacks.free": "Det koster ikke noget. Kryds af, at det er på garanti.",
   "estimates.lacks.max": "Den højeste pris er lavere end det samlede beløb.",
   "estimates.replaces": "Version {a} erstatter version {b}.",
@@ -192,8 +196,10 @@
   "estimates.details": "Detaljer",
   "estimates.detailsOf": "Detaljer: {line}",
   "estimates.removeLine": "Fjern linjen: {line}",
-  "estimates.photo": "{n} foto til kunden",
-  "estimates.photos": "{n} fotos til kunden",
+  "estimates.photos": {
+    "one": "{n} foto til kunden",
+    "other": "{n} fotos til kunden"
+  },
   "estimates.addPhoto": "Tilføj et foto",
   "estimates.removePhoto": "Fjern fotoet",
   "estimates.note": "Notat til kunden",
@@ -253,8 +259,10 @@
   "estimates.waiting.drafts": "Skal have priser og sendes",
   "estimates.waiting.draftsSub": "kladder",
   "estimates.waiting.draftReady": "alle linjer har en pris",
-  "estimates.waiting.draftOne": "{n} linje uden pris",
-  "estimates.waiting.draftMany": "{n} linjer uden pris",
+  "estimates.waiting.draft": {
+    "one": "{n} linje uden pris",
+    "other": "{n} linjer uden pris"
+  },
   "estimates.waiting.open": "Åbn",
   "estimates.waiting.oldest": "ældste først",
   "estimates.waiting.job": "Opgave",
@@ -332,8 +340,10 @@
   "estimates.place.fitted": "Monteret",
   "estimates.place.back": "Givet tilbage",
   "estimates.place.expected": "Ventes {day}",
-  "estimates.place.late1": "Ventes {day}, {n} dag forsinket",
-  "estimates.place.late": "Ventes {day}, {n} dage forsinket",
+  "estimates.place.late": {
+    "one": "Ventes {day}, {n} dag forsinket",
+    "other": "Ventes {day}, {n} dage forsinket"
+  },
   "estimates.euform.title": "EU-reparationsformular",
   "estimates.euform.none": "Intet overslag på denne opgave bruger EU-formularen. Vælg den på kladden.",
   "estimates.euform.off": "EU-formularen er slået fra i Indstillinger.",

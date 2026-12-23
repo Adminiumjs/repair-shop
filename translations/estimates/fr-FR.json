@@ -15,8 +15,8 @@
   "estimates.answer.callBack": "Le client veut être rappelé",
   "estimates.answer.agree": "Vous confirmez : {who} a dit oui à {sum}.",
   "estimates.answer.agreeNo": "Vous confirmez : {who} a tout refusé.",
-  "estimates.answer.receipt": "{who} reçoit maintenant un reçu.",
-  "estimates.answer.printed": "Le reçu s’imprime maintenant.",
+  "estimates.answer.receipt": "{who} reçoit maintenant une confirmation.",
+  "estimates.answer.printed": "La confirmation s’imprime maintenant.",
   "estimates.answer.save": "Enregistrer la réponse",
   "estimates.answer.savePrint": "Enregistrer et imprimer",
   "estimates.answer.saveNote": "Enregistrer la note",
@@ -101,8 +101,10 @@
   "estimates.toWaiting": "Aller à « En attente »",
   "estimates.vatIn": "dont TVA {sum}",
   "estimates.times": "{n} fois",
-  "estimates.piece": "1 pièce",
-  "estimates.pieces": "{n} pièces",
+  "estimates.pieces": {
+    "one": "{n} pièce",
+    "other": "{n} pièces"
+  },
   "estimates.ranOutYesterday": "Expiré hier.",
   "estimates.ranOutOn": "Expiré le {day}.",
   "estimates.estimate.title": "Devis",
@@ -152,8 +154,10 @@
   "estimates.lacks.title": "Une ligne n’a pas encore de nom.",
   "estimates.lacks.number": "Un nombre ici n’est pas possible.",
   "estimates.lacks.minus": "Déduisez une remise du prix de sa ligne, pas sur une ligne à part.",
-  "estimates.lacks.price": "Une ligne n’a pas encore de prix.",
-  "estimates.lacks.prices": "{n} lignes n’ont pas encore de prix.",
+  "estimates.lacks.prices": {
+    "one": "Une ligne n’a pas encore de prix.",
+    "other": "{n} lignes n’ont pas encore de prix."
+  },
   "estimates.lacks.free": "Cela ne coûte rien. Cochez que c’est sous garantie.",
   "estimates.lacks.max": "Le prix maximum est inférieur au total.",
   "estimates.replaces": "La version {a} remplace la version {b}.",
@@ -192,8 +196,10 @@
   "estimates.details": "Détails",
   "estimates.detailsOf": "Détails : {line}",
   "estimates.removeLine": "Supprimer la ligne : {line}",
-  "estimates.photo": "{n} photo pour le client",
-  "estimates.photos": "{n} photos pour le client",
+  "estimates.photos": {
+    "one": "{n} photo pour le client",
+    "other": "{n} photos pour le client"
+  },
   "estimates.addPhoto": "Ajouter une photo",
   "estimates.removePhoto": "Supprimer la photo",
   "estimates.note": "Note pour le client",
@@ -253,8 +259,10 @@
   "estimates.waiting.drafts": "Prix à mettre, puis à envoyer",
   "estimates.waiting.draftsSub": "brouillons",
   "estimates.waiting.draftReady": "chaque ligne a un prix",
-  "estimates.waiting.draftOne": "{n} ligne sans prix",
-  "estimates.waiting.draftMany": "{n} lignes sans prix",
+  "estimates.waiting.draft": {
+    "one": "{n} ligne sans prix",
+    "other": "{n} lignes sans prix"
+  },
   "estimates.waiting.open": "Ouvrir",
   "estimates.waiting.oldest": "les plus anciens d’abord",
   "estimates.waiting.job": "Dossier",
@@ -332,8 +340,10 @@
   "estimates.place.fitted": "Montée",
   "estimates.place.back": "Rendue",
   "estimates.place.expected": "Attendue {day}",
-  "estimates.place.late1": "Attendue {day}, {n} jour de retard",
-  "estimates.place.late": "Attendue {day}, {n} jours de retard",
+  "estimates.place.late": {
+    "one": "Attendue {day}, {n} jour de retard",
+    "other": "Attendue {day}, {n} jours de retard"
+  },
   "estimates.euform.title": "Formulaire européen de réparation",
   "estimates.euform.none": "Aucun devis de ce dossier n’utilise le formulaire UE. Choisissez-le dans le brouillon.",
   "estimates.euform.off": "Le formulaire UE est désactivé dans les Réglages.",

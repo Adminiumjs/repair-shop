@@ -160,7 +160,7 @@ function Out({ port, read, trouble, estimate, justSent, tabs, hasDraft, onNew }:
               const said = read.said.get(String(l["id"]));
               return (
                 <li key={String(l["id"])} className="es-say">
-                  <span className="what"><span className="row wrap"><b>{str(l["title"])}</b>{str(l["urgency"]) !== null ? <UrgencyChip urgency={l["urgency"] as "safety"} /> : null}{(num(l["quantity"]) ?? 1) === 1 ? null : <span className="mut">{t("estimates.times", { n: String(num(l["quantity"])) })}</span>}</span>{str(l["note"]) !== null ? <span className="mut">{str(l["note"])}</span> : null}</span>
+                  <span className="what"><span className="row wrap"><b>{str(l["title"])}</b>{str(l["urgency"]) !== null ? <UrgencyChip urgency={l["urgency"] as "safety"} /> : null}{(num(l["quantity"]) ?? 1) === 1 ? null : <span className="mut">{t("estimates.times", { n: num(l["quantity"]) ?? 1 })}</span>}</span>{str(l["note"]) !== null ? <span className="mut">{str(l["note"])}</span> : null}</span>
                   {!money || l["type"] === "note" ? null : <span className="sum_"><Money of={l["gross"]} /></span>}
                   {said === undefined ? null : <span className="es-yes"><Chip tone={said ? "pos" : "n"} icon={said ? "check" : "x"}>{t(said ? "common.yes" : "common.no")}</Chip></span>}
                 </li>
@@ -301,7 +301,7 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
       act={
         <>
           <span className="grow es-foot" aria-live="polite">
-            {tried && lacks !== null ? <span className="err" role="alert"><Icon name="circle-alert" />{lacks === "price" && unpriced.length > 1 ? t("estimates.lacks.prices", { n: unpriced.length }) : t(`estimates.lacks.${lacks}`)}</span> : null}
+            {tried && lacks !== null ? <span className="err" role="alert"><Icon name="circle-alert" />{lacks === "price" ? t("estimates.lacks.prices", { n: unpriced.length }) : t(`estimates.lacks.${lacks}`)}</span> : null}
             {empty || sum === null ? null : (
               <>
                 <span><span className="big">{f.money(sum.total)}</span> <span className="mut">{rich("estimates.vatIn", { sum: <Money of={sum.tax} /> })}</span></span>
@@ -432,7 +432,7 @@ function Lines({ port, editor, tight, money, withTax, focus, tried, removes, onD
                   <div className="about">
                     {str(line.row["urgency"]) !== null ? <UrgencyChip urgency={line.row["urgency"] as "safety"} /> : null}
                     {type === "part" ? <span className="mut sm">{partWord(t, line.row["part_state"])}</span> : null}
-                    {photos > 0 ? <span className="mut sm">{t(photos === 1 ? "estimates.photo" : "estimates.photos", { n: photos })}</span> : null}
+                    {photos > 0 ? <span className="mut sm">{t("estimates.photos", { n: photos })}</span> : null}
                     <Btn kind="quiet" icon="pencil" aria-label={t("estimates.detailsOf", { line: about })} onClick={() => onDetail(line.key)}>{t("estimates.details")}</Btn>
                   </div>
                   <textarea rows={2} maxLength={1000} aria-label={t("estimates.noteOf", { line: about })} placeholder={t("estimates.note")} {...field(line, "note")} />

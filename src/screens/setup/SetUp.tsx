@@ -41,7 +41,7 @@ function Still({ m, shop }: { m: Missing; shop: ShopNow }) {
     <li>
       <Icon name={ICONS[m.key]} size={24} className="su-glyph" />
       <span className="grow">
-        <b>{m.key === "prices" ? t("setup.miss.prices", { n: m.n ?? 0, m: m.of ?? 0 }) : name}</b> {m.check === true ? <Chip tone="warn">{t("setup.over.check")}</Chip> : null}
+        <b>{m.key === "prices" ? t("setup.miss.prices", { a: m.n ?? 0, n: m.of ?? 0 }) : name}</b> {m.check === true ? <Chip tone="warn">{t("setup.over.check")}</Chip> : null}
         <span className="hint">
           {m.key === "page" ? `${t("setup.miss.page.sub")} ${t(pageWords(page.state === "on" ? "unknown" : page.state))}` : t(`setup.miss.${m.key}.sub`, { list })}
           {owners && !money.mayChange && !(m.key === "page" && page.state === "unknown") ? ` ${t("setup.byOwner")}` : ""}
@@ -66,14 +66,14 @@ function Overview({ port, shop }: { port: StaffPort; shop: ShopNow }) {
   const inUse = shop.kinds.filter((k) => k.active);
   const list = (title: string, sub: string, items: readonly Missing[]) => (items.length === 0 ? null : <Card title={title} sub={sub}><ul className="su-still">{items.map((m) => <Still key={m.key} m={m} shop={shop} />)}</ul></Card>);
   const ways: { view: StaffView; icon: IconName; sub: string }[] = [
-    { view: "kinds", icon: "list-checks", sub: inUse.length === 1 ? t("setup.over.kind1") : t("setup.over.kinds", { n: inUse.length }) },
+    { view: "kinds", icon: "list-checks", sub: t("setup.over.kinds", { n: inUse.length }) },
     { view: "packages", icon: "tag", sub: t("setup.pack.sub") },
     { view: "hours", icon: "clock", sub: t("setup.over.hours") },
     { view: "settings", icon: "sliders-horizontal", sub: typedStill(port) ? t("setup.over.unsaved") : t("setup.over.settings") },
   ];
   return (
-    <Page className="su" title={t("setup.setup.title")} sub={open === 0 ? t("setup.over.done") : open === 1 ? t("setup.over.open1") : t("setup.over.open", { n: open })} act={takes ? <><span className="grow" /><Btn size="big" kind="main" className="su-go" icon="inbox" onClick={() => goStaff("dropoff")}>{t("setup.over.take")}</Btn></> : undefined}>
-      {half ? <Say tone="info" icon="info" title={t("setup.start.welcome")} act={<Btn kind="main" onClick={() => goStaff("setup", "name")}>{t("setup.start.go")}</Btn>}>{inUse.length === 1 ? t("setup.start.stillOne") : t("setup.start.still", { n: inUse.length })}</Say> : null}
+    <Page className="su" title={t("setup.setup.title")} sub={open === 0 ? t("setup.over.done") : t("setup.over.open", { n: open })} act={takes ? <><span className="grow" /><Btn size="big" kind="main" className="su-go" icon="inbox" onClick={() => goStaff("dropoff")}>{t("setup.over.take")}</Btn></> : undefined}>
+      {half ? <Say tone="info" icon="info" title={t("setup.start.welcome")} act={<Btn kind="main" onClick={() => goStaff("setup", "name")}>{t("setup.start.go")}</Btn>}>{t("setup.start.still", { n: inUse.length })}</Say> : null}
       {!begun ? <Say tone="warn" icon="list-checks" title={t("setup.over.nothing")} /> : null}
       <div className="su-over">
         <div className="col">

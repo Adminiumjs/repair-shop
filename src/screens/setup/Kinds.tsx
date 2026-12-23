@@ -16,7 +16,7 @@ import { useShop, Wrong } from "./parts.tsx";
 
 
 function List({ port, kinds }: { port: ScreenProps["port"]; kinds: readonly KindRow[] }) {
-  const { t, locale } = useI18n();
+  const { t, locale, list } = useI18n();
   const saving = useSaving();
   const nameOf = (k: KindRow) => wordsIn(k.row["name"], locale);
   const live = (rows: KindRow["questions"]) => rows.filter((r) => yes(r["active"])).length;
@@ -38,7 +38,7 @@ function List({ port, kinds }: { port: ScreenProps["port"]; kinds: readonly Kind
               <li key={k.id} className="row">
                 <Go href={hrefOf("kinds", k.id)} onGo={() => goStaff("kinds", k.id)} className="grow">
                   <Icon name={iconOf(k.row["icon"])} size={30} className="su-glyph" />
-                  <span className="grow"><b>{nameOf(k)}</b><span className="hint">{t("setup.kinds.count", { q: live(k.questions), c: k.lists.reduce((n, l) => n + live(l.items), 0), p: live(k.packages) })}</span></span>
+                  <span className="grow"><b>{nameOf(k)}</b><span className="hint">{list([t("setup.count.questions", { n: live(k.questions) }), t("setup.count.checks", { n: k.lists.reduce((n, l) => n + live(l.items), 0) }), t("setup.count.packages", { n: live(k.packages) })])}</span></span>
                   <Icon name="chevron-right" />
                 </Go>
                 <Btn kind="quiet" icon="eye-off" disabled={saving.busy} aria-label={t("setup.kinds.outOf", { n: nameOf(k) })} onClick={() => act(() => leaveKind(port, k.id), t("setup.kinds.isOut", { n: nameOf(k) }))}>{t("setup.kinds.out")}</Btn>
@@ -69,7 +69,7 @@ function List({ port, kinds }: { port: ScreenProps["port"]; kinds: readonly Kind
               return (
                 <li key={s.key}>
                   <Icon name={iconOf(s.icon)} size={30} className="su-glyph" />
-                  <span className="grow"><b>{name}</b><span className="hint">{t("setup.start.asked", { q: asked })} · {t("setup.start.packages", { p: packages })}</span></span>
+                  <span className="grow"><b>{name}</b><span className="hint">{t("setup.count.asked", { n: asked })} · {t("setup.count.packages", { n: packages })}</span></span>
                   <Btn icon="plus" disabled={saving.busy} aria-label={t("setup.kinds.addOf", { n: name })} onClick={() => act(() => takeUpKind(port, s), t("setup.kinds.isIn", { n: name }))}>{t("setup.kinds.add")}</Btn>
                 </li>
               );

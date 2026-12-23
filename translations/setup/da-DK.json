@@ -20,18 +20,30 @@
   "setup.start.title": "Sæt dit værksted op",
   "setup.start.what": "Hvad reparerer du?",
   "setup.start.whatSub": "Vælg en eller flere. Du kan ændre alt senere.",
-  "setup.start.asked": "{q} spørgsmål og tjek",
-  "setup.start.packages": "{p} pakker",
+  "setup.count.asked": "{n} spørgsmål og tjek",
+  "setup.count.questions": {
+    "one": "{n} spørgsmål",
+    "other": "{n} spørgsmål"
+  },
+  "setup.count.checks": {
+    "one": "{n} tjek",
+    "other": "{n} tjek"
+  },
+  "setup.count.packages": "{n} pakker",
   "setup.start.notKept": "genstande gemmes ikke",
   "setup.start.noCatalogue": "intet delkatalog",
   "setup.start.none": "Intet valgt endnu",
-  "setup.start.one": "Én type valgt",
-  "setup.start.many": "{n} typer valgt",
+  "setup.start.many": {
+    "one": "Én type valgt",
+    "other": "{n} typer valgt"
+  },
   "setup.start.go": "Videre",
   "setup.start.later": "Senere",
   "setup.start.welcome": "Velkommen tilbage.",
-  "setup.start.stillOne": "Din type er stadig valgt.",
-  "setup.start.still": "Dine {n} typer er stadig valgt.",
+  "setup.start.still": {
+    "one": "Din type er stadig valgt.",
+    "other": "Dine {n} typer er stadig valgt."
+  },
   "setup.start.name": "Værkstedets navn",
   "setup.start.phone": "Telefon til kunder",
   "setup.start.open": "Hvornår har du åbent?",
@@ -51,8 +63,10 @@
   "setup.price.first": "Tag imod den første genstand",
   "setup.price.save": "Gem prisen",
   "setup.price.noKind": "En pris hører til en type. Vælg først, hvad du reparerer.",
-  "setup.over.open": "Der mangler stadig {n} ting",
-  "setup.over.open1": "Der mangler stadig én ting",
+  "setup.over.open": {
+    "one": "Der mangler stadig én ting",
+    "other": "Der mangler stadig {n} ting"
+  },
   "setup.over.done": "Alt er sat op",
   "setup.over.all": "Alt er sat op.",
   "setup.over.doneSub": "Du kan ændre det hele, når du vil.",
@@ -64,8 +78,10 @@
   "setup.over.laterSub": "Tag det, når det passer dig.",
   "setup.over.take": "Tag imod en genstand",
   "setup.over.change": "Ret noget",
-  "setup.over.kind1": "Én type i brug",
-  "setup.over.kinds": "{n} typer i brug",
+  "setup.over.kinds": {
+    "one": "Én type i brug",
+    "other": "{n} typer i brug"
+  },
   "setup.over.hours": "Ugen og de dage, du har lukket",
   "setup.over.settings": "Værksted, moms, fakturaer, beskeder, team",
   "setup.miss.kinds": "Hvad du reparerer",
@@ -80,7 +96,7 @@
   "setup.miss.vat": "Din momssats er 0 %",
   "setup.miss.vat.sub": "Det passer kun, hvis dit værksted ikke opkræver moms. Sæt den, før den første pris går til en kunde.",
   "setup.miss.vat.do": "Se på det",
-  "setup.miss.prices": "{n} af {m} pakker har ingen pris",
+  "setup.miss.prices": "{a} af {n} pakker har ingen pris",
   "setup.miss.prices.sub": "Indtil da skal nogen skrive prisen hver gang.",
   "setup.miss.prices.do": "Skriv dem",
   "setup.miss.hours": "Dine åbningstider",
@@ -103,7 +119,6 @@
   "setup.kinds.sub": "hvad du reparerer",
   "setup.kinds.inUse": "I brug",
   "setup.kinds.none": "Ingen type er i brug, så du kan ikke tage imod noget.",
-  "setup.kinds.count": "{q} spørgsmål, {c} tjek, {p} pakker",
   "setup.kinds.out": "Tag ud",
   "setup.kinds.outOf": "Tag ud af brug: {n}",
   "setup.kinds.isOut": "{n}: tilbydes ikke længere. Opgaver og alt, hvad du har ændret, bliver.",
@@ -198,8 +213,10 @@
   "setup.part.gone": "{n}: fjernet.",
   "setup.part.hidden": "{n}: skjult. Gamle opgaver beholder det.",
   "setup.part.cannotGo": "“{n}” kan ikke fjernes.",
-  "setup.part.usedBy": "{n} opgaver eller genstande bruger det.",
-  "setup.part.used1": "Én opgave eller genstand bruger det.",
+  "setup.part.usedBy": {
+    "one": "Én opgave eller genstand bruger det.",
+    "other": "{n} opgaver eller genstande bruger det."
+  },
   "setup.part.used": "Opgaver eller genstande bruger det.",
   "setup.part.canHide": "Du kan skjule det: Gamle opgaver beholder det, nye spørger ikke.",
   "setup.pack.sub": "din prisliste",
@@ -228,8 +245,10 @@
   "setup.pack.one": "Én pris ændret: {n}, {x}.",
   "setup.pack.oneAway": "Én pris fjernet: {n}.",
   "setup.pack.changes": "{n} ændringer ikke gemt",
-  "setup.pack.keep": "Opgaver, der allerede er aftalt, beholder {x}. Der er {n}.",
-  "setup.pack.keep1": "En opgave, der allerede er aftalt, beholder {x}. Der er {n}.",
+  "setup.pack.keep": {
+    "one": "En opgave, der allerede er aftalt, beholder {x}. Der er {n}.",
+    "other": "Opgaver, der allerede er aftalt, beholder {x}. Der er {n}."
+  },
   "setup.pack.keepAll": "Opgaver, der allerede er aftalt, beholder deres priser.",
   "setup.pack.save": "Gem prisen",
   "setup.pack.saveAll": "Gem priserne",
@@ -293,8 +312,10 @@
   "setup.group.repair": "Om reparationen",
   "setup.group.money": "Om penge, og hvad du skriver",
   "setup.group.slots": "Om tider til indlevering",
-  "setup.set.one": "Én ændring ikke gemt",
-  "setup.set.many": "{n} ændringer ikke gemt",
+  "setup.set.many": {
+    "one": "Én ændring ikke gemt",
+    "other": "{n} ændringer ikke gemt"
+  },
   "setup.set.look": "Noget passer ikke endnu. Det er markeret med rødt.",
   "setup.set.leave": "Lad det være, som det var",
   "setup.set.save": "Gem indstillingerne",
@@ -326,7 +347,7 @@
   "setup.set.price_type_default.sub": "Det, en ny opgave begynder med. Opgaver, der allerede er taget imod, beholder deres.",
   "setup.set.overrun_pct": "Advar, når et ungefærligt overslag overskrides med mere end, i %",
   "setup.set.overrun_pct.sub": "En advarsel til dig, også på opgaver, der allerede er her. Det, der er aftalt, ændrer sig ikke.",
-  "setup.set.check_fee": "Gebyr for et overslag",
+  "setup.set.check_fee": "Undersøgelsesgebyr",
   "setup.set.check_fee.sub": "Tilbydes fra næste indlevering og skyldes kun, når det er aftalt der. Opgaver, der allerede er taget imod, beholder det, de har aftalt. Tomt: intet gebyr.",
   "setup.set.limit_offered": "Tilbyd “gå i gang op til” et beløb",
   "setup.set.limit_offered.sub": "Fra næste indlevering. En grænse, der allerede er givet, gælder stadig.",

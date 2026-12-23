@@ -13,8 +13,10 @@
   "counter.messages.title": "Messages",
   "counter.people.title": "Clients",
   "counter.openJob": "Ouvrir le dossier",
-  "counter.job1": "1 dossier",
-  "counter.jobs": "{n} dossiers",
+  "counter.jobs": {
+    "one": "{n} dossier",
+    "other": "{n} dossiers"
+  },
   "counter.lastHere": "dernière visite {d}",
   "counter.mail": "E-mail",
   "counter.text": "SMS",
@@ -86,10 +88,12 @@
   "counter.today.newDropOff": "Nouveau dépôt",
   "counter.today.quick": "Express",
   "counter.today.opensAt": "L’atelier ouvre à {t}.",
-  "counter.today.bookedOne": "1 personne a un créneau aujourd’hui.",
-  "counter.today.bookedMany": "{n} personnes ont un créneau aujourd’hui.",
-  "counter.today.answered": "{who} a répondu il y a {m} minutes : {n} lignes sur {all}.",
-  "counter.today.answeredOne": "{who} a répondu il y a une minute : {n} lignes sur {all}.",
+  "counter.today.booked": {
+    "one": "{n} personne a un créneau aujourd’hui.",
+    "other": "{n} personnes ont un créneau aujourd’hui."
+  },
+  "counter.today.answered": "{who} a répondu il y a {n} minutes : oui à {lines}.",
+  "counter.today.linesYes": "{yes} ligne(s) sur {n}",
   "counter.today.coming": "Attendus aujourd’hui",
   "counter.today.noneComing": "Personne d’autre n’a de créneau aujourd’hui.",
   "counter.today.needs": "Réponse attendue",
@@ -112,8 +116,10 @@
   "counter.today.reasonKind": "Nous ne réparons pas cela.",
   "counter.today.moveTitle": "Un autre jour pour {who}",
   "counter.today.moveHint": "Le client reçoit un e-mail avec le nouveau jour.",
-  "counter.today.slotLeft": "1 créneau libre",
-  "counter.today.slotsLeft": "{n} créneaux libres",
+  "counter.today.slotsLeft": {
+    "one": "{n} créneau libre",
+    "other": "{n} créneaux libres"
+  },
   "counter.who.new": "Nouveau client",
   "counter.who.thisPerson": "C’est cette personne",
   "counter.who.find": "Téléphone, nom ou e-mail",
@@ -167,14 +173,18 @@
   "counter.intake.askLater": "Les questions viennent dès que l’on sait ce que c’est.",
   "counter.intake.reach": "Où pouvons-nous vous joindre entre-temps ?",
   "counter.intake.newCustomer": "Nouveau client",
-  "counter.intake.job1Before": "1 dossier précédent",
-  "counter.intake.jobsBefore": "{n} dossiers précédents",
+  "counter.intake.jobsBefore": {
+    "one": "{n} dossier précédent",
+    "other": "{n} dossiers précédents"
+  },
   "counter.intake.items": "{n} objets",
   "counter.intake.kept": "conservé sur cet appareil depuis {t}",
   "counter.intake.saved": "{no} enregistré à {t}",
   "counter.intake.add": "Ajouter un objet",
-  "counter.intake.oneMissing": "Il manque une chose : {x}",
-  "counter.intake.someMissing": "Il manque {n} choses, d’abord {x}",
+  "counter.intake.missing": {
+    "one": "Il manque une chose : {x}",
+    "other": "Il manque {n} choses, d’abord {x}"
+  },
   "counter.intake.next": "Suite : photos sur la tablette",
   "counter.intake.warranty": "Sous garantie",
   "counter.intake.comeback": "Retour",
@@ -334,8 +344,10 @@
   "counter.hand.alreadySub": "{t}, par {who}.",
   "counter.hand.notReady": "{no} n’est pas prêt : {state}",
   "counter.hand.promised": "Promis pour {t}.",
-  "counter.hand.check1": "Un contrôle reste à faire.",
-  "counter.hand.checks": "{n} contrôles restent à faire.",
+  "counter.hand.checks": {
+    "one": "Un contrôle reste à faire.",
+    "other": "{n} contrôles restent à faire."
+  },
   "counter.hand.done": "Rendu {t}",
   "counter.hand.warranty": "Garantie jusqu’au {d}.",
   "counter.hand.invoiceMade": "La facture {n} est créée.",
@@ -372,7 +384,7 @@
   "counter.hand.unsafeTitle": "« {x} » n’est pas en ordre",
   "counter.hand.unsafeSay": "Ce que l’on dit au client",
   "counter.hand.titleMany": "Restitution {no}",
-  "counter.hand.ticked": "{a} objets cochés sur {b}",
+  "counter.hand.ticked": "{a} objets cochés sur {n}",
   "counter.hand.open": "Il manque encore : {x}",
   "counter.hand.lackItem": "ce qui est rendu",
   "counter.hand.lackSafety": "ce que l’on dit au client",
@@ -485,8 +497,10 @@
   "counter.history.work": "Travail",
   "counter.history.first": "Première fois ici.",
   "counter.history.firstSub": "Ce qui est fait maintenant apparaîtra ici ensuite.",
-  "counter.history.before1": "Un ancien dossier appartient au client précédent.",
-  "counter.history.before": "{n} anciens dossiers appartiennent au client précédent.",
+  "counter.history.before": {
+    "one": "Un ancien dossier appartient au client précédent.",
+    "other": "{n} anciens dossiers appartiennent au client précédent."
+  },
   "counter.history.beforeSub": "Ils y restent. Vous voyez ici ce qui a été fait depuis le {d}.",
   "counter.history.serial": "N° de série …{n}",
   "counter.history.today": "ici depuis aujourd’hui",

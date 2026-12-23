@@ -61,7 +61,7 @@ export default function NotCollected({ port }: ScreenProps) {
             const done = c.notices.some((n) => n.kind === "reminder" && n.at.slice(0, 10) === day);
             return (
               <li key={id} className="card mo-left">
-                <div className="mo-days"><b>{daysSince(f.dayOf(String(c.job["ready_at"])), day)}</b><span className="sub">{t("money.left.days")}</span></div>
+                <div className="mo-days">{rich("money.left.days", { n: <b>{daysSince(f.dayOf(String(c.job["ready_at"])), day)}</b> })}</div>
                 <div className="row mo-itemhead">
                   <Picture port={port} job={c.job} item={c.item} kind={kinds.get(String(c.job["kind_id"]))} w={88} h={66} />
                   <div className="mo-what">
@@ -73,7 +73,7 @@ export default function NotCollected({ port }: ScreenProps) {
                 <div className="mo-told">
                   {back !== null ? <><b className="mo-warn">{rich("money.left.returned", { d: <>{f.day(back.at)}</> })}</b><br />{t("money.left.returnedSub")}</> : reach === "none" ? <><b className="mo-warn">{t("money.left.noContact")}</b><br />{t("money.left.noContactSub")}</> : (
                     <>
-                      {last === undefined ? t("money.left.noneSent") : rich(c.notices.length === 1 ? "money.left.sent1" : "money.left.sent", { n: c.notices.length, d: <>{f.day(last.at)}</> })}
+                      {last === undefined ? t("money.left.noneSent") : rich("money.left.sent", { n: c.notices.length, d: <>{f.day(last.at)}</> })}
                       <br />
                       <span className="mut">{c.next !== null ? rich("money.left.next", { d: <>{f.day(c.next)}</> }) : reach === "phone" ? rich("money.left.call", { p: str(c.person?.["phone"]) ?? "" }) : on ? t("money.left.noMore") : null}</span>
                     </>

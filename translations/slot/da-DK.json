@@ -43,7 +43,7 @@
   "slot.send": "Bed om denne dag",
   "slot.sending": "Et øjeblik …",
   "slot.use": "Vi bruger det kun til at svare dig.",
-  "slot.kept": "Bliver det ikke til noget, sletter vi det efter {days} dage.",
+  "slot.kept": "Bliver det ikke til noget, sletter vi det efter {n} dage.",
   "slot.look": "Der mangler stadig noget ovenfor.",
   "slot.many": "For mange forsøg.",
   "slot.manyIn": "Prøv igen om {time}.",

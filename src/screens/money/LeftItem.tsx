@@ -108,7 +108,7 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
   );
   const [lastReminder] = reminders;
   const steps = [
-    step(1, reminders.length > 0, reminders.length === 0, t("money.step.remind"), lastReminder === undefined ? t("money.step.remindSub") : rich(reminders.length === 1 ? "money.step.once" : "money.step.times", { n: reminders.length, d: <>{f.day(lastReminder.at)}</> })),
+    step(1, reminders.length > 0, reminders.length === 0, t("money.step.remind"), lastReminder === undefined ? t("money.step.remindSub") : rich("money.step.times", { n: reminders.length, d: <>{f.day(lastReminder.at)}</> })),
     ...(stand === "not_theirs" ? [] : [step(2, deadline !== null, deadline === null && reminders.length > 0, t("money.step.deadline"), deadline === null ? t("money.step.deadlineSub") : rich(passed ? "money.step.deadlineWas" : "money.step.deadlineIs", { d: <>{f.day(until!)}</> }))]),
     ...(stand === "own" ? [
       step(3, warning !== null, passed && warning === null, t("money.step.warn"), rich("money.step.warnSub", { x: f.money(c.owed) })),

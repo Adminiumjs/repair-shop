@@ -31,7 +31,7 @@ export default function Load({ port }: ScreenProps) {
   const unknown = kinds.filter((k) => k.usual === null).map((k) => wordsIn(k.kind["name"], locale));
   return (
     <Page className="mo-page" title={title} sub={t("money.load.sub")}>
-      {over.map(({ d, k }) => <Say key={`${d.day}${String(k.kind["id"])}`} tone="warn" icon="triangle-alert" title={rich("money.load.over", { d: <>{f.day(d.day)}</>, k: <bdi>{wordsIn(k.kind["name"], locale)}</bdi>, a: hours(k.minutes, locale), b: hours(k.usual ?? 0, locale) })}>{t("money.load.overSub")}</Say>).slice(0, 2)}
+      {over.map(({ d, k }) => <Say key={`${d.day}${String(k.kind["id"])}`} tone="warn" icon="triangle-alert" title={rich("money.load.over", { d: <>{f.day(d.day)}</>, k: <bdi>{wordsIn(k.kind["name"], locale)}</bdi>, a: hours(k.minutes), n: hours(k.usual ?? 0) })}>{t("money.load.overSub")}</Say>).slice(0, 2)}
       <div className="mo-cols load">
         <Card className="mo-main">
           <div className="mo-loadbox" style={{ "--kinds": kinds.length } as CSSProperties}>
@@ -41,7 +41,7 @@ export default function Load({ port }: ScreenProps) {
               <tbody>{load.days.map((d, i) => <Day key={d.day} d={d} first={i === 0} slots={load.slots} late={load.late} />)}</tbody>
             </table>
           </div>
-          <p className="sm mut mo-gap">{t("money.load.how")} {unknown.length > 0 ? t("money.load.unknown", { k: unknown.join(", ") }) : null} {load.undated > 0 ? t(load.undated === 1 ? "money.load.undated1" : "money.load.undated", { n: load.undated }) : null}</p>
+          <p className="sm mut mo-gap">{t("money.load.how")} {unknown.length > 0 ? t("money.load.unknown", { k: unknown.join(", ") }) : null} {load.undated > 0 ? t("money.load.undated", { n: load.undated }) : null}</p>
         </Card>
         <div className="col mo-side">
           <Card title={t("money.load.asked")} right={load.asked.length === 0 ? undefined : <span>{load.asked.length}</span>}>
@@ -54,21 +54,21 @@ export default function Load({ port }: ScreenProps) {
   );
 }
 
-const hours = (minutes: number, locale: string): string => new Intl.NumberFormat(locale.startsWith("ar") ? "ar-u-nu-latn" : locale, { maximumFractionDigits: 1 }).format(Math.round(minutes / 6) / 10);
+const hours = (minutes: number): number => Math.round(minutes / 6) / 10;
 /** Said only against what this shop is used to; nothing to go by, nothing said. */
 const full = ({ minutes, usual }: LoadKind): "over" | "near" | "fits" => (usual === null || usual <= 0 ? "fits" : minutes > usual * 1.1 ? "over" : minutes >= usual * 0.9 ? "near" : "fits");
 
 function Day({ d, first, slots, late }: { d: LoadDay; first: boolean; slots: number; late: number }) {
   const { t } = useI18n();
   const f = useFormat();
-  const head = <th scope="row"><b>{f.day(d.day)}</b>{first ? <span className="sm mut mo-under">{t("common.today")}{late > 0 ? <>, {t(late === 1 ? "money.load.late1" : "money.load.late", { n: late })}</> : null}</span> : null}</th>;
+  const head = <th scope="row"><b>{f.day(d.day)}</b>{first ? <span className="sm mut mo-under">{t("common.today")}{late > 0 ? <>, {t("money.load.late", { n: late })}</> : null}</span> : null}</th>;
   if (d.open === null) {
     const work = d.kinds.reduce((n, k) => n + k.jobs, 0);
     return (
       <tr>
         {head}
         <td colSpan={d.kinds.length + 1} className="mut">
-          {d.closedFor === null ? t("money.load.closed") : <b className="mo-fg">{t("money.load.closedFor", { x: d.closedFor })}</b>} {d.booked.length === 0 ? null : t(d.booked.length === 1 ? "money.load.need1" : "money.load.need", { n: d.booked.length })} {work === 0 ? null : t(work === 1 ? "money.load.promised1" : "money.load.promised", { n: work })}
+          {d.closedFor === null ? t("money.load.closed") : <b className="mo-fg">{t("money.load.closedFor", { x: d.closedFor })}</b>} {d.booked.length === 0 ? null : t("money.load.need", { n: d.booked.length })} {work === 0 ? null : t("money.load.promised", { n: work })}
         </td>
       </tr>
     );
@@ -90,7 +90,7 @@ function Bar({ k }: { k: LoadKind }) {
       <Icon name={iconOf(k.kind["icon"])} />
       <span className="vh">{wordsIn(k.kind["name"], locale)}</span>
       {known ? <span className="mo-track" aria-hidden="true"><span style={{ width: `${String(Math.min(100, Math.round((k.minutes / k.usual!) * 100)))}%` }} /></span> : null}
-      <span className="mo-hours">{known ? t("money.load.hours", { a: hours(k.minutes, locale), b: hours(k.usual!, locale) }) : t("money.load.only", { a: hours(k.minutes, locale) })}{how === "over" ? <span className="vh">, {t("money.load.overFull")}</span> : null}</span>
+      <span className="mo-hours">{known ? t("money.load.hours", { a: hours(k.minutes), n: hours(k.usual!) }) : t("money.load.only", { n: hours(k.minutes) })}{how === "over" ? <span className="vh">, {t("money.load.overFull")}</span> : null}</span>
     </span>
   );
 }
@@ -135,7 +135,7 @@ function Request({ port, load, drop, booked = false }: { port: StaffPort; load: 
       </div>
       {booked ? phone === null ? null : <p><Icon name="phone" /> <Mono>{phone}</Mono></p> : (
         <p className={classes(!room || over ? "mo-bad" : "mut")}>
-          {!room ? t("money.load.noSlot") : <>{kind === undefined ? null : <>{kind.usual === null ? t("money.load.only", { a: hours(kind.minutes, locale) }) : t("money.load.hours", { a: hours(kind.minutes, locale), b: hours(kind.usual, locale) })}{over ? `, ${t("money.load.overFull")}` : ""} · </>}{there === undefined ? null : t("money.load.slotsOf", { a: there.booked.length, b: load.slots })}</>}
+          {!room ? t("money.load.noSlot") : <>{kind === undefined ? null : <>{kind.usual === null ? t("money.load.only", { n: hours(kind.minutes) }) : t("money.load.hours", { a: hours(kind.minutes), n: hours(kind.usual) })}{over ? `, ${t("money.load.overFull")}` : ""} · </>}{there === undefined ? null : t("money.load.slotsOf", { a: there.booked.length, n: load.slots })}</>}
         </p>
       )}
       <Failed saving={saving}>{refused?.code.startsWith("CAPACITY") === true ? t("money.load.tookLast") : refused?.code === "ROW_CHANGED" ? t("money.load.answered") : undefined}</Failed>

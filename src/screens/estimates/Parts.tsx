@@ -80,7 +80,7 @@ const Where = ({ icon, tone, children }: { icon: IconName; tone?: Tone; children
 function Name({ title, qty }: { title: unknown; qty: unknown }) {
   const { t } = useI18n();
   const n = num(qty) ?? 1;
-  return <div className="row name"><b className="grow">{str(title)}</b><span className="mut">{n === 1 ? t("estimates.piece") : t("estimates.pieces", { n })}</span></div>;
+  return <div className="row name"><b className="grow">{str(title)}</b><span className="mut">{t("estimates.pieces", { n })}</span></div>;
 }
 function PlaceWords({ place }: { place: Place }) {
   const { t, rich } = useI18n();
@@ -93,7 +93,7 @@ function PlaceWords({ place }: { place: Place }) {
     case "released": return <Where icon="circle-alert" tone="danger">{t("estimates.place.released")}</Where>;
     case "fitted": return <Where icon="check" tone="pos">{t("estimates.place.fitted")}</Where>;
     case "back": return <Where icon="undo-2">{t("estimates.place.back")}</Where>;
-    case "expected": return place.late > 0 ? <Where icon="clock-alert" tone="danger">{rich(place.late === 1 ? "estimates.place.late1" : "estimates.place.late", { day: <span className="d">{f.day(place.day)}</span>, n: place.late })}</Where> : <Where icon="hourglass" tone="info">{rich("estimates.place.expected", { day: <span className="d">{f.day(place.day)}</span> })}</Where>;
+    case "expected": return place.late > 0 ? <Where icon="clock-alert" tone="danger">{rich("estimates.place.late", { day: <span className="d">{f.day(place.day)}</span>, n: place.late })}</Where> : <Where icon="hourglass" tone="info">{rich("estimates.place.expected", { day: <span className="d">{f.day(place.day)}</span> })}</Where>;
     default: return null;
   }
 }
