@@ -207,10 +207,18 @@ export async function removeLine(port: StaffPort, id: string): Promise<void> {
 }
 const COPIED = ["type", "package_id", "title", "note", "quantity", "unit", "price", "tax_rate", "minutes", "part_state", "warranty_months", "urgency"];
 /** A new draft with the lines of a version that went out, for what changed. That version stays as it was sent. */
-export function copyDraft(port: StaffPort, read: EstimateRead, from: Row, key: string): Promise<Row> {
-  const lines = linesOf(read, from).map((l, i) => Object.fromEntries([...COPIED.filter((c) => l[c] != null).map((c) => [c, l[c]]), ["position", i + 1]]));
+export async function copyDraft(port: StaffPort, read: EstimateRead, from: Row, key: string, load?: Load): Promise<Row> {
+  const old = linesOf(read, from);
+  const lines = old.map((l, i) => Object.fromEntries([...COPIED.filter((c) => l[c] != null).map((c) => [c, l[c]]), ["position", i + 1]]));
   const keep = Object.fromEntries(["price_type", "intro", "max_price", "days", "loan_item", "loan_cost", "extras_text", "info_text"].filter((c) => from[c] != null).map((c) => [c, from[c]]));
-  return port.save("estimates", { job_id: read.job["id"], kind: hasWork(read) ? "extra" : "first", replaces_id: replacedBy(read, null)?.["id"] ?? null, ...keep }, { clientKey: key, children: { estimate_lines: lines } });
+  const draft = await port.save("estimates", { job_id: read.job["id"], kind: hasWork(read) ? "extra" : "first", replaces_id: replacedBy(read, null)?.["id"] ?? null, ...keep }, { clientKey: key, children: { estimate_lines: lines } });
+  // The customer sees the photos beside each line: the new version shows them again.
+  const shown = old.map((l) => photosIn(l["photos"]));
+  if (shown.some((refs) => refs.length > 0)) {
+    const made = await port.rows("estimate_lines", { where: [eq("estimate_id", draft["id"])], order: "position.asc" });
+    for (const [i, line] of made.entries()) if ((shown[i]?.length ?? 0) > 0 && photosIn(line["photos"]).length === 0) await copyPhotos(port, shown[i], String(line["id"]), load);
+  }
+  return draft;
 }
 /** The lines of a draft the customer has agreed to meanwhile, by their words: sent again, they would be paid twice. */
 export function agreedAlready(read: EstimateRead, draft: Row): Row[] {

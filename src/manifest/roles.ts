@@ -85,7 +85,7 @@ const ESTIMATE_MOVES = { state: ["draft", "sent", "taken_back"] };
 const JOB_MONEY = ["price_type", "limit_amount", "limit_gross", "check_fee_agreed", "check_fee_agreed_at", "approved_total", "limit_total", "work_total", "fee_due", "price_total", "price_shown", "to_bill", "covered", "over", "over_pct", "over_fixed"];
 const LINE_MONEY = ["price", "tax_rate", "with_tax", "amount", "net", "tax", "gross", "net_price"];
 const JOB_LINE_MONEY = [...LINE_MONEY, "approved_gross", "live_gross", "agreed_gross", "limit_gross", "open_gross", "billed"];
-const ESTIMATE_MONEY = ["price_type", "max_price", "loan_cost", "check_fee", "with_tax", "net", "tax", "total"];
+const ESTIMATE_MONEY = ["price_type", "max_price", "loan_cost", "fee_agreed", "check_fee", "with_tax", "net", "tax", "total"];
 const APPROVAL_MONEY = ["net", "tax", "gross"];
 const HANDOVER_MONEY = ["owed_job", "owed_drop_off", "open_amount", "unpaid", "unpaid_reason"];
 const DROP_OFF_MONEY = ["billed", "credited", "paid", "refunded", "balance", "to_give_back"];
@@ -116,7 +116,7 @@ const BENCH_PERMISSIONS = [
 /** An estimate begun on the bench: the counter prices and sends it. */
 const benchLimits = (prices: boolean): Record<string, Limit> => {
   const hide = (table: string, hidden: string[]) => (prices ? {} : { readable: allBut(table, hidden) });
-  const estimate = typed("estimates", ["state", "replaces_id", "is_warranty", ...(prices ? [] : ["price_type", "max_price", "loan_cost", "check_fee", "with_tax"]), "remind_again_at"]);
+  const estimate = typed("estimates", ["state", "replaces_id", "is_warranty", ...(prices ? [] : ["price_type", "max_price", "loan_cost", "with_tax"]), "remind_again_at"]);
   const line = typed("estimate_lines", prices ? ["with_tax"] : ["price", "tax_rate", "with_tax"]);
   return {
     drop_offs: { readable: allBut("drop_offs", [...DROP_OFF_CONTACT, ...DROP_OFF_MONEY]) },

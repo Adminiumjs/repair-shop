@@ -43,7 +43,9 @@ export const ESTIMATES: Table = table(
     money("loan_cost", "Cost of the item on loan", { ...opt, rules: { validation: { min: 0 } } }),
     text("extras_text", 1000, "Other services", opt),
     text("info_text", 1000, "More information", opt),
-    money("check_fee", "Check fee", { ...opt, rules: { validation: { min: 0 } } }),
+    // What saying no to all of it costs: the fee agreed at the drop-off and no other. Declining extra work costs nothing.
+    money("fee_agreed", "Check fee agreed", { ...opt, rules: always("job_id", "check_fee_agreed") }),
+    money("check_fee", "Check fee", { ...opt, rules: { formula: { div: ["fee_agreed", { if: [{ and: [eq("kind", "first"), { gt: [{ coalesce: ["fee_agreed", 0] }, 0] }] }, 1, 0] }] } } }),
     // Three weeks, thirty days for the EU form, from the day it was begun; whoever sends it may set it anew.
     date("valid_until", "Valid until", { ...opt, rules: { stamp: { set: { addDays: { date: "created_at", days: "price_type", map: { rough: 21, fixed: 21, list: 21, eu_form: 30 } } }, on: "create" } } }),
     // Read from the settings once, and copied down to every line, answer, job line and invoice line. Never read a second time.

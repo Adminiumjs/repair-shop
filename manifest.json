@@ -11365,6 +11365,22 @@
             "nullable": true
           },
           {
+            "ref": "fee_agreed",
+            "type": "money",
+            "label": {
+              "en-US": "Check fee agreed",
+              "de-DE": "Prüfpauschale vereinbart"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_id",
+                "from": "check_fee_agreed",
+                "mode": "always"
+              }
+            }
+          },
+          {
             "ref": "check_fee",
             "type": "money",
             "label": {
@@ -11373,8 +11389,37 @@
             },
             "nullable": true,
             "rules": {
-              "validation": {
-                "min": 0
+              "formula": {
+                "div": [
+                  "fee_agreed",
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "kind",
+                              "first"
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  "fee_agreed",
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -21578,7 +21623,6 @@
             "loan_cost",
             "extras_text",
             "info_text",
-            "check_fee",
             "with_tax",
             "is_warranty",
             "remind_again_at",
@@ -21605,7 +21649,6 @@
             "loan_cost",
             "extras_text",
             "info_text",
-            "check_fee",
             "with_tax",
             "is_warranty",
             "remind_again_at"
@@ -23132,7 +23175,6 @@
             "loan_cost",
             "extras_text",
             "info_text",
-            "check_fee",
             "with_tax",
             "state"
           ],
@@ -23153,7 +23195,6 @@
             "loan_cost",
             "extras_text",
             "info_text",
-            "check_fee",
             "with_tax"
           ]
         },
@@ -23782,7 +23823,6 @@
             "loan_cost",
             "extras_text",
             "info_text",
-            "check_fee",
             "with_tax",
             "is_warranty",
             "remind_again_at",
@@ -23809,7 +23849,6 @@
             "loan_cost",
             "extras_text",
             "info_text",
-            "check_fee",
             "with_tax",
             "is_warranty",
             "remind_again_at"

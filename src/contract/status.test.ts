@@ -9,14 +9,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
 import { readToday } from "../staff/ports/counter.ts";
-import { askedOf, linesOf, noteAnswer, noteCalled, readEstimates, wordsAsked, writeTo } from "../staff/ports/estimates.ts";
+import { askedOf, beginDraft, copyDraft, draftOf, linesOf, noteAnswer, noteCalled, readEstimates, sendEstimate, wordsAsked, writeTo } from "../staff/ports/estimates.ts";
 import { ENGINES, ok, type Engine } from "../testing/contract-harness.ts";
 import { PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing/shop.ts";
 
 const n = Number;
 const HOME = "https://repairs.example.com";
 interface Said { value: string; kind: string }
-interface Card { state: "open" | "answered" | "expired"; proof: string; about: Said; version: Said; before: string | null; upTo: string | null; terms: string | null; show: { label: string; value: Said }[]; lines: { title: Said; note: Said | null; marks: Said[]; adds: { gross: string } | null }[]; said?: { channel: string; gross: string; lines: { title: string; chosen: boolean }[] } }
+interface Card { state: "open" | "answered" | "expired"; proof: string; about: Said; version: Said; before: string | null; upTo: string | null; terms: string | null; show: { label: string; value: Said }[]; lines: { title: Said; note: Said | null; marks: Said[]; pictures: string[]; adds: { gross: string } | null }[]; said?: { channel: string; gross: string; lines: { title: string; chosen: boolean }[] } }
 interface Page { language: string; status: { title: string; show: { label: string; value: Said }[]; lines: { labels: string[]; rows: (Said | null)[][]; steps: { label: string; state: string }[][] } }; asks: { cards: Card[]; about: { ref: string; label: Said }[]; say: string[] }; pay: { label: string; due: string; online: boolean }[] }
 
 describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipped: ${why}`}`, () => {
@@ -103,8 +103,8 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
 
       it("says how far each item is and what is asked, in the customer's words, and never whose it is", async () => {
         const who = await shop.person(undefined, { name: "Wilma Nameless", email: `wilma.${engine}@example.com`, phone: "0341 0000 777" });
-        const { dropOff, jobs } = await shop.dropOff(who, [{ title_theirs: "Rotes Fahrrad", public_title: "Red bike" }, { title_theirs: "Blaues Fahrrad", public_title: "Blue bike" }]);
-        await shop.estimate(jobs[0]!, TWO, { intro: "Bitte einmal ansehen.", check_fee: 19 });
+        const { dropOff, jobs } = await shop.dropOff(who, [{ title_theirs: "Rotes Fahrrad", public_title: "Red bike", check_fee_agreed: 19 }, { title_theirs: "Blaues Fahrrad", public_title: "Blue bike" }]);
+        const out = await shop.estimate(jobs[0]!, TWO, { intro: "Bitte einmal ansehen." });
         await shop.set("jobs", jobs[0]!["id"], { state: "waiting_approval" }, as("counter"));
         const p = await page(await linkTo(dropOff["id"]), "de-DE");
         expect([p.language, p.status.title, p.status.show[0]!.value.value]).toEqual(["de-DE", "Ihre Reparatur", dropOff["number"]]);
@@ -112,7 +112,14 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         expect(p.status.lines.steps.map((s) => s.find((x) => x.state === "now")?.label)).toEqual(["Wartet auf Ihre Antwort", "Angenommen"]);
         const c = card(p);
         expect([c.about.value, c.lines.map((l) => [l.title.value, l.adds?.gross, l.marks.map((m) => m.value)]), c.lines[1]!.note?.value, c.terms]).toEqual(["Rotes Fahrrad", [["Rear brake disc", "36.00", ["Sicherheit"]], ["Chain", "42.00", []]], "It has stretched.", `${HOME}/terms`]);
-        expect(c.show.map((s) => s.label)).toEqual(["Von der Werkstatt", "Prüfpauschale, wenn Sie ablehnen"]);
+        // The fee agreed at the drop-off, whatever anybody types; the second item has none, and extra work costs nothing to decline.
+        expect(c.show.map((s) => [s.label, s.value.kind === "money" ? Number(s.value.value) : null])).toEqual([["Von der Werkstatt", null], ["Prüfpauschale, wenn Sie ablehnen", 19]]);
+        const fees = async (job: Row) => (await shop.rows("estimates")).filter((e) => String(e["job_id"]) === String(job["id"])).map((e) => (e["check_fee"] === null ? null : Number(e["check_fee"])));
+        await shop.estimate(jobs[1]!, TWO);
+        expect(await fees(jobs[1]!)).toEqual([null]);
+        ok(await shop.answer(out, [true, true]), 201);
+        await shop.make("estimates", { job_id: jobs[0]!["id"], kind: "extra" }, { estimate_lines: [{ type: "work", title: "Grips", quantity: 1, price: 24, position: 1 }] }, as("counter"));
+        expect(await fees(jobs[0]!)).toEqual([19, null]);
         expect([p.asks.say, p.asks.about.map((a) => a.label.value)]).toEqual([["call", "question"], ["Rotes Fahrrad", "Blaues Fahrrad"]]);
         expect(JSON.stringify(p)).not.toMatch(/Wilma|Nameless|0341 0000 777|wilma\.|Red bike|The brakes squeak/);
       });
@@ -163,6 +170,35 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         const read = (await readEstimates(ports.counter, String(jobs[0]!["id"]), "en-US"))!;
         await noteAnswer(ports.counter, { estimate: askedOf(read)!, chosen: new Map(linesOf(read, askedOf(read)).map((l) => [String(l["id"]), true])), how: "counter", name: "Lena Krause", staffId: null, message: "", signature: null }, crypto.randomUUID());
         expect((await mine("approvals", jobs[0]!["id"])).map((a) => [a["channel"], n(a["gross"]), String(a["estimate_id"])])).toEqual([["counter", 225, String(next.estimate["id"])]]);
+      });
+
+      it("shows the photo beside its line, in the first version and in the next, to nobody without the link", async () => {
+        const { dropOff, jobs } = await shop.dropOff();
+        const id = String(jobs[0]!["id"]);
+        const read = async () => (await readEstimates(ports.counter, id, "en-US"))!;
+        const send = async () => { const r = await read(); await sendEstimate(ports.counter, { read: r, draft: draftOf(r)! }); };
+        await beginDraft(ports.counter, await read(), [{ type: "work", title: "Brake disc", price: 36, position: 1 }, { type: "work", title: "Chain", price: 42, position: 2 }], crypto.randomUUID());
+        const first = await read();
+        const line = String(linesOf(first, draftOf(first))[0]!["id"]);
+        const png = new Blob([Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"))], { type: "image/png" });
+        await ports.counter.update("estimate_lines", line, { photos: [await ports.counter.upload("estimate_lines", "photos", png, "disc.png", line)] });
+        await send();
+        const token = await linkTo(dropOff["id"]);
+        const photo = async (): Promise<[string, number]> => {
+          const [disc, chain] = card(await page(token)).lines;
+          expect([disc!.pictures.length, chain!.pictures.length]).toEqual([1, 0]);
+          const got = await fetch(`${shop.base}/x/status/api/file`, { method: "POST", headers: { "content-type": "application/json", origin: HOME }, body: JSON.stringify({ token, handle: disc!.pictures[0] }) });
+          expect(got.headers.get("content-type")).toMatch(/^image\//);
+          return [disc!.pictures[0]!, got.status];
+        };
+        const [handle, status] = await photo();
+        expect(status).toBe(200);
+        const { dropOff: other } = await shop.dropOff();
+        expect((await door("file", { token: await linkTo(other["id"]), handle })).status).toBe(404);
+        const sent = await read();
+        await copyDraft(ports.counter, sent, askedOf(sent)!, crypto.randomUUID(), async (url) => (await as("counter").fetcher()(url)).blob());
+        await send();
+        expect((await photo())[1]).toBe(200);
       });
 
       it("staff note an answer to the right one of two items that are alike in all a card shows", async () => {
