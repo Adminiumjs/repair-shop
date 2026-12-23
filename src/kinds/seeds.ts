@@ -27,7 +27,8 @@ export interface KindSeed {
   fields: { key: string; label: Words; type: string; on: string; choices?: Choice[]; on_slip?: boolean }[];
   questions: { key: string; text: Words; answer: string; choices?: Choice[]; online?: boolean; warn_on?: string; warning?: Words }[];
   checklists: { key: string; name: Words; when: string; items: { key: string; text: Words; safety?: boolean; needs_value?: boolean; needs_photo?: boolean }[] }[];
-  packages: { key: string; name: Words; minutes: number; quick?: boolean; price_from?: boolean; warranty_months?: number }[];
+  /** Without a price, and without a warranty of their own: every line begins with the 24 months of the column. */
+  packages: { key: string; name: Words; minutes: number; quick?: boolean; price_from?: boolean }[];
 }
 export const KIND_SEEDS: readonly KindSeed[] = [bike, phone, appliance, garage, tailor] as unknown as KindSeed[];
 

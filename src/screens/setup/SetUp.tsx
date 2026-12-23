@@ -1,13 +1,101 @@
+/** Set-up: the first steps while the shop is empty; after that what is still missing, what each is for, and the ways in. */
 import type { ScreenProps } from "../../app/staffScreens.ts";
-import { Empty } from "../../components/ui.tsx";
+import { hrefOf } from "../../app/address.ts";
+import { Loading, NotRead } from "../../components/States.tsx";
+import { Btn, Card, Chip, Go, Icon, Say, type IconName } from "../../components/ui.tsx";
 import { useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
+import { mayOpen } from "../../staff/nav.ts";
+import { missingIn, nameOf, readShop, type Missing, type MissingKey, type ShopNow, type StaffPort } from "../../staff/ports/setup.ts";
+import { goStaff } from "../../staff/state.ts";
+import type { StaffView } from "../../surface-nav.ts";
+import { useShop } from "./parts.tsx";
+import { settingsAt, type Section } from "./sections.ts";
+import { isStep, Start } from "./Start.tsx";
 
-export default function SetUp(_: ScreenProps) {
+const ICONS = { kinds: "list-checks", name: "store", address: "map-pin", vat: "receipt", prices: "tag", hours: "clock", reply: "mail", team: "users-round", terms: "scale", texts: "message-square" } as const satisfies Record<MissingKey, IconName>;
+const LEADS: Partial<Record<MissingKey, StaffView>> = { kinds: "kinds", prices: "packages", hours: "hours" };
+const SECTION: Partial<Record<MissingKey, Section>> = { name: "shop", address: "shop", vat: "prices", reply: "shop", team: "team" };
+/** Adminium's own page for the shop's legal texts. */
+const LEGAL = "/studio/legal";
+
+function toSettings(section: Section): void {
+  settingsAt.set({ section });
+  goStaff("settings");
+}
+function Still({ m }: { m: Missing }) {
   const { t } = useI18n();
+  const section = SECTION[m.key];
+  const view = LEADS[m.key];
+  const does = t(`setup.miss.${m.key === "texts" ? "terms" : m.key}.do`);
   return (
-    <Page title={t("setup.setup.title")}>
-      <Empty>{t("staff.notBuilt")}</Empty>
+    <li>
+      <Icon name={ICONS[m.key]} size={24} className="su-glyph" />
+      <span className="grow">
+        <b>{m.key === "prices" ? t("setup.miss.prices", { n: m.n ?? 0, m: m.of ?? 0 }) : t(`setup.miss.${m.key}`)}</b> {m.check === true ? <Chip tone="warn">{t("setup.over.check")}</Chip> : null}
+        <span className="hint">{t(`setup.miss.${m.key}.sub`)}</span>
+      </span>
+      {m.key === "terms" ? <a className="btn" href={LEGAL} target="_top"><Icon name="external-link" /><span>{does}</span></a> : m.key === "texts" ? null : <Btn aria-label={`${does}: ${m.key === "prices" ? t("nav.packages") : t(`setup.miss.${m.key}`)}`} onClick={() => (section !== undefined ? toSettings(section) : m.key === "kinds" ? goStaff("setup", "kinds") : goStaff(view!))}>{does}</Btn>}
+    </li>
+  );
+}
+
+function Overview({ port, shop }: { port: StaffPort; shop: ShopNow }) {
+  const { t } = useI18n();
+  const missing = missingIn(shop);
+  const open = missing.filter((m) => m.check !== true).length;
+  const first = missing.filter((m) => m.first);
+  const later = missing.filter((m) => !m.first);
+  const begun = shop.kinds.some((k) => k.active);
+  const takes = begun && mayOpen(port.me(), "dropoff");
+  // Left half way: neither a name nor a price yet.
+  const half = begun && nameOf(shop.settings) === null && missing.some((m) => m.key === "prices" && m.n === m.of);
+  const inUse = shop.kinds.filter((k) => k.active);
+  const list = (title: string, sub: string, items: readonly Missing[]) => (items.length === 0 ? null : <Card title={title} sub={sub}><ul className="su-still">{items.map((m) => <Still key={m.key} m={m} />)}</ul></Card>);
+  const ways: { view: StaffView; icon: IconName; sub: string }[] = [
+    { view: "kinds", icon: "list-checks", sub: inUse.length === 1 ? t("setup.over.kind1") : t("setup.over.kinds", { n: inUse.length }) },
+    { view: "packages", icon: "tag", sub: t("setup.pack.sub") },
+    { view: "hours", icon: "clock", sub: t("setup.over.hours") },
+    { view: "settings", icon: "sliders-horizontal", sub: t("setup.over.settings") },
+  ];
+  return (
+    <Page className="su" title={t("setup.setup.title")} sub={open === 0 ? t("setup.over.done") : open === 1 ? t("setup.over.open1") : t("setup.over.open", { n: open })} act={takes ? <><span className="grow" /><Btn size="big" kind="main" className="su-go" icon="inbox" onClick={() => goStaff("dropoff")}>{t("setup.over.take")}</Btn></> : undefined}>
+      {half ? <Say tone="info" icon="info" title={t("setup.start.welcome")} act={<Btn kind="main" onClick={() => goStaff("setup", "name")}>{t("setup.start.go")}</Btn>}>{inUse.length === 1 ? t("setup.start.stillOne") : t("setup.start.still", { n: inUse.length })}</Say> : null}
+      {!begun ? <Say tone="warn" icon="list-checks" title={t("setup.over.nothing")} /> : null}
+      <div className="su-over">
+        <div className="col">
+          {list(t("setup.over.first"), t("setup.over.firstSub"), first)}
+          {list(t("setup.over.later"), t("setup.over.laterSub"), later)}
+          {missing.length === 0 ? <Say tone="pos" icon="circle-check" title={t("setup.over.all")}>{t("setup.over.doneSub")}</Say> : null}
+        </div>
+        <div className="col">
+          <Card title={t("setup.over.change")}>
+            <ul className="su-ways">
+              {ways.map((w) => (
+                <li key={w.view}>
+                  <Go href={hrefOf(w.view)} onGo={() => (w.view === "settings" ? toSettings("shop") : goStaff(w.view))}>
+                    <Icon name={w.icon} size={24} className="su-glyph" />
+                    <span className="grow"><b>{t(`nav.${w.view}` as "nav.kinds")}</b><span className="hint">{w.sub}</span></span>
+                    <Icon name="chevron-right" />
+                  </Go>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card title={t("setup.points.title")}>
+            <p>{t("setup.points.short")}</p>
+            <Btn kind="quiet" icon="scale" onClick={() => toSettings("points")}>{t("setup.points.read")}</Btn>
+          </Card>
+        </div>
+      </div>
     </Page>
   );
+}
+
+export default function SetUp({ port, rest }: ScreenProps) {
+  const { t } = useI18n();
+  const read = useShop(() => readShop(port));
+  if (read.status !== "ready") return <Page className="su" title={t("setup.setup.title")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
+  const step = isStep(rest) ? rest : rest === null && !read.value.kinds.some((k) => k.active) ? "kinds" : null;
+  return step === null ? <Overview port={port} shop={read.value} /> : <Start step={step} port={port} shop={read.value} />;
 }

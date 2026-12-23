@@ -14,10 +14,10 @@ describe("the checks of a new job", () => {
     off["active"] = false;
     const checks = await checksByKind(port);
     const phone = checks(kind("phone"));
-    expect([phone.filter((c) => c["when"] === "before").length, phone.filter((c) => c["when"] === "after").length]).toEqual([6, 5]);
+    expect([phone.filter((c) => c["when"] === "before").length, phone.filter((c) => c["when"] === "after").length]).toEqual([6, 6]);
     expect(checks(kind("bike"))).toHaveLength(9);
     const taken = await port.save("drop_offs", { person_id: world.rows.get("people")![0]!["id"], state: "arrived", source: "counter" }, { children: { jobs: [{ kind_id: kind("phone"), fault: "It is dark", public_title: "Phone", children: { job_checks: phone } }] } });
     const job = world.rows.get("jobs")!.find((j) => j["drop_off_id"] === taken["id"])!;
-    expect(job["open_checks"]).toBe(11);
+    expect(job["open_checks"]).toBe(12);
   });
 });

@@ -1,17 +1,8 @@
 {
   "key": "tailor",
-  "name": {
-    "en-US": "Tailor and shoes",
-    "de-DE": "Schneiderei und Schuhe"
-  },
-  "item_word": {
-    "en-US": "Piece",
-    "de-DE": "Stück"
-  },
-  "plural": {
-    "en-US": "Pieces",
-    "de-DE": "Stücke"
-  },
+  "name": { "en-US": "Tailor and shoes", "de-DE": "Schneiderei und Schuhe", "fr-FR": "Couture et chaussures", "da-DK": "Skrædder og sko", "cs-CZ": "Krejčí a obuv", "ar-EG": "خياطة وأحذية", "zh-CN": "裁缝和修鞋", "zh-TW": "裁縫與修鞋" },
+  "item_word": { "en-US": "Piece", "de-DE": "Stück", "fr-FR": "Pièce", "da-DK": "Stykke", "cs-CZ": "Kus", "ar-EG": "قطعة", "zh-CN": "件", "zh-TW": "件" },
+  "plural": { "en-US": "Pieces", "de-DE": "Stücke", "fr-FR": "Pièces", "da-DK": "Stykker", "cs-CZ": "Kusy", "ar-EG": "قطع", "zh-CN": "件", "zh-TW": "件" },
   "icon": "scissors",
   "flags": {
     "clock_on": false,
@@ -23,29 +14,20 @@
   "fields": [
     {
       "key": "measures",
-      "label": {
-        "en-US": "Measurements",
-        "de-DE": "Maße"
-      },
+      "label": { "en-US": "Measurements", "de-DE": "Maße", "fr-FR": "Mesures", "da-DK": "Mål", "cs-CZ": "Míry", "ar-EG": "المقاسات", "zh-CN": "尺寸", "zh-TW": "尺寸" },
       "type": "text",
       "on": "job",
       "on_slip": true
     },
     {
       "key": "thread",
-      "label": {
-        "en-US": "Colour of thread",
-        "de-DE": "Garnfarbe"
-      },
+      "label": { "en-US": "Colour of thread", "de-DE": "Garnfarbe", "fr-FR": "Couleur du fil", "da-DK": "Trådfarve", "cs-CZ": "Barva nitě", "ar-EG": "لون الخيط", "zh-CN": "线的颜色", "zh-TW": "線的顏色" },
       "type": "text",
       "on": "job"
     },
     {
       "key": "wanted_by",
-      "label": {
-        "en-US": "Wanted by",
-        "de-DE": "Gewünscht bis"
-      },
+      "label": { "en-US": "Wanted by", "de-DE": "Gewünscht bis", "fr-FR": "Souhaité pour le", "da-DK": "Ønskes senest", "cs-CZ": "Požadováno do", "ar-EG": "مطلوب قبل", "zh-CN": "希望完成日期", "zh-TW": "希望完成日期" },
       "type": "date",
       "on": "job",
       "on_slip": true
@@ -54,67 +36,43 @@
   "questions": [
     {
       "key": "fitted",
-      "text": {
-        "en-US": "Fitted on?",
-        "de-DE": "Anprobiert?"
-      },
+      "text": { "en-US": "Fitted on?", "de-DE": "Anprobiert?", "fr-FR": "Essayé ?", "da-DK": "Prøvet på?", "cs-CZ": "Vyzkoušeno na těle?", "ar-EG": "هل جرى القياس على الجسم؟", "zh-CN": "试穿过吗？", "zh-TW": "試穿過嗎？" },
       "answer": "yes_no"
     },
     {
       "key": "pins",
-      "text": {
-        "en-US": "Pins set?",
-        "de-DE": "Abgesteckt?"
-      },
+      "text": { "en-US": "Pins set?", "de-DE": "Abgesteckt?", "fr-FR": "Épinglé ?", "da-DK": "Sat med nåle?", "cs-CZ": "Zašpendleno?", "ar-EG": "هل ثُبّتت الدبابيس؟", "zh-CN": "别好针了吗？", "zh-TW": "別好針了嗎？" },
       "answer": "yes_no"
     }
   ],
   "checklists": [
     {
       "key": "before",
-      "name": {
-        "en-US": "Before the work",
-        "de-DE": "Vor der Arbeit"
-      },
+      "name": { "en-US": "Before the work", "de-DE": "Vor der Arbeit", "fr-FR": "Avant le travail", "da-DK": "Før arbejdet", "cs-CZ": "Před prací", "ar-EG": "قبل العمل", "zh-CN": "维修前", "zh-TW": "維修前" },
       "when": "before",
       "items": [
         {
           "key": "stains",
-          "text": {
-            "en-US": "Stains",
-            "de-DE": "Flecken"
-          }
+          "text": { "en-US": "Stains", "de-DE": "Flecken", "fr-FR": "Taches", "da-DK": "Pletter", "cs-CZ": "Skvrny", "ar-EG": "بقع", "zh-CN": "污渍", "zh-TW": "污漬" }
         },
         {
           "key": "holes",
-          "text": {
-            "en-US": "Holes",
-            "de-DE": "Löcher"
-          }
+          "text": { "en-US": "Holes", "de-DE": "Löcher", "fr-FR": "Trous", "da-DK": "Huller", "cs-CZ": "Díry", "ar-EG": "ثقوب", "zh-CN": "破洞", "zh-TW": "破洞" }
         }
       ]
     },
     {
       "key": "after",
-      "name": {
-        "en-US": "After the work",
-        "de-DE": "Nach der Arbeit"
-      },
+      "name": { "en-US": "After the work", "de-DE": "Nach der Arbeit", "fr-FR": "Après le travail", "da-DK": "Efter arbejdet", "cs-CZ": "Po práci", "ar-EG": "بعد العمل", "zh-CN": "维修后", "zh-TW": "維修後" },
       "when": "after",
       "items": [
         {
           "key": "fit",
-          "text": {
-            "en-US": "Fit",
-            "de-DE": "Sitz"
-          }
+          "text": { "en-US": "Fit", "de-DE": "Sitz", "fr-FR": "Tombé", "da-DK": "Pasform", "cs-CZ": "Padnutí", "ar-EG": "الملاءمة", "zh-CN": "合身", "zh-TW": "合身" }
         },
         {
           "key": "threads",
-          "text": {
-            "en-US": "Loose threads",
-            "de-DE": "Lose Fäden"
-          }
+          "text": { "en-US": "Loose threads", "de-DE": "Lose Fäden", "fr-FR": "Fils qui dépassent", "da-DK": "Løse tråde", "cs-CZ": "Volné nitě", "ar-EG": "خيوط سائبة", "zh-CN": "线头", "zh-TW": "線頭" }
         }
       ]
     }
@@ -122,39 +80,25 @@
   "packages": [
     {
       "key": "hem",
-      "name": {
-        "en-US": "Hem",
-        "de-DE": "Saum"
-      },
+      "name": { "en-US": "Hem", "de-DE": "Saum", "fr-FR": "Ourlet", "da-DK": "Søm", "cs-CZ": "Lem", "ar-EG": "حاشية", "zh-CN": "改边", "zh-TW": "改邊" },
       "minutes": 15,
-      "quick": true,
-      "warranty_months": 0
+      "quick": true
     },
     {
       "key": "zip",
-      "name": {
-        "en-US": "Zip",
-        "de-DE": "Reißverschluss"
-      },
+      "name": { "en-US": "Zip", "de-DE": "Reißverschluss", "fr-FR": "Fermeture éclair", "da-DK": "Lynlås", "cs-CZ": "Zip", "ar-EG": "سحّاب", "zh-CN": "拉链", "zh-TW": "拉鍊" },
       "minutes": 40
     },
     {
       "key": "sole",
-      "name": {
-        "en-US": "Sole",
-        "de-DE": "Sohle"
-      },
+      "name": { "en-US": "Sole", "de-DE": "Sohle", "fr-FR": "Semelle", "da-DK": "Sål", "cs-CZ": "Podrážka", "ar-EG": "نعل", "zh-CN": "鞋底", "zh-TW": "鞋底" },
       "minutes": 45
     },
     {
       "key": "heel",
-      "name": {
-        "en-US": "Heel tip",
-        "de-DE": "Absatz"
-      },
+      "name": { "en-US": "Heel tip", "de-DE": "Absatz", "fr-FR": "Talon", "da-DK": "Hælflik", "cs-CZ": "Patníček", "ar-EG": "رأس الكعب", "zh-CN": "鞋跟贴", "zh-TW": "鞋跟貼" },
       "minutes": 10,
-      "quick": true,
-      "warranty_months": 0
+      "quick": true
     }
   ],
   "position": 5
