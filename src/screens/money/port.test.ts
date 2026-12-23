@@ -36,7 +36,7 @@ const code = async (go: Promise<unknown>) => go.then(() => null, (error: unknown
 async function billed(port: StaffPort, world: World, no = "R-1033", key = "one"): Promise<Row> {
   const b = (await readBilling(port, String(jobOf(world, no)["id"])))!;
   const mine = b.jobs.find((j) => j.job["number"] === no)!;
-  return moneyTill.bill(port, { jobs: [mine.job], lines: mine.lines.flatMap((l) => (l.line === null ? [] : [l.line])), fees: new Map(), feeTitle: "Check fee", drop: b.drop, person: b.person, key });
+  return moneyTill.bill(port, { jobs: [mine.job], lines: mine.lines.flatMap((l) => (l.line === null ? [] : [l.line])), fees: new Map(), feeTitle: "Check fee", drop: b.drop, person: b.person, key: `the-invoice-of-press-${key}` });
 }
 const plan = (over: Partial<PayPlan> = {}): PayPlan => ({ way: "bank_transfer", amount: 64, reference: "", receipt: "", day: "2027-03-09", ...over });
 

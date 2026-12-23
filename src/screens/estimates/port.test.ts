@@ -72,7 +72,7 @@ describe("sending", () => {
   it("replaces the version nobody answered: only one waits for an answer", async () => {
     const { port } = at();
     const r = await read(port, "R-1042");
-    await copyDraft(port, r, askedOf(r)!, "copy-key-000001");
+    await copyDraft(port, r, askedOf(r)!, "copy-key-0000000000000001");
     const next = await read(port, "R-1042");
     expect(linesOf(next, draftOf(next)).map((l) => l["title"])).toEqual(linesOf(r, askedOf(r)).map((l) => l["title"]));
     await sendEstimate(port, { read: next, draft: draftOf(next)! });
@@ -83,12 +83,12 @@ describe("sending", () => {
   it("sends nothing over an answer that came first, and goes on with what is new", async () => {
     const { port } = at();
     const r = await read(port, "R-1042");
-    await copyDraft(port, r, askedOf(r)!, "copy-key-000002");
+    await copyDraft(port, r, askedOf(r)!, "copy-key-0000000000000002");
     const shown = await read(port, "R-1042");
     const draft = draftOf(shown)!;
     await addLine(port, String(draft["id"]), { type: "work", title: "Clean the drive", price: 15, position: 4 });
     const writing = await read(port, "R-1042");
-    await noteAnswer(port, said(r, [true, true, false]), "answer-key-00001");
+    await noteAnswer(port, said(r, [true, true, false]), "answer-key-000000000000001");
     expect(await moved(sendEstimate(port, { read: writing, draft: draftOf(writing)! }))).toBe("answered");
     const late = await read(port, "R-1042");
     expect(answeredMeanwhile(late, draftOf(late))?.["version"]).toBe(2);
@@ -129,8 +129,8 @@ describe("an answer", () => {
     const r = await read(port, "R-1042");
     const before = all(world, "approvals").length;
     const answer = said(r, [true, true, false]);
-    await expect(noteAnswer(broken(port, "save", "approvals", "lost"), answer, "one-press-000001")).rejects.toThrow();
-    await noteAnswer(port, answer, "one-press-000001");
+    await expect(noteAnswer(broken(port, "save", "approvals", "lost"), answer, "one-press-0000000000000001")).rejects.toThrow();
+    await noteAnswer(port, answer, "one-press-0000000000000001");
     expect(all(world, "approvals")).toHaveLength(before + 1);
     const after = await read(port, "R-1042");
     const got = after.answers.get(String(answer.estimate["id"]))!;
@@ -141,14 +141,14 @@ describe("an answer", () => {
     const world = sampleWorld();
     const [jonas, miriam] = [at("jonas", world).port, at("miriam", world).port];
     const r = await read(jonas, "R-1042");
-    await noteAnswer(jonas, said(r, [true, false, false]), "from-jonas-00001");
-    expect(await refused(noteAnswer(miriam, said(r, [true, true, true]), "from-miriam-0001"))).toBe(409);
+    await noteAnswer(jonas, said(r, [true, false, false]), "from-jonas-000000000000001");
+    expect(await refused(noteAnswer(miriam, said(r, [true, true, true]), "from-miriam-00000000000001"))).toBe(409);
     expect(num((await read(miriam, "R-1042")).answers.get(String(askedOf(r)!["id"]))!["approved_total"])).toBe(36);
   });
   it("of no to everything makes no work; the item goes back", async () => {
     const { port, world } = at();
     const r = await read(port, "R-1027");
-    await noteAnswer(port, said(r, [false, false], { name: "Rosa Lindt" }), "no-to-all-000001");
+    await noteAnswer(port, said(r, [false, false], { name: "Rosa Lindt" }), "no-to-all-0000000000000001");
     const job = (await port.row("jobs", String(r.job["id"])))!;
     expect([num(job["live_lines"]), all(world, "job_lines").filter((l) => l["job_id"] === job["id"])]).toEqual([0, []]);
     const row = (await readWaiting(port)).answers.find((a) => a.job["number"] === "R-1027")!;
@@ -157,7 +157,7 @@ describe("an answer", () => {
   });
   it("cannot be written on the bench", async () => {
     const { port } = at("sofia");
-    expect(await refused(noteAnswer(port, said(await read(port, "R-1042"), [true, true, true]), "from-the-bench-1"))).toBe(403);
+    expect(await refused(noteAnswer(port, said(await read(port, "R-1042"), [true, true, true]), "from-the-bench-00000000001"))).toBe(403);
   });
   it("needs more than a plain yes when there are several lines", () => {
     expect(["yes", "Yes!", " Ja. ", "ok 👍", "passt"].map((x) => isPlainYes(x, 3))).toEqual([true, true, true, true, true]);
@@ -196,8 +196,8 @@ describe("findings on an estimate", () => {
     await port.save("findings", { job_id: job["id"], body: "Rear tyre worn through. Threads show.", urgency: "safety" });
     const f = (await readFindings(port, no, "en-US"))!;
     const list = needs(f.findings.filter((x) => !f.on.has(String(x["id"]))));
-    await expect(putOnEstimate(broken(port, "update", "findings", "never"), f, list, "findings-key-001")).rejects.toThrow();
-    const { estimate } = await putOnEstimate(port, f, list, "findings-key-001");
+    await expect(putOnEstimate(broken(port, "update", "findings", "never"), f, list, "findings-key-0000000000001")).rejects.toThrow();
+    const { estimate } = await putOnEstimate(port, f, list, "findings-key-0000000000001");
     const after = (await readFindings(port, no, "en-US"))!;
     expect(linesOf(after, estimate).filter((l) => l["title"] === "Rear tyre worn through")).toHaveLength(1);
     expect(linesOf(after, estimate).filter((l) => l["title"] === "Fit it")).toHaveLength(list.length);
@@ -251,8 +251,8 @@ describe("parts", () => {
     const { port, world } = at("timo");
     const job = all(world, "jobs").find((j) => j["number"] === "R-1036")!;
     const part = { title: "Lamp", quantity: 1 };
-    await askFor(port, job, part, "ask-for-a-lamp-1");
-    await askFor(port, job, part, "ask-for-a-lamp-2");
+    await askFor(port, job, part, "ask-for-a-lamp-00000000001");
+    await askFor(port, job, part, "ask-for-a-lamp-00000000002");
     const drafts = all(world, "estimates").filter((e) => e["job_id"] === job["id"] && e["state"] === "draft");
     expect([drafts.length, all(world, "estimate_lines").filter((l) => l["estimate_id"] === drafts[0]!["id"]).length]).toEqual([1, 1]);
   });
@@ -274,7 +274,7 @@ it("begins no second draft from one press", async () => {
   const { port, world } = at();
   const r = await read(port, "R-1033");
   const line = { type: "work" as const, title: "Adjust the gears", price: 15, position: 1 };
-  await expect(beginDraft(broken(port, "save", "estimates", "lost"), r, [line], "begin-key-000001")).rejects.toThrow();
-  await beginDraft(port, r, [line], "begin-key-000001");
+  await expect(beginDraft(broken(port, "save", "estimates", "lost"), r, [line], "begin-key-0000000000000001")).rejects.toThrow();
+  await beginDraft(port, r, [line], "begin-key-0000000000000001");
   expect(all(world, "estimates").filter((e) => e["job_id"] === r.job["id"] && str(e["state"]) === "draft")).toHaveLength(1);
 });

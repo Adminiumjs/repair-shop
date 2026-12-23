@@ -45,7 +45,7 @@ async function billed(world: World, no = "R-1033", paid = 0): Promise<string> {
   const port = portOf(world, "miriam");
   const b = (await readBilling(port, String(jobOf(world, no)["id"])))!;
   const mine = b.jobs.find((j) => j.job["number"] === no)!;
-  const made = await moneyTill.bill(port, { jobs: [mine.job], lines: mine.lines.flatMap((l) => (l.line === null ? [] : [l.line])), fees: new Map(), feeTitle: "Check fee", drop: b.drop, person: b.person, key: "before" });
+  const made = await moneyTill.bill(port, { jobs: [mine.job], lines: mine.lines.flatMap((l) => (l.line === null ? [] : [l.line])), fees: new Map(), feeTitle: "Check fee", drop: b.drop, person: b.person, key: "made-before-the-page-opened" });
   if (paid > 0) await takePayment(port, String(made["id"]), { way: "card", amount: paid, reference: "", receipt: "", day: "2027-03-09" }, newPress());
   return String(made["id"]);
 }

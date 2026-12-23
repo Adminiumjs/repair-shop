@@ -1,8 +1,10 @@
 /** Handing over, invoices and what was paid, and what nobody came for. */
-import { addDays, both, dayOf, jobLabel, later, Link, link, OVER, packageOf, stories, type Made, type Sample } from "./maker.ts";
+import { addDays, both, dayOf, jobLabel, later, Link, link, OVER, packageOf, stories, type Made, type Sample, VAT_ID } from "./maker.ts";
 
 /** Collected on an invoice: the transfer has not come in, and one of them is late. */
 const OPEN_STILL: Record<string, true> = { "R-0962": true, "R-1014": true };
+/** What Adminium writes on an invoice from the shop's settings: its VAT rate, by which the net and the VAT are summed, and its number. */
+const SOLD = { rate_1: stories.shop.vat, vat_id: VAT_ID };
 const PAID_BY = ["card", "till_receipt", "bank_transfer", "card", "online"];
 
 /** How long the jobs of the last weeks were planned for, and where they stood on the way: what the load and the figures count. */
@@ -34,7 +36,7 @@ export function moneyRows(s: Sample): void {
   for (const [i, j] of billed.entries()) {
     const number = j.no === "R-0987" ? "SP-0121" : `SP-${String(no++).padStart(4, "0")}`;
     const day = dayOf(j.collected);
-    const at = s.add("invoices", { number, drop_off_id: link(`drop:${j.no}`), job_id: link(jobLabel(j.no)), ...buyer(j.who), state: "sent", due_days: 14, issued_on: day, due_on: addDays(day, 14), service_from: dayOf(j.received), service_to: dayOf(j.ready), currency: "EUR", by_name: "Miriam Roth", created_at: j.collected }, `invoice:${number}`);
+    const at = s.add("invoices", { ...SOLD, number, drop_off_id: link(`drop:${j.no}`), job_id: link(jobLabel(j.no)), ...buyer(j.who), state: "sent", due_days: 14, issued_on: day, due_on: addDays(day, 14), service_from: dayOf(j.received), service_to: dayOf(j.ready), currency: "EUR", by_name: "Miriam Roth", created_at: j.collected }, `invoice:${number}`);
     j.lines.forEach((l, k) => s.add("invoice_lines", { invoice_id: at, position: k + 1, job_line_id: link(`done:${j.no}:${String(k + 1)}`), kind: "line", title: both(l.title), quantity: 1, price: l.gross / 100, tax_rate: 19, with_tax: true, created_at: j.collected }));
     if (OPEN_STILL[j.no] === true) continue;
     const way = PAID_BY[i % PAID_BY.length]!;
@@ -42,16 +44,16 @@ export function moneyRows(s: Sample): void {
   }
   // Paid by the firm that owns it, before anybody came for it: nothing is left to pay.
   const paid = "2027-01-11 16:05";
-  const leased = s.add("invoices", { number: "SP-0009", drop_off_id: link("drop:R-0921"), job_id: link(jobLabel("R-0921")), person_id: link("person:Marc Fuchs"), buyer_name: "Muster Leasing GmbH", buyer_address: "04229 Leipzig", business: true, state: "sent", due_days: 14, issued_on: dayOf(paid), due_on: addDays(dayOf(paid), 14), service_from: "2027-01-05", service_to: "2027-01-11", currency: "EUR", by_name: "Miriam Roth", created_at: paid }, "invoice:SP-0009");
+  const leased = s.add("invoices", { ...SOLD, number: "SP-0009", drop_off_id: link("drop:R-0921"), job_id: link(jobLabel("R-0921")), person_id: link("person:Marc Fuchs"), buyer_name: "Muster Leasing GmbH", buyer_address: "04229 Leipzig", business: true, state: "sent", due_days: 14, issued_on: dayOf(paid), due_on: addDays(dayOf(paid), 14), service_from: "2027-01-05", service_to: "2027-01-11", currency: "EUR", by_name: "Miriam Roth", created_at: paid }, "invoice:SP-0009");
   s.add("invoice_lines", { invoice_id: leased, position: 1, job_line_id: link("agreed:R-0921:1"), kind: "line", title: both(packageOf("small").name), quantity: 1, price: packageOf("small").price / 100, tax_rate: 19, with_tax: true, created_at: paid });
   s.add("payments", { invoice_id: leased, amount: packageOf("small").price / 100, way: "bank_transfer", currency: "EUR", paid_at: paid, by_name: "Miriam Roth", created_at: paid });
   // The quick job of this morning, paid at the shop's own till.
   const { r1048 } = stories;
-  const quick = s.add("invoices", { number: "SP-0210", job_id: link(jobLabel(r1048.no)), state: "sent", due_days: 14, issued_on: dayOf(r1048.at), due_on: addDays(dayOf(r1048.at), 14), service_from: dayOf(r1048.at), service_to: dayOf(r1048.at), currency: "EUR", by_name: "Jonas Weber", created_at: r1048.at }, "invoice:SP-0210");
+  const quick = s.add("invoices", { ...SOLD, number: "SP-0210", job_id: link(jobLabel(r1048.no)), state: "sent", due_days: 14, issued_on: dayOf(r1048.at), due_on: addDays(dayOf(r1048.at), 14), service_from: dayOf(r1048.at), service_to: dayOf(r1048.at), currency: "EUR", by_name: "Jonas Weber", created_at: r1048.at }, "invoice:SP-0210");
   s.add("invoice_lines", { invoice_id: quick, position: 1, job_line_id: link(`done:${r1048.no}:1`), kind: "line", title: both(packageOf("flat").name), quantity: 1, price: 12, tax_rate: 19, with_tax: true, created_at: r1048.at });
   s.add("payments", { invoice_id: quick, amount: 12, way: "till_receipt", till_receipt_no: r1048.receipt, currency: "EUR", paid_at: r1048.at, by_name: "Jonas Weber", created_at: r1048.at });
   // Written to the wrong buyer, and made void.
-  const wrong = s.add("invoices", { number: stories.void.no, ...buyer("Muster Kurier GmbH"), business: true, buyer_tax_id: "DE000000000", state: "void", void_reason: both(stories.void.reason), voided_at: "2027-03-08 17:40", due_days: 14, issued_on: "2027-03-08", due_on: "2027-03-22", currency: "EUR", by_name: "Katja Vogel", created_at: "2027-03-08 17:32" }, `invoice:${stories.void.no}`);
+  const wrong = s.add("invoices", { ...SOLD, number: stories.void.no, ...buyer("Muster Kurier GmbH"), business: true, buyer_tax_id: "DE000000000", state: "void", void_reason: both(stories.void.reason), voided_at: "2027-03-08 17:40", due_days: 14, issued_on: "2027-03-08", due_on: "2027-03-22", currency: "EUR", by_name: "Katja Vogel", created_at: "2027-03-08 17:32" }, `invoice:${stories.void.no}`);
   s.add("invoice_lines", { invoice_id: wrong, position: 1, kind: "line", title: both(["Large service", "Große Inspektion"]), quantity: 1, price: 89, tax_rate: 19, with_tax: true, created_at: "2027-03-08 17:32" });
 
   for (const j of OVER) {

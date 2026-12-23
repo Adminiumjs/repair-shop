@@ -60,7 +60,12 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] a
     addOns: () => addOns,
     rows,
     row: async (table, id) => (await rows(table, { where: [{ column: "id", op: "eq", value: id }] }))[0] ?? null,
-    save: (table, values, { children, clientKey } = {}) => later(() => world.save(person, table, values, children, clientKey)),
+    save: (table, values, { children, clientKey } = {}) =>
+      later(() => {
+        // Adminium's own rule: a key it would not take must not pass here either.
+        if (clientKey !== undefined && !/^[\w-]{22,64}$/.test(clientKey)) throw new Error(`"${clientKey}" is no key for a retry: 22 to 64 letters, digits, - or _`);
+        return world.save(person, table, values, children, clientKey);
+      }),
     update: (table, id, patch, from, seen) => later(() => world.update(person, table, id, patch, from, seen)),
     remove: (table, id) => later(() => world.remove(person, table, id)),
     upload: (table, column, file, name) =>

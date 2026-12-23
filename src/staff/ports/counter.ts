@@ -574,7 +574,7 @@ export async function finishIntake(port: StaffPort, taken: Taken, said: Promised
     // What was signed stands from its first moment: a second try finds it.
     const [there] = await port.rows("signatures", { where: [eq("drop_off_id", String(taken.drop["id"]))], limit: 1 });
     if (there === undefined) sent.signature ??= await port.upload("signatures", "signature", said.signature, "signature.png");
-    if (there === undefined) await port.save("signatures", clean({ drop_off_id: taken.drop["id"], signature: sent.signature, signed_name: said.signedName, signed_terms: said.termsVersion ?? undefined }), { clientKey: `sign-${String(taken.drop["id"])}` });
+    if (there === undefined) await port.save("signatures", clean({ drop_off_id: taken.drop["id"], signature: sent.signature, signed_name: said.signedName, signed_terms: said.termsVersion ?? undefined }), { clientKey: `signature-of-drop-off-${String(taken.drop["id"])}` });
     sent.signed = true;
   }
   await port.update("drop_offs", String(taken.drop["id"]), { intake_done: true });

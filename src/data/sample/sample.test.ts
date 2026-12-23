@@ -41,6 +41,9 @@ describe("the made-up shop", () => {
     expect(open.map((i) => [i["buyer_name"], num(i["balance"])])).toEqual([["Deniz Polat", 89], ["Holger Dietz", 49]]);
     expect(num(job("R-0934")["to_bill"])).toBe(79);
   });
+  it("an invoice sums its net and its VAT by rate, as Adminium does", () => {
+    for (const i of rows("invoices")) expect([num(i["net_1"]), num(i["tax_1"]), i["vat_id"]], String(i["number"])).toEqual([num(i["net"]), num(i["tax"]), "DE999999999"]);
+  });
   it("holds no row Adminium would refuse", () => {
     expect(sampleWorld().refused(memoryRows())).toEqual([]);
   });

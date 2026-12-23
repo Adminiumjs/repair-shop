@@ -50,6 +50,9 @@ export function openDay(day: string, n: number): string {
 export const daysTo = (day: string, from = TODAY): number => Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 export const later = (moment: string, minutes: number): string => new Date(Date.parse(`${moment.replace(" ", "T")}:00Z`) + minutes * 60_000).toISOString().slice(0, 16).replace("T", " ");
 
+/** Nobody's: the number is in no register. */
+export const VAT_ID = "DE999999999";
+
 export class Sample {
   readonly tables = new Map<string, { label: string; row: Made }[]>();
   private readonly labels = new Set<string>();

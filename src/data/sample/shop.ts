@@ -1,6 +1,6 @@
 /** The shop itself: its settings, its team, its hours, and the kinds it repairs, with prices. */
 import { KIND_SEEDS, rowsOf } from "../../kinds/seeds.ts";
-import { link, packageOf, Person, stories, words, both, euros, type Made, type Sample } from "./maker.ts";
+import { link, packageOf, Person, stories, words, both, euros, type Made, type Sample, VAT_ID } from "./maker.ts";
 
 const { shop, staff } = stories;
 const COLOURS = ["#0b5c63", "#8f4f00", "#1f55b5", "#0b6e4f", "#7a3b8f", "#b3261e", "#3f5053"];
@@ -15,7 +15,7 @@ const NOWHERE = "DE00000000000000000000";
 export function shopRows(s: Sample): void {
   s.add("settings", {
     shop_name: shop.name, street: shop.street.split(",")[0]!, city: "04229 Leipzig", country: "DE", phone: shop.phone, reply_to: shop.email, hours_text: both(["Mon to Fri 9:00–18:00, Sat 10:00–14:00", "Mo–Fr 9:00–18:00, Sa 10:00–14:00"]),
-    tax_rate: shop.vat, vat_id: "DE999999999", transfer_holder: shop.name, transfer_iban: NOWHERE, check_fee: 25, invoice_prefix: "SP-", invoice_first_number: 213, slots_online: true, slots_a_day: shop.slotsADay, quiet_from: "20:00", quiet_to: "08:00",
+    tax_rate: shop.vat, vat_id: VAT_ID, transfer_holder: shop.name, transfer_iban: NOWHERE, check_fee: 25, invoice_prefix: "SP-", invoice_first_number: 213, slots_online: true, slots_a_day: shop.slotsADay, quiet_from: "20:00", quiet_to: "08:00",
   });
   staff.forEach((p, i) => s.add("staff", { user_id: new Person(p.id), name: p.name, colour: COLOURS[i]!, role_note: p.role, phone_answer_limit: p.role === "counter" ? 200 : null, at_counter: p.role === "counter" || p.role === "manager" }, `staff:${p.id}`));
   for (const [weekday, hours] of Object.entries(shop.hours)) s.add("opening_hours", { weekday, open: hours !== null, opens: hours?.[0], closes: hours?.[1] });
