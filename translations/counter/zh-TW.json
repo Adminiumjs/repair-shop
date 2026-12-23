@@ -527,7 +527,7 @@
   "counter.msg.received": "已收件",
   "counter.msg.approve": "請確認報價",
   "counter.msg.approve_reminder": "仍在等回覆",
-  "counter.msg.answer_receipt": "回覆收據",
+  "counter.msg.answer_receipt": "回覆確認單",
   "counter.msg.waiting": "等零件",
   "counter.msg.day_moved": "約定日期變更",
   "counter.msg.ready": "可取件",
