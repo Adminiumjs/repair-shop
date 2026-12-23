@@ -18,6 +18,7 @@ import { HEARD, Post } from "./post.ts";
 const [WRITTEN_FOR, AT] = [CLOCK.slice(0, 10), CLOCK.slice(11)];
 /** The sample's invoices carry the year it was written for. A series without a year is right in any. */
 const SERIES = "SP-2027-";
+const MOST_SPEAK = "de-DE";
 const german = (locale: string): boolean => locale.startsWith("de");
 
 function rowsOn(day: string, locale: string): Rows {
@@ -51,6 +52,9 @@ export class DemoShop extends World {
   }
 
   // ── a save, and who hears of it ──
+  private below = (children: Children): Children => Object.fromEntries(Object.entries(children).map(([ref, rows]) => [ref, rows.map(({ children: more, ...row }) => ({ ...this.readable(row), ...(more === undefined ? {} : { children: this.below(more) }) }))]));
+  /** A new customer is offered German first, as most speak it there. A visitor who does not could not read what is written to them. */
+  private readable = (values: Row): Row => (values["language"] === MOST_SPEAK ? { ...values, language: this.locale } : values);
   private heard<T>(run: () => T): T {
     const before = new Map([...HEARD].map((ref) => [ref, (this.rows.get(ref) ?? []).map((r) => ({ ...r }))]));
     const out = run();
@@ -59,10 +63,10 @@ export class DemoShop extends World {
     return out;
   }
   override save(who: Who, ref: string, values: Row, children: Children = {}, clientKey?: string): Row {
-    return this.heard(() => super.save(who, ref, values, children, clientKey));
+    return this.heard(() => super.save(who, ref, this.readable(values), this.below(children), clientKey));
   }
   override update(who: Who, ref: string, id: string, patch: Row, from?: Row, seen?: Row): Row {
-    return this.heard(() => super.update(who, ref, id, patch, from, seen));
+    return this.heard(() => super.update(who, ref, id, this.readable(patch), from, seen));
   }
   override remove(who: Who, ref: string, id: string): void {
     this.heard(() => super.remove(who, ref, id));
