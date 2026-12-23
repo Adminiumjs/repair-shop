@@ -24,9 +24,12 @@ const PHONE = [["phone", "light"]] as const;
 async function fill(page: Page): Promise<void> {
   await page.getByRole("button", { name: /^Bike/ }).or(page.getByRole("radio", { name: /^Bike/ })).first().click();
   await page.locator("textarea").first().fill("The brakes squeak.");
+  await page.getByText("Thu 11 Mar").click();
   await page.getByLabel(/name/i).first().fill("Alex Test");
   await page.getByLabel(/mail/i).first().fill("alex@example.com");
   await page.getByRole("button", { name: /^(Ask|Send)/ }).last().click();
+  // Sent, or told why not: never still asking for something.
+  await expect(page.getByText(/We have your request|Too many tries/).first()).toBeVisible();
 }
 const STATES: readonly State[] = [
   { name: "bench", ask: "", looks: BOTH },
