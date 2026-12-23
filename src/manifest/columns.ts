@@ -60,8 +60,8 @@ export function text(ref: string, maxLength: number, label: string, more: Partia
 export function int(ref: string, label: string, more: Partial<Column> = {}): Column {
   return { ref, type: "int", label: l(label), ...more };
 }
-export function bool(ref: string, label: string, value: boolean, more: Partial<Column> = {}): Column {
-  return { ref, type: "bool", default: value, label: l(label), ...more };
+export function bool(ref: string, label: string, value: boolean | null, more: Partial<Column> = {}): Column {
+  return { ref, type: "bool", ...(value === null ? {} : { default: value }), label: l(label), ...more };
 }
 export function money(ref: string, label: string, more: Partial<Column> = {}): Column {
   return { ref, type: "money", label: l(label), ...more };

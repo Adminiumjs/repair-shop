@@ -28,7 +28,7 @@ export interface SamplePerson extends Who {
   email: string;
   secondFactorNeeded?: boolean;
 }
-export function sampleStaff(world: World, person: SamplePerson, { addOns = ["invoices"] as readonly string[] } = {}): StaffPort {
+export function sampleStaff(world: World, person: SamplePerson, { addOns = [] as readonly string[] } = {}): StaffPort {
   const files = new Map<string, string>();
   const me = { id: person.id, name: person.name, email: person.email, secondFactorNeeded: person.secondFactorNeeded === true, ...rolesOf(person.roles, person.roles.length === 0), can: (table: string, action: "read" | "create" | "update" | "delete") => world.can(person, table, action) };
   // As a server answers: later, and never the rows themselves.

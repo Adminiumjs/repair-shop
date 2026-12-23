@@ -1,12 +1,13 @@
 /** An invoice from a job: what is billed, to whom, and the sum. Once it is out it is only looked at, paid, or taken back whole. */
 import { useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { StateChip, SumBox, Tag, type JobState } from "../../components/job.tsx";
 import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
-import { Btn, Card, classes, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
+import { Btn, Card, classes, Empty, Icon, IconBtn, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -14,11 +15,12 @@ import { NoTaxNumber } from "../../components/tax.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import { cents, priceIn } from "../../staff/ports/counter.ts";
-import { backToApproved, buyerOf, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTill, newPress, openOf, readBilling, readIssued, stillTied, takeBack, takeOff, tickedAtFirst, toGiveBack, undoPayment, type BillLine, type Billing, type Buyer, type Issued, type Press } from "../../staff/ports/money.ts";
+import { buyerOf, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTill, newPress, openOf, readBilling, readIssued, stillTied, takeBack, takeOff, taxIn, tickedAtFirst, toGiveBack, undoPayment, type BillLine, type Billing, type Buyer, type Issued, type Press } from "../../staff/ports/money.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Paper, usePaper } from "./Paper.tsx";
-import { Line, lineIcon, Picture, rateOf, useHeld, wayIcon, wayOf } from "./parts.tsx";
+import { useTheirWords } from "../estimates/shared.tsx";
+import { CreditPaper, Paper } from "./Paper.tsx";
+import { byRate, Line, lineIcon, Picture, rateOf, useHeld, wayIcon, wayOf } from "./parts.tsx";
 
 export default function Invoice({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -52,7 +54,6 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
   const [keep, setKeep] = useState(false);
   const [why, setWhy] = useState("");
   const saving = useSaving();
-  const mending = useSaving();
   const held = useHeld<Parameters<typeof moneyTill.bill>[1]>(saving);
 
   const shown = whole ? b.jobs : b.jobs.filter((j) => String(j.job["id"]) === one);
@@ -61,8 +62,11 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
   const real = lines.flatMap((l) => (l.line === null ? [] : [l.line]));
   const fees = new Map(picked.flatMap((j) => j.lines.filter((l) => l.line === null).map((l) => [String(j.job["id"]), l.gross] as const)));
   const total = lines.reduce((n, l) => n + cents(l.gross), 0) / 100;
-  // Adminium's own sums of each line, added up; a fee has no line yet, so its VAT is known once the invoice is there.
-  const sum = (column: string) => real.reduce((n, l) => n + (l["source"] === "warranty" ? 0 : cents(l[column])), 0) / 100;
+  // Adminium's own sums of each line, added up. A fee has no line yet: the VAT is in what the customer agreed to.
+  const rate = num(shop["tax_rate"]) ?? 0;
+  const counted: Row[] = [...real.map((l) => (l["source"] === "warranty" ? { ...l, net: 0, tax: 0 } : l)), ...[...fees.values()].map((x): Row => ({ tax_rate: rate, tax: taxIn(x, rate), net: (cents(x) - cents(taxIn(x, rate))) / 100 }))];
+  const sum = (column: string) => counted.reduce((n, l) => n + cents(l[column]), 0) / 100;
+  const theirs = useTheirWords(b.job);
   // An invoice for one job is held to that job's price, one for more to each job of the drop-off.
   const over = picked.length === 1 ? picked.filter((j) => yes(j.job["over_fixed"])) : picked.length > 1 ? b.jobs.filter((j) => yes(j.job["over_fixed"])) : [];
   const rough = picked.filter((j) => !yes(j.job["over_fixed"]) && cents(j.job["over"]) > 0 && cents(j.job["covered"]) > 0 && (num(j.job["over_pct"]) ?? 0) > (num(shop["overrun_pct"]) ?? 10));
@@ -79,7 +83,7 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
 
   const go = () =>
     void held.run(
-      () => ({ jobs: picked.map((j) => j.job), lines: real, fees, feeTitle: t("money.checkFee"), drop: b.drop, person: b.person, buyer, key: newKey(), notes: rough.length > 0 ? [why.trim()] : [] }),
+      () => ({ jobs: picked.map((j) => j.job), lines: real, fees, feeTitle: theirs.t("money.checkFee"), drop: b.drop, person: b.person, buyer, key: newKey(), notes: rough.length > 0 ? [why.trim()] : [] }),
       async (what) => {
         const made = await moneyTill.bill(port, what);
         // The invoice is out: whether the address is kept as well is no reason to say it failed.
@@ -104,8 +108,8 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
     if (l.on !== null) return <Line key={l.id} icon="receipt" title={<span className="mut">{title}</span>} sub={rich("money.inv.billed", { n: l.on.number, d: <>{f.day(l.on.day)}</> })} amount={<s className="mut"><Mono>{f.money(l.gross)}</Mono></s>} />;
     return (
       <li key={l.id} className="row mo-line">
-        <div className="grow"><Tick on={!off.has(l.id)} disabled={locked} onChange={() => flip(l.id)} label={title} sub={l.approved !== null ? <span className="mo-bad">{rich("money.inv.approvedLine", { x: f.money(l.approved) })}</span> : l.line?.["source"] === "warranty" ? t("money.inv.warranty") : undefined} /></div>
-        <span className={classes(l.approved !== null && "mo-bad")}><Mono>{f.money(l.gross)}</Mono></span>
+        <div className="grow"><Tick on={!off.has(l.id)} disabled={locked} onChange={() => flip(l.id)} label={title} sub={l.line?.["source"] === "warranty" ? t("money.inv.warranty") : undefined} /></div>
+        <Mono>{f.money(l.gross)}</Mono>
       </li>
     );
   };
@@ -128,22 +132,12 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
       }
     >
       {held.frozen ? <Offline onRetry={go} /> : <Failed saving={saving}>{refusalOf(saving.error)?.reason === "may_be_made" ? t("money.inv.refusedOver") : refusalOf(saving.error)?.column === "job_line_id" ? t("money.inv.refusedTwice") : undefined}</Failed>}
-      <Failed saving={mending} />
       <NoTaxNumber port={port} />
-      {over.map(({ job, lines: all }) => {
-        const more = all.filter((l) => l.approved !== null && l.on === null);
-        return more.length > 0 ? (
-          more.map((l) => (
-            <Say key={l.id} tone="danger" icon="circle-x" title={rich("money.inv.over", { x: <bdi>{str(l.title)}</bdi> })} act={<Btn busy={mending.busy} onClick={() => void mending.run(async () => { await backToApproved(port, l.line!); changed(); })}>{rich("money.inv.backTo", { x: f.money(l.approved!) })}</Btn>}>
-              {rich("money.inv.overSub", { a: f.money(l.approved!), b: f.money(l.gross), who: <bdi>{first}</bdi> })}
-            </Say>
-          ))
-        ) : (
-          <Say key={String(job["id"])} tone="danger" icon="circle-x" title={rich("money.inv.overJob", { no: String(job["number"]), x: f.money(num(job["over"]) ?? 0) })} act={<Btn onClick={() => goStaff("job", String(job["id"]))}>{t("money.toJob")}</Btn>}>
-            {rich("money.inv.overJobSub", { who: <bdi>{first}</bdi> })}
-          </Say>
-        );
-      })}
+      {over.map(({ job }) => (
+        <Say key={String(job["id"])} tone="danger" icon="circle-x" title={rich("money.inv.overJob", { no: String(job["number"]), x: f.money(num(job["over"]) ?? 0) })} act={<Btn onClick={() => goStaff("job", String(job["id"]))}>{t("money.toJob")}</Btn>}>
+          {rich("money.inv.overJobSub", { who: <bdi>{first}</bdi> })}
+        </Say>
+      ))}
       {rough.map(({ job }) => (
         <Say key={String(job["id"])} tone="warn" icon="triangle-alert" title={rich("money.inv.rough", { n: num(job["over_pct"]) ?? 0 })}>
           {rich("money.inv.roughSub", { a: f.money(num(job["covered"]) ?? 0), b: f.money(num(job["work_total"]) ?? 0), who: <bdi>{first}</bdi> })}
@@ -188,7 +182,7 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
             )}
           </Card>
           <Card title={t("money.inv.sum")}>
-            {fees.size === 0 ? <SumBox row={{ net: sum("net"), tax: sum("tax"), total }} rate={rateOf(real)} /> : <><dl className="sum"><dt className="all">{t("money.total")}</dt><dd className="all"><Mono>{f.money(total)}</Mono></dd></dl><p className="sm mut">{t("money.inv.taxLater")}</p></>}
+            <SumBox row={{ net: sum("net"), tax: sum("tax"), total }} rate={rateOf(counted)} rates={byRate(counted)} />
           </Card>
         </div>
       </div>
@@ -208,6 +202,18 @@ function Out({ port, id }: { port: StaffPort; id: string }) {
   return read.value === null ? <Page title={t("money.invoice.title")} onBack={back}><Empty>{t("refused.gone")}</Empty></Page> : <There port={port} v={read.value} onBack={back} />;
 }
 
+/** Whether the customer has it: "sent" stands here only once it is. */
+function Mailed({ v, on }: { v: Issued; on: boolean }) {
+  const { t, rich } = useI18n();
+  const f = useFormat();
+  const to = str(v.mail?.["to_address"]) ?? str(v.invoice["buyer_email"]) ?? str(v.person?.["email"]);
+  if (to === null) return <p className="sm mut">{t("money.out.noMail")}</p>;
+  const state = v.mail?.["state"];
+  if (state === "sent") return <p className="sm mut">{rich("money.out.sent", { a: <bdi>{to}</bdi>, t: <>{f.when(String(v.mail!["sent_at"]))}</> })}</p>;
+  if (state === "failed" || state === "skipped") return <Say tone="warn" icon="mail" title={t("money.out.notSent")}>{t("money.out.notSentSub")}</Say>;
+  return <p className="sm mut">{on ? rich("money.out.mailed", { a: <bdi>{to}</bdi> }) : t("money.inv.mailOff")}</p>;
+}
+
 type Asking = { what: "void" } | { what: "off" } | { what: "undo"; payment: Row };
 function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => void }) {
   const { t, rich } = useI18n();
@@ -215,7 +221,13 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
   const shop = useStaff((s) => s.shop);
   const [ask, setAsk] = useState<Asking | null>(null);
   const saving = useSaving();
-  const paper = usePaper(port, v);
+  // What prints: the invoice, or one of its credit notes. It is on the page before the browser is asked.
+  const words = useTheirWords(v.jobs[0] ?? null);
+  const [note, setNote] = useState<Row | null>(null);
+  const print = (credit: Row | null) => {
+    flushSync(() => setNote(credit));
+    window.print?.();
+  };
   const { invoice } = v;
   const id = String(invoice["id"]);
   const no = String(invoice["number"]);
@@ -240,12 +252,11 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
         <>
           <b className="mo-big"><bdi dir="ltr">{f.money(gone ? 0 : open)}</bdi></b>
           <span className="grow mo-foot">{t(gone ? "money.out.nothing" : open > 0 ? "money.still" : "money.out.allPaid")}{due !== null && open > 0 ? <><br /><span className={late ? "mo-bad" : "mut"}>{rich(late ? "money.out.late" : "money.out.due", { d: <>{f.day(due)}</> })}</span></> : null}</span>
-          <Btn size="big" icon="printer" busy={paper.busy} onClick={paper.print}>{t("money.print")}</Btn>
+          <Btn size="big" icon="printer" onClick={() => print(null)}>{t("money.print")}</Btn>
           {open > 0 && pays ? <Btn kind="main" size="big" className="mo-go" onClick={() => goStaff("payment", id)}>{t("money.payment.title")}</Btn> : null}
         </>
       }
     >
-      {paper.failed !== null ? <Say tone="warn" icon="printer" title={t("money.paper.failed")}>{t("money.paper.failedSub")}</Say> : null}
       <Failed saving={saving} />
       {gone ? <Say tone="n" icon="ban" title={t("money.out.voidTitle")}>{rich("money.out.voidWhy", { x: <bdi>{str(invoice["void_reason"])}</bdi>, who: <bdi>{str(invoice["by_name"]) ?? "–"}</bdi> })}</Say> : null}
       {stillTied(v) && port.me().can("invoice_lines", "update") ? (
@@ -295,17 +306,17 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
                   </li>
                 );
               })}
-              {v.credits.map((c) => <Line key={`c${String(c["id"])}`} icon="file-text" title={rich("money.out.credit", { n: String(c["number"]), d: <>{f.day(String(c["created_at"]))}</> })} sub={str(c["reason"])} amount={<Mono>{`−${f.money(num(c["amount"]) ?? 0)}`}</Mono>} />)}
+              {v.credits.map((c) => <Line key={`c${String(c["id"])}`} icon="file-text" title={rich("money.out.credit", { n: String(c["number"]), d: <>{f.day(String(c["created_at"]))}</> })} sub={str(c["reason"])} amount={<span className="row"><Mono>{`−${f.money(num(c["amount"]) ?? 0)}`}</Mono><IconBtn quiet icon="printer" label={t("money.out.printCredit", { n: String(c["number"]) })} onClick={() => print(c)} /></span>} />)}
             </ul>
           </Card>
         </div>
         <div className="col mo-side">
           <Card title={t("money.inv.buyer")}>
             <address className="mo-address"><b><bdi>{who}</bdi></b>{address.map((a) => <span key={a}><br /><bdi>{a}</bdi></span>)}{str(invoice["buyer_tax_id"]) === null ? null : <><br /><Mono>{str(invoice["buyer_tax_id"])}</Mono></>}</address>
-            {gone ? null : str(invoice["buyer_email"]) === null ? <p className="sm mut">{t("money.out.noMail")}</p> : <p className="sm mut">{yes(shop["invoice_sent_on"] ?? true) ? rich("money.out.mailed", { a: str(invoice["buyer_email"]) }) : t("money.inv.mailOff")}</p>}
+            {gone ? null : <Mailed v={v} on={yes(shop["invoice_sent_on"] ?? true)} />}
           </Card>
           <Card title={t("money.inv.sum")}>
-            <SumBox row={invoice} rate={rateOf(lines.filter((l) => l["kind"] !== "note"))} />
+            <SumBox row={invoice} rate={rateOf(lines.filter((l) => l["kind"] !== "note"))} rates={byRate(lines)} />
             {gone ? null : (
               <dl className="sum mo-more">
                 {cents(invoice["credited"]) > 0 ? <><dt>{t("money.out.credited")}</dt><dd><Mono>{`−${f.money(num(invoice["credited"]) ?? 0)}`}</Mono></dd></> : null}
@@ -326,7 +337,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
           )}
         </div>
       </div>
-      {paper.own ? <Paper v={v} shop={shop} /> : null}
+      {note === null ? <Paper v={v} shop={shop} words={words} /> : <CreditPaper v={v} credit={note} shop={shop} words={words} />}
       {ask === null ? null : <Ask port={port} v={v} ask={ask} who={who} onClose={() => setAsk(null)} />}
     </Page>
   );
@@ -358,7 +369,7 @@ function Ask({ port, v, ask, who, onClose }: { port: StaffPort; v: Issued; ask: 
     );
   const texts = {
     void: { title: rich("money.void.title", { n: no }), sub: rich("money.void.sub", { who: <bdi>{who}</bdi> }), yes: t("money.void.yes"), no: t("money.void.no") },
-    off: { title: t("money.off.title"), sub: rich("money.off.sub", { n: no }), yes: t("money.off.yes"), no: t("common.cancel") },
+    off: { title: t("money.off.title"), sub: rich(str(v.person?.["email"]) === null ? "money.off.subNoMail" : "money.off.sub", { n: no }), yes: t("money.off.yes"), no: t("common.cancel") },
     undo: { title: t("money.undo.title"), sub: rich("money.undo.sub", { x: ask.what === "undo" ? f.money(num(ask.payment["amount"]) ?? 0) : "" }), yes: t("money.undo.yes"), no: t("common.cancel") },
   }[ask.what];
   return (

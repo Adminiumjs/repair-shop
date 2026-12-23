@@ -62,7 +62,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
   const hold = useCallback((p: Written) => {
     pad.current = p;
   }, []);
-  const sent = useRef<{ signature?: string; noted?: true }>({});
+  const sent = useRef<{ signature?: string; signed?: true; noted?: true }>({});
   const saving = useSaving();
   // The page speaks the customer's language while it is theirs, and the shop's again afterwards.
   const before = useRef<Language>(languageStore.get().language);

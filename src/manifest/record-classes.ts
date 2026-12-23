@@ -21,10 +21,11 @@ export const RECORD_CLASSES = [
   cls("handover", "Handovers and items not collected", ["handovers", "left_items", "left_notices"], 42, "months", OF_JOB, { law: "contract" }),
   cls("work", "Photos, notes and checks", ["findings", "marks", "job_checks", "job_answers", "job_notes", "accessories", "times", "job_lines", "job_parts"], 30, "months", OF_JOB),
   // A job stays with its item; how the item looked when it came in goes with the bench's photos.
-  cls("photos", "Photos at the drop-off", ["jobs"], 30, "months", ["ended_at"], { then: "empty", empties: ["photos"] }),
+  cls("photos", "Photos at the drop-off", ["jobs"], 30, "months", ["ended_at"], { then: "empty", empties: ["photos"], law: "contract" }),
   cls("drop-offs", "What was written at drop-off", ["drop_offs"], 60, "days", ["keep_from"], {
     then: "empty",
-    empties: ["new_name", "new_email", "new_phone", "item_words", "fault_words", "photos", "reach_phone", "reach_email", "owner_name", "signature", "signed_name"],
+    empties: ["new_name", "new_email", "new_phone", "item_words", "fault_words", "photos", "reach_phone", "reach_email", "owner_name"],
   }),
+  cls("signatures", "Signatures at the drop-off", ["signatures"], 60, "days", ["drop_off_id", "keep_from"], { then: "empty", empties: ["signature", "signed_name"] }),
   cls("messages", "Messages sent", ["messages"], 24, "months", ["sent_at"], { then: "empty", empties: ["to_address", "subject_override", "body_override", "was"] }),
 ];

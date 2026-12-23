@@ -3,13 +3,14 @@ import { useRef, type ReactNode } from "react";
 
 import "./money.css";
 
-import { Tag } from "../../components/job.tsx";
+import { Tag, type RateSum } from "../../components/job.tsx";
 import { useSaving } from "../../components/saving.tsx";
 import { Icon, type IconName } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { translator, useI18n, type T } from "../../i18n/index.tsx";
 import { matchLanguage } from "../../i18n/locale.ts";
 import { refusalOf } from "../../staff/port.ts";
+import { cents } from "../../staff/ports/counter.ts";
 import type { StaffPort } from "../../staff/ports/money.ts";
 import { ItemPicture, paintIn } from "../counter/parts.tsx";
 
@@ -75,6 +76,17 @@ export async function wordsFor(job: Row, here: string): Promise<{ t: T; locale: 
     await loadWords(theirs);
   }
   return { t: translator(theirs), locale: theirs };
+}
+/** What the lines of each rate come to, the highest rate first. */
+export function byRate(lines: readonly Row[]): RateSum[] {
+  const sums = new Map<number, { net: number; tax: number }>();
+  for (const l of lines) {
+    if (l["kind"] === "note") continue;
+    const rate = num(l["tax_rate"]) ?? 0;
+    const sum = sums.get(rate) ?? { net: 0, tax: 0 };
+    sums.set(rate, { net: sum.net + cents(l["net"]), tax: sum.tax + cents(l["tax"]) });
+  }
+  return [...sums].sort(([a], [b]) => b - a).map(([rate, s]) => ({ rate, net: s.net / 100, tax: s.tax / 100 }));
 }
 /** The rate all these lines have, or none when they differ. */
 export function rateOf(lines: readonly Row[]): number | undefined {

@@ -220,7 +220,7 @@ describe("a drop-off", () => {
     const now = (await readTaken(port, saved.id!))!;
     // A picture belongs to the item it is of.
     expect(now.jobs.map((j) => photosOf(j).length)).toEqual([0, 1]);
-    expect(now.drop).toMatchObject({ signed_name: "Nora Neumann", signed_terms: "3" });
+    expect(now.signed).toMatchObject({ signed_name: "Nora Neumann", signed_terms: "3" });
     expect(now.jobs.map((j) => [j["state"], num(j["limit_amount"]), num(j["check_fee_agreed"])])).toEqual([["received", 50, 25], ["to_do", 50, 25]]);
     // One note a job, though it was pressed twice.
     expect((await port.rows("job_notes")).filter((n) => n["body"] === "seen")).toHaveLength(2);

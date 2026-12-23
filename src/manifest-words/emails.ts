@@ -12,6 +12,11 @@ import { MAIL_WORDS } from "./words.ts";
 interface Block { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string }; otherwise?: string }
 type Marks = Record<string, string>;
 type Fact = [label: string, value: string];
+/** A mail's words in one language: a label, or a sentence with its marks filled. */
+interface Words {
+  label: (key: string) => string;
+  say: (part: string) => string;
+}
 interface Layout {
   marks: Marks;
   /** Lines of the small table under the first sentence. */
@@ -22,7 +27,38 @@ interface Layout {
   body?: string;
   /** An invoice can be paid online: the button shows while there is a link to pay by. */
   pay?: true;
+  /** What stands between the facts and the button, where a mail holds more than a table of facts. */
+  more?: (w: Words) => Block[];
 }
+
+/** Goes only while this variable holds something, or only while it holds nothing. */
+const only = (name: string) => ({ onlyWith: name });
+const text = (id: string, para: string, data: Record<string, unknown> = {}, var_?: string): Block => ({ block: "email.text", id, data: { paras: [para], ...data }, ...(var_ === undefined ? {} : { showWhen: { var: var_ } }) });
+const facts = (id: string, lines: readonly Fact[], data: Record<string, unknown> = {}, var_?: string): Block => ({ block: "email.tax-breakdown", id, data: { lines: lines.map(([label, amount]) => ({ label, amount })), ...data }, ...(var_ === undefined ? {} : { showWhen: { var: var_ } }) });
+const OPEN = "invoice.to_pay";
+/**
+ * The mail is the invoice: who sells and who buys, each line, the VAT of each rate, and how to pay. No paper hangs on it: the
+ * add-on that could draw one knows the shop's name, address and currency from settings of its own only.
+ */
+const invoiceIn = ({ label, say }: Words): Block[] => [
+  { block: "email.two-col", id: "parties", data: { a: "{{practice.shop_name}}\n{{practice.street|}}\n{{practice.city|}}", b: `${label("buyer")}\n{{invoice.buyer_name|}}\n{{invoice.buyer_address|}}\n{{invoice.buyer_tax_id|}}` } },
+  text("tax-number", `${label("taxNumber")}: {{invoice.tax_number}}`, only("invoice.tax_number")),
+  text("vat-id", `${label("vatId")}: {{invoice.vat_id}}`, only("invoice.vat_id")),
+  { block: "email.rows", id: "lines", data: { from: { link: "invoice", table: "invoice_lines", via: "invoice_id", orderBy: "position", limit: 50, where: { column: "kind", in: ["line", "check_fee", "credit"] } }, row: { title: "{{row.title|}}", meta: `{{row.quantity.number}} × {{row.price.money}} · ${label("tax")} {{row.tax_rate.percent}} · ${label("net")} {{row.net.money}}`, amount: "{{row.gross.money}}" } } },
+  { block: "email.rows", id: "notes", data: { from: { link: "invoice", table: "invoice_lines", via: "invoice_id", orderBy: "position", limit: 10, where: { column: "kind", in: ["note"] } }, row: { title: "{{row.title|}}" } } },
+  ...[1, 2, 3].map((n) => facts(`rate-${String(n)}`, [[`${label("net")}, ${label("tax")} {{invoice.rate_${String(n)}.percent}}`, `{{invoice.net_${String(n)}.money}}`], [`${label("tax")} {{invoice.rate_${String(n)}.percent}}`, `{{invoice.tax_${String(n)}.money}}`]], only(`invoice.rate_${String(n)}`))),
+  facts("sums", [[label("net"), "{{invoice.net.money}}"], [label("taxAll"), "{{invoice.tax.money}}"], [label("total"), "{{invoice.total.money}}"]]),
+  text("settled", say("settled"), { onlyWithout: OPEN }),
+  text("please", say("please"), only(OPEN)),
+  facts("iban", [[label("holder"), "{{practice.transfer_holder|}}"], [label("iban"), "{{practice.transfer_iban}}"]], only("practice.transfer_iban"), OPEN),
+  facts("bic", [[label("bic"), "{{practice.transfer_bic}}"]], only("practice.transfer_bic"), OPEN),
+  facts("account", [[label("holder"), "{{practice.transfer_holder|}}"], [label("account"), "{{practice.transfer_account}}"], [label("bankCode"), "{{practice.transfer_bank_code|}}"]], only("practice.transfer_account"), OPEN),
+];
+/** A credit note is as complete as its invoice: its own number, what it corrects, and the VAT in it. */
+const creditIn = ({ label }: Words): Block[] => [
+  facts("credit", [[label("credit"), "{{credit.number}}"], [label("why"), "{{credit.reason}}"], [label("net"), "{{credit.net.money}}"], [label("taxAll"), "{{credit.tax.money}}"], [label("total"), "{{credit.amount.money}}"]], only("credit.number")),
+  facts("back", [[label("back"), "{{money_event.amount.money}}"]], only("money_event.amount")),
+];
 
 const COMMON: Marks = { "{SHOP}": "{{appName}}", "{FIRST}": "{{recipient.first_name}}", "{HOURS}": "{{practice.hours_text|}}", "{PHONE}": "{{practice.phone|}}" };
 const SLOT: Layout = { marks: { "{DAY}": "{{drop_off.slot_at.date}}" } };
@@ -45,14 +81,14 @@ export const LAYOUTS: Record<string, Layout> = {
   },
   waiting: JOB,
   day_moved: { ...JOB, facts: [["job", "{N}"], ["item", "{ITEM}"], ["newDay", "{DAY}"]] },
-  ready: { marks: { ...JOB.marks, "{TOTAL}": "{{job.work_total.money}}", "{HOW}": "{{job.outcome.label}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["outcome", "{HOW}"], ["total", "{TOTAL}"], ["hours", "{HOURS}"]] },
+  ready: { marks: { ...JOB.marks, "{TOTAL}": "{{job.price_total.money}}", "{HOW}": "{{job.outcome.label}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["outcome", "{HOW}"], ["total", "{TOTAL}"], ["hours", "{HOURS}"]] },
   left_1: JOB,
   left_2: JOB,
   left_3: JOB,
   left_notice: { ...JOB, body: "{{notice.body}}" },
-  invoice_sent: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{invoice.total.money}}", "{DUE}": "{{invoice.due_on}}" }, facts: [["invoice", "{N}"], ["total", "{TOTAL}"], ["due", "{DUE}"]], pay: true },
+  invoice_sent: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{invoice.total.money}}", "{DUE}": "{{invoice.due_on}}", "{OPEN}": "{{invoice.to_pay.money}}" }, facts: [["invoice", "{N}"], ["date", "{{invoice.issued_on}}"], ["service", "{{invoice.service_from|}} – {{invoice.service_to|}}"]], more: invoiceIn, pay: true },
   payment_receipt: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{payment.amount.money}}", "{HOW}": "{{payment.way.label}}" }, facts: [["invoice", "{N}"], ["paid", "{TOTAL}"], ["how", "{HOW}"]] },
-  refund: { marks: { "{N}": "{{invoice.number}}" }, facts: [["invoice", "{N}"]] },
+  refund: { marks: { "{N}": "{{invoice.number}}" }, facts: [["invoice", "{N}"]], more: creditIn },
   shop_writes: { ...JOB, body: "{{note.body}}" },
   collected: { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.public_title}}", "{UNTIL}": "{{handover.warranty_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["warranty", "{UNTIL}"]] },
   link_again: JOB,
@@ -64,7 +100,8 @@ function letter(kind: string, tag: Tag) {
   const w = MAIL_WORDS[tag];
   const layout = LAYOUTS[kind]!;
   const say = (part: string) => fill(w[`${kind}.${part}`]!, layout.marks);
-  const label = (key: string) => w[`label.${key}`]!;
+  // A language still to be written says a label in English.
+  const label = (key: string) => (w[`label.${key}`] ?? MAIL_WORDS["en-US"][`label.${key}`])!;
   const blocks: Block[] = [
     { block: "email.heading", id: "heading", data: { text: say("heading") } },
     { block: "email.text", id: "body", data: { paras: [say("body")] } },
@@ -75,6 +112,7 @@ function letter(kind: string, tag: Tag) {
     const { link, table, via, orderBy = "id", ...row } = layout.rows;
     blocks.push({ block: "email.rows", id: "rows", data: { from: { link, table, via, orderBy, limit: 30 }, row } });
   }
+  if (layout.more !== undefined) blocks.push(...layout.more({ label, say }));
   if (layout.pay === true) blocks.push({ block: "email.button", id: "pay", data: { label: label("payNow"), url: "{{pay_url}}" }, showWhen: { var: "pay_url" } });
   return {
     subject: say("subject"),
