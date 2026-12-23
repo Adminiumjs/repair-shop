@@ -1,0 +1,435 @@
+/*
+ * The page for customers. Phone first, one column; from 900 px the form is a card with what is asked for beside it. In a
+ * frame on the shop's website there is no header, footer or shop card, and nothing here is as tall as the window.
+ */
+.rs .sl {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-text);
+}
+.rs .sl h1 {
+  font-size: 32px;
+}
+.rs .sl .btn {
+  touch-action: manipulation;
+}
+.rs .sl-wear {
+  container: bench / inline-size;
+}
+.rs .sl-slot {
+  display: contents;
+}
+.rs .sl-lead {
+  font-size: 17px;
+}
+
+/* ── the header ── */
+.rs .sl-skip {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 5;
+}
+.rs .sl-skip:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rs .sl-top {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-strong);
+}
+.rs .sl-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 12px 16px;
+}
+.rs .sl-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.rs .sl-sign {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 40px;
+  min-width: 40px;
+  justify-content: center;
+  padding-inline: 7px;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: 600 19px/1 var(--font-heading);
+}
+.rs .sl-lang {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+}
+.rs .sl-lang select {
+  appearance: none;
+  field-sizing: content;
+  width: auto;
+  min-height: 44px;
+  padding-inline: 12px 34px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.rs .sl-lang > svg {
+  position: absolute;
+  inset-inline-end: 12px;
+  inset-block-start: calc(50% - 8px);
+  pointer-events: none;
+}
+
+/* ── the page ── */
+.rs .sl-page:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.rs .sl-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 20px 16px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.rs .sl-main:focus {
+  outline: none;
+}
+.rs .sl-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rs .sl-wait {
+  justify-content: center;
+  padding: 48px 0;
+}
+.rs :is(.sl-cols, .sl-form, .sl-side) {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.rs .sl-part {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.rs .sl-part:focus {
+  outline: none;
+}
+/* A legend is no flex item everywhere: its own space below it. */
+.rs .sl-part > legend {
+  padding: 0;
+  margin-bottom: 10px;
+}
+.rs .sl-aside {
+  font: 400 15px/1.3 var(--font-text);
+  letter-spacing: 0;
+  color: var(--fg-muted);
+}
+.rs .sl-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+/* A word too long to stand beside its icon goes below it. */
+.rs .sl-kinds .btn {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding-inline: 10px;
+  overflow-wrap: anywhere;
+}
+.rs .sl textarea {
+  font-size: 17px;
+  min-height: 97px;
+}
+.rs .sl-usual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rs .sl-usual .btn {
+  padding-inline: 12px;
+}
+.rs .sl-secrets {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 15px;
+}
+.rs .sl-secrets > svg {
+  margin-top: 2px;
+}
+.rs .sl-asked {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rs .sl-asked .ask .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rs .sl-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+.rs .sl-shot {
+  position: relative;
+  width: 84px;
+  height: 72px;
+}
+.rs .sl-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  background: var(--surface-3);
+}
+/* 44 px to press, a small cross to see. */
+.rs .sl-shot .btn {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 44px;
+  min-height: 44px;
+  padding: 0 0 14px;
+  padding-inline-start: 14px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.rs .sl-shot .btn svg {
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border-control);
+}
+.rs .sl-add svg {
+  width: 22px;
+  height: 22px;
+}
+.rs .sl-add {
+  flex: 1;
+  min-height: 72px;
+  min-width: 150px;
+}
+.rs .sl-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.rs[lang|="ar"] .sl-days {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rs .sl-days .btn {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 62px;
+  padding: 6px 4px;
+}
+.rs .sl-date {
+  font-size: 17px;
+}
+.rs .sl-is {
+  font-weight: 400;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.rs .sl-days .btn:not(.on, [aria-disabled]) .sl-is {
+  color: var(--fg-muted);
+}
+.rs .sl-day-sk {
+  height: 62px;
+  border-radius: var(--radius-control);
+}
+.rs .sl .sl-more {
+  align-self: flex-start;
+  margin-inline-start: -10px;
+  padding-inline: 10px;
+}
+.rs .sl-you {
+  display: grid;
+  gap: 12px;
+}
+
+/* ── what is asked for ── */
+.rs .sl-send {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rs .sl-sum {
+  font-size: 17px;
+}
+.rs .sl .sl-press {
+  min-height: 60px;
+  font-size: 20px;
+}
+.rs .sl-wide {
+  display: none;
+}
+.rs .sl-shop address {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.rs .sl-shop a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+.rs .sl-done {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rs .sl-done > svg {
+  color: var(--pos);
+}
+.rs .sl-done h1:focus {
+  outline: none;
+}
+.rs .sl-done .sl-lead {
+  font-size: 18px;
+}
+.rs .sl-asked-for p {
+  font-size: 17px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ── the foot ── */
+.rs .sl-foot {
+  background: var(--surface);
+  border-top: 1px solid var(--border-strong);
+}
+.rs .sl-legal {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
+.rs .sl-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ── a legal text ── */
+.rs .sl-text {
+  max-width: 68ch;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rs .sl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.rs .sl-body h2 {
+  margin-top: 8px;
+}
+.rs .sl-body :is(ul, ol) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+.rs .sl-body ol {
+  list-style: decimal;
+}
+
+@media (max-width: 359px) {
+  .rs .sl-kinds .btn {
+    padding-inline: 6px;
+  }
+  .rs .sl-days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 640px) {
+  .rs .sl-you {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+@media (min-width: 900px) {
+  .rs :is(.sl-bar, .sl-main, .sl-legal) {
+    padding-inline: 28px;
+  }
+  .rs .sl-main {
+    padding-block-start: 32px;
+  }
+  .rs .sl-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 28px;
+    align-items: start;
+  }
+  .rs .sl-form {
+    gap: 24px;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .rs .sl[data-look="poster"] .sl-form {
+    box-shadow: var(--shadow);
+  }
+  .rs .sl-days,
+  .rs[lang|="ar"] .sl-days {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rs .sl-wide {
+    display: block;
+  }
+}
+
+/* ── in a frame on the shop's website ── */
+html[data-adminium-frame] .rs {
+  min-height: 0;
+}
+.rs .sl[data-framed] .sl-main {
+  padding: 14px;
+}

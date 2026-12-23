@@ -1,0 +1,331 @@
+/*
+ * THE TWO OTHER LOOKS beside Bench: Poster and Editorial. A look changes colours, corners and faces only: the page keeps its
+ * fields, their order and every word. Each pair of colours that meets is AA in both themes (`looks.test.ts` measures them).
+ *
+ * A face loads only while its look is worn. The licence texts (SIL Open Font License 1.1) are beside the files.
+ */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url("./fonts/dm-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url("./fonts/dm-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/libre-franklin-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/libre-franklin-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("./fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("./fonts/jetbrains-mono-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/fraunces-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./fonts/fraunces-latin-ext-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Changa";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("./fonts/changa-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "Markazi Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("./fonts/markazi-text-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+.rs .sl[data-look="poster"] {
+  --bg: #fff8e6;
+  --surface: #ffffff;
+  --surface-2: #fff2d1;
+  --surface-3: #ffe6a6;
+  --border: #18181c;
+  --border-strong: #18181c;
+  --border-control: #18181c;
+  --fg: #111114;
+  --fg-muted: #3b3b43;
+  --fg-subtle: #4a4a53;
+  --accent: #1c3dd1;
+  --accent-fg: #ffffff;
+  --accent-2: #ff6a3d;
+  --accent-2-fg: #111114;
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --radius-chip: 8px;
+  --shadow-color: #18181c;
+  --shadow: 3px 3px 0 var(--shadow-color);
+  --font-heading: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-text: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-arabic: "Changa", system-ui, sans-serif;
+  --off-bg: #f1ead8;
+  --off-border: #8a8371;
+  --off-fg: #4a4a53;
+}
+
+.rs[data-theme="dark"] .sl[data-look="poster"] {
+  --bg: #0e0e11;
+  --surface: #18181d;
+  --surface-2: #202027;
+  --surface-3: #2b2b34;
+  --border: #f3f1ea;
+  --border-strong: #f3f1ea;
+  --border-control: #f3f1ea;
+  --fg: #f8f6f0;
+  --fg-muted: #cecbc3;
+  --fg-subtle: #b3b0a8;
+  --accent: #93a8ff;
+  --accent-fg: #0e0e11;
+  --accent-2: #ff8c66;
+  --accent-2-fg: #0e0e11;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff8080;
+  --info: #6ea8ff;
+  --shadow-color: var(--accent);
+  --off-bg: #202027;
+  --off-border: #8b8a85;
+  --off-fg: #cecbc3;
+}
+
+.rs .sl[data-look="editorial"] {
+  --bg: #f4f0e8;
+  --surface: #fbf9f4;
+  --surface-2: #f7f3ec;
+  --surface-3: #ebe5d9;
+  --border: #ddd5c5;
+  --border-strong: #c9bfac;
+  --border-control: #8c8270;
+  --fg: #17150f;
+  --fg-muted: #47423a;
+  --fg-subtle: #57513f;
+  --accent: #8a1d14;
+  --accent-fg: #ffffff;
+  --accent-2: #1f3a5f;
+  --accent-2-fg: #ffffff;
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --radius-chip: 2px;
+  --shadow: none;
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-text: "Libre Franklin", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-arabic: "Markazi Text", Georgia, serif;
+}
+
+.rs[data-theme="dark"] .sl[data-look="editorial"] {
+  --bg: #12110e;
+  --surface: #1a1915;
+  --surface-2: #211f1a;
+  --surface-3: #2b2822;
+  --border: #35322b;
+  --border-strong: #48443a;
+  --border-control: #8d8676;
+  --fg: #f2eee4;
+  --fg-muted: #c8c1b2;
+  --fg-subtle: #ada596;
+  --accent: #f2a091;
+  --accent-fg: #17150f;
+  --accent-2: #a9c2e3;
+  --accent-2-fg: #12110e;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff8080;
+  --info: #6ea8ff;
+}
+
+/* Arabic is set in the look's own Arabic face. */
+.rs[lang|="ar"] .sl[data-look]:not([data-look="bench"]) {
+  --font-text: var(--font-arabic);
+  --font-heading: var(--font-arabic);
+}
+/* Markazi is drawn small. */
+.rs[lang|="ar"] .sl[data-look="editorial"] {
+  font-size: 18px;
+}
+
+/* Poster: heavy headings, inked edges, a hard shadow under what stands out. */
+.rs .sl[data-look="poster"] :is(h1, h2, .sl-sign) {
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.rs .sl[data-look="poster"] :is(.card, .sl-form) {
+  border-width: 1.5px;
+}
+.rs .sl[data-look="poster"] .card {
+  box-shadow: var(--shadow);
+}
+.rs .sl[data-look="poster"] .btn.p {
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+.rs .sl[data-look="poster"] .btn:is([disabled], [aria-disabled="true"]) {
+  background: var(--off-bg);
+  border-color: var(--off-border);
+  color: var(--off-fg);
+  box-shadow: none;
+}
+
+/* Editorial: light headings in a book face. */
+.rs .sl[data-look="editorial"] :is(h1, h2, .sl-sign) {
+  font-weight: 500;
+  letter-spacing: -.01em;
+}
+.rs[lang|="ar"] .sl[data-look] :is(h1, h2) {
+  letter-spacing: 0;
+}
+
+/*
+ * A shop's own skin package sets its colours, corners and faces on the page itself; Bench sets its own further in. They are
+ * carried past Bench here, by a second name.
+ */
+:root {
+  --app-font-heading: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  --app-font-text: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --app-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+:root[data-kit-skin] {
+  --worn-bg: var(--bg);
+  --worn-surface: var(--surface);
+  --worn-surface-2: var(--surface-2);
+  --worn-surface-3: var(--surface-3);
+  --worn-border: var(--border);
+  --worn-border-strong: var(--border-strong);
+  --worn-border-control: var(--border-control);
+  --worn-fg: var(--fg);
+  --worn-fg-muted: var(--fg-muted);
+  --worn-fg-subtle: var(--fg-subtle);
+  --worn-accent: var(--accent);
+  --worn-accent-fg: var(--accent-fg);
+  --worn-accent-2: var(--accent-2);
+  --worn-accent-2-fg: var(--accent-2-fg);
+  --worn-pos: var(--pos);
+  --worn-warn: var(--warn);
+  --worn-danger: var(--danger);
+  --worn-info: var(--info);
+  --worn-radius-card: var(--radius-card);
+  --worn-radius-control: var(--radius-control);
+  --worn-radius-chip: var(--radius-chip);
+  --worn-shadow-color: var(--shadow-color);
+  --worn-shadow: var(--shadow);
+  --worn-font-heading: var(--font-heading);
+  --worn-font-text: var(--font-text);
+  --worn-font-mono: var(--font-mono);
+  --worn-font-display: var(--font-display);
+}
+:root[data-kit-skin] .rs .sl {
+  --bg: var(--worn-bg);
+  --surface: var(--worn-surface);
+  --surface-2: var(--worn-surface-2);
+  --surface-3: var(--worn-surface-3);
+  --border: var(--worn-border);
+  --border-strong: var(--worn-border-strong);
+  --border-control: var(--worn-border-control);
+  --fg: var(--worn-fg);
+  --fg-muted: var(--worn-fg-muted);
+  --fg-subtle: var(--worn-fg-subtle);
+  --accent: var(--worn-accent);
+  --accent-fg: var(--worn-accent-fg);
+  --accent-2: var(--worn-accent-2);
+  --accent-2-fg: var(--worn-accent-2-fg);
+  --pos: var(--worn-pos);
+  --warn: var(--worn-warn);
+  --danger: var(--worn-danger);
+  --info: var(--worn-info);
+  --radius-card: var(--worn-radius-card, 10px);
+  --radius-control: var(--worn-radius-control, 8px);
+  --radius-chip: var(--worn-radius-chip, 6px);
+  --shadow-color: var(--worn-shadow-color, rgba(20, 34, 36, .08));
+  --shadow: var(--worn-shadow, none);
+  --font-heading: var(--worn-font-heading, var(--app-font-heading));
+  --font-text: var(--worn-font-text, var(--app-font-text));
+  --font-mono: var(--worn-font-mono, var(--app-font-mono));
+  --font-display: var(--worn-font-display, var(--app-font-heading));
+}
