@@ -113,7 +113,7 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         const c = card(p);
         expect([c.about.value, c.lines.map((l) => [l.title.value, l.adds?.gross, l.marks.map((m) => m.value)]), c.lines[1]!.note?.value, c.terms]).toEqual(["Rotes Fahrrad", [["Rear brake disc", "36.00", ["Sicherheit"]], ["Chain", "42.00", []]], "It has stretched.", `${HOME}/terms`]);
         // The fee agreed at the drop-off, whatever anybody types; the second item has none, and extra work costs nothing to decline.
-        expect(c.show.map((s) => [s.label, s.value.kind === "money" ? Number(s.value.value) : null])).toEqual([["Von der Werkstatt", null], ["Prüfpauschale, wenn Sie ablehnen", 19]]);
+        expect(c.show.map((s) => [s.label, s.value.kind === "money" ? Number(s.value.value) : null])).toEqual([["Von der Werkstatt", null], ["Prüfgebühr, wenn Sie ablehnen", 19]]);
         const fees = async (job: Row) => (await shop.rows("estimates")).filter((e) => String(e["job_id"]) === String(job["id"])).map((e) => (e["check_fee"] === null ? null : Number(e["check_fee"])));
         await shop.estimate(jobs[1]!, TWO);
         expect(await fees(jobs[1]!)).toEqual([null]);
