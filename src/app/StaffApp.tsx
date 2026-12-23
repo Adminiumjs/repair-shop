@@ -7,6 +7,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { FormatProvider } from "../i18n/useFormat.tsx";
 import { Frame, Page } from "../staff/Frame.tsx";
 import { mayOpen, menuOf } from "../staff/nav.ts";
+import { isShutOut } from "../staff/roles.ts";
 import { goStaff, staff, useStaff } from "../staff/state.ts";
 import type { StaffView } from "../surface-nav.ts";
 import { STAFF_SCREENS } from "./staffScreens.ts";
@@ -33,7 +34,10 @@ export function StaffApp() {
   return (
     <FormatProvider zone={port.zone()} currency={port.currency()}>
       <Frame me={me}>
-        {allowed ? (
+        {isShutOut(me) ? (
+          // Adminium answers nothing until it is set up: the frame says so and leads there, and no page complains beside it.
+          <Page title={t("app.name")}>{null}</Page>
+        ) : allowed ? (
           <Suspense fallback={<Loading />}>
             <Screen key={ONE_FORM.includes(view) ? view : `${view}/${rest ?? ""}`} port={port} rest={rest} />
           </Suspense>

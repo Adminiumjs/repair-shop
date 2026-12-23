@@ -230,6 +230,25 @@
     bottom: 152px;
   }
 }
+/* Adminium's assistant has a round button in the page's bottom corner, its own or its dashboard's: 16 px in, 48 px wide. The bar's
+   last button, and the last line of a page without a bar, keep clear of it. */
+:is(body:has([data-milo-host]) .rs, .rs[data-embedded="true"]) .p-foot {
+  padding-inline-end: 76px;
+}
+:is(body:has([data-milo-host]) .rs, .rs[data-embedded="true"]) .page:not(:has(> .p-foot)) .p-body {
+  padding-bottom: 80px;
+}
+:is(body:has([data-milo-host]) .rs, .rs[data-embedded="true"]):not(:has(.p-foot)) .toast {
+  bottom: 80px;
+}
+@media (max-width: 767px) {
+  :is(body:has([data-milo-host]) .rs, .rs[data-embedded="true"]) .scrim {
+    padding-bottom: 72px;
+  }
+  :is(body:has([data-milo-host]) .rs, .rs[data-embedded="true"]) .sheet {
+    max-height: calc(100dvh - 88px);
+  }
+}
 .rs[data-embedded="true"] .p-head :is(.logo, .me) {
   display: none;
 }

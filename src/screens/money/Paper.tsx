@@ -8,6 +8,7 @@ import type { T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { cents } from "../../staff/ports/counter.ts";
 import { isVoid, openOf, type Issued } from "../../staff/ports/money.ts";
+import { transferTo } from "../../staff/ports/setup.ts";
 import { byRate, wayOf } from "./parts.tsx";
 
 /** The customer's language, loaded by the page: a paper that asks for it as it is printed would come out in another. */
@@ -22,6 +23,7 @@ export function Paper({ v, shop, words: { t, locale } }: { v: Issued; shop: Row;
   const money = (x: unknown) => <Mono>{f.money(num(x) ?? 0)}</Mono>;
   const rates = byRate(v.lines);
   const paid = v.payments.filter((p) => !yes(p["voided"]));
+  const bank = transferTo(shop);
   return (
     <div className="mo-print" aria-hidden="true">
       <Head invoice={invoice} shop={shop} t={t} />
@@ -48,6 +50,11 @@ export function Paper({ v, shop, words: { t, locale } }: { v: Issued; shop: Row;
         {isVoid(invoice) ? null : <Pair k={t("money.still")} v={money(openOf(invoice))} />}
       </dl>
       {openOf(invoice) > 0 ? <p>{t("money.paper.due", { d: day(invoice["due_on"]), n: String(invoice["number"]) })}</p> : null}
+      {openOf(invoice) > 0 && bank !== null ? (
+        <dl className="sum">
+          {(["holder", "iban", "bic", "account", "bankCode"] as const).map((k) => (bank[k] === null ? null : <Pair key={k} k={t(`money.paper.${k}`)} v={<Mono>{bank[k]}</Mono>} />))}
+        </dl>
+      ) : null}
     </div>
   );
 }

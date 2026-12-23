@@ -2,62 +2,33 @@
  * The shop's settings, a page of them for each matter. What touches money or the law says beside the field what it changes
  * and from when. What is typed stays while one looks round the other pages, and is saved in one press.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { useSaving } from "../../components/saving.tsx";
-import { Btn, Card, Chip, Empty, Icon, Say, SelectField, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
+import { Btn, Card, Chip, Empty, Icon, Say, SelectField, type IconName } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
-import { EN, type MessageKey } from "../../i18n/en.ts";
+import type { MessageKey } from "../../i18n/en.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { nameOf, readSettings, saveSettings, type StaffPort } from "../../staff/ports/setup.ts";
 import { goStaff, tell } from "../../staff/state.ts";
+import { PageSays } from "./CustomerPage.tsx";
+import { keepTyped, typedBefore } from "./kept.ts";
 import { MemberSheet } from "./Member.tsx";
-import { onEnter, refresh, useShop, Wrong } from "./parts.tsx";
-import { countriesIn, ITEMS, readAll, SECTIONS, sectionOf, shownOf, type Item, type Section, type SettingColumn, type Typed } from "./sections.ts";
+import { onEnter, refresh, toFault, useShop, Wrong } from "./parts.tsx";
+import { bankFields, isBank, ITEMS, readAll, SECTIONS, sectionOf, type Item, type Section, type SettingColumn, type Typed } from "./sections.ts";
+import { faultWords, Setting, type Draft } from "./Setting.tsx";
+import { TeamWishes, ThisIsMe } from "./SignIn.tsx";
 
 const ICONS = { shop: "store", prices: "tag", invoices: "receipt-text", left: "archive", slots: "calendar-days", messages: "message-square", team: "users-round", points: "scale" } as const satisfies Record<Section, IconName>;
 /** Where a page of settings begins a new matter, and the words over it. */
 const HEADS: Partial<Record<SettingColumn, MessageKey>> = {
-  invoice_prefix: "setup.group.numbers", check_fee: "setup.group.dropoff", approve_reminder_on: "setup.group.answers", till_receipts_on: "setup.group.paying", storage_fee_text: "setup.group.words", received_on: "setup.group.repair", invoice_sent_on: "setup.group.money", slot_requested_on: "setup.group.slots",
+  invoice_prefix: "setup.group.numbers", transfer_holder: "setup.group.bank", check_fee: "setup.group.dropoff", approve_reminder_on: "setup.group.answers", till_receipts_on: "setup.group.paying", storage_fee_text: "setup.group.words", received_on: "setup.group.repair", invoice_sent_on: "setup.group.money", slot_requested_on: "setup.group.slots",
 };
 const POINTS = ["texts", "till", "ahead", "link", "types", "left", "warranty", "kept", "eu"] as const;
-
-interface Draft {
-  shop: Row | null;
-  typed: Typed;
-  faults: Partial<Record<SettingColumn, MessageKey>>;
-  put: (column: SettingColumn, said: string | boolean) => void;
-}
-function Setting({ i, draft }: { i: Item<SettingColumn>; draft: Draft }) {
-  const { t, locale } = useI18n();
-  const countries = useMemo(() => (i.as === "country" ? countriesIn(locale) : []), [i.as, locale]);
-  const key = `setup.set.${i.column}` as const;
-  const label = t(key);
-  const more = `${key}.sub`;
-  const hint = more in EN ? t(more as MessageKey) : undefined;
-  const said = draft.typed[i.column] ?? shownOf(i, draft.shop, locale);
-  const fault = draft.faults[i.column];
-  const error = fault === undefined ? undefined : t(fault, { min: i.min ?? 0, max: i.max ?? 0 });
-  if (typeof said === "boolean") return <Tick on={said} onChange={(on) => draft.put(i.column, on)} label={label} sub={hint} />;
-  const shared = { label, hint, error };
-  const set = (e: { target: { value: string } }) => draft.put(i.column, e.target.value);
-  switch (i.as) {
-    case "area": return <TextArea {...shared} value={said} maxLength={i.max} onChange={set} />;
-    case "country": return <SelectField {...shared} value={said} onChange={set} options={[{ value: "", label: t("setup.set.choose") }, ...countries]} />;
-    // The EU repair form is no usual price while its official words are not confirmed; a shop that has it keeps it.
-    case "pageLook": return <SelectField {...shared} value={said} onChange={set} options={(["bench", "poster", "editorial"] as const).map((v) => ({ value: v, label: t(`setup.look.${v}`) }))} />;
-    case "priceType": return <SelectField {...shared} value={said} onChange={set} options={(["rough", "fixed", "list", "eu_form"] as const).filter((v) => v !== "eu_form" || said === v).map((v) => ({ value: v, label: t(`setup.type.${v}`) }))} />;
-    case "price":
-    case "percent": return <TextField {...shared} className="su-short" mono inputMode="decimal" value={said} onChange={set} />;
-    case "whole": return <TextField {...shared} className="su-short" mono inputMode="numeric" value={said} onChange={set} />;
-    case "time": return <TextField {...shared} className="su-short" mono value={said} maxLength={5} onChange={set} />;
-    default: return <TextField {...shared} type={i.as === "text" ? undefined : i.as} value={said} maxLength={i.max} onChange={set} />;
-  }
-}
 
 function Team({ port, team }: { port: StaffPort; team: readonly Row[] }) {
   const { t } = useI18n();
@@ -88,19 +59,28 @@ export default function Settings({ port, rest }: ScreenProps) {
   const { t, locale } = useI18n();
   const section = sectionOf(rest);
   const saving = useSaving();
-  const [typed, setTyped] = useState<Typed>({});
+  const [typed, setTyped] = useState<Typed>(() => typedBefore(port));
+  useEffect(() => keepTyped(port, typed), [port, typed]);
   const [tried, setTried] = useState(false);
   const read = useShop(async () => {
-    const [shop, team] = await Promise.all([readSettings(port), port.rows("staff", { order: "name.asc" })]);
-    return { shop, team };
+    const [shop, team, page, money] = await Promise.all([readSettings(port), port.rows("staff", { order: "name.asc" }), port.customerPage().catch(() => null), port.money()]);
+    return { shop, team, page, money };
   });
+  const left = Object.keys(typed).length > 0;
+  useEffect(() => {
+    if (!left) return undefined;
+    // Another page of the shop keeps what is typed; closing the window would not.
+    const leaving = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", leaving);
+    return () => window.removeEventListener("beforeunload", leaving);
+  }, [left]);
   const title = t("setup.settings.title");
   if (read.status !== "ready") return <Page className="su" title={title} onBack={() => goStaff("setup", "overview")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
-  const { shop, team } = read.value;
+  const { shop, team, page, money } = read.value;
   const { patch, faults } = readAll(typed, shop, locale);
   const wrong = Object.keys(faults) as SettingColumn[];
   const n = Object.keys(patch).length + wrong.filter((c) => !(c in patch)).length;
-  const shownFaults = tried ? (Object.fromEntries(wrong.map((c) => [c, `setup.set.bad.${faults[c]!}`])) as Draft["faults"]) : {};
+  const shownFaults = tried ? faultWords(faults) : {};
   const draft: Draft = {
     shop, typed, faults: shownFaults,
     put: (column, said) => {
@@ -115,7 +95,7 @@ export default function Settings({ port, rest }: ScreenProps) {
       // What is wrong may stand on a page that is not open.
       const there = SECTIONS.find((s) => (ITEMS[s] as readonly Item<SettingColumn>[]).some((i) => wrong.includes(i.column)));
       if (there !== undefined && !(ITEMS[section] as readonly Item<SettingColumn>[]).some((i) => wrong.includes(i.column))) go(there);
-      return;
+      return toFault();
     }
     void saving.run(async () => {
       await saveSettings(port, patch, shop);
@@ -126,7 +106,9 @@ export default function Settings({ port, rest }: ScreenProps) {
     });
   };
   const again = () => void refresh(port);
-  const items = ITEMS[section] as readonly Item<SettingColumn>[];
+  // How a bank account is written goes by the country, also by one just typed.
+  const bank = bankFields({ ...shop, ...patch }).map((i) => i.column);
+  const items = (ITEMS[section] as readonly Item<SettingColumn>[]).filter((i) => !isBank(i.column) || bank.includes(i.column));
   const act = n === 0 && !saving.failed ? undefined : (
     <>
       <span role="status"><b>{n === 1 ? t("setup.set.one") : t("setup.set.many", { n })}</b>{tried && wrong.length > 0 ? <span className="err"><Icon name="circle-alert" /><span>{t("setup.set.look")}</span></span> : null}</span>
@@ -149,7 +131,8 @@ export default function Settings({ port, rest }: ScreenProps) {
         <div className="su-pick"><SelectField label={t("setup.section")} value={section} onChange={(e) => go(e.target.value as Section)} options={SECTIONS.map((s) => ({ value: s, label: t(`setup.section.${s}`) }))} /></div>
         <div className="col su-page">
           <Wrong saving={saving} onRetry={refused(saving.error) ? again : save} />
-          {section === "team" ? <Team port={port} team={team} /> : null}
+          {section === "team" ? <><TeamWishes port={port} /><ThisIsMe port={port} /><Team port={port} team={team} /></> : null}
+          {section === "slots" && page !== null ? <PageSays page={page} mayChange={money.mayChange} /> : null}
           {section === "points" ? (
             <Card title={t("setup.points.title")}>
               <p className="su-lead">{t("setup.points.sub")}</p>
@@ -168,6 +151,7 @@ export default function Settings({ port, rest }: ScreenProps) {
               </div>
             </Card>
           )}
+          {section === "prices" ? <Say tone={money.currency === null ? "warn" : "n"} icon="wallet" act={<Btn onClick={() => goStaff("setup", "country")}>{t("setup.miss.currency.do")}</Btn>}>{money.currency === null ? t("setup.miss.currency") : t("setup.country.is", { c: money.currency })}</Say> : null}
           {section === "shop" ? <Say tone="n" icon="clock" act={<Btn onClick={() => goStaff("hours")}>{t("nav.hours")}</Btn>}>{t("setup.set.hours")}</Say> : null}
           {section === "shop" ? <Say tone="n" icon="scale" act={<a className="btn" href="/studio/legal" target="_top">{t("setup.miss.terms.do")}</a>}>{t("setup.set.terms")}</Say> : null}
         </div>

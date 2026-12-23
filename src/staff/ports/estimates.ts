@@ -99,6 +99,8 @@ export interface EstimateRead {
   packages: Package[];
   /** The mail of each estimate, by its id. */
   mails: Map<string, Row>;
+  /** Adminium has no mail server: nothing goes out, whoever it is for. */
+  noServer?: boolean;
 }
 export const packagesOf = (rows: readonly Row[], locale: string): Package[] =>
   rows.filter((p) => yes(p["active"] ?? true)).map((p) => ({ id: String(p["id"]), name: wordsIn(p["name"], locale), price: num(p["price"]), minutes: num(p["minutes"]) ?? 0, months: num(p["warranty_months"]) ?? 24, quick: yes(p["quick"]) }));
@@ -108,7 +110,7 @@ export async function readEstimates(port: StaffPort, rest: string | null, locale
   if (job === null) return null;
   const id = job["id"];
   const may = (table: string) => port.me().can(table, "read");
-  const [estimates, lines, approvals, chosen, packages, settings, person, mails] = await Promise.all([
+  const [estimates, lines, approvals, chosen, packages, settings, person, mails, server] = await Promise.all([
     port.rows("estimates", { where: [eq("job_id", id)] }),
     port.rows("estimate_lines", { where: [eq("job_id", id)], order: "position.asc" }),
     port.rows("approvals", { where: [eq("job_id", id), eq("kind", "answered")] }),
@@ -117,9 +119,10 @@ export async function readEstimates(port: StaffPort, rest: string | null, locale
     port.rows("settings", { limit: 1 }),
     may("people") && idOf(job["person_id"]) !== null ? port.row("people", String(job["person_id"])) : null,
     may("messages") ? port.rows("messages", { where: [eq("job_id", id), among("kind", ["approve", "approve_reminder"])] }) : [],
+    port.mails().catch(() => null),
   ]);
   return {
-    job, person, shop: settings[0] ?? {},
+    job, person, shop: settings[0] ?? {}, noServer: server === false,
     estimates: [...estimates].sort((a, b) => (num(a["version"]) ?? 0) - (num(b["version"]) ?? 0)),
     lines: groupBy([...lines].sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0) || Number(a["id"]) - Number(b["id"])), "estimate_id"),
     answers: new Map(approvals.flatMap((a) => (idOf(a["estimate_id"]) === null ? [] : [[String(a["estimate_id"]), a] as const]))),
@@ -156,11 +159,12 @@ export const draftOf = (read: Pick<EstimateRead, "estimates">): Row | null => [.
 export const askedOf = (read: EstimateRead): Row | null => [...read.estimates].reverse().find((e) => e["state"] === "sent") ?? [...read.estimates].reverse().find((e) => e["state"] !== "draft") ?? null;
 
 /** What a mail about an estimate does today: it goes to an address, or why none goes. */
-export type Reach = { mail: string } | { none: "address" | "text" | "off" };
-export function reachOf(read: Pick<EstimateRead, "job" | "person" | "shop">): Reach {
+export type Reach = { mail: string } | { none: "address" | "text" | "off" | "server" };
+export function reachOf(read: Pick<EstimateRead, "job" | "person" | "shop" | "noServer">): Reach {
   const mail = str(read.person?.["email"]);
   if (!yes(read.shop["approve_on"] ?? true)) return { none: "off" };
   if (mail === null) return { none: "address" };
+  if (read.noServer === true) return { none: "server" };
   return (read.job["channel"] ?? "mail") === "text" ? { none: "text" } : { mail };
 }
 /** "l…@example.com": enough to see whose it is on a screen others can read. */

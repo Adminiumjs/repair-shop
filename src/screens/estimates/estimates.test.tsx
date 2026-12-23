@@ -285,6 +285,15 @@ describe("findings", () => {
     expect(of(world, "findings", "R-1034").every((f) => f["estimate_line_id"] !== null)).toBe(true);
     expect(staff.get().view).toBe("job");
   });
+  it("say so when other work is chosen without a word for it, and give nothing", async () => {
+    const { page, world } = await openStaff("findings", { as: "timo", rest: "R-1034", prepare: found("R-1034") });
+    await press(control(page, "Put on the estimate"));
+    const work = page.querySelector<HTMLSelectElement>("select")!;
+    await type(work, "words");
+    await press(control(page, "Give it to the counter"));
+    expect(main()).toContain("Say what the other work is");
+    expect(of(world, "estimates", "R-1034")).toHaveLength(0);
+  });
   it("on a version that went out are only shown", async () => {
     const { page } = await openStaff("findings", { as: "timo", rest: "R-1042" });
     expect(main()).toContain("On estimate 2, sent 10:12");

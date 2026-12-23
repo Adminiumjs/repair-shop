@@ -486,5 +486,10 @@
   "money.out.printCredit": "Print credit note {n}",
   "money.off.subNoMail": "Invoice {n} stays as it is, and that much less is open. There is no mail address: print the credit note for the customer.",
   "money.paper.creditTitle": "Credit note {n}",
-  "money.paper.creditFor": "Date: {d}. For invoice {n} of {i}."
+  "money.paper.creditFor": "Date: {d}. For invoice {n} of {i}.",
+  "money.paper.holder": "Account holder",
+  "money.paper.iban": "IBAN",
+  "money.paper.bic": "BIC",
+  "money.paper.account": "Account number",
+  "money.paper.bankCode": "Sort code or routing number"
 }

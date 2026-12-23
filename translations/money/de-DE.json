@@ -486,5 +486,10 @@
   "money.out.printCredit": "Gutschrift {n} drucken",
   "money.off.subNoMail": "Rechnung {n} bleibt, wie sie ist, und es ist so viel weniger offen. Es gibt keine Mailadresse: Druck die Gutschrift für die Kundschaft aus.",
   "money.paper.creditTitle": "Gutschrift {n}",
-  "money.paper.creditFor": "Datum: {d}. Zur Rechnung {n} vom {i}."
+  "money.paper.creditFor": "Datum: {d}. Zur Rechnung {n} vom {i}.",
+  "money.paper.holder": "Kontoinhaber",
+  "money.paper.iban": "IBAN",
+  "money.paper.bic": "BIC",
+  "money.paper.account": "Kontonummer",
+  "money.paper.bankCode": "Bankleitzahl"
 }

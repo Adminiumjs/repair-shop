@@ -1,17 +1,21 @@
 /** What set-up reads and writes, on the made-up shop: twice is once, and what the shop changed stays the shop's. */
 import { describe, expect, it } from "vitest";
 
-import { num, yes, type Row } from "../../data/rows.ts";
+import { countryOf, CURRENCIES, currencyIn } from "../../data/countries.ts";
+import { idOf, num, yes, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import { World } from "../../data/world.ts";
 import { KIND_SEEDS } from "../../kinds/seeds.ts";
-import { refusalOf, type ShopText, type StaffPort } from "../../staff/port.ts";
+import { refusalOf, type PageState, type ShopText, type StaffPort } from "../../staff/port.ts";
 import {
-  agreedWith, chooseKinds, clockIn, faultOf, hoursInWords, hoursOf, leaveKind, missingIn, moved, nameOf, NO_NAME, ownKey, putInOrder, putTexts, readKinds, readSettings, readShop, saveHours, saveMember, savePackage, savePart, savePrices, saveSettings, takeOut, takeUpKind, textsOf, typedNew, typedOf, withText,
+  agreedWith, Billed, chooseKinds, clockIn, faultOf, hoursInWords, hoursOf, leaveKind, missingIn, moved, nameOf, NO_NAME, ownKey, putInOrder, putTexts, readKinds, readSettings, readShop, saveHours, saveMember, savePackage, savePart, savePrices, saveSettings, setCurrency, takeOut, takeUpKind, textsOf, transferTo, typedNew, typedOf, withText,
 } from "../../staff/ports/setup.ts";
-import { sampleStaff } from "../../staff/sample.ts";
+import { putMyself, readMyself, readWishes, sayYes, takeBack, wishFor, WishGone } from "../../staff/ports/signin.ts";
+import { sampleStaff, type SamplePerson } from "../../staff/sample.ts";
+import { COUNTRIES } from "./sections.ts";
 
 const SETTER = { id: "sam", name: "Sam Weber", email: "sam@example.com", roles: ["set-up"] };
+const owner: SamplePerson = { id: "olga", name: "Olga Owner", email: "olga@example.com", roles: [] };
 const empty = () => new World(new Map(), { now: Date.parse("2027-03-09T09:20:00Z"), zone: "Europe/Berlin" });
 const portOn = (world: World, id = "sam"): StaffPort => sampleStaff(world, id === "sam" ? SETTER : SAMPLE_PEOPLE.find((p) => p.id === id)!);
 const all = (world: World, table: string): Row[] => world.rows.get(table) ?? [];
@@ -236,10 +240,10 @@ describe("what is missing", () => {
     let published: ShopText[] = [];
     const port = { ...portOn(world), published: async () => published, texts: async () => false };
     const keys = async () => missingIn(await readShop(port)).map((m) => m.key);
-    expect(await keys()).toEqual(["kinds", "name", "address", "vat", "taxid", "hours", "reply", "team", "terms", "texts"]);
+    expect(await keys()).toEqual(["kinds", "name", "address", "vat", "taxid", "hours", "bank", "reply", "team", "terms", "texts"]);
     await chooseKinds(port, ["tailor"]);
     expect(missingIn(await readShop(port)).find((m) => m.key === "prices")).toMatchObject({ n: 4, of: 4 });
-    await saveSettings(port, { shop_name: "Hem", street: "A 1", city: "B", country: "DE", tax_rate: 19, tax_number: "231/123/45678", reply_to: "a@example.com" });
+    await saveSettings(port, { shop_name: "Hem", street: "A 1", city: "B", country: "DE", tax_rate: 19, tax_number: "231/123/45678", reply_to: "a@example.com", transfer_holder: "Hem", transfer_iban: "DE89370400440532013000" });
     await saveHours(port, hoursOf([]));
     await saveMember(port, { name: "Ada", note: "", atCounter: true, limit: null, active: true, userId: null }, null);
     expect(await keys()).toEqual(["prices", "terms", "texts"]);
@@ -258,6 +262,24 @@ describe("what is missing", () => {
     await saveSettings(port, { slots_online: false });
     expect(await keys()).toEqual(["texts"]);
   });
+  it("says what only Adminium can switch on, and claims nothing it could not ask", async () => {
+    const now = async (over: Partial<StaffPort>) => missingIn(await readShop({ ...portOn(empty()), ...over })).map((m) => m.key);
+    const page = (state: PageState) => ({ customerPage: async () => ({ state, url: "https://shop.example/apps/repairs/customer/" }) });
+    expect(await now({})).not.toEqual(expect.arrayContaining(["page"]));
+    for (const state of ["off", "unserved", "closed", "unknown"] as const) expect(await now(page(state)), state).toContain("page");
+    expect(await now({ customerPage: async () => { throw new TypeError("Failed to fetch"); } })).toContain("page");
+    expect(await now({ mails: async () => false })).toContain("mails");
+    for (const mails of [async () => null, async () => true]) expect(await now({ mails })).not.toContain("mails");
+    expect((await now({ money: async () => ({ currency: null, mayChange: true }) }))[0]).toBe("currency");
+  });
+  it("offers a transfer only with a whole account", () => {
+    expect(transferTo(null)).toBeNull();
+    expect(transferTo({ transfer_holder: "Hem" })).toBeNull();
+    expect(transferTo({ transfer_iban: "DE89370400440532013000" })).toBeNull();
+    expect(transferTo({ transfer_holder: "Hem", transfer_account: "12345678" })).toBeNull();
+    expect(transferTo({ transfer_holder: "Hem", transfer_account: "12345678", transfer_bank_code: "20-00-00" })).toMatchObject({ iban: null, bankCode: "20-00-00" });
+    expect(transferTo({ transfer_holder: "Hem", transfer_iban: "DE89370400440532013000" })).toMatchObject({ holder: "Hem", bic: null });
+  });
   it("counts the kinds in use only, and no package off the list", async () => {
     const world = empty();
     const port = portOn(world);
@@ -267,5 +289,90 @@ describe("what is missing", () => {
     const missing = missingIn(await readShop(port)).find((m) => m.key === "prices")!;
     expect([missing.n, missing.of]).toEqual([3, 3]);
     expect((await readKinds(port)).filter((k) => yes(k.row["active"])).map((k) => k.key)).toEqual(["tailor"]);
+  });
+});
+
+describe("the currency", () => {
+  const world = () => sampleWorld();
+  it("is changed while nothing is billed, and never after", async () => {
+    const fresh = sampleStaff(empty(), owner);
+    await setCurrency(fresh, "CHF");
+    expect([fresh.currency(), (await fresh.money()).currency]).toEqual(["CHF", "CHF"]);
+    const busy = sampleStaff(world(), owner);
+    await expect(setCurrency(busy, "CHF")).rejects.toBeInstanceOf(Billed);
+    expect(busy.currency()).toBe("EUR");
+  });
+  it("is proposed for every country, and the country by the clock before the language", () => {
+    for (const country of COUNTRIES) if (country !== "AQ") expect(CURRENCIES, country).toContain(currencyIn(country));
+    expect(["DE", "CH", "GB", "BG", "HR", "DK", "US"].map(currencyIn)).toEqual(["EUR", "CHF", "GBP", "EUR", "EUR", "DKK", "USD"]);
+    expect(countryOf(["UTC", "Europe/Zurich"], ["en-US"])).toBe("CH");
+    expect(countryOf(["UTC"], ["en", "de-AT"])).toBe("AT");
+    expect(countryOf(["UTC"], ["en"])).toBeNull();
+  });
+});
+
+describe("whose sign-in is whose name", () => {
+  const NEW: SamplePerson = { id: "usr_new", name: "Nora New", email: "nora@example.com", roles: ["technician"] };
+  const OTHER: SamplePerson = { ...NEW, id: "usr_other", name: "Otto Other", roles: ["counter"] };
+  const katja = SAMPLE_PEOPLE.find((p) => p.id === "katja")!;
+  const start = () => {
+    const world = sampleWorld();
+    const add = (name: string) => String(world.save(katja, "staff", { name, active: true })["id"]);
+    return { world, ada: add("Ada"), ben: add("Ben"), nora: sampleStaff(world, NEW), otto: sampleStaff(world, OTHER), boss: sampleStaff(world, katja) };
+  };
+  const tied = (world: World, id: string) => idOf(all(world, "staff").find((p) => String(p["id"]) === id)!["user_id"]);
+  it("a wish ties nothing; a yes does", async () => {
+    const { world, ada, nora, boss } = start();
+    await wishFor(nora, ada);
+    expect(tied(world, ada)).toBeNull();
+    const [wish] = await readWishes(boss);
+    expect(wish).toMatchObject({ who: "Nora New", name: "Ada", taken: false });
+    await sayYes(boss, wish!.row);
+    expect([tied(world, ada), all(world, "sign_in_wishes").length]).toEqual(["usr_new", 0]);
+  });
+  it("nobody ties themselves, wishes for another, or reads another's wish", async () => {
+    const { world, ada, ben, nora, otto } = start();
+    for (const port of [nora, otto]) await expect(port.update("staff", ada, { user_id: port.me().id })).rejects.toMatchObject({ status: 403 });
+    await expect(nora.save("sign_in_wishes", { staff_id: ada, user_id: "usr_other" })).rejects.toMatchObject({ status: 403 });
+    await wishFor(nora, ada);
+    expect([await otto.rows("sign_in_wishes"), await readWishes(nora), await readWishes(otto)]).toEqual([[], [], []]);
+    await expect(nora.update("sign_in_wishes", String(all(world, "sign_in_wishes")[0]!["id"]), { staff_id: ben })).rejects.toMatchObject({ status: 403 });
+    await expect(otto.remove("sign_in_wishes", String(all(world, "sign_in_wishes")[0]!["id"]))).rejects.toMatchObject({ status: 404 });
+  });
+  it("one wish a person: another name takes its place, and it can be taken back", async () => {
+    const { world, ada, ben, nora } = start();
+    await wishFor(nora, ada);
+    await wishFor(nora, ada);
+    await wishFor(nora, ben);
+    expect(all(world, "sign_in_wishes").map((w) => idOf(w["staff_id"]))).toEqual([ben]);
+    await takeBack(nora, (await readMyself(nora)).wish!);
+    expect((await readMyself(nora)).wish).toBeNull();
+  });
+  it("a second person to a taken name is refused, and so is a yes to a wish that is over", async () => {
+    const { world, ada, ben, nora, otto, boss } = start();
+    await wishFor(nora, ada);
+    await wishFor(otto, ada);
+    const [first, second] = await readWishes(boss);
+    await sayYes(boss, first!.row);
+    await expect(sayYes(boss, second!.row)).rejects.toBeInstanceOf(WishGone);
+    expect(tied(world, ada)).toBe("usr_new");
+    await wishFor(otto, ben);
+    const shown = (await readWishes(boss))[0]!;
+    await takeBack(otto, shown.row);
+    await expect(sayYes(boss, shown.row)).rejects.toBeInstanceOf(WishGone);
+    expect(tied(world, ben)).toBeNull();
+    // Tied by hand on another device while the wish was on the page.
+    await wishFor(otto, ben);
+    const late = (await readWishes(boss))[0]!;
+    await boss.update("staff", ben, { user_id: "usr_third" });
+    await expect(sayYes(boss, late.row)).rejects.toMatchObject({ code: "ROW_CHANGED" });
+    expect(tied(world, ben)).toBe("usr_third");
+  });
+  it("whoever sets the shop up puts their own name in once", async () => {
+    const world = empty();
+    const port = sampleStaff(world, owner);
+    await putMyself(lost(port, "staff"), "Olga Owner");
+    await putMyself(port, "Olga Owner");
+    expect(all(world, "staff").map((p) => [p["name"], p["user_id"]])).toEqual([["Olga Owner", "olga"]]);
   });
 });

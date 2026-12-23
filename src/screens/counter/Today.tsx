@@ -20,6 +20,7 @@ import { openOn, readHours, readToday, today as dayNow, type Need, type StaffPor
 import { makeReady } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import { SignIns } from "../setup/SignIn.tsx";
 import { startFrom } from "./start.ts";
 import { daysSince, Failed, longDay, minutesSince, scanned, useEvery, useLast, useSaving } from "./parts.tsx";
 
@@ -220,6 +221,7 @@ export default function Today({ port }: ScreenProps) {
       actions={hours.status !== "ready" || early ? undefined : <span className="mut c-hours">{open_ !== null && time < open_.closes ? rich("counter.today.openUntil", { t: open_.closes }) : t("counter.today.closed")}</span>}
     >
       {read.status === "error" ? refusalOf(read.error) === null ? <Offline onRetry={read.reload} /> : <NotRead error={read.error} onRetry={read.reload} /> : null}
+      <SignIns port={port} />
       <div className="c-start">
         <Btn kind="main" icon="plus" className="c-huge" onClick={() => goStaff("dropoff")}>{t("counter.today.newDropOff")}</Btn>
         <Btn className="c-huge second" onClick={() => goStaff("quick")}>{t("counter.today.quick")}</Btn>

@@ -14,6 +14,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { cents, priceIn, receiptUsed, today } from "../../staff/ports/counter.ts";
 import { deskOf, giveBack, isVoid, leftOf, mostBack, newBack, newPress, openOf, readIssued, referenceUsed, takePayment, TestLink, toGiveBack, type BackPress, type HandWay, type Issued, type PayDesk, type PayLink, type PayPlan, type Press, type Underway } from "../../staff/ports/money.ts";
+import { transferTo } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Line, lineIcon, useHeld, wayIcon, wayOf, Which } from "./parts.tsx";
@@ -80,7 +81,7 @@ function Take({ port, v, desk, now, onBack }: View) {
   const no = String(invoice["number"]);
   const open = openOf(invoice);
   const day0 = today(port);
-  const [way, setWay] = useState<Pick>("bank_transfer");
+  const [way, setWay] = useState<Pick>(() => (transferTo(shop) !== null ? "bank_transfer" : yes(shop["till_receipts_on"] ?? true) ? "till_receipt" : "card"));
   const [reference, setReference] = useState("");
   const [receipt, setReceipt] = useState("");
   const [day, setDay] = useState(day0);
@@ -97,8 +98,9 @@ function Take({ port, v, desk, now, onBack }: View) {
   const lacks = [
     ...(sum === null || sum <= 0 ? [t("money.pay.lackAmount")] : []), ...(badDay ? [t("money.pay.lackDay")] : []), ...(way === "till_receipt" && receipt.trim() === "" ? [t("money.pay.lackReceipt")] : []),
   ];
+  // A transfer needs an account to go to: without one the shop names none on its invoices either.
   const list = [
-    { value: "bank_transfer", label: t("money.way.bank_transfer"), icon: "landmark" }, ...(yes(shop["till_receipts_on"] ?? true) ? [{ value: "till_receipt", label: t("money.way.till_receipt"), icon: "receipt" } as const] : []), { value: "card", label: t("money.way.card"), icon: "credit-card" }, { value: "link", label: t("money.way.link"), icon: "send" },
+    ...(transferTo(shop) === null ? [] : [{ value: "bank_transfer", label: t("money.way.bank_transfer"), icon: "landmark" } as const]), ...(yes(shop["till_receipts_on"] ?? true) ? [{ value: "till_receipt", label: t("money.way.till_receipt"), icon: "receipt" } as const] : []), { value: "card", label: t("money.way.card"), icon: "credit-card" }, { value: "link", label: t("money.way.link"), icon: "send" },
   ] as const satisfies readonly { value: Pick; label: string; icon: IconName }[];
 
   const go = () => {

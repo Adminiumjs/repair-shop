@@ -16,6 +16,7 @@ import { hrefOf } from "../app/address.ts";
 import { leadsTo } from "./find.ts";
 import { menuOf, mayOpen, underOf, type StaffItem } from "./nav.ts";
 import type { StaffMe } from "./port.ts";
+import { asksSecondFactor } from "./roles.ts";
 import { goStaff, staff, useStaff } from "./state.ts";
 
 /** "Speiche & Platine" is "S&P" where there is little room. */
@@ -149,7 +150,7 @@ export function Frame({ me, children }: { me: StaffMe; children: ReactNode }) {
           </button>
         </header>
       )}
-      {me.secondFactorNeeded ? (
+      {asksSecondFactor(me) ? (
         <div className="say warn" role="alert">
           <Icon name="shield-check" size={20} />
           <div>

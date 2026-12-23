@@ -568,5 +568,6 @@
   "counter.back.itCame": "Kam zurück",
   "counter.back.covered": "Garantie bis {d}",
   "counter.back.coveredSub": "{x} ({no}). Ist es wieder derselbe Fehler?",
-  "counter.promise.signs": "Mit Ihrer Unterschrift bestätigen Sie: Das haben Sie gebracht, so kam es bei uns an, und das haben wir vereinbart."
+  "counter.promise.signs": "Mit Ihrer Unterschrift bestätigen Sie: Das haben Sie gebracht, so kam es bei uns an, und das haben wir vereinbart.",
+  "counter.hand.invoiceNoServer": "Die Rechnung wird erstellt. Es geht keine Mail hinaus, denn dein Adminium hat noch keinen Mailserver: Druck sie aus."
 }

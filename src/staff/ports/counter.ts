@@ -622,6 +622,8 @@ async function findPeopleOnly(port: StaffPort, typed: string): Promise<Row[]> {
 export type Way = "till_receipt" | "card" | "bank_transfer" | "not";
 export interface Handing {
   job: Row;
+  /** Whether a mail can go out at all; null when it can't be asked. */
+  mails: boolean | null;
   drop: Row | null;
   person: Row | null;
   /** The job and those of the same drop-off that are ready too. */
@@ -661,10 +663,11 @@ export async function readHanding(port: StaffPort, id: string): Promise<Handing 
   ]);
   const jobs = job["state"] === "ready" && sisters.length > 0 ? sisters : [job];
   const of = { where: [among("job_id", ids(jobs))] };
-  const [marks, lines, stays, items, payments, billed, failed] = await Promise.all([
+  const [marks, lines, stays, items, payments, billed, failed, mails] = await Promise.all([
     port.rows("marks", of), port.rows("job_lines", of), port.rows("accessories", of), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("payments", { where: [among("invoice_id", ids(invoices))], order: "paid_at.desc" }),
     feesBilled(port, jobs),
     port.rows("job_checks", { where: [among("job_id", ids(jobs)), eq("unsafe", 1)], order: "id.asc" }),
+    port.mails().catch(() => null),
   ]);
   const named = byId(failed.length === 0 ? [] : await port.rows("checklist_items", { where: [among("id", ids(failed, "checklist_item_id"))] }));
   const repaired = new Set(jobs.filter((j) => j["outcome"] === "repaired").map((j) => String(j["id"])));
@@ -675,7 +678,7 @@ export async function readHanding(port: StaffPort, id: string): Promise<Handing 
     const fee = feeOf(j, billed);
     if (fee !== null) fees.set(String(j["id"]), fee);
   }
-  return { job, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), marks: groupBy(marks, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees, unsafe };
+  return { job, mails, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), marks: groupBy(marks, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees, unsafe };
 }
 /** The work of a job that no invoice has yet. */
 export const openLines = (lines: readonly Row[] | undefined): Row[] => (lines ?? []).filter((l) => yes(l["live"] ?? 1) && !yes(l["billed"]) && l["type"] !== "note");

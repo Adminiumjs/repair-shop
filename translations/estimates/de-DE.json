@@ -233,6 +233,7 @@
   "estimates.findings.priceHint": "Leer lassen, wenn die Annahme den Preis eintragen soll.",
   "estimates.findings.noWork": "Keine Mehrarbeit",
   "estimates.findings.otherWork": "Andere Arbeit",
+  "estimates.findings.noWords": "Schreib, was die andere Arbeit ist, oder wähl „Keine Mehrarbeit“.",
   "estimates.findings.whichWork": "Welche Arbeit?",
   "estimates.findings.fromPackages": "aus den Paketen",
   "estimates.findings.fromPackage": "aus den Paketen, {sum}",
@@ -369,5 +370,6 @@
   "estimates.answer.questionHint": "Leer lassen, wenn sie nur einen Anruf möchten.",
   "estimates.parts.supplier": "Lieferant",
   "estimates.parts.fittedAt": "{day}, {time}",
-  "estimates.parts.limitChecked": "Für die Freigabe den Preis eintragen. Adminium prüft, ob noch genug davon übrig ist."
+  "estimates.parts.limitChecked": "Für die Freigabe den Preis eintragen. Adminium prüft, ob noch genug davon übrig ist.",
+  "estimates.noMail.server": "Dein Adminium hat noch keinen Mailserver, es geht also keine Mail hinaus. Ruf an und lies vor."
 }

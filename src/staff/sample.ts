@@ -1,6 +1,7 @@
 /** The staff port on the made-up shop: its rows in memory, under the manifest's own rules and the rights of whoever is at it. */
 import type { Row } from "../data/rows.ts";
 import { World, type Who } from "../data/world.ts";
+import { ROLES } from "../manifest/roles.ts";
 import { sampleDesk } from "../screens/money/desk.sample.ts";
 import { SHOP_TEXTS, type Condition, type RowsQuery, type StaffPort } from "./port.ts";
 import { rolesOf } from "./roles.ts";
@@ -28,9 +29,17 @@ export interface SamplePerson extends Who {
   email: string;
   secondFactorNeeded?: boolean;
 }
-export function sampleStaff(world: World, person: SamplePerson, { addOns = [] as readonly string[] } = {}): StaffPort {
+/** As Adminium does it: a role that asks for a second factor gives nothing until there is one, and the others stay. */
+function heldNow(person: SamplePerson): SamplePerson {
+  if (person.secondFactorNeeded !== true) return person;
+  const roles = person.roles.filter((key) => !ROLES.some((r) => r.key === key && r.secondFactor === true));
+  return { ...person, roles: roles.length > 0 ? roles : ["none"] };
+}
+export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[] } = {}): StaffPort {
   const files = new Map<string, string>();
-  const me = { id: person.id, name: person.name, email: person.email, secondFactorNeeded: person.secondFactorNeeded === true, ...rolesOf(person.roles, person.roles.length === 0), can: (table: string, action: "read" | "create" | "update" | "delete") => world.can(person, table, action) };
+  let currency = "EUR";
+  const person = heldNow(someone);
+  const me = { id: person.id, name: person.name, email: person.email, secondFactorNeeded: person.secondFactorNeeded === true, ...rolesOf(someone.roles, someone.roles.length === 0), can: (table: string, action: "read" | "create" | "update" | "delete") => world.can(person, table, action) };
   // As a server answers: later, and never the rows themselves.
   const later = async <T,>(run: () => T): Promise<T> => {
     await Promise.resolve();
@@ -47,7 +56,7 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = [] as
     me: () => me,
     now: () => world.now(),
     zone: () => world.zone,
-    currency: () => "EUR",
+    currency: () => currency,
     addOns: () => addOns,
     rows,
     row: async (table, id) => (await rows(table, { where: [{ column: "id", op: "eq", value: id }] }))[0] ?? null,
@@ -64,6 +73,13 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = [] as
     terms: async () => ({ version: "1", language: "en-US", body: Array.from({ length: 7 }, (_, i) => `${String(i + 1)}. SAMPLE. The text of the shop stands here and scrolls. It is kept in the version you sign.`).join("\n\n") }),
     published: async () => SHOP_TEXTS,
     texts: async () => true,
+    mails: async () => true,
+    customerPage: async () => ({ state: "on", url: "https://shop.example/apps/repairs/customer/" }),
+    money: async () => ({ currency, mayChange: person.roles.length === 0 }),
+    setCurrency: async (code) => {
+      currency = code;
+    },
+    signIns: async () => [{ id: person.id, name: person.name }, ...(await rows("staff")).flatMap((p) => (typeof p["user_id"] === "string" && p["user_id"] !== person.id ? [{ id: p["user_id"], name: String(p["name"]) }] : []))],
     desk: sampleDesk(world, person),
     signOut: async () => undefined,
   };

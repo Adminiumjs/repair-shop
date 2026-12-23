@@ -58,6 +58,11 @@ export default function Findings({ port, rest }: ScreenProps) {
   const withTax = yes(draft?.["with_tax"] ?? last.shop["prices_with_tax"] ?? true);
   const sum = prices ? sumTyped([...held, ...coming].map((l) => ({ quantity: l.quantity ?? 1, price: l.price, tax_rate: (l as Row)["tax_rate"] ?? last.shop["tax_rate"] })), withTax) : null;
   const nameless = needs.some((n) => n.title === "");
+  // "Other work" with no words for it would leave no line, and nobody would hear of it.
+  const wordless = free.some((finding) => {
+    const mine = ticked.get(String(finding["id"]));
+    return mine?.work === "words" && mine.words.trim() === "";
+  });
   const sends = maySend(port);
   const counter = last.takenInBy === null ? null : firstOf(last.takenInBy);
   const none = last.findings.length === 0;
@@ -72,7 +77,7 @@ export default function Findings({ port, rest }: ScreenProps) {
   };
   const give = () => {
     setTried(true);
-    if (nameless || (needs.length === 0 && held.length === 0)) return;
+    if (nameless || wordless || (needs.length === 0 && held.length === 0)) return;
     void saving.run(async () => {
       if (needs.length > 0) {
         const words = JSON.stringify(needs.map((n) => [n.finding["id"], n.title, n.part, n.price, n.packageId, n.work]));
@@ -111,7 +116,7 @@ export default function Findings({ port, rest }: ScreenProps) {
           <Btn kind="main" size="big" icon="camera" onClick={() => goStaff("checks", id)}>{t("estimates.findings.another")}</Btn>
         ) : (
           <>
-            {tried && nameless ? <span className="err" role="alert"><Icon name="circle-alert" />{t("estimates.lacks.title")}</span> : who === null || prices ? null : <span className="mut es-center">{who}</span>}
+            {tried && (nameless || wordless) ? <span className="err" role="alert"><Icon name="circle-alert" />{t(nameless ? "estimates.lacks.title" : "estimates.findings.noWords")}</span> : who === null || prices ? null : <span className="mut es-center">{who}</span>}
             {giveBtn(prices ? "es-narrow" : undefined)}
           </>
         )
@@ -165,7 +170,7 @@ function Finding({ port, read, finding, ticked, tried, over, onSet }: { port: Sc
           options={[{ value: "none", label: t("estimates.findings.noWork") }, ...read.packages.map((p) => ({ value: `p${p.id}`, label: p.name })), { value: "words", label: t("estimates.findings.otherWork") }]}
           hint={pack === undefined ? undefined : read.prices && pack.price !== null ? rich("estimates.findings.fromPackage", { sum: <Money of={pack.price} /> }) : t("estimates.findings.fromPackages")}
         />
-        {ticked.work === "words" ? <TextField label={t("estimates.findings.whichWork")} value={ticked.words} maxLength={200} onChange={(e) => onSet({ words: e.target.value })} /> : null}
+        {ticked.work === "words" ? <TextField label={t("estimates.findings.whichWork")} value={ticked.words} maxLength={200} onChange={(e) => onSet({ words: e.target.value })} error={tried && ticked.words.trim() === "" ? t("estimates.findings.noWords") : undefined} /> : null}
         <Btn kind="quiet" icon="undo-2" onClick={() => onSet(null)}>{t("estimates.findings.off")}</Btn>
       </div>
     );

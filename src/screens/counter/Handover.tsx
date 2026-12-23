@@ -13,6 +13,7 @@ import { NoTaxNumber } from "../../components/tax.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
 import { cents, handOver, monthsOf, newProgress, openLines, owedBy, photosOf, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Unsafe, type Way } from "../../staff/ports/counter.ts";
+import { transferTo } from "../../staff/ports/setup.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useTheirWords } from "../estimates/shared.tsx";
@@ -120,7 +121,7 @@ function Over({ port, done }: { port: StaffPort; done: Done }) {
 function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: Map<string, Row>; onDone: (done: Done) => void }) {
   const { t, rich, locale } = useI18n();
   const f = useFormat();
-  const { team, person } = useStaff((s) => s);
+  const { team, person, shop } = useStaff((s) => s);
   const many = h.jobs.length > 1;
   const [ticked, setTicked] = useState<readonly string[]>(() => h.jobs.map((j) => String(j["id"])));
   const [other, setOther] = useState(false);
@@ -198,7 +199,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
       }
       const day = today(port);
       const until = made.length === 0 ? null : jobs.flatMap((j) => (h.lines.get(String(j["id"])) ?? []).map((l) => warrantyEnd(day, monthsOf(l)))).filter((x): x is string => x !== null && x > day).sort().at(-1) ?? null;
-      onDone({ at: new Date(port.now()).toISOString(), jobs, until: declined ? null : until, invoice: str(progress.current.invoice?.["number"]) ?? (paid ? str(h.invoices[0]!["number"]) : null), invoiceId: idOf(progress.current.invoice?.["id"]) ?? (paid ? idOf(h.invoices[0]!["id"]) : null), email });
+      onDone({ at: new Date(port.now()).toISOString(), jobs, until: declined ? null : until, invoice: str(progress.current.invoice?.["number"]) ?? (paid ? str(h.invoices[0]!["number"]) : null), invoiceId: idOf(progress.current.invoice?.["id"]) ?? (paid ? idOf(h.invoices[0]!["id"]) : null), email: h.mails === false ? null : email });
       changed();
     });
   };
@@ -307,7 +308,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
       {nothing ? null : (
         <>
           <div className="c-ways" role="group" aria-label={t("counter.hand.how")}>
-            {WAYS.map(([w, icon]) => <Pick key={w} on={way === w} icon={icon} onPick={() => { setWay(w); saving.clear(); }}>{t(`counter.way.${w}`)}</Pick>)}
+            {WAYS.filter(([w]) => w !== "bank_transfer" || transferTo(shop) !== null).map(([w, icon]) => <Pick key={w} on={way === w} icon={icon} onPick={() => { setWay(w); saving.clear(); }}>{t(`counter.way.${w}`)}</Pick>)}
           </div>
           {way === "till_receipt" ? (
             <div className="c-gap c-receipt">
@@ -321,7 +322,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
               <Say tone="warn" icon="triangle-alert">{t("counter.hand.lien")}</Say>
             </div>
           ) : way === "bank_transfer" ? <div className="c-gap"><Say tone="n" icon="landmark">{t("counter.hand.transferSub")}</Say></div> : null}
-          <p className="sm mut row c-gap"><Icon name="file-text" /><span>{email === null ? t("counter.hand.invoiceNoMail") : rich("counter.hand.invoiceWill", { e: email })}</span></p>
+          <p className="sm mut row c-gap"><Icon name="file-text" /><span>{email === null ? t("counter.hand.invoiceNoMail") : h.mails === false ? t("counter.hand.invoiceNoServer") : rich("counter.hand.invoiceWill", { e: email })}</span></p>
         </>
       )}
     </section>

@@ -5,7 +5,7 @@
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { LEAST_WARRANTY } from "../../data/warranty.ts";
 import { KIND_SEEDS, rowsOf, type KindSeed } from "../../kinds/seeds.ts";
-import { refusalOf, type Condition, type ShopText, type StaffPort } from "../port.ts";
+import { refusalOf, type Condition, type CustomerPage, type Money, type ShopText, type StaffPort } from "../port.ts";
 
 export type { StaffPort } from "../port.ts";
 
@@ -346,6 +346,27 @@ export async function saveSettings(port: StaffPort, patch: Row, shown?: Row | nu
   const seen = shown === undefined || shown === null ? undefined : Object.fromEntries(Object.keys(patch).map((k) => [k, shown[k] ?? null]));
   return port.update("settings", String(row["id"]), patch, undefined, seen);
 }
+/** Billed once, the money stays: asked again at the press, for an invoice somebody made in the meantime. */
+export class Billed extends Error {}
+export async function setCurrency(port: StaffPort, code: string): Promise<void> {
+  const { currency } = await port.money();
+  if (currency === code) return;
+  if (currency !== null && (await port.rows("invoices", { limit: 1 })).length > 0) throw new Billed();
+  await port.setCurrency(code);
+}
+export interface TransferTo {
+  holder: string;
+  iban: string | null;
+  bic: string | null;
+  account: string | null;
+  bankCode: string | null;
+}
+/** Where a customer sends money by bank; null until the shop has said it, and then no transfer is asked for. */
+export function transferTo(shop: Row | null): TransferTo | null {
+  const of = (part: string) => str(shop?.[`transfer_${part}`]);
+  const [holder, iban, bic, account, bankCode] = [of("holder"), of("iban"), of("bic"), of("account"), of("bank_code")];
+  return holder === null || (iban === null && (account === null || bankCode === null)) ? null : { holder, iban, bic, account, bankCode };
+}
 /** The official wording of the EU repair form is not confirmed in this release, so it cannot be switched on. */
 export const EU_FORM_CHECKED = false;
 /** The add-ons a customer can pay online with. */
@@ -353,7 +374,7 @@ const PAY_ONLINE = ["stripe", "paypal", "square"];
 export const paysOnline = (port: StaffPort): boolean => port.addOns().some((key) => PAY_ONLINE.includes(key));
 
 // ── what is still missing ────────────────────────────────────────────────────
-export const MISSING = ["kinds", "name", "address", "vat", "taxid", "prices", "hours", "reply", "team", "terms", "texts"] as const;
+export const MISSING = ["currency", "kinds", "name", "address", "vat", "taxid", "prices", "page", "mails", "hours", "bank", "reply", "team", "terms", "texts"] as const;
 export type MissingKey = (typeof MISSING)[number];
 export interface Missing {
   key: MissingKey;
@@ -373,10 +394,17 @@ export interface ShopNow {
   team: Row[];
   published: readonly ShopText[];
   texts: boolean;
+  /** Null when Adminium did not say: then nothing is claimed about it. */
+  mails: boolean | null;
+  page: CustomerPage;
+  money: Money;
 }
 export async function readShop(port: StaffPort): Promise<ShopNow> {
-  const [settings, kinds, hours, team, published, texts] = await Promise.all([readSettings(port), readKinds(port), port.rows("opening_hours"), port.rows("staff", { order: "name.asc" }), port.published().catch((): ShopText[] => []), port.texts().catch(() => false)]);
-  return { settings, kinds, hours, team, published, texts };
+  const [settings, kinds, hours, team, published, texts, mails, page, money] = await Promise.all([
+    readSettings(port), readKinds(port), port.rows("opening_hours"), port.rows("staff", { order: "name.asc" }), port.published().catch((): ShopText[] => []), port.texts().catch(() => false),
+    port.mails().catch(() => null), port.customerPage().catch((): CustomerPage => ({ state: "unknown", url: null })), port.money(),
+  ]);
+  return { settings, kinds, hours, team, published, texts, mails, page, money };
 }
 export function missingIn(shop: ShopNow): Missing[] {
   const { settings: s } = shop;
@@ -387,13 +415,18 @@ export function missingIn(shop: ShopNow): Missing[] {
   const asked: ShopText[] = yes(s?.["slots_online"]) ? ["terms", "privacy", "legal_notice"] : ["terms"];
   const unpublished = asked.filter((kind) => !shop.published.includes(kind));
   const out: (Missing | false)[] = [
+    shop.money.currency === null && { key: "currency", first: true },
     inUse.length === 0 && { key: "kinds", first: true },
     nameOf(s) === null && { key: "name", first: true },
     (str(s?.["street"]) === null || str(s?.["city"]) === null || str(s?.["country"]) === null) && { key: "address", first: true },
     (num(s?.["tax_rate"]) ?? 0) === 0 && { key: "vat", first: true, check: true },
     !hasTaxNumber(s) && { key: "taxid", first: false },
     unpriced > 0 && { key: "prices", first: true, n: unpriced, of: packages.length },
+    // An estimate is answered there, so it matters before the first one goes out.
+    shop.page.state !== "on" && { key: "page", first: true },
+    shop.mails === false && { key: "mails", first: true },
     shop.hours.length === 0 && { key: "hours", first: false },
+    transferTo(s) === null && { key: "bank", first: false },
     str(s?.["reply_to"]) === null && { key: "reply", first: false },
     !shop.team.some((p) => yes(p["active"])) && { key: "team", first: false },
     unpublished.length > 0 && { key: "terms", first: false, texts: unpublished },

@@ -9,7 +9,7 @@ export type Section = (typeof SECTIONS)[number];
 /** Which section an address names; the first one for any other. */
 export const sectionOf = (rest: string | null): Section => SECTIONS.find((s) => s === rest) ?? "shop";
 
-export type As = "text" | "tel" | "email" | "area" | "country" | "price" | "percent" | "whole" | "time" | "priceType" | "pageLook" | "tick";
+export type As = "text" | "tel" | "email" | "area" | "country" | "price" | "percent" | "whole" | "time" | "priceType" | "pageLook" | "tick" | "iban" | "bic" | "account" | "bankCode";
 export interface Item<C extends string = string> {
   column: C;
   as: As;
@@ -30,6 +30,7 @@ export const ITEMS = {
   invoices: [
     item("tax_number", "text", { max: 40 }), item("vat_id", "text", { max: 40 }),
     item("invoice_prefix", "text", { max: 12, start: "RE-" }), item("invoice_first_number", "whole", { min: 1, max: 999_999_999, start: 1, required: true }), item("invoice_due_days", "whole", { min: 0, max: 90, start: 14, required: true }), item("till_receipts_on", "tick", { start: true }),
+    item("transfer_holder", "text", { max: 120 }), item("transfer_iban", "iban", { max: 42 }), item("transfer_bic", "bic", { max: 11 }), item("transfer_account", "account", { max: 20 }), item("transfer_bank_code", "bankCode", { max: 12 }),
   ],
   left: [
     item("left_1_on", "tick", { start: false }), item("collect_after_days_1", "whole", { min: 1, max: 365, start: 7, required: true }), item("left_2_on", "tick", { start: false }), item("collect_after_days_2", "whole", { min: 1, max: 365, start: 30, required: true }),
@@ -48,6 +49,25 @@ export const ITEMS = {
 export type SettingColumn = (typeof ITEMS)[Section][number]["column"];
 export const ALL: readonly Item<SettingColumn>[] = SECTIONS.flatMap((s) => ITEMS[s] as readonly Item<SettingColumn>[]);
 
+type Bank = Extract<SettingColumn, `transfer_${string}`>;
+export const isBank = (column: SettingColumn): column is Bank => column.startsWith("transfer_");
+/** Where an account is known by its IBAN. The United Kingdom has them too and goes by sort code and number. */
+const IBAN = new Set("AD AE AL AT AX AZ BA BE BG BH BY CH CY CZ DE DK EE ES FI FO FR GE GF GG GI GL GP GR HR HU IE IL IS IT JO KW KZ LB LC LI LT LU LV MC MD ME MF MK MQ MR MT MU NL NO PK PL PM PS PT QA RE RO RS SA SC SE SI SK SM TL TN TR UA VA VG XK YT".split(" "));
+/** The fields of the shop's bank account, as its country writes one; what is filled in already stays to be seen. */
+export function bankFields(shop: Row | null): Item<SettingColumn>[] {
+  const country = str(shop?.["country"]);
+  const own: readonly string[] = country === null || IBAN.has(country) ? ["transfer_iban", "transfer_bic"] : ["transfer_account", "transfer_bank_code"];
+  return (ITEMS.invoices as readonly Item<SettingColumn>[]).filter((i) => i.column === "transfer_holder" || (isBank(i.column) && (own.includes(i.column) || str(shop?.[i.column]) !== null)));
+}
+/** An IBAN's own check: moved round and read as one number, it leaves one over 97. */
+export function ibanIn(text: string): string | null {
+  const iban = text.replace(/[\s-]/g, "").toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) return null;
+  let left = 0;
+  for (const c of iban.slice(4) + iban.slice(0, 4)) for (const d of /\d/.test(c) ? c : String(c.charCodeAt(0) - 55)) left = (left * 10 + Number(d)) % 97;
+  return left === 1 ? iban : null;
+}
+
 export type Typed = Partial<Record<SettingColumn, string | boolean>>;
 /** A setting as the page shows it before anybody typed. */
 export function shownOf(i: Item, shop: Row | null, locale: string): string | boolean {
@@ -56,9 +76,10 @@ export function shownOf(i: Item, shop: Row | null, locale: string): string | boo
   if (i.column === "shop_name") return nameOf(shop) ?? "";
   if (i.as === "price") return num(v) === null ? "" : typed(num(v)!, locale);
   if (i.as === "percent") return num(v) === null ? "" : new Intl.NumberFormat(locale.startsWith("ar") ? "ar-u-nu-latn" : locale, { maximumFractionDigits: 2, useGrouping: false }).format(num(v)!);
+  if (i.as === "iban") return (str(v) ?? "").replace(/(.{4})(?=.)/g, "$1 ");
   return i.as === "whole" ? String(num(v) ?? "") : (str(v) ?? "");
 }
-export type Fault = "required" | "price" | "percent" | "whole" | "time" | "email" | "order";
+export type Fault = "required" | "price" | "percent" | "whole" | "time" | "email" | "order" | "iban" | "bic" | "account" | "bankCode";
 export function readOne(i: Item, said: string | boolean): { value: string | number | boolean | null } | { fault: Fault } {
   if (typeof said === "boolean") return { value: said };
   const text = said.trim();
@@ -75,6 +96,13 @@ export function readOne(i: Item, said: string | boolean): { value: string | numb
       return at === null ? { fault: "time" } : { value: at };
     }
     case "email": return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) ? { value: text } : { fault: "email" };
+    case "iban": {
+      const iban = ibanIn(text);
+      return iban === null ? { fault: "iban" } : { value: iban };
+    }
+    case "bic": return /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/i.test(text.replace(/\s/g, "")) ? { value: text.replace(/\s/g, "").toUpperCase() } : { fault: "bic" };
+    case "account": return /^[0-9][0-9 -]{3,19}$/.test(text) ? { value: text } : { fault: "account" };
+    case "bankCode": return /^[0-9][0-9 -]{2,11}$/.test(text) ? { value: text } : { fault: "bankCode" };
     default: return { value: text };
   }
 }
@@ -93,6 +121,16 @@ export function readAll(typedIn: Typed, shop: Row | null, locale: string): { pat
   for (const n of [2, 3] as const) {
     const touched = `collect_after_days_${n}` in patch || `collect_after_days_${n - 1}` in patch;
     if (touched && days(n) <= days((n - 1) as 1 | 2)) faults[`collect_after_days_${n}`] = "order";
+  }
+  // Half an account helps nobody: whoever begins one is asked for the rest.
+  if (Object.keys(patch).some((c) => isBank(c as SettingColumn))) {
+    const of = (c: Bank) => str(c in patch ? patch[c] : shop?.[c]);
+    const lack = (c: Bank) => void (of(c) === null && faults[c] === undefined && (faults[c] = "required"));
+    const [iban, byNumber] = [of("transfer_iban") !== null, of("transfer_account") !== null || of("transfer_bank_code") !== null];
+    const any = iban || byNumber || of("transfer_bic") !== null || of("transfer_holder") !== null;
+    if (any) lack("transfer_holder");
+    if (byNumber) for (const c of ["transfer_account", "transfer_bank_code"] as const) lack(c);
+    else if (any && !iban) for (const { column } of bankFields({ ...shop, ...patch })) if (column !== "transfer_bic" && isBank(column)) lack(column);
   }
   return { patch, faults };
 }

@@ -11,21 +11,24 @@ import { EN } from "../../i18n/en.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import { enter } from "../../staff/enter.ts";
 import { textsOf } from "../../staff/ports/setup.ts";
+import type { PageState, StaffPort } from "../../staff/port.ts";
 import { sampleStaff, type SamplePerson } from "../../staff/sample.ts";
 import { staff } from "../../staff/state.ts";
 import type { StaffView } from "../../surface-nav.ts";
 import { clean, control, dialog, draw, field, has, press, settle, textOf, type } from "../../testing/render.tsx";
-import { ALL, ITEMS, readAll, SECTIONS } from "./sections.ts";
+import { ALL, bankFields, ITEMS, readAll, SECTIONS } from "./sections.ts";
 
 afterEach(async () => {
   await clean();
 });
 
 const SETTER: SamplePerson = { id: "sam", name: "Sam Weber", email: "sam@example.com", roles: ["set-up"] };
-const who = (id: string): SamplePerson => (id === "sam" ? SETTER : SAMPLE_PEOPLE.find((p) => p.id === id)!);
+const OWNER: SamplePerson = { id: "olga", name: "Olga Owner", email: "olga@example.com", roles: [] };
+const NEW: SamplePerson = { id: "usr_new", name: "Nora New", email: "nora@example.com", roles: ["technician"] };
+const who = (id: string): SamplePerson => [SETTER, OWNER, NEW].find((p) => p.id === id) ?? SAMPLE_PEOPLE.find((p) => p.id === id)!;
 const empty = () => new World(new Map(), { now: Date.parse("2027-03-09T09:20:00Z"), zone: "Europe/Berlin" });
-async function open(view: StaffView, { as = "katja", rest = null, world = sampleWorld(), locale, bare = false }: { as?: string; rest?: string | null; world?: World; locale?: string; bare?: boolean } = {}): Promise<World> {
-  const port = { ...sampleStaff(world, who(as)), ...(bare ? { terms: async () => null, published: async () => [], texts: async () => false } : {}) };
+async function open(view: StaffView, { as = "katja", rest = null, world = sampleWorld(), locale, bare = false, more = {} }: { as?: string; rest?: string | null; world?: World; locale?: string; bare?: boolean; more?: Partial<StaffPort> } = {}): Promise<World> {
+  const port = { ...sampleStaff(world, who(as)), ...(bare ? { terms: async () => null, published: async () => [], texts: async () => false } : {}), ...more };
   staff.set({ port, view, rest, find: "", toast: null, menuOpen: false, person: null });
   await enter(port);
   await draw(<StaffApp />, locale);
@@ -58,13 +61,16 @@ function down(table: string, lost = false): () => void {
 }
 
 describe("the first set-up", () => {
-  it("goes from an empty shop to the first item in six presses, with one price typed", async () => {
+  it("goes from an empty shop to the first item in seven presses, with one price typed", async () => {
     const world = await open("setup", { world: empty() });
     let taps = 0;
     const tap = async (name: string | RegExp) => {
       taps += 1;
       await press(control(page(), name));
     };
+    expect(main()).toContain("Where is your shop?");
+    expect(field(page(), "Country").value).toBe("DE");
+    await tap("Go on");
     expect(main()).toContain("What do you repair?");
     expect((control(page(), "Go on") as HTMLButtonElement).disabled).toBe(true);
     await tap(/^Bikes/);
@@ -75,7 +81,7 @@ describe("the first set-up", () => {
     taps += 1;
     await type(field(page(), "Price with VAT"), "39.50");
     await tap("Take in the first item");
-    expect([taps, ...at()]).toEqual([6, "dropoff", null]);
+    expect([taps, ...at()]).toEqual([7, "dropoff", null]);
     expect(all(world, "kinds").map((k) => k["key"])).toEqual(["bike"]);
     expect(all(world, "packages").filter((p) => num(p["price"]) !== null).map((p) => [p["key"], num(p["price"])])).toEqual([["small", 39.5]]);
     expect(all(world, "opening_hours")).toHaveLength(7);
@@ -84,6 +90,7 @@ describe("the first set-up", () => {
   });
   it("puts nothing in twice when it is pressed twice, or pressed again after a lost answer", async () => {
     const world = await open("setup", { world: empty(), as: "sam" });
+    await press(control(page(), "Go on"));
     await press(control(page(), /^Phones/));
     await twice(control(page(), "Go on"));
     expect(all(world, "kinds")).toHaveLength(1);
@@ -106,9 +113,10 @@ describe("the first set-up", () => {
   });
   it("lets every step wait, and then says what is missing and what it is for", async () => {
     const world = await open("setup", { world: empty(), as: "sam", bare: true });
+    await press(control(page(), "Go on"));
     for (let i = 0; i < 4; i += 1) await press(control(page(), "Later"));
     expect(at()).toEqual(["setup", "overview"]);
-    expect([...world.rows.values()].every((rows) => rows.length === 0)).toBe(true);
+    expect([...world.rows].filter(([, rows]) => rows.length > 0).map(([table]) => table)).toEqual(["settings"]);
     for (const said of ["What you repair", "The name of your shop", "An invoice needs street, town and country.", "Your VAT rate is 0 %", "Your opening hours", "Who works here", "Your legal texts", "Not published yet: terms."]) expect(main()).toContain(said);
     // Whoever only sets the shop up is offered no drop-off.
     expect(has(page(), "Take in an item")).toBe(false);
@@ -132,6 +140,134 @@ describe("the first set-up", () => {
     await type(field(page(), "Your VAT rate, in %"), "7,7");
     await press(control(page(), "Take in the first item"));
     expect(num(all(world, "settings")[0]!["tax_rate"])).toBe(7.7);
+  });
+});
+
+describe("the first step: the country and its money", () => {
+  const bare = (more: Partial<StaffPort> = {}): Partial<StaffPort> => ({ money: async () => ({ currency: null, mayChange: true }), ...more });
+  it("proposes the currency by the country, and cannot be left out", async () => {
+    let set = "";
+    const world = await open("setup", { world: empty(), as: "olga", more: bare({ setCurrency: async (code) => void (set = code) }) });
+    expect(has(page(), "Later")).toBe(false);
+    expect(field(page(), "Currency").value).toBe("EUR");
+    await type(field(page(), "Country"), "CH");
+    expect(field(page(), "Currency").value).toBe("CHF");
+    await type(field(page(), "Country"), "");
+    expect((control(page(), "Go on") as HTMLButtonElement).disabled).toBe(true);
+    await type(field(page(), "Country"), "GB");
+    await press(control(page(), "Go on"));
+    expect([set, all(world, "settings")[0]!["country"], ...at()]).toEqual(["GBP", "GB", "setup", "kinds"]);
+  });
+  it("stays once there is an invoice", async () => {
+    await open("setup", { as: "olga", rest: "country" });
+    expect(main()).toContain("There are invoices already, so it stays.");
+    expect(page().querySelectorAll("select")).toHaveLength(1);
+  });
+  it("tells whoever may not set it who does, and Set-up goes on naming it", async () => {
+    const more: Partial<StaffPort> = { money: async () => ({ currency: null, mayChange: false }) };
+    await open("setup", { world: empty(), as: "sam", more });
+    expect(main()).toContain("Ask whoever runs your Adminium to do it.");
+    await open("setup", { world: empty(), as: "sam", rest: "overview", more });
+    expect(main()).toContain("Your currency");
+    expect(has(page(), "Choose: Your currency")).toBe(false);
+  });
+});
+
+describe("what only Adminium can switch on", () => {
+  const page_ = (state: PageState, mayChange: boolean): Partial<StaffPort> => ({ mails: async () => false, money: async () => ({ currency: "EUR", mayChange }), customerPage: async () => ({ state, url: "http://localhost:4600/apps/repairs/customer/" }) });
+  it("is named with where it is done, for the owner; the others read whom to ask", async () => {
+    await open("setup", { as: "olga", rest: "overview", more: page_("off", true) });
+    for (const said of ["Your page for customers is off", "the public API is switched off", "http://localhost:4600/apps/repairs/customer/", "This address opens only on this computer", "No mail can go out"]) expect(main()).toContain(said);
+    expect([...page().querySelectorAll("a[target=_top]")].map((a) => a.getAttribute("href"))).toEqual(expect.arrayContaining(["/studio/settings", "/studio/settings"]));
+    await open("setup", { as: "katja", rest: "overview", more: page_("unserved", false) });
+    expect(main()).toContain("ADMINIUM_PUBLIC_API_ORIGINS=self");
+    expect(main()).toContain("Ask whoever runs your Adminium to do it.");
+    expect(page().querySelector('a[href="/studio/settings"]')).toBeNull();
+  });
+  it("the page is only called on when it answers", async () => {
+    await open("settings", { rest: "slots", more: page_("off", true) });
+    expect(main()).toContain("Customers cannot open your page yet.");
+    expect(main()).not.toContain("is on.");
+    await open("settings", { rest: "slots" });
+    expect(main()).toContain("Your page for customers is on. It answers.");
+    expect(main()).toContain("https://shop.example/apps/repairs/customer/");
+  });
+});
+
+describe("whose name is whose", () => {
+  const ada = () => {
+    const world = sampleWorld();
+    return { world, id: String(world.save(who("katja"), "staff", { name: "Ada Novak", active: true })["id"]) };
+  };
+  const tied = (world: World, id: string) => all(world, "staff").find((p) => String(p["id"]) === id)!["user_id"] ?? null;
+  it("a new technician says which one, whoever runs the shop says yes on Today, and then jobs are theirs to take", async () => {
+    const { world, id } = ada();
+    await open("myjobs", { as: "usr_new", world });
+    expect(main()).toContain("You are signed in as Nora New.");
+    expect(has(page(), /^Take \d/)).toBe(false);
+    await twice(control(page(), "This is me: Ada Novak"));
+    expect(main()).toContain("You said: I am Ada Novak.");
+    expect([tied(world, id), all(world, "sign_in_wishes").length]).toEqual([null, 1]);
+    await open("today", { as: "katja", world });
+    expect(main()).toContain("Nora New is signed in and says: I am Ada Novak.");
+    await twice(control(page(), /^Yes, that is right/));
+    expect([tied(world, id), all(world, "sign_in_wishes").length, main().includes("Is this right?")]).toEqual(["usr_new", 0, false]);
+    await open("myjobs", { as: "usr_new", world });
+    expect(staff.get().person).toBe(id);
+    expect(main()).not.toContain("Which name is yours?");
+  });
+  it("a no takes the wish away and ties nothing", async () => {
+    const { world, id } = ada();
+    await open("myjobs", { as: "usr_new", world });
+    await press(control(page(), "This is me: Ada Novak"));
+    await open("settings", { rest: "team", world });
+    await press(control(page(), /^No: Nora New/));
+    expect([tied(world, id), all(world, "sign_in_wishes").length]).toEqual([null, 0]);
+    await open("myjobs", { as: "usr_new", world });
+    expect(has(page(), "This is me: Ada Novak")).toBe(true);
+  });
+  it("the counter is not asked for a yes, and nobody with a name is asked for one", async () => {
+    const { world } = ada();
+    await open("myjobs", { as: "usr_new", world });
+    await press(control(page(), "This is me: Ada Novak"));
+    await open("today", { as: "miriam", world });
+    expect(main()).not.toContain("Is this right?");
+    expect(main()).not.toContain("Which name is yours?");
+  });
+  it("without a free name it says whom to ask", async () => {
+    await open("myjobs", { as: "usr_new" });
+    expect(main()).toContain("no name in the team is free");
+  });
+  it("the owner's own name is tied while setting up; whoever only sets up is not put on jobs", async () => {
+    const world = await open("setup", { world: empty(), as: "olga", rest: "name" });
+    await press(control(page(), "Go on"));
+    expect(all(world, "staff").map((p) => [p["name"], p["user_id"]])).toEqual([["Olga Owner", "olga"]]);
+    const other = await open("setup", { world: empty(), as: "sam", rest: "name" });
+    await press(control(page(), "Go on"));
+    expect(all(other, "staff")).toHaveLength(0);
+  });
+  it("the owner chooses a sign-in from Adminium's list, and never one that is taken", async () => {
+    const { world, id } = ada();
+    await open("settings", { as: "olga", rest: "team", world, more: { signIns: async () => [{ id: "olga", name: "Olga Owner" }, { id: "usr_new", name: "Nora New" }, { id: "timo", name: "Timo" }] } });
+    await press(control(page(), "Change: Ada Novak"));
+    expect([...field(dialog(), "Signs in as").querySelectorAll("option")].map((o) => o.getAttribute("value"))).toEqual(["", "olga", "usr_new"]);
+    await type(field(dialog(), "Signs in as"), "usr_new");
+    await press(control(dialog(), "Save"));
+    expect(tied(world, id)).toBe("usr_new");
+  });
+});
+
+describe("a role that waits for its second factor", () => {
+  it("shows what is asked for and no page that complains beside it", async () => {
+    const miriam = who("miriam");
+    await open("today", { as: "miriam", more: sampleStaff(sampleWorld(), { ...miriam, secondFactorNeeded: true }) });
+    const said = document.body.textContent ?? "";
+    expect(said).toContain("Your role needs a second step");
+    expect(said).not.toMatch(/could not be (loaded|read)|may not do this/);
+    // Only the right to look at codes waits: the bench goes on, and the code's own page asks.
+    await open("myjobs", { more: sampleStaff(sampleWorld(), { ...who("timo"), roles: ["technician", "codes"], secondFactorNeeded: true }) });
+    expect(document.body.textContent).not.toContain("Your role needs a second step");
+    expect(main()).toContain("R-10");
   });
 });
 
@@ -311,6 +447,37 @@ describe("the settings", () => {
     await open("settings", { rest: "nothing" });
     expect(field(page(), "Phone for customers")).toBeDefined();
   });
+  it("keep what is typed when one goes to another page of the shop, and say that it is not saved", async () => {
+    await open("settings");
+    await type(field(page(), "Phone for customers"), "0341 99");
+    await act(async () => staff.set({ view: "setup", rest: "overview" }));
+    await settle();
+    expect(main()).toContain("Something you typed is not saved yet");
+    await act(async () => staff.set({ view: "settings", rest: null }));
+    await settle();
+    expect(field(page(), "Phone for customers").value).toBe("0341 99");
+    expect(main()).toContain("One change not saved");
+    await press(control(page(), "Leave it as it was"));
+    await act(async () => staff.set({ view: "setup", rest: "overview" }));
+    await settle();
+    expect(main()).not.toContain("Something you typed");
+  });
+  it("take a whole bank account or none, and check an IBAN", async () => {
+    const world = await open("settings", { rest: "invoices" });
+    await type(field(page(), "IBAN"), "DE89 3704 0044 0532 0130 01");
+    await press(control(page(), "Save the settings"));
+    expect(main()).toContain("This IBAN is not right.");
+    await type(field(page(), "IBAN"), "de89 3704 0044 0532 0130 00");
+    await type(field(page(), "Account holder"), "");
+    await press(control(page(), "Save the settings"));
+    expect(main()).toContain("This cannot be empty.");
+    await type(field(page(), "Account holder"), "Speiche & Platine");
+    await press(control(page(), "Save the settings"));
+    expect([shop(world)["transfer_iban"], shop(world)["transfer_holder"]]).toEqual(["DE89370400440532013000", "Speiche & Platine"]);
+    expect(field(page(), "IBAN").value).toBe("DE89 3704 0044 0532 0130 00");
+    expect(bankFields({ country: "GB" }).map((i) => i.column)).toEqual(["transfer_holder", "transfer_account", "transfer_bank_code"]);
+    expect(Object.keys(readAll({ transfer_account: "12345678" }, { country: "GB" }, "en-US").faults).sort()).toEqual(["transfer_bank_code", "transfer_holder"]);
+  });
   it("lead to what is wrong, and lose nothing on a broken line", async () => {
     const world = await open("settings");
     await press(control(page(), "Not collected"));
@@ -417,7 +584,7 @@ describe("the hours", () => {
 });
 
 it("reads in German on every page, with no word missing", async () => {
-  for (const [view, rest] of [["setup", null], ["setup", "kinds"], ["setup", "name"], ["setup", "pay"], ["setup", "price"], ["kinds", null], ["kinds", "1"], ["packages", null], ["hours", null], ["settings", null]] as const) {
+  for (const [view, rest] of [["setup", null], ["setup", "country"], ["setup", "overview"], ["setup", "kinds"], ["setup", "name"], ["setup", "pay"], ["setup", "price"], ["kinds", null], ["kinds", "1"], ["packages", null], ["hours", null], ["settings", null]] as const) {
     await open(view, { rest, locale: "de-DE" });
     expect(main(), `${view}/${String(rest)}`).not.toMatch(/setup\.|\{\w+\}|Go on|Later/);
   }

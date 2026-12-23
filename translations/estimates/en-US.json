@@ -233,6 +233,7 @@
   "estimates.findings.priceHint": "Leave it empty if the counter should price it.",
   "estimates.findings.noWork": "No extra work",
   "estimates.findings.otherWork": "Other work",
+  "estimates.findings.noWords": "Say what the other work is, or choose “No extra work”.",
   "estimates.findings.whichWork": "Which work?",
   "estimates.findings.fromPackages": "from the packages",
   "estimates.findings.fromPackage": "from the packages, {sum}",
@@ -369,5 +370,6 @@
   "estimates.answer.questionHint": "Leave it empty if they only want a call.",
   "estimates.parts.supplier": "Supplier",
   "estimates.parts.fittedAt": "{day}, {time}",
-  "estimates.parts.limitChecked": "To use the limit, write the price. Adminium checks what is left of it."
+  "estimates.parts.limitChecked": "To use the limit, write the price. Adminium checks what is left of it.",
+  "estimates.noMail.server": "Your Adminium has no mail server yet, so no mail goes out. Call them to read it out."
 }

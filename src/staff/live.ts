@@ -84,6 +84,12 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
   const below = (children: ChildRows): Tree =>
     Object.fromEntries(Object.entries(children).map(([ref, list]) => [ref, list.map(({ children: more, ...values }) => ({ values, ...(more === undefined ? {} : { children: below(more) }) }))]));
 
+  const ask = async <T,>(at: string): Promise<{ status: number; body: T | null }> => {
+    const reply = await (fetchImpl ?? fetch)(at, { credentials: "same-origin" }).catch(() => null);
+    return { status: reply?.status ?? 0, body: reply?.ok === true ? ((await reply.json().catch(() => null)) as T | null) : null };
+  };
+  // What Adminium has set, as this page last heard it: a currency set here counts at once.
+  let currency = config.currency;
   const now = () => Date.now() + offset;
   const zone = () => config.timezone ?? config.serverTimezone ?? "UTC";
   return {
@@ -91,7 +97,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     me: () => me,
     now,
     zone,
-    currency: () => config.currency ?? "EUR",
+    currency: () => currency ?? "EUR",
     addOns: () => Object.keys(config.addOns ?? {}),
     rows,
     row: async (table, id) => (await rows(table, { where: [{ column: "id", op: "eq", value: id }], limit: 1 }))[0] ?? null,
@@ -109,10 +115,24 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : ref.startsWith("/") ? ref : `/api/v1/files/${encodeURIComponent(ref)}/content`),
     terms: async () => (await import("./terms.ts")).termsOf(import.meta.env.BASE_URL, window.location.pathname, fetchImpl),
     published: async () => (await import("./terms.ts")).publishedOf(import.meta.env.BASE_URL, window.location.pathname, fetchImpl),
-    texts: async () => {
-      const reply = await (fetchImpl ?? fetch)("/api/v1/texts/ready", { credentials: "same-origin" }).catch(() => null);
-      return reply?.ok === true && ((await reply.json().catch(() => null)) as { data?: { ready?: unknown } } | null)?.data?.ready === true;
+    texts: async () => (await ask<{ data?: { ready?: unknown } }>("/api/v1/texts/ready")).body?.data?.ready === true,
+    // Which ways Adminium can tell somebody something at all: it says so to everybody who is signed in.
+    mails: async () => {
+      const mail = (await ask<{ data?: { channels?: { id: string; available: boolean }[] } }>("/api/v1/me/notification-prefs")).body?.data?.channels?.find((c) => c.id === "email");
+      return mail === undefined ? null : mail.available;
     },
+    customerPage: async () => (await import("./terms.ts")).pageOf(import.meta.env.BASE_URL, window.location.pathname, window.location.origin, fetchImpl),
+    // Only who may change a connection reads it here; everybody else knows its currency from the page's own config.
+    money: async () => {
+      const { body } = await ask<{ currency?: string | null }>(`/api/v1/connections/${encodeURIComponent(await transport.connection())}`);
+      if (body !== null) currency = body.currency ?? null;
+      return { currency, mayChange: body !== null };
+    },
+    setCurrency: async (code) => {
+      const answer = await send<{ currency?: string | null }>(`/api/v1/connections/${encodeURIComponent(await transport.connection())}`, "PATCH", { currency: code });
+      currency = answer.currency ?? code;
+    },
+    signIns: async () => (await ask<{ people?: { id: string; name: string; sample?: boolean }[] }>("/api/v1/people?limit=200")).body?.people?.filter((p) => p.sample !== true).map(({ id, name }) => ({ id, name })) ?? null,
     ...(tables["invoices"] === undefined ? {} : { desk: payDesk((where, body) => send(where, "POST", body), async () => ({ connectionId: await transport.connection(), table: tables["invoices"]! }), now, zone) }),
     signOut: async () => {
       await send("/api/v1/auth/logout", "POST").catch(() => undefined);

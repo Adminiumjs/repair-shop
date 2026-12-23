@@ -568,5 +568,6 @@
   "counter.back.itCame": "It came back",
   "counter.back.covered": "Under warranty until {d}",
   "counter.back.coveredSub": "{x} ({no}). Is it the same fault again?",
-  "counter.promise.signs": "With your signature you confirm: this is what you brought, this is how it came in, and this is what we agreed."
+  "counter.promise.signs": "With your signature you confirm: this is what you brought, this is how it came in, and this is what we agreed.",
+  "counter.hand.invoiceNoServer": "The invoice is made. No mail goes out, because your Adminium has no mail server yet: print it."
 }
