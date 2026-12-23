@@ -15,7 +15,7 @@
   "estimates.answer.callBack": "Kunden vil ringes op",
   "estimates.answer.agree": "Du bekræfter, at {who} har sagt ja til {sum}.",
   "estimates.answer.agreeNo": "Du bekræfter, at {who} har sagt nej til det hele.",
-  "estimates.answer.receipt": "{who} får en bekræftelse nu.",
+  "estimates.answer.receipt": "{who} får nu en bekræftelse.",
   "estimates.answer.printed": "Bekræftelsen udskrives nu.",
   "estimates.answer.save": "Skriv svaret ned",
   "estimates.answer.savePrint": "Skriv ned, og udskriv",
@@ -50,7 +50,10 @@
   "estimates.answer.backSub": "Overslaget er stadig åbent. Det står øverst under “Venter”.",
   "estimates.answer.backAfterAll": "Skriv et svar ned alligevel",
   "estimates.answer.backDone": "Det er skrevet ned. Overslaget er stadig åbent.",
-  "estimates.answer.allLines": "Der mangler ja eller nej på {n} linjer.",
+  "estimates.answer.allLines": {
+    "one": "Der mangler ja eller nej på {n} linje.",
+    "other": "Der mangler ja eller nej på {n} linjer."
+  },
   "estimates.answer.oneOpen": "Der mangler ja eller nej: {line}.",
   "estimates.answer.lacks.who": "Vælg, hvem du er.",
   "estimates.answer.lacks.how": "Vælg, hvordan svaret kom.",
@@ -100,7 +103,10 @@
   "estimates.toJob": "Tilbage til opgaven",
   "estimates.toWaiting": "Gå til “Venter”",
   "estimates.vatIn": "heraf moms {sum}",
-  "estimates.times": "{n} gange",
+  "estimates.times": {
+    "one": "{n} gang",
+    "other": "{n} gange"
+  },
   "estimates.pieces": {
     "one": "{n} stk.",
     "other": "{n} stk."
@@ -252,7 +258,10 @@
   "estimates.findings.onDraft": "Det står i kladden.",
   "estimates.findings.openPrices": "Linjer uden pris får en pris ved skranken.",
   "estimates.findings.noPhotos": "Linjerne er gemt. Et foto kom ikke med. Tilføj det på overslaget.",
-  "estimates.findings.noteDone": "Overslaget er skrevet, linjer: {n}. Tilføj priserne, og send det.",
+  "estimates.findings.noteDone": {
+    "one": "Overslaget er skrevet med {n} linje. Tilføj priserne, og send det.",
+    "other": "Overslaget er skrevet med {n} linjer. Tilføj priserne, og send det."
+  },
   "estimates.waiting.title": "Venter",
   "estimates.waiting.answers": "På svar",
   "estimates.waiting.parts": "På dele",

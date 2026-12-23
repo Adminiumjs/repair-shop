@@ -50,7 +50,10 @@
   "estimates.answer.backSub": "Le devis reste ouvert. Il est en tête de « En attente ».",
   "estimates.answer.backAfterAll": "Noter finalement une réponse",
   "estimates.answer.backDone": "C’est noté. Le devis reste ouvert.",
-  "estimates.answer.allLines": "Il manque oui ou non sur {n} lignes.",
+  "estimates.answer.allLines": {
+    "one": "Il manque oui ou non sur {n} ligne.",
+    "other": "Il manque oui ou non sur {n} lignes."
+  },
   "estimates.answer.oneOpen": "Il manque oui ou non : {line}.",
   "estimates.answer.lacks.who": "Choisissez qui vous êtes.",
   "estimates.answer.lacks.how": "Choisissez comment la réponse est arrivée.",
@@ -100,7 +103,10 @@
   "estimates.toJob": "Retour au dossier",
   "estimates.toWaiting": "Aller à « En attente »",
   "estimates.vatIn": "dont TVA {sum}",
-  "estimates.times": "{n} fois",
+  "estimates.times": {
+    "one": "{n} fois",
+    "other": "{n} fois"
+  },
   "estimates.pieces": {
     "one": "{n} pièce",
     "other": "{n} pièces"
@@ -155,7 +161,7 @@
   "estimates.lacks.number": "Un nombre ici n’est pas possible.",
   "estimates.lacks.minus": "Déduisez une remise du prix de sa ligne, pas sur une ligne à part.",
   "estimates.lacks.prices": {
-    "one": "Une ligne n’a pas encore de prix.",
+    "one": "{n} ligne n’a pas encore de prix.",
     "other": "{n} lignes n’ont pas encore de prix."
   },
   "estimates.lacks.free": "Cela ne coûte rien. Cochez que c’est sous garantie.",
@@ -252,7 +258,10 @@
   "estimates.findings.onDraft": "C’est dans le brouillon.",
   "estimates.findings.openPrices": "L’accueil met les prix sur les lignes qui n’en ont pas.",
   "estimates.findings.noPhotos": "Les lignes sont enregistrées. Une photo n’a pas suivi ; ajoutez-la au devis.",
-  "estimates.findings.noteDone": "Le devis est écrit, lignes : {n}. Merci d’ajouter les prix et de l’envoyer.",
+  "estimates.findings.noteDone": {
+    "one": "Le devis est écrit, avec {n} ligne. Merci d’ajouter les prix et de l’envoyer.",
+    "other": "Le devis est écrit, avec {n} lignes. Merci d’ajouter les prix et de l’envoyer."
+  },
   "estimates.waiting.title": "En attente",
   "estimates.waiting.answers": "D’une réponse",
   "estimates.waiting.parts": "De pièces",

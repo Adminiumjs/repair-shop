@@ -20,7 +20,10 @@
   "setup.start.title": "Sæt dit værksted op",
   "setup.start.what": "Hvad reparerer du?",
   "setup.start.whatSub": "Vælg en eller flere. Du kan ændre alt senere.",
-  "setup.count.asked": "{n} spørgsmål og tjek",
+  "setup.count.asked": {
+    "one": "{n} spørgsmål eller tjek",
+    "other": "{n} spørgsmål og tjek"
+  },
   "setup.count.questions": {
     "one": "{n} spørgsmål",
     "other": "{n} spørgsmål"
@@ -29,7 +32,10 @@
     "one": "{n} tjek",
     "other": "{n} tjek"
   },
-  "setup.count.packages": "{n} pakker",
+  "setup.count.packages": {
+    "one": "{n} pakke",
+    "other": "{n} pakker"
+  },
   "setup.start.notKept": "genstande gemmes ikke",
   "setup.start.noCatalogue": "intet delkatalog",
   "setup.start.none": "Intet valgt endnu",
@@ -57,7 +63,10 @@
   "setup.pay.onlineOn": "En betalingsudbyder er forbundet.",
   "setup.price.title": "Én pris til at begynde med",
   "setup.price.sub": "Hvad koster det hos dig? De andre kan vente.",
-  "setup.price.minutes": "{n} minutter",
+  "setup.price.minutes": {
+    "one": "{n} minut",
+    "other": "{n} minutter"
+  },
   "setup.price.vat": "Din momssats i %",
   "setup.price.vatSub": "Lad feltet være tomt, hvis du ikke ved det nu. Indtil satsen er skrevet, beregnes der ingen moms.",
   "setup.price.first": "Tag imod den første genstand",
@@ -96,7 +105,10 @@
   "setup.miss.vat": "Din momssats er 0 %",
   "setup.miss.vat.sub": "Det passer kun, hvis dit værksted ikke opkræver moms. Sæt den, før den første pris går til en kunde.",
   "setup.miss.vat.do": "Se på det",
-  "setup.miss.prices": "{a} af {n} pakker har ingen pris",
+  "setup.miss.prices": {
+    "one": "{a} af {n} pakke har ingen pris",
+    "other": "{a} af {n} pakker har ingen pris"
+  },
   "setup.miss.prices.sub": "Indtil da skal nogen skrive prisen hver gang.",
   "setup.miss.prices.do": "Skriv dem",
   "setup.miss.hours": "Dine åbningstider",
@@ -244,10 +256,13 @@
   "setup.pack.badNumber": "Skriv et helt tal.",
   "setup.pack.one": "Én pris ændret: {n}, {x}.",
   "setup.pack.oneAway": "Én pris fjernet: {n}.",
-  "setup.pack.changes": "{n} ændringer ikke gemt",
+  "setup.pack.changes": {
+    "one": "{n} ændring ikke gemt",
+    "other": "{n} ændringer ikke gemt"
+  },
   "setup.pack.keep": {
-    "one": "En opgave, der allerede er aftalt, beholder {x}. Der er {n}.",
-    "other": "Opgaver, der allerede er aftalt, beholder {x}. Der er {n}."
+    "one": "Én allerede aftalt opgave beholder {x}.",
+    "other": "{n} allerede aftalte opgaver beholder {x}."
   },
   "setup.pack.keepAll": "Opgaver, der allerede er aftalt, beholder deres priser.",
   "setup.pack.save": "Gem prisen",

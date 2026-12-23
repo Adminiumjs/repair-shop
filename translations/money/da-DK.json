@@ -241,7 +241,10 @@
   "money.find.label": "Købers nummer eller navn",
   "money.find.none": "Ingen faktura med det.",
   "money.left.longest": "længst tid først",
-  "money.left.days": "{n} dage",
+  "money.left.days": {
+    "one": "{n} dag",
+    "other": "{n} dage"
+  },
   "money.left.open": "Åbn",
   "money.left.openNo": "Åbn {n}",
   "money.left.remind": "Påmind",
@@ -267,7 +270,10 @@
   "money.left.offSub": "Ingen får at vide, at en genstand venter, medmindre du trykker på “Påmind”.",
   "money.left.switchOn": "Slå til i Opsætning",
   "money.left.none": "Alt har fundet hjem.",
-  "money.left.noneSub": "En genstand kommer her {n} dage efter, at den er klar.",
+  "money.left.noneSub": {
+    "one": "En genstand kommer her {n} dag efter, at den er klar.",
+    "other": "En genstand kommer her {n} dage efter, at den er klar."
+  },
   "money.left.fresh": "Klar, ikke forsinket endnu",
   "money.left.freshNone": "Intet andet er klar.",
   "money.left.leased": "Leaset",
@@ -375,11 +381,23 @@
   "money.load.day": "Dag",
   "money.load.slots": "Tider",
   "money.load.of": "{a} af {b}",
-  "money.load.slotsOf": "{a} af {n} tider",
-  "money.load.hours": "{a} af {n} timer",
-  "money.load.only": "{n} timer",
+  "money.load.slotsOf": {
+    "one": "{a} af {n} tid",
+    "other": "{a} af {n} tider"
+  },
+  "money.load.hours": {
+    "one": "{a} af {n} t.",
+    "other": "{a} af {n} t."
+  },
+  "money.load.only": {
+    "one": "{n} t.",
+    "other": "{n} t."
+  },
   "money.load.overFull": "overfyldt",
-  "money.load.over": "{d}, {k}: {a} af {n} timer.",
+  "money.load.over": {
+    "one": "{d}, {k}: {a} af {n} t.",
+    "other": "{d}, {k}: {a} af {n} t."
+  },
   "money.load.overSub": "Du kan stadig bekræfte. Noget rykker så til næste dag.",
   "money.load.late": {
     "one": "{n} opgave er forsinket",
@@ -447,8 +465,14 @@
     "one": "For tidligt til nogle af tallene: {n} opgave blev klar.",
     "other": "For tidligt til nogle af tallene: {n} opgaver blev klar."
   },
-  "money.fig.earlySub": "Dage, forsinkelser og ventetider kræver mindst {n}.",
-  "money.fig.few": "kræver {n} opgaver",
+  "money.fig.earlySub": {
+    "one": "Dage, forsinkelser og ventetider kræver mindst {n} opgave.",
+    "other": "Dage, forsinkelser og ventetider kræver mindst {n} opgaver."
+  },
+  "money.fig.few": {
+    "one": "kræver {n} opgave",
+    "other": "kræver {n} opgaver"
+  },
   "money.fig.noMeasure": "{m}: for få opgaver at sammenligne med",
   "money.fig.wasNone": "{m}: intet tal",
   "money.fig.inOut": "Ind og ud",
@@ -458,7 +482,10 @@
   "money.fig.untilReady": "Dage til klar",
   "money.fig.middle": "den midterste opgave, fra indlevering til klar",
   "money.fig.late": "Forsinket",
-  "money.fig.ofJobs": "af {n} opgaver",
+  "money.fig.ofJobs": {
+    "one": "af {n} opgave",
+    "other": "af {n} opgaver"
+  },
   "money.fig.of": "{a} af {b}",
   "money.fig.lateSub": "klar efter den dag, der blev lovet",
   "money.fig.approved": "Godkendte overslag, efter værdi",
@@ -490,7 +517,10 @@
   "money.fig.daysHead": "Dage",
   "money.fig.billedHead": "Faktureret",
   "money.fig.rest": "Gebyrer og kreditnotaer",
-  "money.fig.dash": "– betyder færre end {n} færdige opgaver af denne type.",
+  "money.fig.dash": {
+    "one": "– betyder færre end {n} færdig opgave af denne type.",
+    "other": "– betyder færre end {n} færdige opgaver af denne type."
+  },
   "money.fig.byPackage": "Efter pakke",
   "money.fig.package": "Pakke",
   "money.fig.jobs": "Opgaver",

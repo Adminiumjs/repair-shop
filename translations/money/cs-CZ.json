@@ -6,7 +6,11 @@
   "money.leftitem.title": "Nevyzvednuto",
   "money.load.title": "Vytížení a termíny",
   "money.figures.title": "Čísla",
-  "money.more": "a další předměty: {n}",
+  "money.more": {
+    "one": "a {n} další předmět",
+    "few": "a {n} další předměty",
+    "other": "a {n} dalších předmětů"
+  },
   "money.checkFee": "Poplatek za diagnostiku",
   "money.still": "Zbývá zaplatit",
   "money.amount": "Částka",
@@ -216,10 +220,18 @@
   "money.paper.quantity": "Množství",
   "money.paper.credit": "Dobropis {n}: {x}",
   "money.paper.due": "Zaplaťte prosím do {d} a uveďte číslo {n}.",
-  "money.ready.count": "{n} vyzvednutí",
+  "money.ready.count": {
+    "one": "{n} vyzvednutí",
+    "few": "{n} vyzvednutí",
+    "other": "{n} vyzvednutí"
+  },
   "money.ready.late": "Nevyzvednuto: {n}",
   "money.ready.none": "Nic nečeká na vyzvednutí.",
-  "money.ready.others": "Z tohoto příjmu ještě není hotovo, předměty: {n}",
+  "money.ready.others": {
+    "one": "{n} další předmět z tohoto příjmu není hotový",
+    "few": "{n} další předměty z tohoto příjmu nejsou hotové",
+    "other": "{n} dalších předmětů z tohoto příjmu není hotových"
+  },
   "money.ready.toBill": "k fakturaci",
   "money.ready.nothing": "nic k zaplacení",
   "money.ready.unpaid": "Ještě nezaplaceno",
@@ -232,7 +244,11 @@
   "money.find.label": "Číslo nebo jméno odběratele",
   "money.find.none": "Žádná taková faktura.",
   "money.left.longest": "nejdřív nejdéle čekající",
-  "money.left.days": "{n} dny",
+  "money.left.days": {
+    "one": "{n} den",
+    "few": "{n} dny",
+    "other": "{n} dní"
+  },
   "money.left.open": "Otevřít",
   "money.left.openNo": "Otevřít {n}",
   "money.left.remind": "Připomenout",
@@ -242,7 +258,11 @@
   "money.left.reminded": "Připomínka je na cestě: {who}.",
   "money.left.owed": "dluží se",
   "money.left.nothing": "nic se nedluží",
-  "money.left.sent": "Odesláno: {n}, naposledy {d}",
+  "money.left.sent": {
+    "one": "{n} odeslaná, {d}",
+    "few": "{n} odeslané, naposledy {d}",
+    "other": "{n} odeslaných, naposledy {d}"
+  },
   "money.left.noneSent": "Zatím bez připomínky",
   "money.left.next": "další: {d}",
   "money.left.noMore": "Další už samy neodejdou.",
@@ -255,7 +275,11 @@
   "money.left.offSub": "Nikdo se nedozví, že předmět čeká, dokud nestisknete „Připomenout“.",
   "money.left.switchOn": "Zapnout v úvodním nastavení",
   "money.left.none": "Všechno našlo cestu domů.",
-  "money.left.noneSub": "Předmět se tu objeví po {n} dnech od dokončení.",
+  "money.left.noneSub": {
+    "one": "Předmět se tu objeví po {n} dni od dokončení.",
+    "few": "Předmět se tu objeví po {n} dnech od dokončení.",
+    "other": "Předmět se tu objeví po {n} dnech od dokončení."
+  },
   "money.left.fresh": "Hotovo, zatím ne po termínu",
   "money.left.freshNone": "Nic dalšího není hotové.",
   "money.left.leased": "Na leasing",
@@ -298,7 +322,11 @@
   "money.step.done": "hotovo",
   "money.step.remind": "Připomenout",
   "money.step.remindSub": "e-mailem nebo telefonicky",
-  "money.step.times": "{n}×, naposledy {d}",
+  "money.step.times": {
+    "one": "jednou, {d}",
+    "few": "{n}×, naposledy {d}",
+    "other": "{n}×, naposledy {d}"
+  },
   "money.step.deadline": "Stanovit lhůtu",
   "money.step.deadlineSub": "dopisem, tři týdny",
   "money.step.deadlineIs": "končí {d}",
@@ -360,20 +388,55 @@
   "money.load.day": "Den",
   "money.load.slots": "Termíny",
   "money.load.of": "{a} z {b}",
-  "money.load.slotsOf": "{a} z {n} termínů",
-  "money.load.hours": "{a} z {n} h",
-  "money.load.only": "{n} h",
+  "money.load.slotsOf": {
+    "one": "{a} z {n} termínu",
+    "few": "{a} z {n} termínů",
+    "other": "{a} z {n} termínů"
+  },
+  "money.load.hours": {
+    "one": "{a} z {n} h",
+    "few": "{a} z {n} h",
+    "many": "{a} z {n} h",
+    "other": "{a} z {n} h"
+  },
+  "money.load.only": {
+    "one": "{n} h",
+    "few": "{n} h",
+    "many": "{n} h",
+    "other": "{n} h"
+  },
   "money.load.overFull": "přeplněno",
-  "money.load.over": "{d}, {k}: {a} z {n} h.",
+  "money.load.over": {
+    "one": "{d}, {k}: {a} z {n} h.",
+    "few": "{d}, {k}: {a} z {n} h.",
+    "many": "{d}, {k}: {a} z {n} h.",
+    "other": "{d}, {k}: {a} z {n} h."
+  },
   "money.load.overSub": "Potvrdit můžete i tak. Něco se posune na další den.",
-  "money.load.late": "Zakázky po termínu: {n}",
+  "money.load.late": {
+    "one": "{n} zakázka je po termínu",
+    "few": "{n} zakázky jsou po termínu",
+    "other": "{n} zakázek je po termínu"
+  },
   "money.load.closed": "zavřeno",
   "money.load.closedFor": "Zavřeno: {x}.",
-  "money.load.need": "Objednaní zákazníci, kteří potřebují jiný den: {n}.",
-  "money.load.promised": "Zakázky slíbené na tento den: {n}.",
+  "money.load.need": {
+    "one": "{n} objednaný zákazník potřebuje jiný den.",
+    "few": "{n} objednaní zákazníci potřebují jiný den.",
+    "other": "{n} objednaných zákazníků potřebuje jiný den."
+  },
+  "money.load.promised": {
+    "one": "Na tento den je slíbená {n} zakázka.",
+    "few": "Na tento den jsou slíbené {n} zakázky.",
+    "other": "Na tento den je slíbeno {n} zakázek."
+  },
   "money.load.how": "Plánované hodiny zakázek slíbených na daný den v poměru k tomu, co jste zvládli v nejsilnějším z posledních čtyř týdnů.",
   "money.load.unknown": "Zatím je hotovo příliš málo na to, aby šlo říct, kolik se vejde: {k}.",
-  "money.load.undated": "Zakázky bez slíbeného dne, které se nepočítají: {n}.",
+  "money.load.undated": {
+    "one": "{n} zakázka nemá slíbený den a nepočítá se.",
+    "few": "{n} zakázky nemají slíbený den a nepočítají se.",
+    "other": "{n} zakázek nemá slíbený den a nepočítá se."
+  },
   "money.load.asked": "Poptávky termínu",
   "money.load.none": "Žádné poptávky. Nové přicházejí z vašeho webu.",
   "money.load.stranded": "Objednaní na zavřený den",
@@ -416,9 +479,21 @@
   "money.fig.nothingYet": "V tomto období zatím nic není.",
   "money.fig.goBack": "Přejít na: {p}",
   "money.fig.soFar": "Zatím, do {d}. Pod tím je celé předchozí období.",
-  "money.fig.early": "Na některá čísla je brzy, hotové zakázky: {n}.",
-  "money.fig.earlySub": "Pro dny, zpoždění a čekání je potřeba aspoň {n} zakázek.",
-  "money.fig.few": "potřebuje {n} zakázek",
+  "money.fig.early": {
+    "one": "Na některá čísla je brzy: hotová je {n} zakázka.",
+    "few": "Na některá čísla je brzy: hotové jsou {n} zakázky.",
+    "other": "Na některá čísla je brzy: hotovo je {n} zakázek."
+  },
+  "money.fig.earlySub": {
+    "one": "Pro dny, zpoždění a čekání je potřeba aspoň {n} zakázka.",
+    "few": "Pro dny, zpoždění a čekání jsou potřeba aspoň {n} zakázky.",
+    "other": "Pro dny, zpoždění a čekání je potřeba aspoň {n} zakázek."
+  },
+  "money.fig.few": {
+    "one": "potřebuje {n} zakázku",
+    "few": "potřebuje {n} zakázky",
+    "other": "potřebuje {n} zakázek"
+  },
   "money.fig.noMeasure": "{m}: na srovnání je zakázek málo",
   "money.fig.wasNone": "{m}: bez čísla",
   "money.fig.inOut": "Dovnitř a ven",
@@ -428,7 +503,11 @@
   "money.fig.untilReady": "Dny do dokončení",
   "money.fig.middle": "prostřední zakázka, od příjmu po dokončení",
   "money.fig.late": "Pozdě",
-  "money.fig.ofJobs": "z {n} zakázek",
+  "money.fig.ofJobs": {
+    "one": "z {n} zakázky",
+    "few": "z {n} zakázek",
+    "other": "z {n} zakázek"
+  },
   "money.fig.of": "{a} z {b}",
   "money.fig.lateSub": "hotové po slíbeném dni",
   "money.fig.approved": "Schválené kalkulace podle hodnoty",
@@ -439,7 +518,12 @@
   "money.fig.time.bench": "Dílna",
   "money.fig.timeSub": "dny, kdy hotová zakázka čekala nebo se na ní pracovalo, v průměru",
   "money.fig.right": "druhé číslo: {m}",
-  "money.fig.days": "dny: {n}",
+  "money.fig.days": {
+    "one": "{n} den",
+    "few": "{n} dny",
+    "many": "{n} dne",
+    "other": "{n} dní"
+  },
   "money.fig.comebacks": "Reklamace",
   "money.fig.comebacksSub": "vrátily se v záruce",
   "money.fig.billed": "Vyfakturováno a zaplaceno",
@@ -457,7 +541,11 @@
   "money.fig.daysHead": "Dny",
   "money.fig.billedHead": "Vyfakturováno",
   "money.fig.rest": "Poplatky a dobropisy",
-  "money.fig.dash": "– znamená méně než {n} hotových zakázek tohoto druhu.",
+  "money.fig.dash": {
+    "one": "– znamená méně než {n} hotovou zakázku tohoto druhu.",
+    "few": "– znamená méně než {n} hotové zakázky tohoto druhu.",
+    "other": "– znamená méně než {n} hotových zakázek tohoto druhu."
+  },
   "money.fig.byPackage": "Podle balíčku",
   "money.fig.package": "Balíček",
   "money.fig.jobs": "Zakázky",

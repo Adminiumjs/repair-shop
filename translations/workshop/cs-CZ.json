@@ -15,7 +15,11 @@
   "workshop.since": "od {when}",
   "workshop.noPromise": "termín neslíben",
   "workshop.promised": "slíbeno na {day}",
-  "workshop.daysHere": "{n} dní tady",
+  "workshop.daysHere": {
+    "one": "{n} den tady",
+    "few": "{n} dny tady",
+    "other": "{n} dní tady"
+  },
   "workshop.nobodyYet": "Zatím nikdo",
   "workshop.somebody": "Někdo",
   "workshop.noJob": "Taková zakázka tu není.",
@@ -25,11 +29,23 @@
   "workshop.why.noEstimate": "Žádná kalkulace nečeká",
   "workshop.why.noWork": "Zatím nic není dohodnuto",
   "workshop.why.noneMissing": "Žádný díl nechybí",
-  "workshop.why.missing": "Ještě chybí díly: {n}",
-  "workshop.why.checks": "Zbývající kontroly: {n}",
+  "workshop.why.missing": {
+    "one": "Ještě chybí jeden díl",
+    "few": "Ještě chybí {n} díly",
+    "other": "Ještě chybí {n} dílů"
+  },
+  "workshop.why.checks": {
+    "one": "Ještě zbývá jedna kontrola",
+    "few": "Ještě zbývají {n} kontroly",
+    "other": "Ještě zbývá {n} kontrol"
+  },
   "workshop.why.first": "Nejdřív musí do „K opravě“",
   "workshop.why.isReady": "Je hotová, zpět ji může vzít pult",
-  "workshop.kept": "Na tomto zařízení čekají zápisy ({n}) a odešlou se, až budete zase připojení.",
+  "workshop.kept": {
+    "one": "Jeden zápis čeká na tomto zařízení a odešle se, až budete zase připojení.",
+    "few": "{n} zápisy čekají na tomto zařízení a odešlou se, až budete zase připojení.",
+    "other": "{n} zápisů čeká na tomto zařízení a odešle se, až budete zase připojení."
+  },
   "workshop.noConnection": "Bez připojení. Stiskněte znovu, až se obnoví.",
   "workshop.notSentYet": "Zatím neodesláno",
   "workshop.late.check": "Dřívější kontrolu se nepodařilo uložit.",
@@ -72,12 +88,20 @@
   "workshop.worksOnIt": "{name} na tom dělá od {since}",
   "workshop.allDone": "Vše hotovo.",
   "workshop.noneFree": "Žádná zakázka není volná.",
-  "workshop.nFree": "Volné zakázky: {n}.",
+  "workshop.nFree": {
+    "one": "Jedna zakázka je volná.",
+    "few": "{n} zakázky jsou volné.",
+    "other": "{n} zakázek je volných."
+  },
   "workshop.partHere": "{part}: už je tady.",
   "workshop.allHere": "Všechny díly jsou tady.",
   "workshop.canGoOn": "{no} může pokračovat: {title}.",
   "workshop.notInTeam": "Ještě nejste v týmu této opravny. Vedení vás přidá v Nastavení.",
-  "workshop.openJobs": "{n} otevřených zakázek",
+  "workshop.openJobs": {
+    "one": "{n} otevřená zakázka",
+    "few": "{n} otevřené zakázky",
+    "other": "{n} otevřených zakázek"
+  },
   "workshop.bench": "Dílna",
   "workshop.person": "Osoba",
   "workshop.all": "Vše",
@@ -98,7 +122,11 @@
   "workshop.movedYes": "{no} je teď v „{state}“: zákazník souhlasil.",
   "workshop.nothing": "Nic tu není.",
   "workshop.noParts": "Nic nečeká na díly.",
-  "workshop.more": "další: {n}",
+  "workshop.more": {
+    "one": "{n} další",
+    "few": "{n} další",
+    "other": "{n} dalších"
+  },
   "workshop.moreBtn": "Více",
   "workshop.startWork": "Začít pracovat",
   "workshop.startCheck": "Začít kontrolu",
@@ -161,10 +189,22 @@
   "workshop.notOk": "Není OK",
   "workshop.na": "Netýká se",
   "workshop.naShort": "Netýká se",
-  "workshop.okCount": "OK: {n}",
+  "workshop.okCount": {
+    "one": "{n} je OK",
+    "few": "{n} jsou OK",
+    "other": "{n} je OK"
+  },
   "workshop.allOk": "Vše OK ({n})",
-  "workshop.notOkCount": "Není OK: {n}",
-  "workshop.naCount": "Netýká se: {n}",
+  "workshop.notOkCount": {
+    "one": "{n} není OK",
+    "few": "{n} nejsou OK",
+    "other": "{n} není OK"
+  },
+  "workshop.naCount": {
+    "one": "{n} se netýká",
+    "few": "{n} se netýkají",
+    "other": "{n} se netýká"
+  },
   "workshop.show": "Zobrazit",
   "workshop.hide": "Skrýt",
   "workshop.noChecks": "Tento druh nemá žádné kontroly.",
@@ -176,7 +216,11 @@
   "workshop.beforeAfter": "Před a po",
   "workshop.before": "Před",
   "workshop.after": "Po",
-  "workshop.afterWork": "Po práci, kontroly: {n}",
+  "workshop.afterWork": {
+    "one": "Po práci: {n} kontrola",
+    "few": "Po práci: {n} kontroly",
+    "other": "Po práci: {n} kontrol"
+  },
   "workshop.noFullTest": "Bez kódu: úplná zkouška není možná.",
   "workshop.noFullTestSub": "Co nemůžete vyzkoušet, označte „Netýká se“.",
   "workshop.notes": "Poznámky",
@@ -186,7 +230,11 @@
   "workshop.findings": "Zjištění",
   "workshop.money": "Peníze",
   "workshop.agreed": "Dohodnuto",
-  "workshop.withExtra": "S dalšími položkami ({n}): {sum}",
+  "workshop.withExtra": {
+    "one": "S další položkou: {sum}",
+    "few": "Se všemi {n} dalšími položkami: {sum}",
+    "other": "Se všemi {n} dalšími položkami: {sum}"
+  },
   "workshop.askedSum": "Dotaz odeslán, zatím bez odpovědi: {sum}",
   "workshop.past": "Co se dělo",
   "workshop.past.takenIn": "Přijato",
@@ -195,13 +243,37 @@
   "workshop.past.ready": "Hotovo",
   "workshop.past.sent": "Kalkulace {n} odeslána",
   "workshop.past.sentAgain": "Kalkulace {n} odeslána, nahrazuje {old}",
-  "workshop.past.extra": "Dotaz na práci navíc: {n}",
-  "workshop.past.findings": "{n} zjištění, {by}",
+  "workshop.past.extra": {
+    "one": "Dotaz na práci navíc: jedna věc",
+    "few": "Dotaz na práci navíc: {n} věci",
+    "other": "Dotaz na práci navíc: {n} věcí"
+  },
+  "workshop.past.findings": {
+    "one": "Jedno zjištění, {by}",
+    "few": "{n} zjištění, {by}",
+    "other": "{n} zjištění, {by}"
+  },
   "workshop.past.findingsN": "Zjištění: {n}",
-  "workshop.past.answered.link": "Odpověď přes odkaz: ano u {a} z {n} položek",
-  "workshop.past.answered.phone": "Odpověď telefonicky: ano u {a} z {n} položek",
-  "workshop.past.answered.message": "Odpověď zprávou: ano u {a} z {n} položek",
-  "workshop.past.answered.counter": "Odpověď u pultu: ano u {a} z {n} položek",
+  "workshop.past.answered.link": {
+    "one": "Odpověď přes odkaz: ano u {a} z {n} položky",
+    "few": "Odpověď přes odkaz: ano u {a} z {n} položek",
+    "other": "Odpověď přes odkaz: ano u {a} z {n} položek"
+  },
+  "workshop.past.answered.phone": {
+    "one": "Odpověď telefonicky: ano u {a} z {n} položky",
+    "few": "Odpověď telefonicky: ano u {a} z {n} položek",
+    "other": "Odpověď telefonicky: ano u {a} z {n} položek"
+  },
+  "workshop.past.answered.message": {
+    "one": "Odpověď zprávou: ano u {a} z {n} položky",
+    "few": "Odpověď zprávou: ano u {a} z {n} položek",
+    "other": "Odpověď zprávou: ano u {a} z {n} položek"
+  },
+  "workshop.past.answered.counter": {
+    "one": "Odpověď u pultu: ano u {a} z {n} položky",
+    "few": "Odpověď u pultu: ano u {a} z {n} položek",
+    "other": "Odpověď u pultu: ano u {a} z {n} položek"
+  },
   "workshop.past.copied": "Odkaz zkopíroval(a) {by}, {at}",
   "workshop.past.asked": "Zákazník se na něco zeptal",
   "workshop.past.callMe": "Zákazník prosí o zavolání",
@@ -210,7 +282,11 @@
   "workshop.codeGiven": "Předán {given}. Smaže se nejpozději {until}.",
   "workshop.showCode": "Zobrazit kód",
   "workshop.everyLook": "Každé zobrazení se zapíše s vaším jménem.",
-  "workshop.showFor": "Zobrazit na {n} s",
+  "workshop.showFor": {
+    "one": "Zobrazit na {n} sekundu",
+    "few": "Zobrazit na {n} sekundy",
+    "other": "Zobrazit na {n} sekund"
+  },
   "workshop.hideCode": "Skrýt",
   "workshop.hiddenAt": "Znovu skrytý v {time}",
   "workshop.secondsLeft": "ještě {n} s",
@@ -243,7 +319,11 @@
   "workshop.answerIn": "Odpověď je tady",
   "workshop.answerInSub": "Zakázka se za okamžik posune sama.",
   "workshop.partUnseen": "Zatím nikdo nezkontroloval, jestli je tady.",
-  "workshop.slow": "Zápisy ještě na cestě: {n}.",
+  "workshop.slow": {
+    "one": "Jeden zápis je ještě na cestě.",
+    "few": "{n} zápisy jsou ještě na cestě.",
+    "other": "{n} zápisů je ještě na cestě."
+  },
   "workshop.codeAs": "Díváte se jako {by}.",
   "workshop.later": "Zjištěno později",
   "workshop.later.add": "Poškození zjištěné později",

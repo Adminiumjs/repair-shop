@@ -241,7 +241,10 @@
   "money.find.label": "Numéro ou nom de l’acheteur",
   "money.find.none": "Aucune facture ne correspond.",
   "money.left.longest": "les plus anciens d’abord",
-  "money.left.days": "{n} jours",
+  "money.left.days": {
+    "one": "{n} jour",
+    "other": "{n} jours"
+  },
   "money.left.open": "Ouvrir",
   "money.left.openNo": "Ouvrir {n}",
   "money.left.remind": "Relancer",
@@ -267,7 +270,10 @@
   "money.left.offSub": "Personne n’apprend qu’un objet attend, sauf si vous appuyez sur « Relancer ».",
   "money.left.switchOn": "Activer dans la Configuration",
   "money.left.none": "Tout est rentré chez soi.",
-  "money.left.noneSub": "Un objet arrive ici {n} jours après avoir été prêt.",
+  "money.left.noneSub": {
+    "one": "Un objet arrive ici {n} jour après avoir été prêt.",
+    "other": "Un objet arrive ici {n} jours après avoir été prêt."
+  },
   "money.left.fresh": "Prêt, pas encore en retard",
   "money.left.freshNone": "Rien d’autre n’est prêt.",
   "money.left.leased": "En leasing",
@@ -311,7 +317,7 @@
   "money.step.remind": "Relancer",
   "money.step.remindSub": "par e-mail ou par téléphone",
   "money.step.times": {
-    "one": "une fois, le {d}",
+    "one": "{n} fois, le {d}",
     "other": "{n} fois, la dernière le {d}"
   },
   "money.step.deadline": "Fixer un délai",
@@ -375,11 +381,23 @@
   "money.load.day": "Jour",
   "money.load.slots": "Créneaux",
   "money.load.of": "{a} sur {b}",
-  "money.load.slotsOf": "{a} créneaux sur {n}",
-  "money.load.hours": "{a} h sur {n}",
-  "money.load.only": "{n} h",
+  "money.load.slotsOf": {
+    "one": "{a} sur {n} créneau",
+    "other": "{a} sur {n} créneaux"
+  },
+  "money.load.hours": {
+    "one": "{a} h sur {n}",
+    "other": "{a} h sur {n}"
+  },
+  "money.load.only": {
+    "one": "{n} h",
+    "other": "{n} h"
+  },
   "money.load.overFull": "surchargé",
-  "money.load.over": "{d}, {k} : {a} h sur {n}.",
+  "money.load.over": {
+    "one": "{d}, {k} : {a} h sur {n}.",
+    "other": "{d}, {k} : {a} h sur {n}."
+  },
   "money.load.overSub": "Vous pouvez quand même confirmer. Quelque chose passera au lendemain.",
   "money.load.late": {
     "one": "{n} dossier en retard",
@@ -447,8 +465,14 @@
     "one": "Trop tôt pour certains chiffres : {n} dossier est devenu prêt.",
     "other": "Trop tôt pour certains chiffres : {n} dossiers sont devenus prêts."
   },
-  "money.fig.earlySub": "Les jours, les retards et les attentes demandent au moins {n} dossiers.",
-  "money.fig.few": "demande {n} dossiers",
+  "money.fig.earlySub": {
+    "one": "Les jours, les retards et les attentes demandent au moins {n} dossier.",
+    "other": "Les jours, les retards et les attentes demandent au moins {n} dossiers."
+  },
+  "money.fig.few": {
+    "one": "demande {n} dossier",
+    "other": "demande {n} dossiers"
+  },
   "money.fig.noMeasure": "{m} : trop peu de dossiers pour comparer",
   "money.fig.wasNone": "{m} : pas de chiffre",
   "money.fig.inOut": "Entrées et sorties",
@@ -458,7 +482,10 @@
   "money.fig.untilReady": "Jours jusqu’à prêt",
   "money.fig.middle": "le dossier médian, du dépôt à prêt",
   "money.fig.late": "En retard",
-  "money.fig.ofJobs": "sur {n} dossiers",
+  "money.fig.ofJobs": {
+    "one": "sur {n} dossier",
+    "other": "sur {n} dossiers"
+  },
   "money.fig.of": "{a} sur {b}",
   "money.fig.lateSub": "prêts après le jour promis",
   "money.fig.approved": "Devis acceptés, en valeur",
@@ -490,7 +517,10 @@
   "money.fig.daysHead": "Jours",
   "money.fig.billedHead": "Facturé",
   "money.fig.rest": "Frais et avoirs",
-  "money.fig.dash": "– signifie moins de {n} dossiers terminés de ce type.",
+  "money.fig.dash": {
+    "one": "– signifie moins de {n} dossier terminé de ce type.",
+    "other": "– signifie moins de {n} dossiers terminés de ce type."
+  },
   "money.fig.byPackage": "Par forfait",
   "money.fig.package": "Forfait",
   "money.fig.jobs": "Dossiers",

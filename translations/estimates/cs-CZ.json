@@ -50,7 +50,11 @@
   "estimates.answer.backSub": "Kalkulace zůstává otevřená. Je první v seznamu „Čeká“.",
   "estimates.answer.backAfterAll": "Přece jen zapsat odpověď",
   "estimates.answer.backDone": "Je to zapsané. Kalkulace zůstává otevřená.",
-  "estimates.answer.allLines": "Ano nebo ne chybí, počet položek: {n}.",
+  "estimates.answer.allLines": {
+    "one": "Ano nebo ne chybí u {n} položky.",
+    "few": "Ano nebo ne chybí u {n} položek.",
+    "other": "Ano nebo ne chybí u {n} položek."
+  },
   "estimates.answer.oneOpen": "Chybí ano nebo ne: {line}.",
   "estimates.answer.lacks.who": "Vyberte, kdo jste.",
   "estimates.answer.lacks.how": "Vyberte, jak odpověď přišla.",
@@ -100,8 +104,18 @@
   "estimates.toJob": "Zpět na zakázku",
   "estimates.toWaiting": "Přejít na „Čeká“",
   "estimates.vatIn": "včetně DPH {sum}",
-  "estimates.times": "{n}×",
-  "estimates.pieces": "{n} ks",
+  "estimates.times": {
+    "one": "{n}×",
+    "few": "{n}×",
+    "many": "{n}×",
+    "other": "{n}×"
+  },
+  "estimates.pieces": {
+    "one": "{n} ks",
+    "few": "{n} ks",
+    "many": "{n} ks",
+    "other": "{n} ks"
+  },
   "estimates.ranOutYesterday": "Platnost skončila včera.",
   "estimates.ranOutOn": "Platnost skončila {day}.",
   "estimates.estimate.title": "Kalkulace",
@@ -151,7 +165,11 @@
   "estimates.lacks.title": "Jedna položka ještě nemá název.",
   "estimates.lacks.number": "Jedno číslo tu není možné.",
   "estimates.lacks.minus": "Slevu odečtěte z ceny její položky, ne jako samostatnou položku.",
-  "estimates.lacks.prices": "Položky zatím bez ceny: {n}.",
+  "estimates.lacks.prices": {
+    "one": "Jedna položka zatím nemá cenu.",
+    "few": "{n} položky zatím nemají cenu.",
+    "other": "{n} položek zatím nemá cenu."
+  },
   "estimates.lacks.free": "Tohle nic nestojí. Zaškrtněte, že je to v záruce.",
   "estimates.lacks.max": "Nejvyšší cena je nižší než součet.",
   "estimates.replaces": "Verze {a} nahrazuje verzi {b}.",
@@ -190,7 +208,11 @@
   "estimates.details": "Podrobnosti",
   "estimates.detailsOf": "Podrobnosti: {line}",
   "estimates.removeLine": "Odebrat položku: {line}",
-  "estimates.photos": "Fotky pro zákazníka: {n}",
+  "estimates.photos": {
+    "one": "{n} fotka pro zákazníka",
+    "few": "{n} fotky pro zákazníka",
+    "other": "{n} fotek pro zákazníka"
+  },
   "estimates.addPhoto": "Přidat fotku",
   "estimates.removePhoto": "Odebrat fotku",
   "estimates.note": "Poznámka pro zákazníka",
@@ -243,14 +265,22 @@
   "estimates.findings.onDraft": "Je to v konceptu.",
   "estimates.findings.openPrices": "Položkám bez ceny ji doplní pult.",
   "estimates.findings.noPhotos": "Položky jsou uložené. Jedna fotka se nepřenesla, přidejte ji v kalkulaci.",
-  "estimates.findings.noteDone": "Kalkulace je napsaná, položky: {n}. Doplňte prosím ceny a odešlete ji.",
+  "estimates.findings.noteDone": {
+    "one": "Kalkulace je napsaná a má {n} položku. Doplňte prosím ceny a odešlete ji.",
+    "few": "Kalkulace je napsaná a má {n} položky. Doplňte prosím ceny a odešlete ji.",
+    "other": "Kalkulace je napsaná a má {n} položek. Doplňte prosím ceny a odešlete ji."
+  },
   "estimates.waiting.title": "Čeká",
   "estimates.waiting.answers": "Na odpověď",
   "estimates.waiting.parts": "Na díly",
   "estimates.waiting.drafts": "Doplnit ceny a odeslat",
   "estimates.waiting.draftsSub": "koncepty",
   "estimates.waiting.draftReady": "všechny položky mají cenu",
-  "estimates.waiting.draft": "položky bez ceny: {n}",
+  "estimates.waiting.draft": {
+    "one": "{n} položka bez ceny",
+    "few": "{n} položky bez ceny",
+    "other": "{n} položek bez ceny"
+  },
   "estimates.waiting.open": "Otevřít",
   "estimates.waiting.oldest": "nejdřív nejstarší",
   "estimates.waiting.job": "Zakázka",
@@ -328,7 +358,11 @@
   "estimates.place.fitted": "Namontováno",
   "estimates.place.back": "Vráceno",
   "estimates.place.expected": "Čekáme {day}",
-  "estimates.place.late": "Čekáme {day}, zpoždění ve dnech: {n}",
+  "estimates.place.late": {
+    "one": "Čekáme {day}, zpoždění {n} den",
+    "few": "Čekáme {day}, zpoždění {n} dny",
+    "other": "Čekáme {day}, zpoždění {n} dní"
+  },
   "estimates.euform.title": "Evropský formulář pro opravy",
   "estimates.euform.none": "Žádná kalkulace této zakázky formulář EU nepoužívá. Zvolte ho v konceptu.",
   "estimates.euform.off": "Formulář EU je v Nastavení vypnutý.",
