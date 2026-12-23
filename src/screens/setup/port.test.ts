@@ -5,7 +5,7 @@ import { num, yes, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import { World } from "../../data/world.ts";
 import { KIND_SEEDS } from "../../kinds/seeds.ts";
-import { refusalOf, type StaffPort } from "../../staff/port.ts";
+import { refusalOf, type ShopText, type StaffPort } from "../../staff/port.ts";
 import {
   agreedWith, chooseKinds, clockIn, faultOf, hoursInWords, hoursOf, leaveKind, missingIn, moved, nameOf, NO_NAME, ownKey, putInOrder, putTexts, readKinds, readSettings, readShop, saveHours, saveMember, savePackage, savePart, savePrices, saveSettings, takeOut, takeUpKind, textsOf, typedNew, typedOf, withText,
 } from "../../staff/ports/setup.ts";
@@ -233,7 +233,8 @@ describe("the settings", () => {
 describe("what is missing", () => {
   it("is everything in an empty shop, and less with every step", async () => {
     const world = empty();
-    const port = { ...portOn(world), terms: async () => null, texts: async () => false };
+    let published: ShopText[] = [];
+    const port = { ...portOn(world), published: async () => published, texts: async () => false };
     const keys = async () => missingIn(await readShop(port)).map((m) => m.key);
     expect(await keys()).toEqual(["kinds", "name", "address", "vat", "taxid", "hours", "reply", "team", "terms", "texts"]);
     await chooseKinds(port, ["tailor"]);
@@ -244,6 +245,18 @@ describe("what is missing", () => {
     expect(await keys()).toEqual(["prices", "terms", "texts"]);
     for (const p of all(world, "packages")) await port.update("packages", String(p["id"]), { price: 9 });
     expect(await keys()).toEqual(["terms", "texts"]);
+    // Who asks for a day on the page is told who the shop is and what it keeps, too.
+    const lacks = async () => missingIn(await readShop(port)).find((m) => m.key === "terms")?.texts;
+    expect(await lacks()).toEqual(["terms"]);
+    await saveSettings(port, { slots_online: true });
+    expect(await lacks()).toEqual(["terms", "privacy", "legal_notice"]);
+    published = ["terms", "privacy"];
+    expect(await lacks()).toEqual(["legal_notice"]);
+    published = ["terms", "privacy", "legal_notice"];
+    expect(await keys()).toEqual(["texts"]);
+    published = ["terms"];
+    await saveSettings(port, { slots_online: false });
+    expect(await keys()).toEqual(["texts"]);
   });
   it("counts the kinds in use only, and no package off the list", async () => {
     const world = empty();

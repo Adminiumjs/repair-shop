@@ -108,6 +108,7 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
     },
     fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : ref.startsWith("/") ? ref : `/api/v1/files/${encodeURIComponent(ref)}/content`),
     terms: async () => (await import("./terms.ts")).termsOf(import.meta.env.BASE_URL, window.location.pathname, fetchImpl),
+    published: async () => (await import("./terms.ts")).publishedOf(import.meta.env.BASE_URL, window.location.pathname, fetchImpl),
     texts: async () => {
       const reply = await (fetchImpl ?? fetch)("/api/v1/texts/ready", { credentials: "same-origin" }).catch(() => null);
       return reply?.ok === true && ((await reply.json().catch(() => null)) as { data?: { ready?: unknown } } | null)?.data?.ready === true;

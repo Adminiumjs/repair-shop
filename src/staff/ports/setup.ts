@@ -5,7 +5,7 @@
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { LEAST_WARRANTY } from "../../data/warranty.ts";
 import { KIND_SEEDS, rowsOf, type KindSeed } from "../../kinds/seeds.ts";
-import { refusalOf, type Condition, type StaffPort } from "../port.ts";
+import { refusalOf, type Condition, type ShopText, type StaffPort } from "../port.ts";
 
 export type { StaffPort } from "../port.ts";
 
@@ -363,24 +363,29 @@ export interface Missing {
   check?: true;
   n?: number;
   of?: number;
+  /** The legal texts that are not published. */
+  texts?: ShopText[];
 }
 export interface ShopNow {
   settings: Row | null;
   kinds: KindRow[];
   hours: Row[];
   team: Row[];
-  terms: boolean;
+  published: readonly ShopText[];
   texts: boolean;
 }
 export async function readShop(port: StaffPort): Promise<ShopNow> {
-  const [settings, kinds, hours, team, terms, texts] = await Promise.all([readSettings(port), readKinds(port), port.rows("opening_hours"), port.rows("staff", { order: "name.asc" }), port.terms().catch(() => null), port.texts().catch(() => false)]);
-  return { settings, kinds, hours, team, terms: terms !== null, texts };
+  const [settings, kinds, hours, team, published, texts] = await Promise.all([readSettings(port), readKinds(port), port.rows("opening_hours"), port.rows("staff", { order: "name.asc" }), port.published().catch((): ShopText[] => []), port.texts().catch(() => false)]);
+  return { settings, kinds, hours, team, published, texts };
 }
 export function missingIn(shop: ShopNow): Missing[] {
   const { settings: s } = shop;
   const inUse = shop.kinds.filter((k) => k.active);
   const packages = inUse.flatMap((k) => k.packages.filter((p) => yes(p["active"])));
   const unpriced = packages.filter((p) => num(p["price"]) === null).length;
+  // Customers sign the terms at the counter; the page where they ask for a day also has to say who the shop is and what it keeps.
+  const asked: ShopText[] = yes(s?.["slots_online"]) ? ["terms", "privacy", "legal_notice"] : ["terms"];
+  const unpublished = asked.filter((kind) => !shop.published.includes(kind));
   const out: (Missing | false)[] = [
     inUse.length === 0 && { key: "kinds", first: true },
     nameOf(s) === null && { key: "name", first: true },
@@ -391,7 +396,7 @@ export function missingIn(shop: ShopNow): Missing[] {
     shop.hours.length === 0 && { key: "hours", first: false },
     str(s?.["reply_to"]) === null && { key: "reply", first: false },
     !shop.team.some((p) => yes(p["active"])) && { key: "team", first: false },
-    !shop.terms && { key: "terms", first: false },
+    unpublished.length > 0 && { key: "terms", first: false, texts: unpublished },
     !shop.texts && { key: "texts", first: false },
   ];
   return out.filter((m): m is Missing => m !== false);

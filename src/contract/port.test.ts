@@ -12,7 +12,7 @@ import { enter } from "../staff/enter.ts";
 import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
 import { staff } from "../staff/state.ts";
-import { termsOf } from "../staff/terms.ts";
+import { publishedOf, termsOf } from "../staff/terms.ts";
 import { ENGINES, ok, type Engine } from "../testing/contract-harness.ts";
 import { PORT_BASE, shopOn, why, type StaffKey } from "../testing/shop.ts";
 
@@ -133,10 +133,17 @@ describe.skipIf(why !== null)(`the port of the screens${why === null ? "" : `, s
         const fetchImpl = shop.staff.counter.caller.fetcher();
         vi.stubGlobal("location", { origin: shop.base, pathname: "/apps/repairs/staff/today" });
         const read = () => termsOf("/apps/repairs/staff/", "/apps/repairs/staff/today", fetchImpl);
+        const published = () => publishedOf("/apps/repairs/staff/", "/apps/repairs/staff/today", fetchImpl);
         expect(await read()).toBeNull();
+        expect(await published()).toEqual([]);
         ok(await shop.owner.put("/api/v1/legal/apps/repairs/drafts/terms", { body: "SAMPLE terms of the shop.", language: "en-US" }));
         const { data } = ok(await shop.owner.post<{ data: { number: number } }>("/api/v1/legal/apps/repairs/publish"));
         expect(await read()).toEqual({ version: String(data.number), body: "SAMPLE terms of the shop.", language: "en-US" });
+        expect(await published()).toEqual(["terms"]);
+        ok(await shop.owner.put("/api/v1/legal/apps/repairs/drafts/legal_notice", { body: "SAMPLE imprint.", language: "en-US" }));
+        expect(await published()).toEqual(["terms"]);
+        ok(await shop.owner.post("/api/v1/legal/apps/repairs/publish"));
+        expect(await published()).toEqual(["terms", "legal_notice"]);
         const { dropOff } = await shop.dropOff();
         expect((await shop.row("drop_offs", dropOff["id"]))["terms_version"]).toBeTruthy();
       });
