@@ -62,7 +62,7 @@ export const STATES: Record<string, Record<string, unknown>> = {
         // No work is written on a job that is over.
         job_lines: { via: "job_id", createIn: ["received", "checking", "waiting_approval", "waiting_parts", "to_do", "in_work", "ready"] },
       },
-      lock: { when: ENDED, except: ["language", "channel", "link_again_at", "technician_id", "customer_short", "warranty_case"] },
+      lock: { when: ENDED, except: ["language", "channel", "link_again_at", "technician_id", "customer_short"] },
       noDelete: { when: ["checking", "waiting_approval", "waiting_parts", "to_do", "in_work", "ready", ...ENDED] },
     },
   ),
@@ -106,15 +106,21 @@ export const STATES: Record<string, Record<string, unknown>> = {
       lock: { when: ["sent", "void"], except: ["void_reason"] },
       children: {
         // One save makes the invoice with its lines; a void one lets go of the work, to be billed again.
-        invoice_lines: { via: "invoice_id", changeIn: ["void"] },
+        invoice_lines: { via: "invoice_id", changeIn: ["void"], lockLinked: { job_line_id: ["title", "quantity", "price", "tax_rate", "with_tax", "state"] } },
         payments: { via: "invoice_id", createIn: ["sent"] },
         credits: { via: "invoice_id", createIn: ["sent"] },
       },
       noDelete: { when: "numbered" },
     },
   ),
-  // The warranty of agreed work: longer at any time, never shorter.
-  job_lines: states("state", "written", { written: [] }, { onlyLater: ["promised_until"] }),
+  // The warranty of agreed work: longer at any time, never shorter. What was answered line by line costs what was answered.
+  job_lines: states("state", "written", { written: ["dropped"], approved: ["dropped"], dropped: [] }, {
+    starts: ["approved"],
+    onlyLater: ["promised_until"],
+    lock: { when: ["approved", "dropped"], except: ["part_due", "inventory_item_id", "warranty_months", "part_state", "minutes"] },
+    noDelete: { when: ["approved"] },
+  }),
   // Closed from its first moment, whoever asks: a correction is a document of its own.
-  invoice_lines: states("state", "written", { written: [] }, { lock: { when: ["written"], except: ["job_line_id"] }, noDelete: { when: ["written"] } }),
+  signatures: states("state", "written", { written: [] }, { lock: { when: ["written"] }, noDelete: { when: ["written"] } }),
+  invoice_lines: states("state", "written", { written: [] }, { create: where({ column: "fits", eq: 1 }), lock: { when: ["written"], except: ["job_line_id"] }, noDelete: { when: ["written"] } }),
 };

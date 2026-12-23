@@ -24,6 +24,9 @@ const set = (values: Record<string, string>) => ({ kind: "record.update", values
 const inEach = (title: Word, body: string) => ({ ...Object.fromEntries(Object.keys(title).map((tag) => [tag, body])), ...l(body) });
 const tell = (roles: string[], title: string, body?: string, urgent = false) => ({ kind: "notification", to: { roles }, title: l(title), ...(body === undefined ? {} : { body: inEach(l(title), body) }), ...(urgent ? { urgent: true } : {}) });
 
+/** To the technician who has the job, or, while nobody has it, to the bench. */
+const tellTech = (title: string, body: string) => ({ kind: "notification", to: { column: "technician_id.user_id", else: { roles: BENCH } }, title: l(title), body: inEach(l(title), body) });
+
 const FRONT = [COUNTER, MANAGER];
 const BENCH = [TECHNICIAN, TECHNICIAN_PRICES];
 
@@ -40,11 +43,12 @@ export const AUTOMATIONS = [
   rule("open-left", "A job nobody collects gets its own case", every("60", "jobs", true, is("state", "ready"), { left: { field: "due_2_at" }, op: "more_than_ago", right: { amount: 1, unit: "minutes" } }), "Open the case", { kind: "record.create", table: "left_items", values: { job_id: "{{record.id}}" } }),
   // ── told to staff ──
   rule("tell-slot", "Somebody asks for a slot", created("drop_offs", is("state", "requested")), "Tell the counter", tell(FRONT, "A drop-off slot is asked for", "{{record.number}}")),
-  rule("tell-answered", "An estimate is answered", created("approvals", is("kind", "answered"), { left: { field: "lines_yes" }, op: "gt", right: 0 }), "Tell the counter and the bench", tell([...FRONT, ...BENCH], "An estimate was answered", "{{job_id.number}}: {{record.lines_yes}} approved, {{record.lines_no}} declined")),
+  rule("tell-answered", "An estimate is answered", created("approvals", is("kind", "answered"), { left: { field: "lines_yes" }, op: "gt", right: 0 }), "Tell the counter", tell(FRONT, "An estimate was answered", "{{job_id.number}}: {{record.lines_yes}} approved, {{record.lines_no}} declined")),
+  rule("tell-go", "An approved job is told to its technician", updated("jobs", "go", is("go", 1)), "Tell the technician", tellTech("An estimate was answered", "{{record.number}}")),
   rule("tell-declined", "Everything on an estimate is declined", created("approvals", is("kind", "answered"), is("lines_yes", 0)), "Tell the counter", tell(FRONT, "Everything was declined", "{{job_id.number}}")),
   rule("tell-question", "A customer asks something", created("approvals", { left: { field: "kind" }, op: "is_not", right: "answered" }), "Tell the counter at once", tell(FRONT, "A customer waits for an answer", "{{job_id.number}}: {{record.kind}}", true)),
   rule("tell-ran-out", "An estimate runs out", updated("estimates", "state", is("state", "expired")), "Tell the counter", tell(FRONT, "An estimate ran out unanswered", "{{job_id.number}}")),
-  rule("tell-parts", "The last part of a job is here", updated("jobs", "wake", is("wake", 1)), "Tell the bench", tell([...FRONT, ...BENCH], "All parts are here", "{{record.number}}")),
+  rule("tell-parts", "The last part of a job is here", updated("jobs", "wake", is("wake", 1)), "Tell the technician", tellTech("All parts are here", "{{record.number}}")),
   rule("tell-late", "A promised day has passed", every("60", "jobs", true, is("ended", 0), { left: { field: "state" }, op: "is_not", right: "ready" }, { left: { field: "promised_at" }, op: "more_than_ago", right: { amount: 1, unit: "minutes" } }), "Tell the counter", tell(FRONT, "A promised day has passed", "{{record.number}}")),
   rule("tell-over", "A job costs more than was agreed", updated("jobs", "over_told", is("over_told", 1)), "Tell the counter", tell(FRONT, "A job is over what was agreed", "{{record.number}}: {{record.over_pct}} %")),
   rule("tell-paid", "A payment comes in online", created("payments", is("way", "online")), "Tell the counter", tell(FRONT, "A payment came in", "{{invoice_id.number}}")),

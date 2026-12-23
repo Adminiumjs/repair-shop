@@ -1,5 +1,5 @@
 /** The shop's customers, as Adminium is told of them: one table, and every copy of a name or an address kept elsewhere. */
-const copy = (table: string, column: string, holds: string, via: string | string[] = "person_id") => ({ table, column, holds, via });
+const copy = (table: string, column: string, holds: string, via: string | string[] = "person_id", more: { evenIfKept?: true } = {}) => ({ table, column, holds, via, ...more });
 
 export const PEOPLE = [
   {
@@ -11,13 +11,14 @@ export const PEOPLE = [
     firstName: "firstWordOfName",
     language: "language",
     copies: [
-      copy("jobs", "customer_short", "name"),
+      // The job is kept as part of the contract; whose it was is no part of that.
+      copy("jobs", "customer_short", "name", "person_id", { evenIfKept: true }),
       copy("drop_offs", "new_name", "name"),
       copy("drop_offs", "new_email", "email"),
       copy("drop_offs", "new_phone", "phone"),
       copy("drop_offs", "reach_email", "email"),
       copy("drop_offs", "reach_phone", "phone"),
-      copy("drop_offs", "signed_name", "name"),
+      copy("signatures", "signed_name", "name"),
       copy("approvals", "customer_name", "name"),
       copy("handovers", "collected_by", "name"),
       copy("invoices", "buyer_name", "name"),

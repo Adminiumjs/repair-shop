@@ -161,7 +161,7 @@ export function SlipPaper({ taken, shop, size }: { taken: Taken; shop: Row; size
   const { t, rich, locale } = useI18n();
   const f = useFormat();
   const list = (rows: readonly string[]) => new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(rows);
-  const { jobs, drop } = taken;
+  const { jobs, drop, signed } = taken;
   const of = <V,>(map: Map<string, V[]>, j: Row): V[] => map.get(String(j["id"])) ?? [];
   const marks = jobs.flatMap((j) => of(taken.marks, j).map((m) => `${t(`counter.damage.${m["what"] as Damage}`)} · ${String(m["place"])}`));
   const stays = jobs.flatMap((j) => of(taken.stays, j).map((s) => String(s["what"])));
@@ -197,7 +197,7 @@ export function SlipPaper({ taken, shop, size }: { taken: Taken; shop: Row; size
       {fee === null ? null : <div>{rich("counter.slip.fee", { s: <b>{f.money(fee)}</b> })}</div>}
       {lines.map((l) => <div key={String(l["id"])}>{str(l["title"])}: <b>{f.money(num(l["gross"]) ?? num(l["price"]) ?? 0)}</b></div>)}
       {jobs.some((j) => yes(j["code_refused"])) ? <div>{t("counter.slip.noCode")}</div> : null}
-      {str(drop["signed_terms"]) === null ? null : <div>{t("counter.slip.terms", { v: str(drop["signed_terms"])! })}</div>}
+      {str(signed?.["signed_terms"]) === null ? null : <div>{t("counter.slip.terms", { v: str(signed!["signed_terms"])! })}</div>}
       <p className="end">{t("counter.slip.bring")}</p>
     </article>
   );

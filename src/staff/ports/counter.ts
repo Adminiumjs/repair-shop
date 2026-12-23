@@ -468,6 +468,8 @@ async function bringUp(port: StaffPort, draft: Draft, item: DraftItem, shop: Sho
 /** A saved drop-off with all that was written about it, for the tablet, the customer's page and the slip. */
 export interface Taken {
   drop: Row;
+  /** What was signed at the drop-off, for whoever may read it. */
+  signed: Row | null;
   person: Row | null;
   jobs: Row[];
   items: Map<string, Row>;
@@ -485,10 +487,10 @@ export async function readTaken(port: StaffPort, id: string): Promise<Taken | nu
   const jobs = await port.rows("jobs", { where: [eq("drop_off_id", id)], order: "id.asc" });
   const of = { where: [among("job_id", ids(jobs))] };
   const person = idOf(drop["person_id"]);
-  const [who, items, kinds, marks, stays, answers, lines, questions] = await Promise.all([
-    person === null ? null : port.row("people", person), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("kinds"), port.rows("marks", of), port.rows("accessories", of), port.rows("job_answers", of), port.rows("job_lines", of), port.rows("kind_questions"),
+  const [signed, who, items, kinds, marks, stays, answers, lines, questions] = await Promise.all([
+    port.me().can("signatures", "read") ? port.rows("signatures", { where: [eq("drop_off_id", id)], limit: 1 }) : [], person === null ? null : port.row("people", person), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("kinds"), port.rows("marks", of), port.rows("accessories", of), port.rows("job_answers", of), port.rows("job_lines", of), port.rows("kind_questions"),
   ]);
-  return { drop, person: who, jobs, items: byId(items), kinds: byId(kinds), marks: groupBy(marks, "job_id"), stays: groupBy(stays, "job_id"), answers: groupBy(answers, "job_id"), lines: groupBy(lines, "job_id"), questions: byId(questions) };
+  return { drop, signed: signed[0] ?? null, person: who, jobs, items: byId(items), kinds: byId(kinds), marks: groupBy(marks, "job_id"), stays: groupBy(stays, "job_id"), answers: groupBy(answers, "job_id"), lines: groupBy(lines, "job_id"), questions: byId(questions) };
 }
 /** A saved drop-off as a draft again: opened on another device, or gone back to. */
 export function draftOf({ drop, person, jobs, answers, lines }: Taken, kinds: readonly Kind[]): Draft {
@@ -548,7 +550,7 @@ export interface Promised {
  * What was agreed, and the intake done. The jobs first: finishing the drop-off sends the customer's mail, which says the
  * day. Work that is agreed already goes on to the bench.
  */
-export async function finishIntake(port: StaffPort, taken: Taken, said: Promised, sent: { signature?: string; noted?: true } = {}): Promise<void> {
+export async function finishIntake(port: StaffPort, taken: Taken, said: Promised, sent: { signature?: string; signed?: true; noted?: true } = {}): Promise<void> {
   for (const job of taken.jobs) {
     if (job["state"] !== "received") continue;
     const id = String(job["id"]);
@@ -558,8 +560,14 @@ export async function finishIntake(port: StaffPort, taken: Taken, said: Promised
     for (const body of said.notes) for (const job of taken.jobs) await port.save("job_notes", { job_id: job["id"], body });
     sent.noted = true;
   }
-  if (said.signature !== null) sent.signature ??= await port.upload("drop_offs", "signature", said.signature, "signature.png", String(taken.drop["id"]));
-  await port.update("drop_offs", String(taken.drop["id"]), clean({ ...(sent.signature === undefined ? {} : { signature: sent.signature, signed_name: said.signedName, signed_terms: said.termsVersion ?? undefined }), intake_done: true }));
+  if (said.signature !== null && sent.signed !== true) {
+    // What was signed stands from its first moment: a second try finds it.
+    const [there] = await port.rows("signatures", { where: [eq("drop_off_id", String(taken.drop["id"]))], limit: 1 });
+    if (there === undefined) sent.signature ??= await port.upload("signatures", "signature", said.signature, "signature.png");
+    if (there === undefined) await port.save("signatures", clean({ drop_off_id: taken.drop["id"], signature: sent.signature, signed_name: said.signedName, signed_terms: said.termsVersion ?? undefined }), { clientKey: `sign-${String(taken.drop["id"])}` });
+    sent.signed = true;
+  }
+  await port.update("drop_offs", String(taken.drop["id"]), { intake_done: true });
   for (const job of taken.jobs) {
     if (job["state"] === "received" && (num(job["live_lines"]) ?? 0) > 0) await port.update("jobs", String(job["id"]), { state: "to_do" }).catch(() => undefined);
   }

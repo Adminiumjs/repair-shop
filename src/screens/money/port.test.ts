@@ -6,7 +6,7 @@ import { SAMPLE_MOMENT, SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/ind
 import type { World } from "../../data/world.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import {
-  bookSlot, buyerOf, closeCase, deadlineOf, declineSlot, deskOf, findInvoices, giveBack, isVoid, letterOf, moneyTill, mostBack, newBack, newPress, openOf, owedOnShelf, paperOf, payDesk, periodOf, readBilling, readFigures, readIssued, readLeft, readLoad, readReady, readShelf, referenceUsed,
+  bookSlot, buyerOf, closeCase, deadlineOf, declineSlot, deskOf, findInvoices, giveBack, isVoid, letterOf, moneyTill, mostBack, newBack, newPress, openOf, owedOnShelf, payDesk, periodOf, readBilling, readFigures, readIssued, readLeft, readLoad, readReady, readShelf, referenceUsed,
   roomOn, runsShop, saleDay, splitTown, standOf, stepOf, stillTied, takeBack, takeOff, takePayment, TestLink, tickedAtFirst, toGiveBack, undoPayment, writeNotice, type PayPlan,
 } from "../../staff/ports/money.ts";
 import { sampleStaff } from "../../staff/sample.ts";
@@ -264,13 +264,6 @@ describe("Adminium's own payments", () => {
     expect(sent[1]!.body).toMatchObject({ attemptId: "a1", amount: "10.00", key: "k" });
     expect(await desk.look("5")).toEqual({ on: true, reachable: true, paying: true, back: [{ payment: "9", amount: 2, at: 2, state: "asked" }, { payment: "9", amount: 3, at: 1, state: "failed" }] });
     await expect(desk.back({ invoiceId: "5", payment: { id: "8", way: "online" }, amount: 1, reason: "x", way: "card", receipt: "", key: "k" })).rejects.toThrow("not known");
-  });
-  it("draws papers only where the add-on is on", () => {
-    const paper = async () => "/x";
-    const port = at().port;
-    expect(paperOf({ ...port, paper } as StaffPort)).toBe(paper);
-    expect(paperOf({ ...port, addOns: () => [], paper } as StaffPort)).toBeNull();
-    expect(paperOf(port)).toBeNull();
   });
 });
 

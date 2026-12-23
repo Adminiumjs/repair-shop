@@ -45,19 +45,19 @@ export function counterRows(s: Sample): void {
   item("Lena Krause", "bike", ["Grey e-bike", "Graues E-Bike"], "2026-04-18 10:00", { identifier: "4471" });
 
   // ── drop-offs: numbered as they came in, those a story names keep theirs ──
-  interface Visit { label: string; made: string; fixed?: string | undefined; row: Made }
+  interface Visit { label: string; made: string; fixed?: string | undefined; who?: string; row: Made }
   const visits: Visit[] = [];
   const arrived = (who: string, kind: string, received: string, more: Made = {}): Made => ({
-    source: "counter", state: "arrived", person_id: link(`person:${who}`), kind_id: link(`kind:${kind}`), relation: "own", signed_name: who, signed_at: received, slip_printed_at: received, intake_done: true, intake_done_at: received, channel: "mail", language: "de-DE", keep_from: addDays(dayOf(received), 1247), ...more,
+    source: "counter", state: "arrived", person_id: link(`person:${who}`), kind_id: link(`kind:${kind}`), relation: "own", slip_printed_at: received, intake_done: true, intake_done_at: received, channel: "mail", language: "de-DE", keep_from: addDays(dayOf(received), 1247), ...more,
   });
   const seen = new Set<string>();
   for (const j of OPEN) {
     const label = `drop:${j.dropOff ?? j.no}`;
     if (seen.has(label)) continue;
     seen.add(label);
-    visits.push({ label, made: j.received, fixed: j.dropOff, row: arrived(j.who, j.kind, j.received, { ...(j.leased === true ? { relation: "leased", owner_name: "Muster Leasing GmbH" } : {}), ...(j.reach === undefined ? {} : { reach_phone: j.reach }) }) });
+    visits.push({ label, made: j.received, fixed: j.dropOff, who: j.who, row: arrived(j.who, j.kind, j.received, { ...(j.leased === true ? { relation: "leased", owner_name: "Muster Leasing GmbH" } : {}), ...(j.reach === undefined ? {} : { reach_phone: j.reach }) }) });
   }
-  for (const j of OVER) if (!j.quick) visits.push({ label: `drop:${j.no}`, made: j.received, row: arrived(j.who, j.kind, j.received, { state: "closed", closed_at: j.collected }) });
+  for (const j of OVER) if (!j.quick) visits.push({ label: `drop:${j.no}`, made: j.received, who: j.who, row: arrived(j.who, j.kind, j.received, { state: "closed", closed_at: j.collected }) });
   stories.booked.forEach((b, i) => {
     const words = b.words === undefined ? both([b.kind, b.kind === "bike" ? "Fahrrad" : "Telefon"]) : both(b.words);
     visits.push({ label: `booked:${String(i + 1)}`, made: `${openDay("2027-03-01", i % 7)} ${String(10 + (i % 7))}:20`, row: { source: b.source ?? (i % 3 === 0 ? "phone" : "online"), state: "booked", new_name: b.who, new_email: `${fold(b.who)}@example.com`, new_phone: `0341 0000 ${String(300 + i)}`, kind_id: link(`kind:${b.kind}`), item_words: words, slot_at: `${b.day} ${b.day === "2027-03-13" ? "10:00" : "09:00"}`, slot_remind_at: `${addDays(b.day, -1)} 09:00`, channel: "mail", language: "de-DE", keep_from: addDays("2027-03-01", 30) } });
@@ -75,6 +75,7 @@ export function counterRows(s: Sample): void {
     return { v, n: next++ };
   });
   for (const { v, n } of numbered) s.add("drop_offs", { ...v.row, number_seq: n, number: `D-${String(n).padStart(4, "0")}`, created_at: v.made }, v.label);
+  for (const { v } of numbered) if (v.who !== undefined) s.add("signatures", { drop_off_id: link(v.label), signed_name: v.who, signed_at: v.made, created_at: v.made });
 
   // ── jobs ──
   const jobs: { no: string; row: Made }[] = [];
@@ -128,7 +129,7 @@ export function counterRows(s: Sample): void {
       const no = `line:${h.no}:1:${String(i + 1)}`;
       s.add("estimate_lines", { ...work(l), estimate_id: link(asked), position: i + 1, urgency: "urgency" in l ? l.urgency : "soon" }, no);
       const chosen = s.add("approval_lines", { approval_id: answer, estimate_line_id: link(no), chosen: i < h.lines.length, created_at: said });
-      if (i < h.lines.length) s.add("job_lines", { ...work(l), job_id: link(jobLabel(h.no)), source: "approved", approval_line_id: chosen, created_at: said });
+      if (i < h.lines.length) s.add("job_lines", { ...work(l), job_id: link(jobLabel(h.no)), source: "approved", state: "approved", approval_line_id: chosen, created_at: said });
     }
   }
   // ── what went out to customers; one of them did not arrive ──

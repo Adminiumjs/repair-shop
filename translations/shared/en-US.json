@@ -100,5 +100,6 @@
   "tax.none": "The invoice has no tax number",
   "tax.type": "Type it",
   "tax.noneYou": "An invoice names your tax number or your VAT number. Neither is in Settings yet.",
-  "tax.noneThey": "An invoice names the shop's tax number or VAT number. Neither is in Settings yet: tell whoever runs the shop."
+  "tax.noneThey": "An invoice names the shop's tax number or VAT number. Neither is in Settings yet: tell whoever runs the shop.",
+  "money.taxOn": "VAT {rate}% on {x}"
 }

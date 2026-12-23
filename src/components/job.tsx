@@ -1,5 +1,5 @@
 /** What a job looks like everywhere: its tag, its state, what is urgent, its steps, its past, its sums, and who does it. */
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { num, shortName, str, yes, type Row } from "../data/rows.ts";
 import { useI18n } from "../i18n/index.tsx";
@@ -89,18 +89,34 @@ export function Money({ of }: { of: unknown }) {
   return <Mono>{f.money(num(of) ?? 0)}</Mono>;
 }
 /** Net, tax and total as the row has them: a sum is worked out once, by Adminium. */
-export function SumBox({ row, rate, label }: { row: Row; rate?: number; label?: string }) {
+/** What lines at one rate come to: an invoice says its VAT for each. */
+export interface RateSum { rate: number; net: number; tax: number }
+export function SumBox({ row, rate, rates = [], label }: { row: Row; rate?: number | undefined; rates?: readonly RateSum[]; label?: string }) {
   const { t } = useI18n();
+  const f = useFormat();
   return (
     <dl className="sum">
       <dt>{t("money.net")}</dt>
       <dd>
         <Money of={row["net"]} />
       </dd>
-      <dt>{rate === undefined ? t("money.taxAll") : t("money.tax", { rate })}</dt>
-      <dd>
-        <Money of={row["tax"]} />
-      </dd>
+      {rates.length > 1 ? (
+        rates.map((r) => (
+          <Fragment key={r.rate}>
+            <dt>{t("money.taxOn", { rate: r.rate, x: f.money(r.net) })}</dt>
+            <dd>
+              <Money of={r.tax} />
+            </dd>
+          </Fragment>
+        ))
+      ) : (
+        <>
+          <dt>{rate === undefined ? t("money.taxAll") : t("money.tax", { rate })}</dt>
+          <dd>
+            <Money of={row["tax"]} />
+          </dd>
+        </>
+      )}
       <dt className="all">{label ?? t("money.total")}</dt>
       <dd className="all">
         <Money of={row["total"]} />

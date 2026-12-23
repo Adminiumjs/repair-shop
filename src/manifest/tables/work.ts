@@ -1,7 +1,7 @@
 /** What was agreed to be done, and the parts it takes. */
 import { addOnLink, among, at, bool, choice, count, createdAt, date, decimal, eq, fk, flag, id, int, money, opt, personVia, stampNow, table, text, worked, type Table } from "../columns.ts";
 import { LINE_MONEY, quantity, taxRate } from "./estimates.ts";
-import { aboutJob, always, ENDED, JOB_STATES, PART_STATES, warranty } from "./shared.ts";
+import { aboutJob, always, ENDED, JOB_STATES, PART_STATES, warranty, WORK_NUMBERS } from "./shared.ts";
 
 /** Counted as long as it was not dropped, and its part is not one nobody needs after all. */
 const live = (then: unknown) => ({ if: [{ and: [{ isNull: "dropped_at" }, { lte: ["part_off", 0] }] }, then, 0] });
@@ -34,16 +34,19 @@ export const JOB_LINES: Table = table(
     flag("warranted", "Under warranty from the pickup", { and: [eq("live", 1), among("type", "work", "part")] }),
     // A line is work somebody agreed to, so its months may grow and never shrink, whoever writes: counted from the day
     // it was written they make a day, and that day moves later only (`states.ts`).
-    choice("state", "State", { written: "Written" }, { default: "written" }),
+    // One that comes from an answered estimate stays as it was answered: what it is, what it costs, and that it is there.
+    choice("state", "State", { written: "Written", approved: "Approved", dropped: "Not needed after all" }, { default: "written" }),
     int("warranty_days", "Warranty (days)", { default: 0, rules: { formula: { ceil: { mul: [{ coalesce: ["warranty_months", 0] }, 30.4375] } } } }),
     date("promised_until", "Warranty at least until", { ...opt, rules: { stamp: { set: { addDays: { date: "created_at", days: "warranty_days" } }, on: { columns: ["warranty_days"] }, strict: true } } }),
     choice("part_state", "New or used", PART_STATES, opt),
     int("minutes", "Minutes", { ...opt, rules: { validation: { min: 0 } } }),
     money("approved_gross", "Approved", { ...opt, rules: always("approval_line_id", "gross") }),
     ...LINE_MONEY(),
-    at("dropped_at", "Not needed after all", opt),
+    at("dropped_at", "Not needed since", { ...opt, rules: stampNow("state", ["dropped"]) }),
     count("part_off", "Its part is not needed", "job_parts", "job_line_id", { where: { column: "not_needed", eq: 1 } }),
     int("live", "Counts", { default: 1, rules: { formula: live(1) } }),
+    // Whose work it is, as an invoice names it.
+    ...WORK_NUMBERS({ via: "job_id", from: "drop_off_no" }),
     // One invoice line at most names it, and a void invoice lets go of it.
     count("billed", "Billed", "invoice_lines", "job_line_id"),
     worked("live_gross", "Counts for the job", live(billable)),
@@ -81,7 +84,8 @@ export const JOB_PARTS: Table = table(
     date("part_due", "Expected on, says the stock", opt),
     text("supplier", 160, "Supplier", { ...opt, rules: { personal: false } }),
     date("expected_on", "Expected on", opt),
-    bool("here", "Is here", true),
+    // Empty until somebody has looked: nobody says that it is here, and nothing waits for it.
+    bool("here", "Is here", null, opt),
     at("arrived_at", "Arrived on", { ...opt, rules: { stamp: { set: "now", on: { column: "here", values: [true] } } } }),
     at("fitted_at", "Fitted on", { ...opt, rules: stampNow("state", ["fitted"]) }),
     int("missing", "Missing", { default: 0, rules: { formula: { if: [{ or: [{ and: [eq("state", "wanted"), among("part_state", "waiting", "ordered")] }, { and: [among("state", "typed", "wanted"), eq("here", false)] }] }, 1, 0] } } }),

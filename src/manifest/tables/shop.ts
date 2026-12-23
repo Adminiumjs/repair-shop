@@ -59,6 +59,7 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   bool("eu_form_on", "EU repair form offered", false),
   // Invoices
   text("invoice_prefix", 12, "Invoice prefix", { ...opt, default: "RE-" }),
+  text("credit_prefix", 12, "Credit note prefix", { ...opt, default: "CN-" }),
   int("invoice_first_number", "First invoice number", { default: 1, rules: { validation: { min: 1 } } }),
   int("invoice_due_days", "Invoices are due after (days)", { default: 14, rules: { validation: { min: 0, max: 90 } } }),
   bool("till_receipts_on", "Payments at the shop's own till may be noted", true),

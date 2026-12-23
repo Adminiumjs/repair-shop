@@ -1,11 +1,13 @@
 /** What the customer owes and pays: always to the shop's own account. */
 import {
-  at, bool, choice, copied, count, createdAt, date, eq, fk, id, int, KEPT_FOR_TAX, longText, money, opt, personal, personVia, setting, stampNow, sum, table, text, worked, zero, type Column, type Table,
+  at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, id, int, KEPT_FOR_TAX, longText, money, opt, personal, personVia, setting, stampNow, sum, table, text, worked, zero, type Column, type Table,
 } from "../columns.ts";
 import { LINE_MONEY, quantity, taxRate } from "./estimates.ts";
-import { always, by, CHANNELS, clientKey, PART_STATES } from "./shared.ts";
+import { always, by, CHANNELS, clientKey, PART_STATES, WORK_NUMBERS } from "./shared.ts";
 
 const SENT = "sent";
+/** An invoice says its VAT for each rate it holds; the shop's own rate is the first. */
+const RATES = [1, 2, 3] as const;
 
 export const INVOICES: Table = table(
   "invoices",
@@ -19,9 +21,12 @@ export const INVOICES: Table = table(
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, startSetting: setting("invoice_first_number") } } }),
     text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefixSetting: setting("invoice_prefix"), pad: 4 } } }),
     // Empty only for a quick job.
-    fk("drop_off_id", "drop_offs", "Drop-off", true),
+    fk("drop_off_id", "drop_offs", "Drop-off", true, { rules: copied("job_id", "drop_off_id") }),
     // Empty when it is for the whole drop-off.
     fk("job_id", "jobs", "Job", true),
+    // Whose work it bills: a drop-off's, or a quick job's own. A line names work of the same alone, so work of two customers
+    // never stands on one invoice.
+    ...WORK_NUMBERS({ via: "drop_off_id", from: "number_seq" }),
     fk("person_id", "people", "Customer", true),
     choice("state", "State", { sent: "Sent", void: "Void" }, { default: SENT, tones: { sent: "info", void: "neutral" } }),
     date("issued_on", "Date", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
@@ -29,9 +34,10 @@ export const INVOICES: Table = table(
     date("due_on", "Due", { ...opt, rules: { stamp: { set: { addDays: { date: "created_at", days: "due_days" } }, on: "create" } } }),
     date("service_from", "Work from", opt),
     date("service_to", "Work to", opt),
-    // The buyer as they stood on that day: the law keeps the invoice, not the customer's record.
-    text("buyer_name", 160, "Buyer", { ...opt, rules: personal }),
-    text("buyer_address", 400, "Buyer's address", { ...opt, rules: personal }),
+    // The buyer as they stood on that day: the law keeps the invoice, not the customer's record. No role but those who read
+    // customers reads an invoice, and its mail has to name them, which it may not do with a column marked personal.
+    text("buyer_name", 160, "Buyer", { ...opt, rules: { personal: false } }),
+    text("buyer_address", 400, "Buyer's address", { ...opt, rules: { personal: false } }),
     text("buyer_tax_id", 40, "Buyer's VAT number", { ...opt, rules: { personal: false } }),
     text("buyer_email", 254, "Buyer's e-mail", { ...opt, semantic: "email", rules: { ...personal, copy: { via: "person_id", from: "email", mode: "always" } } }),
     bool("business", "Business customer", false),
@@ -48,11 +54,18 @@ export const INVOICES: Table = table(
     sum("net", "Net", "invoice_lines", "invoice_id", "net"),
     sum("tax", "VAT", "invoice_lines", "invoice_id", "tax"),
     sum("total", "Total", "invoice_lines", "invoice_id", "gross"),
+    ...RATES.flatMap((n) => [
+      decimal(`rate_${String(n)}`, ["VAT rate (%)", "Second VAT rate (%)", "Third VAT rate (%)"][n - 1]!, 2, { ...opt, rules: { validation: { min: 0 }, ...(n === 1 ? { default: { from: setting("tax_rate") } } : {}) } }),
+      sum(`net_${String(n)}`, ["Net at that rate", "Net at the second rate", "Net at the third rate"][n - 1]!, "invoice_lines", "invoice_id", "net", { where: { column: "rate_no", eq: n } }),
+      sum(`tax_${String(n)}`, ["VAT at that rate", "VAT at the second rate", "VAT at the third rate"][n - 1]!, "invoice_lines", "invoice_id", "tax", { where: { column: "rate_no", eq: n } }),
+    ]),
     sum("credited", "Credited", "credits", "invoice_id", "amount"),
     sum("paid", "Paid", "payments", "invoice_id", "amount", { where: { column: "voided", eq: false } }),
     sum("refunded", "Refunded", "payments", "invoice_id", "given_back", { where: { column: "voided", eq: false } }),
     worked("balance", "Still to pay", { max: [0, { add: [{ sub: [zero("total"), zero("credited")] }, { sub: [zero("refunded"), zero("paid")] }] }] }),
     worked("to_give_back", "To give back", { max: [0, { add: [{ sub: [zero("paid"), zero("refunded")] }, { sub: [zero("credited"), zero("total")] }] }] }),
+    // Empty once nothing is open: what a mail asks for, and how to pay it, stands there only as long as there is something.
+    worked("to_pay", "Please pay", { div: ["balance", { if: [{ and: [eq("state", SENT), { gt: ["balance", 0] }] }, 1, 0] }] }, opt),
     // 0 open, 1 part paid, 2 paid, 3 money on its way back, 4 void: worked out, never a state somebody sets.
     int("pay_state", "Payment", { default: 0, rules: { announce: true, formula: { if: [eq("state", "void"), 4, { if: [{ gt: ["to_give_back", 0] }, 3, { if: [{ lte: ["balance", 0] }, 2, { if: [{ gt: ["paid", 0] }, 1, 0] }] }] }] } } }),
     int("pay_open", "Can be paid", { default: 0, rules: { formula: { if: [{ and: [eq("state", SENT), { gt: ["balance", 0] }] }, 1, 0] } } }),
@@ -67,6 +80,8 @@ export const INVOICES: Table = table(
   { keyField: "number", keep: KEPT_FOR_TAX },
 );
 
+/** The rate of a line is one of its invoice's. */
+const SAME_RATE = (n: number) => ({ and: [{ gte: ["tax_rate", `rate_${String(n)}`] }, { lte: ["tax_rate", `rate_${String(n)}`] }] });
 const ofInvoice = (link: Partial<Column>, ...columns: Column[]): Column[] => [
   id,
   createdAt,
@@ -87,7 +102,7 @@ export const INVOICE_LINES: Table = table(
     choice("state", "State", { written: "Written" }, { default: "written" }),
     int("position", "Position", { default: 0 }),
     // Named as the line is written, or never: afterwards the invoice has lines and work not billed has none.
-    fk("job_line_id", "job_lines", "Job line", true, { unique: true, rules: { linkable: { same: [{ column: "billed", as: "invoice_id.lines_count" }] } } }),
+    fk("job_line_id", "job_lines", "Job line", true, { unique: true, rules: { linkable: { same: [{ column: "billed", as: "invoice_id.lines_count" }, { column: "work_of", as: "invoice_id.work_of" }] } } }),
     choice("kind", "Kind", { line: "Line", check_fee: "Check fee", credit: "Taken off", note: "Note" }, { default: "line" }),
     text("title", 300, "Text", { ...opt, rules: copied("job_line_id", "title") }),
     { ...quantity, ...opt, default: undefined as never, rules: { ...quantity.rules, ...copied("job_line_id", "quantity") } },
@@ -97,6 +112,13 @@ export const INVOICE_LINES: Table = table(
     bool("with_tax", "Prices include VAT", true, { nullable: true, rules: copied("job_line_id", "with_tax") }),
     choice("part_state", "New or used", PART_STATES, { ...opt, rules: copied("job_line_id", "part_state") }),
     ...LINE_MONEY(eq("kind", "credit")),
+    // An invoice for one job holds that job's work: its price is judged by that job alone.
+    int("line_job", "Job of the line", { ...opt, rules: always("job_line_id", "job_no") }),
+    int("invoice_job", "Job of the invoice", { ...opt, rules: always("invoice_id", "job_no") }),
+    flag("fits", "Belongs on the invoice", { or: [{ isNull: "line_job" }, { isNull: "invoice_job" }, { and: [{ gte: ["line_job", "invoice_job"] }, { lte: ["line_job", "invoice_job"] }] }] }),
+    // Which of the invoice's rates it has.
+    ...RATES.map((n) => decimal(`rate_${String(n)}`, ["Invoice's VAT rate (%)", "Invoice's second VAT rate (%)", "Invoice's third VAT rate (%)"][n - 1]!, 2, { ...opt, rules: always("invoice_id", `rate_${String(n)}`) })),
+    int("rate_no", "Which VAT rate", { default: 0, rules: { formula: { if: [SAME_RATE(1), 1, { if: [SAME_RATE(2), 2, { if: [SAME_RATE(3), 3, 0] }] }] } } }),
     int("below", "Counted below nothing", { default: -1, rules: { formula: { sub: [0, 1] } } }),
   ),
   { keyField: "title", keep: KEPT_FOR_TAX },
@@ -142,8 +164,13 @@ export const CREDITS: Table = table(
     {},
     clientKey,
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
-    text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "CN-", pad: 4 } } }),
+    text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefixSetting: setting("credit_prefix"), pad: 4 } } }),
     money("amount", "Amount", { rules: { validation: { min: 0 } } }),
+    // The VAT in it: the invoice's own share, so the shop owes the less by as much.
+    { ...money("invoice_total", "Invoice total", opt), rules: always("invoice_id", "total") },
+    { ...money("invoice_tax", "Invoice VAT", opt), rules: always("invoice_id", "tax") },
+    worked("tax", "VAT", { round: [{ coalesce: [{ div: [{ mul: ["amount", "invoice_tax"] }, "invoice_total"] }, 0] }, 2] }),
+    worked("net", "Net", { sub: ["amount", "tax"] }),
     text("reason", 300, "Reason"),
     fk("payment_id", "payments", "Money goes back on", true),
     int("no_payment", "No money goes back", { default: 0, rules: { formula: { if: [{ isNull: "payment_id" }, 1, 0] } } }),

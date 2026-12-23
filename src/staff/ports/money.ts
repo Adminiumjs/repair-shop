@@ -55,8 +55,6 @@ export interface BillLine {
   gross: number;
   /** The invoice it stands on already. */
   on: { number: string; day: string } | null;
-  /** What was approved, when the line now costs more than that at a price that may not rise. */
-  approved: number | null;
 }
 export interface BillJob {
   job: Row;
@@ -105,16 +103,12 @@ export async function readBilling(port: StaffPort, jobId: string): Promise<Billi
   const out = jobs.map((j): BillJob => {
     const mine = (byJob.get(String(j["id"])) ?? []).filter((l) => yes(l["live"] ?? 1) && l["type"] !== "note");
     const fee = feeOf(j, fees);
-    const stands = yes(j["over_fixed"]);
     return {
       job: j,
       item: itemOf.get(String(j["item_id"])) ?? null,
       lines: [
-        ...mine.map((l): BillLine => ({
-          id: String(l["id"]), line: l, title: str(l["title"]), gross: l["source"] === "warranty" ? 0 : (num(l["gross"]) ?? 0), on: onOf(l),
-          approved: stands && l["source"] === "approved" && num(l["approved_gross"]) !== null && cents(l["gross"]) > cents(l["approved_gross"]) ? num(l["approved_gross"]) : null,
-        })),
-        ...(fee === null ? [] : [{ id: `fee:${String(j["id"])}`, line: null, title: null, gross: fee, on: null, approved: null }]),
+        ...mine.map((l): BillLine => ({ id: String(l["id"]), line: l, title: str(l["title"]), gross: l["source"] === "warranty" ? 0 : (num(l["gross"]) ?? 0), on: onOf(l) })),
+        ...(fee === null ? [] : [{ id: `fee:${String(j["id"])}`, line: null, title: null, gross: fee, on: null }]),
       ],
     };
   });
@@ -125,13 +119,14 @@ export const tickedAtFirst = ({ job, lines }: BillJob): string[] => {
   const done = ["ready", "collected", "left_behind"].includes(String(job["state"]));
   return lines.filter((l) => l.on === null && (done || l.line?.["type"] === "part")).map((l) => l.id);
 };
-/** Takes a line back to what was approved: the price of the estimate's own line, copied. */
-export async function backToApproved(port: StaffPort, line: Row): Promise<void> {
-  const said = await port.row("approval_lines", String(line["approval_line_id"]));
-  const asked = said === null ? null : await port.row("estimate_lines", String(said["estimate_line_id"]));
-  if (asked === null) throw new Error("the approved line is no longer there");
-  await port.update("job_lines", String(line["id"]), { price: asked["price"], quantity: asked["quantity"] });
-}
+/** The VAT inside an agreed fee: what the customer said yes to is what they pay. */
+export const taxIn = (gross: number, rate: number): number => Math.round((cents(gross) * rate) / (100 + rate)) / 100;
+/** An invoice names at most so many rates, and says the VAT of each. */
+const RATES = 3;
+const ratesOf = (lines: readonly Row[]): Row => {
+  const all = [...new Set(lines.map((l) => num(l["tax_rate"]) ?? 0))].sort((a, b) => b - a).slice(0, RATES);
+  return Object.fromEntries(all.map((rate, i) => [`rate_${String(i + 1)}`, rate]));
+};
 
 type Billed = Parameters<Till["bill"]>[1] & { buyer?: Buyer };
 /**
@@ -139,13 +134,15 @@ type Billed = Parameters<Till["bill"]>[1] & { buyer?: Buyer };
  * prices and VAT are copied by Adminium from the job's lines; the number is taken in the same save.
  */
 export const moneyTill: Till & { bill(port: StaffPort, what: Billed): Promise<Row> } = {
-  bill: (port, { jobs, lines, fees, feeTitle, drop, person, key, notes = [], buyer = buyerOf(person) }: Billed) => {
+  bill: async (port, { jobs, lines, fees, feeTitle, drop, person, key, notes = [], buyer = buyerOf(person) }: Billed) => {
     const [first] = jobs;
     const came = jobs.map((j) => str(j["received_at"])).filter((x): x is string => x !== null).sort();
     const address = [buyer.street.trim(), buyer.town.trim()].filter((x) => x !== "").join(", ");
+    const rate = fees.size === 0 ? 0 : (num((await port.rows("settings", { limit: 1 }))[0]?.["tax_rate"]) ?? 0);
+    const paidFor = [...fees.values()].map((price): Row => ({ kind: "check_fee", title: feeTitle, quantity: 1, price, tax_rate: rate, with_tax: true }));
     const below: Row[] = [
       ...lines.map((l) => ({ kind: "line", job_line_id: l["id"] })),
-      ...[...fees.values()].map((price) => ({ kind: "check_fee", title: feeTitle, quantity: 1, price })),
+      ...paidFor,
       ...notes.map((title) => ({ kind: "note", title: title.slice(0, 300), quantity: 1, price: 0 })),
     ];
     return port.save(
@@ -153,7 +150,7 @@ export const moneyTill: Till & { bill(port: StaffPort, what: Billed): Promise<Ro
       clean({
         drop_off_id: idOf(drop?.["id"]) ?? undefined, job_id: jobs.length === 1 ? first!["id"] : undefined, person_id: idOf(person?.["id"]) ?? undefined,
         buyer_name: str(buyer.name.trim()) ?? undefined, buyer_address: str(address) ?? undefined, business: buyer.business || undefined, buyer_tax_id: str(buyer.taxId.trim()) ?? undefined,
-        service_from: came[0] === undefined ? today(port) : dayIn(came[0], port.zone()), service_to: today(port),
+        service_from: came[0] === undefined ? today(port) : dayIn(came[0], port.zone()), service_to: today(port), ...ratesOf([...lines, ...paidFor]),
       }),
       { clientKey: key, children: { invoice_lines: below.map((l, i) => ({ ...l, position: i + 1 })) } },
     );
@@ -173,6 +170,8 @@ export interface Issued {
   credits: Row[];
   /** What became of money that went back, as Adminium heard it. */
   events: Row[];
+  /** Its mail to the customer, where one was written and this role may read it. */
+  mail: Row | null;
   /** Icons of the kinds, by their ids. */
   kinds: Map<string, Row>;
 }
@@ -180,15 +179,16 @@ export async function readIssued(port: StaffPort, id: string): Promise<Issued | 
   const invoice = await port.row("invoices", id);
   if (invoice === null) return null;
   const mine = { where: [eq("invoice_id", id)] };
-  const [lines, payments, credits, events, person, kinds] = await Promise.all([
+  const [lines, payments, credits, events, person, kinds, mails] = await Promise.all([
     port.rows("invoice_lines", { ...mine, order: "position.asc" }), port.rows("payments", { ...mine, order: "id.desc" }), port.rows("credits", { ...mine, order: "id.desc" }), port.rows("money_events", { ...mine, order: "id.desc" }), one(port, "people", invoice["person_id"]), port.rows("kinds"),
+    reads(port, "messages") ? port.rows("messages", { where: [eq("invoice_id", id), eq("kind", "invoice_sent")], order: "id.desc", limit: 1 }) : [],
   ]);
   const work = await port.rows("job_lines", { where: [among("id", ids(lines, "job_line_id"))] });
   const named = ids(work, "job_id");
   const jobId = idOf(invoice["job_id"]);
   const dropId = idOf(invoice["drop_off_id"]);
   const jobs = named.length > 0 || jobId !== null ? await port.rows("jobs", { where: [among("id", [...new Set([...named, ...(jobId === null ? [] : [jobId])])])], order: "id.asc" }) : dropId === null ? [] : await port.rows("jobs", { where: [eq("drop_off_id", dropId)], order: "id.asc" });
-  return { invoice, lines, payments, credits, events, person, jobs, kinds: byId(kinds), items: byId(await port.rows("items", { where: [among("id", ids(jobs, "item_id"))] })) };
+  return { invoice, lines, payments, credits, events, person, mail: mails[0] ?? null, jobs, kinds: byId(kinds), items: byId(await port.rows("items", { where: [among("id", ids(jobs, "item_id"))] })) };
 }
 export const isVoid = (invoice: Row): boolean => invoice["state"] === "void";
 /** What is still open; nothing on an invoice that was taken back. */
@@ -280,16 +280,11 @@ export interface PayDesk {
   /** `asked`: the provider has it, and says later that it arrived. `done`: it is written down as given back. */
   back(what: GivenBack): Promise<"asked" | "done">;
 }
-/** A paper drawn by Invoices & Receipts from the row, in a language: where it opens. */
-export type DrawPaper = (kind: "invoice" | "receipt" | "credit-note", table: string, id: string, locale: string) => Promise<string>;
 interface Beside {
   desk?: PayDesk;
-  paper?: DrawPaper;
 }
 /** The desk of this port; null where there is none, and then no page offers what needs it. */
 export const deskOf = (port: StaffPort): PayDesk | null => (port as Beside).desk ?? null;
-/** Who draws the shop's papers; null without that add-on, and then the page prints its own. */
-export const paperOf = (port: StaffPort): DrawPaper | null => (port.addOns().includes("invoices") ? ((port as Beside).paper ?? null) : null);
 
 interface LinkSaid { id: string; url: string; mode: "test" | "live"; expiresAt: number; createdAt: number }
 interface PanelSaid {

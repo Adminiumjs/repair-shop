@@ -8,6 +8,16 @@ export const warranty: Column = int("warranty_months", "Warranty (months)", { de
 /** What Adminium copies down and nobody types. */
 export const always = (via: string, from: string) => ({ copy: { via, from, mode: "always" } });
 
+/**
+ * Whose work it is: a drop-off's by its running number, a quick job's by its own, below nothing. The same number on an
+ * invoice and on a job's line, so work of two customers never stands on one invoice.
+ */
+export const WORK_NUMBERS = (dropOff: { via: string; from: string }): Column[] => [
+  int("drop_off_no", "Running number of the drop-off", { ...opt, rules: always(dropOff.via, dropOff.from) }),
+  int("job_no", "Running number of the job", { ...opt, rules: always("job_id", "number_seq") }),
+  int("work_of", "Work of", { ...opt, rules: { formula: { coalesce: ["drop_off_no", { sub: [0, "job_no"] }] } } }),
+];
+
 export const DROP_OFF_STATES = { requested: "Asked for", booked: "Booked", arrived: "Here", closed: "Closed", declined: "Not possible", cancelled: "Cancelled", no_show: "Did not come" };
 export const JOB_STATES = {
   received: "Received",
