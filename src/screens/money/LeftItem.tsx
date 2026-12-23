@@ -7,7 +7,7 @@ import { Failed, useKept, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
-import { byId, str, yes, type Row } from "../../data/rows.ts";
+import { byId, str, yes, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -262,7 +262,7 @@ function OnPaper({ port, shop, letter, job, by, onAsk }: { port: StaffPort; shop
       <p>{[str(shop["shop_name"]), str(shop["street"]), str(shop["city"]), str(shop["phone"])].filter((x) => x !== null).join(" · ")}</p>
       <address>{letter.to.map((l, i) => <span key={i}>{l}<br /></span>)}</address>
       <p className="mo-right">{[city, (f ?? formatFor(locale, port.zone(), port.currency())).dayYear(new Date(port.now()).toISOString())].filter((x) => x !== "").join(", ")}</p>
-      <h2>{String(job["number"])}, {str(job["public_title"])}</h2>
+      <h2>{String(job["number"])}, {theirTitle(job)}</h2>
       <p className="mo-body">{letter.body}</p>
       <p className="mo-body">{by}<br />{str(shop["shop_name"])}</p>
     </div>

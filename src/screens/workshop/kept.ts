@@ -32,9 +32,19 @@ interface Kept {
   offline: boolean;
   /** What Adminium did not take when it was sent late. */
   refused: readonly { press: Press; error: unknown }[];
+  /** On their way for longer than a moment: Adminium has much to do. */
+  slow: number;
 }
-export const kept = createStore<Kept>({ who: null, list: [], offline: false, refused: [] });
+export const kept = createStore<Kept>({ who: null, list: [], offline: false, refused: [], slow: 0 });
 export const useKept = (): Kept => useStore(kept, (s) => s);
+
+/**
+ * On their way just now. What may safely go twice is kept on the device meanwhile, so a page left too early loses no tick:
+ * a check says the same twice, and a clock that was stopped stays stopped.
+ */
+const flying = new Set<Press>();
+const safeTwice = (p: Press): boolean => p.act.do === "check" || p.act.do === "stop";
+const SLOW = 2_000;
 
 const place = (who: string) => `repairs.bench.${who}`;
 const load = (who: string): Press[] => {
@@ -46,12 +56,16 @@ const load = (who: string): Press[] => {
   }
 };
 function keep(list: readonly Press[]): void {
-  const { who } = kept.get();
   kept.set({ list });
+  store();
+}
+function store(): void {
+  const { who, list } = kept.get();
   if (who === null) return;
   try {
-    if (list.length === 0) localStorage.removeItem(place(who));
-    else localStorage.setItem(place(who), JSON.stringify(list));
+    const all = [...[...flying].filter(safeTwice), ...list];
+    if (all.length === 0) localStorage.removeItem(place(who));
+    else localStorage.setItem(place(who), JSON.stringify(all));
   } catch {
     // A device that keeps nothing still has it until the page is closed.
   }
@@ -88,12 +102,23 @@ export async function press(port: StaffPort, jobId: string, act: Act): Promise<"
     await send(port);
     return kept.get().list.some((p) => p.id === made.id) ? "kept" : "sent";
   }
+  flying.add(made);
+  store();
+  const timer = setTimeout(() => kept.set({ slow: flying.size }), SLOW);
+  const landed = () => {
+    clearTimeout(timer);
+    flying.delete(made);
+    store();
+    if (kept.get().slow > 0) kept.set({ slow: flying.size });
+  };
   try {
     await run(port, made, false);
+    landed();
     kept.set({ offline: false });
     changed();
     return "sent";
   } catch (error) {
+    landed();
     if (refusalOf(error) !== null) throw error;
     put();
     kept.set({ offline: true });

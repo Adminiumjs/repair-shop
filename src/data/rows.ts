@@ -9,6 +9,8 @@ export const idOf = (v: unknown): string | null => (v === null || v === undefine
 /** The rows by their ids. */
 export const byId = (rows: readonly Row[]): Map<string, Row> => new Map(rows.map((r) => [String(r["id"]), r]));
 /** The rows in groups, by a link or any other value of theirs. */
+/** What an item is called to its owner, on a paper, a mail or a page of theirs: in their language, else as the shop calls it. */
+export const theirTitle = (job: Row): string | null => str(job["title_theirs"]) ?? str(job["public_title"]);
 export function groupBy(rows: readonly Row[], column: string): Map<string, Row[]> {
   const out = new Map<string, Row[]>();
   for (const row of rows) {

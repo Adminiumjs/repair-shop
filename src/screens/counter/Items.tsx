@@ -11,6 +11,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { emptyItem, findItems, monthsOf, personOf, readHistory, warrantyEnd, type History, type StaffPort } from "../../staff/ports/counter.ts";
+import { mayOpen } from "../../staff/nav.ts";
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { ItemPicture, paintIn, shortMonth } from "./parts.tsx";
@@ -89,7 +90,7 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
         <Icon name={l["type"] === "part" ? "package" : "wrench"} />
         <span className="grow">
           {str(l["title"])}
-          {end !== null && end >= today && l["type"] === "part" ? <span className="c-under mut">{t("counter.back.until", { d: f.date(end) })}</span> : null}
+          {end !== null && end >= today ? <span className="c-under mut">{t("counter.back.until", { d: f.date(end) })}</span> : null}
         </span>
         {prices ? <Mono>{f.money(num(l["gross"]) ?? 0)}</Mono> : null}
       </li>
@@ -109,6 +110,7 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
     );
   };
   const open = (j: Row) => <Btn onClick={() => goStaff("job", String(j["id"]))}>{t("counter.history.open")}</Btn>;
+  const cameBack = (j: Row) => (j["state"] === "collected" && mayOpen(port.me(), "comeback") ? <Btn icon="rotate-ccw" onClick={() => goStaff("comeback", String(j["id"]))}>{t("counter.back.itCame")}</Btn> : null);
   const sight = jobs.flatMap(({ job, declined }) => declined.map((d) => ({ d, job })));
   const cards = jobs.map(({ job, lines, declined, collected }) => {
     const asks = num(job["open_estimates"]) ?? 0;
@@ -117,6 +119,7 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
         <div className="row c-jobhead">
           <Tag no={String(job["number"])} />
           <span className="grow mut">{over(job) ? (collected === null ? t(`job.state.${job["state"] as JobState}`) : t("counter.collected", { d: f.date(collected) })) : <StateChip state={job["state"] as JobState} />}</span>
+          {cameBack(job)}
           {open(job)}
         </div>
         <ul>{lines.map((l) => line(l, collected))}</ul>
@@ -130,13 +133,14 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
     <Card title={t("counter.jobs", { n: jobs.length })}>
       <Table
         label={t("counter.history.title")}
-        heads={[{ label: t("counter.history.job") }, { label: t("counter.history.collected") }, { label: t("counter.history.work") }, { label: "" }]}
+        heads={[{ label: t("counter.history.job") }, { label: t("counter.history.collected") }, { label: t("counter.history.work") }, { label: "" }, { label: "" }]}
         rows={jobs.map(({ job, lines, declined, collected }) => ({
           key: String(job["id"]),
           cells: [
             <button key="n" type="button" className="c-link" onClick={() => goStaff("job", String(job["id"]))}><Tag no={String(job["number"])} /></button>,
             over(job) ? (collected === null ? "–" : f.date(collected)) : <StateChip key="s" state={job["state"] as JobState} />,
             lines.map((l) => str(l["title"])).join(", "),
+            cameBack(job),
             declined[0] === undefined ? "" : <UrgencyChip key="u" urgency={(str(declined[0]["urgency"]) ?? "notice") as "safety" | "soon" | "notice"} />,
           ],
         }))}

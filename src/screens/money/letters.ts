@@ -1,5 +1,5 @@
 /** What is written to somebody whose item waits: in their own language, with the days and the sum as they stand today. */
-import { str, type Row } from "../../data/rows.ts";
+import { str, type Row, theirTitle } from "../../data/rows.ts";
 import { addDays, formatFor } from "../../i18n/format.ts";
 import type { T } from "../../i18n/index.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -13,7 +13,7 @@ interface Theirs {
 type Case = Pick<LeftCase, "job" | "owed">;
 const parts = ({ job, owed }: Case, { t, locale }: Theirs, port: StaffPort) => {
   const f = formatFor(locale, port.zone(), port.currency());
-  return { f, a: f.dayYear(String(job["ready_at"])), item: `${str(job["public_title"]) ?? ""} (${String(job["number"])})`, owes: cents(owed) > 0 ? ` ${t("money.letter.owes", { x: f.money(owed) })}` : "" };
+  return { f, a: f.dayYear(String(job["ready_at"])), item: `${theirTitle(job) ?? ""} (${String(job["number"])})`, owes: cents(owed) > 0 ? ` ${t("money.letter.owes", { x: f.money(owed) })}` : "" };
 };
 export function reminderFor(c: Case, shop: Row, theirs: Theirs, port: StaffPort): string {
   const { a, item, owes } = parts(c, theirs, port);

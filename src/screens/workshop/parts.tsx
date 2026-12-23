@@ -72,7 +72,7 @@ export function whyWords(t: T, why: Why): string {
 /** On top of each bench screen: what waits to be sent, and what Adminium did not take when it came late. */
 export function KeptBar({ port }: { port: StaffPort }) {
   const { t } = useI18n();
-  const { list, offline, refused } = useKept();
+  const { list, offline, refused, slow } = useKept();
   return (
     <>
       {offline || list.length > 0 ? (
@@ -80,6 +80,7 @@ export function KeptBar({ port }: { port: StaffPort }) {
           {list.length === 0 ? t("state.offlineSub") : list.length === 1 ? t("workshop.kept1") : t("workshop.kept", { n: list.length })}
         </Say>
       ) : null}
+      {!offline && list.length === 0 && slow > 0 ? <Say tone="n" icon="clock">{slow === 1 ? t("workshop.slow1") : t("workshop.slow", { n: slow })}</Say> : null}
       {refused.map(({ press, error }) => (
         <Say key={press.id} tone="danger" icon="circle-x" title={t(`workshop.late.${press.act.do}`)}>
           {refusalOf(error) === null ? null : wordsFor(t, refusalOf(error)!)}

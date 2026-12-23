@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Mono, Say, Segments, TextField } from "../../components/ui.tsx";
-import { num, str, yes, type Row } from "../../data/rows.ts";
+import { num, str, theirTitle, yes, type Row } from "../../data/rows.ts";
+import { formatFor } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
@@ -11,6 +12,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { isMail, isPhone, readTaken, type StaffPort, type Taken } from "../../staff/ports/counter.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import { useTheirWords } from "../estimates/shared.tsx";
 import { DropSteps, Failed, useLast, useSaving } from "./parts.tsx";
 import type { Damage } from "./Photos.tsx";
 import { Qr } from "./Qr.tsx";
@@ -84,7 +86,7 @@ function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload
     goStaff("today");
   };
   const labels = taken.jobs.map((j) => <Label key={String(j["id"])} job={j} />);
-  const slip = <SlipPaper taken={taken} shop={shop} size={size} />;
+  const slip = <SlipPaper taken={taken} shop={shop} size={size} currency={port.currency()} />;
   return (
     <Page
       className="c-flow c-slip"
@@ -157,9 +159,11 @@ function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload
 }
 
 /** What goes home with the customer. Black on white in either look: it is paper. */
-export function SlipPaper({ taken, shop, size }: { taken: Taken; shop: Row; size: Size }) {
-  const { t, rich, locale } = useI18n();
-  const f = useFormat();
+export function SlipPaper({ taken, shop, size, currency }: { taken: Taken; shop: Row; size: Size; currency: string }) {
+  // In the customer's language, whatever this page speaks.
+  const { t, rich, locale } = useTheirWords(taken.jobs[0] ?? null);
+  const { zone } = useFormat();
+  const f = formatFor(locale, zone, currency);
   const list = (rows: readonly string[]) => new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(rows);
   const { jobs, drop, signed } = taken;
   const of = <V,>(map: Map<string, V[]>, j: Row): V[] => map.get(String(j["id"])) ?? [];
@@ -185,7 +189,7 @@ export function SlipPaper({ taken, shop, size }: { taken: Taken; shop: Row; size
         <Qr text={number} size={size === "a5" ? 132 : 150} />
       </header>
       <h3>{t("counter.slip.items")}</h3>
-      {jobs.map((j) => <div key={String(j["id"])}><span className="m">{str(j["number"])}</span> {str(j["public_title"])}</div>)}
+      {jobs.map((j) => <div key={String(j["id"])}><span className="m">{str(j["number"])}</span> {theirTitle(j)}</div>)}
       {faults.map((x) => <div key={x}>{t("counter.slip.told")}: <q>{x}</q></div>)}
       <h3>{t("counter.slip.damage")}</h3>
       <div>{marks.length === 0 ? t("counter.slip.none") : list(marks)}</div>

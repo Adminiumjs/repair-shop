@@ -84,7 +84,7 @@ export function counterRows(s: Sample): void {
       no: j.no,
       row: {
         drop_off_id: link(`drop:${j.dropOff ?? j.no}`), item_id: item(j.who, j.kind, j.title, j.received), customer_short: shortName(j.who), kind_id: link(`kind:${j.kind}`), state: j.state,
-        technician_id: j.tech === null ? null : link(`staff:${j.tech}`), fault: j.fault ?? (j.dropOff === "D-0418" ? both(stories.d0418.fault) : both(["Please have a look.", "Bitte einmal ansehen."])), public_title: j.title, promised_at: j.promised, price_type: "rough", limit_amount: 50, channel: "mail", language: "de-DE",
+        technician_id: j.tech === null ? null : link(`staff:${j.tech}`), fault: j.fault ?? (j.dropOff === "D-0418" ? both(stories.d0418.fault) : both(["Please have a look.", "Bitte einmal ansehen."])), public_title: j.title, title_theirs: j.title, promised_at: j.promised, price_type: "rough", limit_amount: 50, channel: "mail", language: "de-DE",
         planned_minutes: j.no === "R-1042" ? stories.r1042.planned : j.kind === "bike" ? 50 : 30, outcome: j.outcome, warranty_case: j.comebackOf !== undefined, comeback_of: j.comebackOf === undefined ? null : link(jobLabel(j.comebackOf)), created_at: j.received, ...steps(j),
       },
     });
@@ -94,7 +94,7 @@ export function counterRows(s: Sample): void {
       no: j.no,
       row: {
         ...(j.quick ? { quick: true } : { drop_off_id: link(`drop:${j.no}`), item_id: item(j.who, j.kind, j.title, j.received), customer_short: shortName(j.who), technician_id: link(`staff:${j.tech}`), promised_at: `${dayOf(j.collected)} 17:00`, promised_at_ready: `${dayOf(j.collected)} 17:00`, checked_at: later(j.received, 60), to_do_at: later(j.received, 60), in_work_at: later(j.ready, -90) }),
-        kind_id: link(`kind:${j.kind}`), state: "collected", public_title: j.title, outcome: "repaired", price_type: "rough", channel: "mail", language: "de-DE", created_at: j.received, received_at: j.received, first_ready_at: j.ready, ready_at: j.ready, collected_at: j.collected, ended_at: j.collected,
+        kind_id: link(`kind:${j.kind}`), state: "collected", public_title: j.title, title_theirs: j.title, outcome: "repaired", price_type: "rough", channel: "mail", language: "de-DE", created_at: j.received, received_at: j.received, first_ready_at: j.ready, ready_at: j.ready, collected_at: j.collected, ended_at: j.collected,
       },
     });
   }
@@ -119,7 +119,7 @@ export function counterRows(s: Sample): void {
     const n = seqOf(h.no) - 700;
     s.add("drop_offs", { ...arrived("Lena Krause", "bike", came, { state: "closed", closed_at: gone }), number_seq: n, number: `D-${String(n).padStart(4, "0")}`, created_at: came }, drop);
     s.add("jobs", {
-      drop_off_id: link(drop), item_id: item("Lena Krause", "bike", ["Grey e-bike", "Graues E-Bike"], came), customer_short: "Lena K.", kind_id: link("kind:bike"), technician_id: link(`staff:${h.tech}`), state: "collected", public_title: title, outcome: "repaired", price_type: "rough", channel: "mail", language: "de-DE",
+      drop_off_id: link(drop), item_id: item("Lena Krause", "bike", ["Grey e-bike", "Graues E-Bike"], came), customer_short: "Lena K.", kind_id: link("kind:bike"), technician_id: link(`staff:${h.tech}`), state: "collected", public_title: title, title_theirs: title, outcome: "repaired", price_type: "rough", channel: "mail", language: "de-DE",
       promised_at: `${h.collected} 17:00`, promised_at_ready: `${h.collected} 17:00`, created_at: came, received_at: came, checked_at: later(came, 60), asked_at: later(came, 90), to_do_at: said, in_work_at: said, first_ready_at: later(gone, -60), ready_at: later(gone, -60), collected_at: gone, ended_at: gone, number_seq: seqOf(h.no), number: h.no,
     }, jobLabel(h.no));
     const work = (l: { type: string; title: string[]; gross: number }): Made => ({ type: l.type, title: both(l.title as unknown as Both), quantity: 1, price: euros(l.gross), tax_rate: 19, with_tax: true, warranty_months: 24, ...(l.type === "part" ? { part_state: "new" } : {}) });

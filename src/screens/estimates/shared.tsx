@@ -9,7 +9,7 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Btn, classes, Icon, Mono, Say, TextArea, type IconName } from "../../components/ui.tsx";
 import { shortName, str, yes, type Row } from "../../data/rows.ts";
 import { addDays, instantIn, weekdayText } from "../../i18n/format.ts";
-import { translator, useI18n, type T } from "../../i18n/index.tsx";
+import { speak, useI18n, type I18n, type T } from "../../i18n/index.tsx";
 import { matchLanguage } from "../../i18n/locale.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -76,8 +76,9 @@ export const partWord = (t: T, state: unknown): string => t(`estimates.partState
 
 // ── words to a customer ──
 /** What the shop writes to a customer is in their language, whatever language this page speaks. */
-export function useTheirWords(job: Row | null): { t: T; locale: string } {
-  const { t, locale } = useI18n();
+export function useTheirWords(job: Row | null): I18n {
+  const here = useI18n();
+  const { locale } = here;
   const theirs = matchLanguage(str(job?.["language"])) ?? null;
   const [ready, setReady] = useState<string | null>(null);
   useEffect(() => {
@@ -88,7 +89,7 @@ export function useTheirWords(job: Row | null): { t: T; locale: string } {
       on = false;
     };
   }, [theirs, locale]);
-  return theirs !== null && theirs !== locale && ready === theirs ? { t: translator(theirs), locale: theirs } : { t, locale };
+  return theirs !== null && theirs !== locale && ready === theirs ? speak(theirs) : here;
 }
 /** Whether words can reach them without a call: a mail address, or a phone that takes texts. `on`: the shop's switch for them. */
 export function reaches(job: Row, person: Row | null, on: unknown): boolean {

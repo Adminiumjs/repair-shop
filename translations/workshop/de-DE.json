@@ -52,7 +52,7 @@
   "workshop.outcome.not_repairable": "Nicht zu reparieren",
   "workshop.outcome.returned_as_is": "Zurück, wie es war",
   "workshop.outcome.declined": "Abgelehnt",
-  "workshop.outcomeSub": "{name} bekommt die Nachricht: abholbereit.",
+  "workshop.outcomeSub": "{name} bekommt die Nachricht: abholbereit. Fehlt die Adresse, steht unter „Heute“, dass jemand anrufen soll.",
   "workshop.moveTo": "Verschieben nach …",
   "workshop.moveJob": "{no} verschieben nach …",
   "workshop.scan": "Scannen",
@@ -244,5 +244,16 @@
   "workshop.managersOnly": "nur für die Leitung",
   "workshop.estimate": "Kostenvoranschlag",
   "workshop.noteAnswer": "Antwort notieren",
-  "workshop.invoice": "Rechnung"
+  "workshop.invoice": "Rechnung",
+  "workshop.taken": "Bei der Annahme",
+  "workshop.taken.noPhotos": "Es wurden keine Fotos gemacht.",
+  "workshop.taken.limit": "Ohne Rückfrage frei: {s}",
+  "workshop.taken.fee": "Prüfkosten bei Ablehnung: {s}",
+  "workshop.allNo": "Der Kunde hat alles abgelehnt",
+  "workshop.allNoSub": "Die Annahme ruft an oder stellt es auf Abholbereit.",
+  "workshop.answerIn": "Die Antwort ist da",
+  "workshop.answerInSub": "Der Auftrag geht gleich von selbst weiter.",
+  "workshop.partUnseen": "Noch hat niemand nachgesehen, ob es da ist.",
+  "workshop.slow1": "Eine Eingabe ist noch unterwegs.",
+  "workshop.slow": "{n} Eingaben sind noch unterwegs."
 }

@@ -62,15 +62,15 @@ const creditIn = ({ label }: Words): Block[] => [
 
 const COMMON: Marks = { "{SHOP}": "{{appName}}", "{FIRST}": "{{recipient.first_name}}", "{HOURS}": "{{practice.hours_text|}}", "{PHONE}": "{{practice.phone|}}" };
 const SLOT: Layout = { marks: { "{DAY}": "{{drop_off.slot_at.date}}" } };
-const JOB: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.public_title}}", "{DAY}": "{{job.promised_at.date}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"]] };
-const ESTIMATE: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.public_title}}", "{TOTAL}": "{{estimate.total.money}}", "{UNTIL}": "{{estimate.valid_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["total", "{TOTAL}"], ["valid", "{UNTIL}"]], rows: { link: "estimate", table: "estimate_lines", via: "estimate_id", title: "{{row.title}}", meta: "{{row.note|}}", amount: "{{row.gross.money}}", orderBy: "position" } };
+const JOB: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{DAY}": "{{job.promised_at.date}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"]] };
+const ESTIMATE: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{TOTAL}": "{{estimate.total.money}}", "{UNTIL}": "{{estimate.valid_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["total", "{TOTAL}"], ["valid", "{UNTIL}"]], rows: { link: "estimate", table: "estimate_lines", via: "estimate_id", title: "{{row.title}}", meta: "{{row.note|}}", amount: "{{row.gross.money}}", orderBy: "position" } };
 
 export const LAYOUTS: Record<string, Layout> = {
   slot_requested: SLOT,
   slot_booked: SLOT,
   slot_declined: { marks: { ...SLOT.marks, "{REASON}": "{{drop_off.reason}}" } },
   slot_reminder: SLOT,
-  received: { marks: { "{N}": "{{drop_off.number}}" }, facts: [["dropOff", "{N}"]], rows: { link: "drop_off", table: "jobs", via: "drop_off_id", title: "{{row.public_title}}", meta: "{{row.number}}", amount: "{{row.promised_at.date}}" } },
+  received: { marks: { "{N}": "{{drop_off.number}}" }, facts: [["dropOff", "{N}"]], rows: { link: "drop_off", table: "jobs", via: "drop_off_id", title: "{{row.title_theirs}}", meta: "{{row.number}}", amount: "{{row.promised_at.date}}" } },
   approve: ESTIMATE,
   approve_reminder: ESTIMATE,
   approve_again: ESTIMATE,
@@ -90,7 +90,7 @@ export const LAYOUTS: Record<string, Layout> = {
   payment_receipt: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{payment.amount.money}}", "{HOW}": "{{payment.way.label}}" }, facts: [["invoice", "{N}"], ["paid", "{TOTAL}"], ["how", "{HOW}"]] },
   refund: { marks: { "{N}": "{{invoice.number}}" }, facts: [["invoice", "{N}"]], more: creditIn },
   shop_writes: { ...JOB, body: "{{note.body}}" },
-  collected: { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.public_title}}", "{UNTIL}": "{{handover.warranty_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["warranty", "{UNTIL}"]] },
+  collected: { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{UNTIL}": "{{handover.warranty_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["warranty", "{UNTIL}"]] },
   link_again: JOB,
 };
 

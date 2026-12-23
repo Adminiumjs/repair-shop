@@ -8,10 +8,11 @@ import { StepBar } from "../../components/job.tsx";
 import { Icon, type IconName } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
-import { useI18n, type T } from "../../i18n/index.tsx";
+import { translator, useI18n, type T } from "../../i18n/index.tsx";
+import { matchLanguage } from "../../i18n/locale.ts";
 import { leadsTo } from "../../staff/find.ts";
 import { mayOpen } from "../../staff/nav.ts";
-import { photosOf, type DraftItem, type Kind, type SaveWords } from "../../staff/ports/counter.ts";
+import { photosOf, readKinds, type DraftItem, type Kind, type SaveWords } from "../../staff/ports/counter.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { goStaff, staff, tell } from "../../staff/state.ts";
 
@@ -35,6 +36,16 @@ export function titleOf(t: T, locale: string, item: DraftItem, kind: Kind | unde
   const colour = (item.colour ?? "").trim();
   if (colour === "") return word.charAt(0).toUpperCase() + word.slice(1);
   return isColour(colour) ? t(`counter.item.${colour}`, { item: word }) : t("counter.item.other", { colour: colour.charAt(0).toUpperCase() + colour.slice(1), item: word });
+}
+/** The same words, and what the item is called in the customer's own language: it stands on their slip, their mails and their page. */
+export async function saveWordsFor(port: StaffPort, t: T, locale: string, language: string): Promise<SaveWords> {
+  const words = saveWords(t, locale);
+  const theirs = matchLanguage(language);
+  if (theirs === null || theirs === locale) return words;
+  const kinds = await import("../../i18n/load.ts").then((m) => m.loadWords(theirs)).then(() => readKinds(port, theirs));
+  const said = translator(theirs);
+  // A name somebody typed is a name; only one put together here is put together again.
+  return { ...words, theirsOf: (item, kind) => (item.title !== null && item.title !== titleOf(t, locale, { ...item, title: null }, kind) ? item.title : titleOf(said, theirs, { ...item, title: null }, kinds.find((k) => k.id === kind.id))) };
 }
 export const saveWords = (t: T, locale: string): SaveWords => ({ titleOf: (item, kind) => titleOf(t, locale, item, kind), battery: t("counter.stays.battery"), key: t("counter.stays.key") });
 

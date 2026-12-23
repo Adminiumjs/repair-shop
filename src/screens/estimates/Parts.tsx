@@ -106,6 +106,8 @@ function One({ port, part, promised, today, over }: { port: StaffPort; part: Row
   const place = placeOf(part, today);
   const typed = part["state"] === "typed" && str(part["part_state"]) === null;
   const here = yes(part["here"]);
+  // Approved a moment ago: nobody has said yet whether it is here.
+  const unseen = typed && (part["here"] ?? null) === null;
   const run = (work: () => Promise<unknown>) =>
     void saving.run(async () => {
       try {
@@ -122,17 +124,17 @@ function One({ port, part, promised, today, over }: { port: StaffPort; part: Row
       {typed && open && !over ? (
         <div className="es-pair" role="group" aria-label={str(part["title"]) ?? ""}>
           <Pick on={here} onPick={() => { if (!here) run(() => setHere(port, id, true)); }}>{t("estimates.parts.here")}</Pick>
-          <Pick on={!here} onPick={() => { if (here) run(() => setHere(port, id, false)); }}>{t("estimates.parts.order")}</Pick>
+          <Pick on={!here && !unseen} onPick={() => { if (here || unseen) run(() => setHere(port, id, false)); }}>{t("estimates.parts.order")}</Pick>
         </div>
       ) : null}
-      {typed && !here && open && !over ? <Comes port={port} part={part} onDone={changed} /> : null}
-      <PlaceWords place={place} />
+      {typed && !here && !unseen && open && !over ? <Comes port={port} part={part} onDone={changed} /> : null}
+      {unseen && open ? <Where icon="circle-help" tone="warn">{t("workshop.partUnseen")}</Where> : <PlaceWords place={place} />}
       {place.at === "fitted" && str(part["fitted_at"]) !== null ? <span className="mut sm">{rich("estimates.parts.fittedAt", { day: <span className="d">{f.day(String(part["fitted_at"]))}</span>, time: f.time(String(part["fitted_at"])) })}</span> : null}
       {typed && !here && open && over && str(part["supplier"]) !== null ? <span className="mut sm">{str(part["supplier"])}</span> : null}
       {place.at === "expected" && promised !== null && place.day > f.dayOf(promised) ? <span className="mut">{rich("estimates.parts.wasPromised", { day: <span className="d">{f.day(promised)}</span> })}</span> : null}
       {open && !over ? (
         <div className="es-pair">
-          {["here", "held", "some"].includes(place.at) ? <Btn size="glove" icon="check" busy={saving.busy} onClick={() => run(() => fitPart(port, id))}>{t("estimates.parts.fitted")}</Btn> : null}
+          {unseen || ["here", "held", "some"].includes(place.at) ? <Btn size="glove" icon="check" busy={saving.busy} onClick={() => run(() => fitPart(port, id))}>{t("estimates.parts.fitted")}</Btn> : null}
           <Btn size="glove" icon="undo-2" disabled={saving.busy} onClick={() => run(async () => {
             await notNeeded(port, id);
             tell(t("estimates.parts.offJob"));

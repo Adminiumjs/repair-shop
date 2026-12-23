@@ -13,8 +13,8 @@ import { refusalOf } from "../../staff/port.ts";
 import { cents, emptyItem, monthsOf, newDraft, personOf, readKinds, readPast, saveDropOff, sumOf, today, warrantyEnd, type Kind, type Past, type StaffPort } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Failed, ItemPicture, paintIn, saveWords, shortMonth, useSaving } from "./parts.tsx";
-import { begin } from "./start.ts";
+import { Failed, ItemPicture, paintIn, saveWordsFor, shortMonth, useSaving } from "./parts.tsx";
+import { again as typed, begin } from "./start.ts";
 
 export default function Comeback({ port, rest }: ScreenProps) {
   const { t, locale } = useI18n();
@@ -39,7 +39,7 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
   const [again, setAgain] = useState<readonly string[]>([]);
   const [free, setFree] = useState<boolean | null>(null);
   const [reason, setReason] = useState<string | null>(null);
-  const [fault, setFault] = useState("");
+  const [fault, setFault] = useState(() => (typed.jobId === String(job["id"]) ? typed.fault : ""));
   const [tech, setTech] = useState<string | null>(technician !== null && (technician["active"] === true || technician["active"] === 1) ? String(technician["id"]) : null);
   const [others, setOthers] = useState(false);
   const [tried, setTried] = useState(false);
@@ -49,7 +49,6 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
   const isFree = free ?? covered;
   const until = again.map((id) => ends.get(id) ?? null).filter((x): x is string => x !== null).sort().at(-1) ?? [...ends.values()].filter((x): x is string => x !== null).sort().at(-1) ?? null;
   const why = reason ?? (covered ? "" : until === null ? t("counter.back.noWarranty") : t("counter.back.ended", { d: f.date(until) }));
-  const words = saveWords(t, locale);
   const known = person === null ? null : personOf(person, 1);
   const base = () => emptyItem({ itemId: item === null ? null : String(item["id"]), title: str(job["public_title"]) ?? str(item?.["public_name"]), kindId: String(job["kind_id"]), fault: fault.trim() });
   // The draft of this press: a second try after a broken line is the same drop-off.
@@ -60,7 +59,7 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
     if (fault.trim() === "" || (!isFree && why.trim() === "")) return setTried(true);
     void saving.run(async () => {
       draft.current ??= newDraft(port, known, [{ ...base(), comebackOf: String(job["id"]), warranty: isFree, ...(isFree ? {} : { notCovered: why.trim() }), technicianId: tech, again: lines.filter((l) => again.includes(String(l["id"]))).map((l) => String(l["title"])) }]);
-      const saved = await saveDropOff(port, draft.current, { kinds, settings: shop, words }, (d) => (draft.current = d));
+      const saved = await saveDropOff(port, draft.current, { kinds, settings: shop, words: await saveWordsFor(port, t, locale, known.language) }, (d) => (draft.current = d));
       changed();
       goStaff("photos", saved.id);
     });

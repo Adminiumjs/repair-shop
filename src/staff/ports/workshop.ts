@@ -302,11 +302,11 @@ export async function readMine(port: StaffPort): Promise<MineRead> {
   const wokeToday = mine.filter((j) => stateOf(j) === "to_do" && idOf(j["id"]) !== inHand && str(j["parts_waited_at"]) !== null && str(j["to_do_at"]) !== null && String(j["to_do_at"]) > String(j["parts_waited_at"]) && dayIn(String(j["to_do_at"]), port.zone()) === today && n0(j["parts_missing"]) < 1);
   const job = wokeToday.sort((a, b) => String(b["to_do_at"]).localeCompare(String(a["to_do_at"])))[0];
   const arrived = job === undefined ? [] : (await port.rows("job_parts", { where: [{ column: "job_id", op: "eq", value: String(job["id"]) }] })).filter(cameLater).sort((a, b) => String(b["arrived_at"]).localeCompare(String(a["arrived_at"])));
-  // What is free on their own bench; all that is free for somebody who has none yet, or whose bench has nothing left.
   const bench = new Set(mine.map((j) => idOf(j["kind_id"])));
   const anybodys = jobs.filter((j) => idOf(j["technician_id"]) === null && ["received", "checking", "to_do"].includes(stateOf(j))).sort(byPromise);
   const theirs = anybodys.filter((j) => bench.has(idOf(j["kind_id"])));
-  const free = theirs.length > 0 ? theirs : anybodys;
+  // Their own bench first; the others after it, so nothing that is free is hidden.
+  const free = [...theirs, ...anybodys.filter((j) => !theirs.includes(j))];
   return {
     me,
     clock: row === null ? null : { row, job: onClock },
@@ -491,6 +491,14 @@ export interface JobRead {
   /** Photos of the item, in the order they were taken. */
   photos: string[];
   comebackOf: Row | null;
+  /** Photos taken at the drop-off, and the marks, answers and accessories written down there. */
+  asTaken: string[];
+  marks: Row[];
+  /** Each with its question's own words. */
+  answers: Row[];
+  stays: Row[];
+  /** Whose it is, for whoever may know. */
+  person: Row | null;
   /** The drop-off it came in with: who took it in. */
   takenIn: Row | null;
 }
@@ -500,11 +508,13 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
   if (job === null) return null;
   const ofJob = (table: string, order?: string) => port.rows(table, { where: [{ column: "job_id", op: "eq", value: id }], ...(order === undefined ? {} : { order }) });
   const back = idOf(job["comeback_of"]);
-  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, approvalLines, parts, findings, marks, notes, times, fields, values, comebackOf, takenIn] = await Promise.all([
+  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, approvalLines, parts, findings, marks, notes, times, fields, values, comebackOf, takenIn, stays, said, questions, person] = await Promise.all([
     readChecks(port, job), port.row("kinds", String(job["kind_id"])), port.rows("staff"), port.rows("opening_hours"), ofJob("job_lines"), ofJob("estimates"), ofJob("estimate_lines"), ofJob("approvals"),
     ofJob("approval_lines"), ofJob("job_parts"), ofJob("findings"), ofJob("marks"), ofJob("job_notes", "created_at.desc"), ofJob("times", "started_at.asc"),
     port.rows("kind_fields", { where: [{ column: "kind_id", op: "eq", value: String(job["kind_id"]) }, { column: "active", op: "eq", value: true }] }), ofJob("item_values"), back === null ? null : port.row("jobs", back), idOf(job["drop_off_id"]) === null ? null : port.row("drop_offs", String(job["drop_off_id"])),
+    ofJob("accessories", "id.asc"), ofJob("job_answers", "id.asc"), port.rows("kind_questions", { where: [{ column: "kind_id", op: "eq", value: String(job["kind_id"]) }] }), idOf(job["person_id"]) === null || !port.me().can("people", "read") ? null : port.row("people", String(job["person_id"])),
   ]);
+  const asked = byId(questions);
   const [lineOf, answerOf] = [byId(estimateLines), byId(approvals)];
   // Asked twice, the last answer to a line of the same words counts.
   const agreed = new Set(lines.map((l) => l["title"]));
@@ -516,7 +526,9 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
       return line === undefined || approval === undefined ? [] : [{ line, approval }];
     });
   return {
-    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => num(l["live"]) === 1), estimates, estimateLines, approvals, declined, parts, fields, values, findings, notes, times, comebackOf, takenIn,
+    job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => num(l["live"]) === 1), estimates, estimateLines, approvals, declined, parts, fields, values, findings, notes, times, comebackOf, takenIn, person, stays, marks,
+    asTaken: refsIn(job["photos"]),
+    answers: said.filter((a) => str(a["answer"]) !== null && asked.has(String(a["question_id"]))).map((a) => ({ ...a, text: asked.get(String(a["question_id"]))!["text"], choices: asked.get(String(a["question_id"]))!["choices"] })),
     photos: [...marks, ...checks.map((c) => c.row ?? {}), ...findings].flatMap((r) => [...refsIn(r["photo"]), ...refsIn(r["photos"])]),
   };
 }

@@ -20,6 +20,7 @@ import {
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { clockNow, press, useKept, useSending, withKept } from "./kept.ts";
 import { byName, CheckBtn, customerOf, firstName, isDevice, KeptBar, MoveSheet, okWords, OutcomeSheet, PhotoButton, PhotosSent, planned, sayRefused, Since, Strip, textOfCheck, Timer, titleOf, usePhotos, WhenStopped, Who, whyWords } from "./parts.tsx";
+import { AsTaken } from "./AsTaken.tsx";
 import { jobIdOf, jump, useAct, useAgain, useNow, useRead } from "./use.ts";
 
 const LINE_ICON: Record<string, IconName> = { work: "wrench", part: "package", check: "clipboard-check", note: "info" };
@@ -161,17 +162,24 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
     });
 
   // ── the page ──
+  // Everything looked at: what was found comes next, then the estimate of it.
+  const looked = phase.length > 0 && phase.every(isDone);
   const main =
-    !writes ? null
+    state === "collected" && mayOpen(me, "comeback") ? <Btn kind="main" size="big" icon="rotate-ccw" onClick={() => goStaff("comeback", id)}>{t("counter.back.itCame")}</Btn>
+    : !writes ? null
     : state === "in_work" ? <Btn kind="main" size="big" icon="circle-check" busy={act.busy !== null && act.busy !== "start" && act.busy !== "stop"} onClick={ready}>{t("job.state.ready")}</Btn>
     : state === "to_do" ? <Btn kind="main" size="big" icon="play" busy={act.busy === "start"} onClick={() => void start()}>{t("workshop.startWork")}</Btn>
     : state === "received" && yes(job["has_check_step"] ?? true) ? <Btn kind="main" size="big" icon="play" busy={act.busy === "start"} onClick={() => void start()}>{t("workshop.startCheck")}</Btn>
+    : state === "checking" && looked && read.findings.length > 0 && mayOpen(me, "estimate") ? <Btn kind="main" size="big" icon="file-text" onClick={() => goStaff("estimate", id)}>{t("workshop.estimate")}</Btn>
+    : state === "checking" && looked && mayOpen(me, "findings") ? <Btn kind="main" size="big" icon="search" onClick={() => goStaff("findings", id)}>{t("workshop.findings")}</Btn>
     : state === "checking" ? <Btn kind="main" size="big" icon="clipboard-check" onClick={() => goStaff("checks", id)}>{t("workshop.checksGo")}</Btn>
     : null;
   const more = writes ? <Btn size="big" icon="ellipsis" onClick={() => setOpen("more")}>{t("workshop.moreBtn")}</Btn> : null;
+  const phone = str(read.takenIn?.["reach_phone"]) ?? str(read.person?.["phone"]);
   const facts = (
     <>
       <span>{customerOf(job)}</span>
+      {phone === null ? null : <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}><Mono>{phone}</Mono></a>}
       <span>{str(job["promised_at"]) === null ? t("workshop.noPromise") : rich("workshop.promised", { day: <b>{f.day(String(job["promised_at"]))} <Mono>{f.time(String(job["promised_at"]))}</Mono></b> })}</span>
       <Who person={tech} name />
     </>
@@ -183,6 +191,8 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
   const declinedSafe = read.declined.filter((d) => urgencyOf(d.line) === "safety");
   const by = (channel: string) => t(`workshop.by.${["link", "phone", "counter", "message"].includes(channel) ? (channel as "link") : "counter"}`);
   const waitsSince = str(job["asked_at"]);
+  // An answer came and no estimate is out: a full no waits for the counter, any other goes on by itself in a moment.
+  const answered = extra.length > 0 ? undefined : [...read.approvals].filter((a) => a["kind"] === "answered").sort((a, b) => String(b["said_at"] ?? b["created_at"]).localeCompare(String(a["said_at"] ?? a["created_at"])))[0];
 
   return (
     <Page
@@ -240,7 +250,9 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
             </Say>
           ) : null
         ) : null}
-        {state === "waiting_approval" ? (
+        {state === "waiting_approval" && answered !== undefined ? (
+          (num(answered["lines_yes"]) ?? 0) === 0 ? <Say tone="warn" icon="circle-x" title={t("workshop.allNo")}>{t("workshop.allNoSub")}</Say> : <Say tone="info" icon="clock" title={t("workshop.answerIn")}>{t("workshop.answerInSub")}</Say>
+        ) : state === "waiting_approval" ? (
           <Say tone="warn" icon="hourglass" title={t("workshop.noWorkYet")}>
             {waitsSince === null ? t("workshop.waitsAnswer") : rich("workshop.waitsAnswerSince", { since: <Since at={waitsSince} now={now} /> })}
           </Say>
@@ -272,6 +284,13 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           <Card title={t("workshop.said")}>
             {str(job["fault"]) !== null ? <p style={{ fontSize: 17 }}>“{str(job["fault"])}”</p> : <p className="mut">{t("workshop.saidNothing")}</p>}
           </Card>
+          {read.findings.length === 0 ? null : (
+            <Card title={t("workshop.findings")}>
+              <ul className="ws-lines">
+                {read.findings.map((x) => <li key={String(x["id"])}><span className="grow">{str(x["body"])}</span>{urgencyOf(x) === null ? null : <UrgencyChip urgency={urgencyOf(x)!} />}</li>)}
+              </ul>
+            </Card>
+          )}
           <Card title={t("job.state.to_do")}>
             {read.lines.length + read.declined.length === 0 ? <p className="mut">{t("workshop.nothingAgreed")}</p> : null}
             <ul className="ws-lines">
@@ -354,6 +373,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           ) : null}
           {priced ? <Parts port={port} read={read} writes={writes} /> : null}
           <Facts card port={port} title={t("fields.ofJob")} fields={read.fields} values={read.values} owner={{ job_id: id }} writes={writes && !over && me.can("item_values", "update")} />
+          <AsTaken port={port} read={read} />
           {isDevice(kind) ? <Code port={port} job={job} now={now} /> : null}
           {priced ? <Notes port={port} read={read} now={now} /> : null}
           {priced ? null : <><Notes port={port} read={read} now={now} /><Card title={t("workshop.past")}><Timeline moments={moments(read, now)} /></Card></>}
@@ -465,7 +485,7 @@ function Parts({ port, read, writes }: { port: StaffPort; read: JobRead; writes:
             <li key={key}>
               <span className="grow">
                 {qty === 1 ? null : <><Mono>{qty}</Mono> × </>}{str(p["title"])}
-                <span className="mut sm" style={{ display: "block" }}>{p["state"] === "fitted" ? null : out ? (dueOf(p) === null ? t("workshop.partNotHere") : t("workshop.partExpected", { day: f.day(dueOf(p)!) })) : t("workshop.partAside")}</span>
+                <span className="mut sm" style={{ display: "block" }}>{p["state"] === "fitted" ? null : p["state"] === "typed" && (p["here"] ?? null) === null && str(p["part_state"]) === null ? t("workshop.partUnseen") : out ? (dueOf(p) === null ? t("workshop.partNotHere") : t("workshop.partExpected", { day: f.day(dueOf(p)!) })) : t("workshop.partAside")}</span>
               </span>
               {p["state"] === "fitted" ? <Chip tone="pos" icon="check">{t("workshop.fitted")}</Chip> : out || !writes ? null : <Btn size="glove" icon="check" busy={act.busy === key} onClick={() => void act.run(key, async () => { await fitPart(port, key); changed(); })}>{t("workshop.fitted")}</Btn>}
             </li>

@@ -10,7 +10,9 @@ import { byId, groupBy, idOf, num, shortName, str, wordsIn, yes, type Row } from
 import { askedFor } from "../find.ts";
 import { fieldsIn, filledIn, saveValues, type Field, type Values } from "./fields.ts";
 import { newKey, type ChildRows, type Condition, type StaffPort } from "../port.ts";
-import { moneyTill } from "./money.ts";
+import { readCalls, type Call } from "./calls.ts";
+import { stopClock } from "./workshop.ts";
+import { feeOf, feesBilled, moneyTill } from "./money.ts";
 
 export type { StaffPort } from "../port.ts";
 
@@ -146,10 +148,14 @@ export interface Need {
   at: string;
 }
 export interface TodayLists {
+  /** Whom no message reached: somebody has to call them. */
+  calls: Call[];
   coming: Row[];
   needs: Need[];
   ready: { job: Row; toPay: number }[];
   requests: Row[];
+  /** Jobs with an estimate that waits for its prices, and for somebody to send it. */
+  drafts: { job: Row; at: string }[];
   /** An answer that came in a moment ago. */
   answered: { job: Row; lines: number; yes: number; at: string } | null;
 }
@@ -168,14 +174,15 @@ export function needOf(job: Row, approvals: readonly Row[]): Need | null {
 export async function readToday(port: StaffPort): Promise<TodayLists> {
   const day = today(port);
   const zone = port.zone();
-  const [booked, requests, ready, asked, late] = await Promise.all([
+  const [calls, written, booked, requests, ready, asked, late] = await Promise.all([
+    readCalls(port), port.rows("estimates", { where: [eq("state", "draft")], order: "id.asc", limit: 50 }),
     port.rows("drop_offs", { where: [eq("state", "booked"), { column: "slot_at", op: "gte", value: instantIn(day, "00:00", zone) }, { column: "slot_at", op: "lt", value: instantIn(addDays(day, 1), "00:00", zone) }], order: "slot_at.asc" }),
     port.rows("drop_offs", { where: [eq("state", "requested")], order: "slot_at.asc" }),
     port.rows("jobs", { where: [eq("state", "ready")], order: "ready_at.desc" }),
     port.rows("jobs", { where: [among("state", RUNNING), { column: "answers_count", op: "gt", value: 0 }] }),
     port.rows("approvals", { where: [eq("kind", "answered"), { column: "said_at", op: "gte", value: new Date(port.now() - JUST_NOW).toISOString() }], order: "said_at.desc", limit: 1 }),
   ]);
-  const [approvals, drops] = await Promise.all([port.rows("approvals", { where: [among("job_id", ids(asked))] }), port.rows("drop_offs", { where: [among("id", ids(ready, "drop_off_id"))] })]);
+  const [draftJobs, approvals, drops, billed] = await Promise.all([port.rows("jobs", { where: [among("id", ids(written, "job_id"))] }), port.rows("approvals", { where: [among("job_id", ids(asked))] }), port.rows("drop_offs", { where: [among("id", ids(ready, "drop_off_id"))] }), feesBilled(port, ready)]);
   const said = groupBy(approvals, "job_id");
   const of = byId(drops);
   const needs = asked.map((j) => needOf(j, said.get(String(j["id"])) ?? [])).filter((n): n is Need => n !== null);
@@ -183,9 +190,10 @@ export async function readToday(port: StaffPort): Promise<TodayLists> {
   const [fresh] = late;
   const freshJob = fresh === undefined ? undefined : (asked.find((j) => String(j["id"]) === String(fresh["job_id"])) ?? (await port.row("jobs", String(fresh["job_id"]))) ?? undefined);
   return {
-    coming: booked, requests,
+    calls, coming: booked, requests,
+    drafts: draftJobs.filter((j) => !yes(j["ended"]) && j["state"] !== "ready").map((job) => ({ job, at: String(written.find((e) => String(e["job_id"]) === String(job["id"]))!["created_at"]) })),
     needs: needs.sort((a, b) => rank[a.kind] - rank[b.kind] || a.at.localeCompare(b.at)),
-    ready: ready.map((job) => ({ job, toPay: owedBy([job], of.get(String(job["drop_off_id"])) ?? null) })),
+    ready: ready.map((job) => ({ job, toPay: owedBy([job], of.get(String(job["drop_off_id"])) ?? null, new Map([[String(job["id"]), feeOf(job, billed) ?? 0]])) })),
     answered: fresh === undefined || freshJob === undefined || (num(fresh["lines_yes"]) ?? 0) === 0 ? null : { job: freshJob, yes: num(fresh["lines_yes"]) ?? 0, lines: (num(fresh["lines_yes"]) ?? 0) + (num(fresh["lines_no"]) ?? 0), at: String(fresh["said_at"]) },
   };
 }
@@ -329,6 +337,8 @@ export function withUsual(fault: string, usual: string): string {
 /** The words a save writes that are not somebody's own: in the page's language, so they are the screen's to give. */
 export interface SaveWords {
   titleOf: (item: DraftItem, kind: Kind) => string;
+  /** The same in the customer's language. */
+  theirsOf?: (item: DraftItem, kind: Kind) => string;
   battery: string;
   key: string;
 }
@@ -356,7 +366,7 @@ function jobOf(draft: Draft, item: DraftItem, shop: Shop): Row {
   const kind = shop.kinds.find((k) => k.id === item.kindId)!;
   const minutes = item.first === "package" ? kind.packages.find((p) => p.id === item.packageId)?.minutes : undefined;
   return clean({
-    kind_id: item.kindId, item_id: item.itemId ?? undefined, customer_short: shortName(draft.person.name), fault: item.fault.trim(), public_title: shop.words.titleOf(item, kind),
+    kind_id: item.kindId, item_id: item.itemId ?? undefined, customer_short: shortName(draft.person.name), fault: item.fault.trim(), public_title: shop.words.titleOf(item, kind), title_theirs: (shop.words.theirsOf ?? shop.words.titleOf)(item, kind),
     price_type: item.first === "fixed" ? "fixed" : (str(shop.settings["price_type_default"]) ?? undefined), planned_minutes: minutes, channel: draft.person.channel, language: draft.person.language === "" ? undefined : draft.person.language,
     comeback_of: item.comebackOf, warranty_case: item.warranty, not_covered_reason: item.notCovered, technician_id: item.technicianId ?? undefined, promised_at: item.readyBy,
   });
@@ -618,6 +628,8 @@ export interface Handing {
   jobs: Row[];
   lines: Map<string, Row[]>;
   stays: Map<string, Row[]>;
+  /** Damage noted at the drop-off, by the job's id. */
+  marks: Map<string, Row[]>;
   items: Map<string, Row>;
   /** Its invoices that stand, newest first. */
   invoices: Row[];
@@ -649,9 +661,9 @@ export async function readHanding(port: StaffPort, id: string): Promise<Handing 
   ]);
   const jobs = job["state"] === "ready" && sisters.length > 0 ? sisters : [job];
   const of = { where: [among("job_id", ids(jobs))] };
-  const [lines, stays, items, payments, billed, failed] = await Promise.all([
-    port.rows("job_lines", of), port.rows("accessories", of), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("payments", { where: [among("invoice_id", ids(invoices))], order: "paid_at.desc" }),
-    port.rows("invoice_lines", { where: [among("invoice_id", ids(invoices)), eq("kind", "check_fee")] }),
+  const [marks, lines, stays, items, payments, billed, failed] = await Promise.all([
+    port.rows("marks", of), port.rows("job_lines", of), port.rows("accessories", of), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("payments", { where: [among("invoice_id", ids(invoices))], order: "paid_at.desc" }),
+    feesBilled(port, jobs),
     port.rows("job_checks", { where: [among("job_id", ids(jobs)), eq("unsafe", 1)], order: "id.asc" }),
   ]);
   const named = byId(failed.length === 0 ? [] : await port.rows("checklist_items", { where: [among("id", ids(failed, "checklist_item_id"))] }));
@@ -659,8 +671,11 @@ export async function readHanding(port: StaffPort, id: string): Promise<Handing 
   const left = failed.filter((c) => c["when"] === "after" || !repaired.has(String(c["job_id"])));
   const unsafe = new Map([...groupBy(left, "job_id")].map(([id, list]) => [id, list.map((c) => ({ id: String(c["id"]), what: named.get(String(c["checklist_item_id"]))?.["text"], note: str(c["note"]) }))]));
   const fees = new Map<string, number>();
-  for (const j of jobs) if (j["outcome"] === "declined" && cents(j["check_fee_agreed"]) > 0 && billed.length === 0) fees.set(String(j["id"]), num(j["check_fee_agreed"])!);
-  return { job, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees, unsafe };
+  for (const j of jobs) {
+    const fee = feeOf(j, billed);
+    if (fee !== null) fees.set(String(j["id"]), fee);
+  }
+  return { job, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), marks: groupBy(marks, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees, unsafe };
 }
 /** The work of a job that no invoice has yet. */
 export const openLines = (lines: readonly Row[] | undefined): Row[] => (lines ?? []).filter((l) => yes(l["live"] ?? 1) && !yes(l["billed"]) && l["type"] !== "note");
@@ -749,6 +764,8 @@ export async function handOver(port: StaffPort, h: Handing, plan: HandPlan, prog
     );
     progress.done.push(id);
   }
+  // It has left the shop: nobody works on it any more, so no clock runs on.
+  for (const time of await port.rows("times", { where: [among("job_id", ids(plan.jobs)), { column: "stopped_at", op: "is_null" }] })) await stopClock(port, String(time["id"]));
   return made;
 }
 
@@ -774,7 +791,7 @@ export async function doQuick(port: StaffPort, plan: QuickPlan, progress: QuickP
   const { pack } = plan;
   progress.job ??= await port.save(
     "jobs",
-    { quick: true, state: "ready", outcome: "repaired", kind_id: pack.kindId, public_title: pack.name },
+    { quick: true, state: "ready", outcome: "repaired", kind_id: pack.kindId, public_title: pack.name, title_theirs: pack.name },
     { clientKey: progress.keys.job, children: { job_lines: [{ source: "package", type: "work", title: pack.name, price: plan.price, quantity: 1, minutes: pack.minutes, warranty_months: pack.warrantyMonths, ...(plan.settings["prices_with_tax"] === undefined ? {} : { with_tax: yes(plan.settings["prices_with_tax"]) }) }], handovers: [{ proof: "known" }] } },
   );
   let person: Row | null = null;
@@ -821,6 +838,21 @@ export function warrantyEnd(collected: string | null, months: unknown): string |
 }
 /** How long a line is under warranty from its pickup: a check or a note is nothing that could be put right. */
 export const monthsOf = (line: Row): number => (line["type"] === "check" || line["type"] === "note" ? 0 : (num(line["warranty_months"]) ?? 0));
+/** The latest work on an item that is still under warranty: with it a new fault may be the shop's to put right. */
+export async function covered(port: StaffPort, itemId: string): Promise<{ job: Row; until: string; work: string[] } | null> {
+  const jobs = await port.rows("jobs", { where: [eq("item_id", itemId), eq("state", "collected")], order: "collected_at.desc", limit: 20 });
+  if (jobs.length === 0) return null;
+  const lines = groupBy(await port.rows("job_lines", { where: [among("job_id", ids(jobs))] }), "job_id");
+  for (const job of jobs) {
+    const day = str(job["collected_at"]) === null ? null : dayIn(String(job["collected_at"]), port.zone());
+    const runs = (lines.get(String(job["id"])) ?? []).filter((l) => yes(l["live"] ?? 1)).flatMap((l) => {
+      const end = warrantyEnd(day, monthsOf(l));
+      return end !== null && end >= today(port) ? [{ end, title: str(l["title"]) ?? "" }] : [];
+    });
+    if (runs.length > 0) return { job, until: runs.map((r) => r.end).sort().at(-1)!, work: runs.map((r) => r.title) };
+  }
+  return null;
+}
 export interface History {
   /** The kind's own fields, and what is filled in for the item and for its jobs. */
   fields: Row[];

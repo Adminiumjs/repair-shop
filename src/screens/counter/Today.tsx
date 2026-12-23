@@ -15,7 +15,9 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf } from "../../staff/port.ts";
+import { called, type Call } from "../../staff/ports/calls.ts";
 import { openOn, readHours, readToday, today as dayNow, type Need, type StaffPort } from "../../staff/ports/counter.ts";
+import { makeReady } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { startFrom } from "./start.ts";
@@ -90,6 +92,15 @@ export default function Today({ port }: ScreenProps) {
       changed();
     });
   };
+  /** Declined in full: it goes back as it came. Something not safe is said to the customer first, on the job's own page. */
+  const setReady = async (id: string) => {
+    try {
+      await makeReady(port, id, "declined");
+    } catch (error) {
+      if (refusalOf(error)?.reason !== "customer_told") throw error;
+      goStaff("job", id);
+    }
+  };
   const failed = (key: string) => (on === key ? <Failed saving={saving} /> : null);
   const pair = (a: ReactNode, b: ReactNode) => <div className="c-pair">{a}{b}</div>;
 
@@ -127,11 +138,22 @@ export default function Today({ port }: ScreenProps) {
         ) : n.kind === "call" ? (
           call
         ) : (
-          pair(call, <Btn wide busy={saving.busy && on === `ready-${id}`} onClick={() => act(`ready-${id}`, async () => void (await port.update("jobs", id, { state: "ready", outcome: "declined" })))}>{t("counter.today.setReady")}</Btn>)
+          pair(call, <Btn wide busy={saving.busy && on === `ready-${id}`} onClick={() => act(`ready-${id}`, () => setReady(id))}>{t("counter.today.setReady")}</Btn>)
         )}
       </li>
     );
   });
+  const drafts = (lists?.drafts ?? []).filter((d) => !(lists?.needs ?? []).some((n) => String(n.job["id"]) === String(d.job["id"]))).map(({ job }) => (
+    <li key={`d${String(job["id"])}`}>
+      <div className="row">
+        <b className="who grow"><bdi>{str(job["customer_short"])}</bdi></b>
+        <Tag no={String(job["number"])} />
+      </div>
+      <p><Icon name="file-text" size={16} className="c-in" style={{ display: "inline-block" }} /> {t("counter.today.draft")}</p>
+      <Btn wide onClick={() => goStaff("estimate", String(job["id"]))}>{t("counter.today.toDraft")}</Btn>
+    </li>
+  ));
+  const todo = needs === undefined ? undefined : [...needs, ...drafts];
   const readyAll = lists?.ready ?? [];
   const ready = (all ? readyAll : readyAll.slice(0, FEW)).map(({ job, toPay }) => {
     const at = str(job["ready_at"]);
@@ -220,9 +242,20 @@ export default function Today({ port }: ScreenProps) {
       ) : (
         <Say tone="info" icon="settings" title={t("counter.today.bare")}>{t("counter.today.bareThey")}</Say>
       )}
+      {lists === null || lists.calls.length === 0 ? null : (
+        <section aria-labelledby="t-p" className="card c-list c-calls">
+          <h2 id="t-p"><span className="n">{lists.calls.length}</span> {t("counter.call.title")}</h2>
+          <p className="mut">{t("counter.call.sub")}</p>
+          <ul>
+            {lists.calls.map((c) => (
+              <CallRow key={c.key} call={c} failed={failed(`call-${c.key}`)} busy={saving.busy && on === `call-${c.key}`} onCalled={() => act(`call-${c.key}`, () => called(port, c))} />
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="c-four" aria-busy={lists === null ? true : undefined}>
         <List id="t-c" title={t("counter.today.coming")} n={coming?.length ?? null} rows={coming ?? []} empty={t("counter.today.noneComing")} />
-        <List id="t-n" title={t("counter.today.needs")} n={needs?.length ?? null} rows={needs ?? []} empty={t("counter.today.noneNeeds")} />
+        <List id="t-n" title={t("counter.today.needs")} n={todo?.length ?? null} rows={todo ?? []} empty={t("counter.today.noneNeeds")} />
         <List id="t-r" title={t("counter.today.ready")} n={lists === null ? null : readyAll.length} rows={ready} empty={t("counter.today.noneReady")} foot={readyAll.length > FEW && !all ? <div className="c-foot"><Btn wide onClick={() => setAll(true)}>{t("counter.today.showAll", { n: readyAll.length })}</Btn></div> : undefined} />
         <List id="t-s" title={t("counter.today.slots")} n={slots?.length ?? null} rows={slots ?? []} empty={t("counter.today.noneSlots")} />
       </div>
@@ -231,6 +264,36 @@ export default function Today({ port }: ScreenProps) {
       {open?.kind === "decline" ? <DeclineSheet port={port} drop={open.drop} onClose={() => setOpen(null)} /> : null}
       {open?.kind === "move" ? <MoveSheet port={port} drop={open.drop} onClose={() => setOpen(null)} /> : null}
     </Page>
+  );
+}
+
+/** Somebody no message reached: what to say, the number, and one press when it is said. */
+function CallRow({ call, failed, busy, onCalled }: { call: Call; failed: ReactNode; busy: boolean; onCalled: () => void }) {
+  const { t, rich } = useI18n();
+  const f = useFormat();
+  const { job, drop, phone, says } = call;
+  const slot = str(drop?.["slot_at"]);
+  const day = str(job?.["promised_at"]);
+  return (
+    <li>
+      <span className="row wrap">
+        <b className="who grow"><bdi>{call.name}</bdi></b>
+        {job === null ? null : <button type="button" className="c-link" aria-label={t("counter.openJob")} onClick={() => goStaff("job", String(job["id"]))}><Tag no={String(job["number"])} /></button>}
+      </span>
+      <span className="c-tell">
+        {says.map(({ what, words }) => (
+          <span key={`${what}${words ?? ""}`}>
+            {what === "slot" ? (slot === null ? null : rich("counter.call.slot", { d: <b>{f.when(slot)}</b> })) : what === "day" ? (day === null ? t("counter.call.noDay") : rich("counter.call.day", { d: <b>{f.when(day)}</b> })) : what === "words" ? <>{t("counter.call.words")} <bdi>“{words}”</bdi></> : t(`counter.call.${what}`)}
+          </span>
+        ))}
+        {failed}
+      </span>
+      <span className="c-ring">
+        {phone === null ? <span className="c-warn">{t("counter.today.noPhone")}</span> : <a className="btn" href={`tel:${phone.replace(/[^\d+]/g, "")}`}><Icon name="phone" size={20} /><Mono>{phone}</Mono></a>}
+        {job !== null && says.some((s) => s.what === "answer") ? <Btn onClick={() => goStaff("answer", String(job["id"]))}>{t("counter.today.noteAnswer")}</Btn> : null}
+        <Btn icon="check" busy={busy} onClick={onCalled}>{t("counter.call.done")}</Btn>
+      </span>
+    </li>
   );
 }
 

@@ -79,6 +79,10 @@ interface Shot {
   url: string;
   state: "waits" | "on" | "failed";
 }
+/** A file belongs to the row it was sent for, so the item gets a copy of its own. */
+const showAs = async (port: StaffPort, itemId: string, file: Blob, name: string): Promise<void> => {
+  await port.update("items", itemId, { photo: await port.upload("items", "photo", await shrink(file), name, itemId) });
+};
 function Pictures({ port, id }: { port: StaffPort; id: string }) {
   const { t, rich } = useI18n();
   const f = useFormat();
@@ -127,7 +131,7 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
           // The first picture of an item is how it is shown from now on.
           const job = taken?.jobs.find((j) => String(j["id"]) === next.jobId);
           const item = job === undefined ? undefined : taken?.items.get(String(job["item_id"]));
-          if (item !== undefined && str(item["photo"]) === null && list.length > 0) await port.update("items", String(item["id"]), { photo: list[0] }).catch(() => undefined);
+          if (item !== undefined && str(item["photo"]) === null && list.length > 0) await showAs(port, String(item["id"]), next.file, next.name).catch(() => undefined);
           setShots((all) => all.filter((s) => s.key !== next.key));
           read.reload();
         },

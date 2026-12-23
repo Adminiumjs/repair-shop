@@ -3,7 +3,7 @@
  * whose dates, times and amounts are set in the figures' face. A language the app has no words for reads English, and a
  * key is never shown.
  */
-import { createContext, Fragment, useContext, useMemo, type ReactNode } from "react";
+import { createContext, Fragment, isValidElement, useContext, useMemo, type ReactNode } from "react";
 
 import { useLanguage } from "./locale.ts";
 import { EN, type MessageKey } from "./en.ts";
@@ -16,9 +16,19 @@ export type Rich = (key: MessageKey, params?: Record<string, ReactNode>) => Reac
 const RTL = new Set(["ar", "he", "fa", "ur"]);
 export const dirFor = (tag: string): "ltr" | "rtl" => (RTL.has(tag.split("-")[0]!.toLowerCase()) ? "rtl" : "ltr");
 
+/** What a hole is filled with may end in a stop of its own ("13. Jan."): the sentence's own then falls away. */
+function lastOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return lastOf(node.at(-1) as ReactNode);
+  return isValidElement<{ children?: ReactNode }>(node) ? lastOf(node.props.children) : "";
+}
 export function fill(raw: string, params?: Params): string {
   if (params === undefined) return raw;
-  return raw.replace(/\{(\w+)\}/g, (hole, name: string) => (name in params ? String(params[name]) : hole));
+  return raw.replace(/\{(\w+)\}/g, (hole, name: string, at: number) => {
+    if (!(name in params)) return hole;
+    const value = String(params[name]);
+    return raw[at + hole.length] === "." && value.endsWith(".") ? value.slice(0, -1) : value;
+  });
 }
 
 const loaded = new Map<string, Record<string, string>>();
@@ -39,9 +49,12 @@ export const Mono = ({ children }: { children: ReactNode }) => <bdi className={t
 /** `*so*` in a sentence is bold; `{name}` takes what was given. */
 export function richly(raw: string, params: Record<string, ReactNode> = {}): ReactNode {
   const holes = (text: string, at: string) =>
-    text.split(/(\{\w+\})/).map((part, i) => {
+    text.split(/(\{\w+\})/).map((part, i, all) => {
       const name = /^\{(\w+)\}$/.exec(part)?.[1];
-      if (name === undefined || !(name in params)) return part;
+      if (name === undefined || !(name in params)) {
+        const before = /^\{(\w+)\}$/.exec(all[i - 1] ?? "")?.[1];
+        return part.startsWith(".") && before !== undefined && lastOf(params[before]).endsWith(".") ? part.slice(1) : part;
+      }
       const v = params[name];
       return <Fragment key={`${at}-${String(i)}`}>{typeof v === "string" || typeof v === "number" ? <Mono>{v}</Mono> : v}</Fragment>;
     });
@@ -54,12 +67,13 @@ export interface I18n {
   locale: string;
   dir: "ltr" | "rtl";
 }
-const make = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key), params), locale, dir: dirFor(locale) });
+/** Everything said in one language, for a paper or a page that is not in this page's own. */
+export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key), params), locale, dir: dirFor(locale) });
 
-const Ctx = createContext<I18n>(make("en-US"));
+const Ctx = createContext<I18n>(speak("en-US"));
 
 export function I18nProvider({ locale = "en-US", children }: { locale?: string; children: ReactNode }) {
-  const value = useMemo(() => make(locale), [locale]);
+  const value = useMemo(() => speak(locale), [locale]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -4318,6 +4318,16 @@
             "nullable": true
           },
           {
+            "ref": "title_theirs",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Its name in the customer's language",
+              "de-DE": "Name in der Sprache des Kunden"
+            },
+            "nullable": true
+          },
+          {
             "ref": "comeback_of",
             "type": "fk",
             "references": "jobs",
@@ -17448,6 +17458,7 @@
             "outcome",
             "fault",
             "public_title",
+            "title_theirs",
             "comeback_of",
             "warranty_case",
             "not_covered_reason",
@@ -17485,6 +17496,7 @@
             "outcome",
             "fault",
             "public_title",
+            "title_theirs",
             "comeback_of",
             "warranty_case",
             "not_covered_reason",
@@ -18210,6 +18222,7 @@
             "outcome",
             "fault",
             "public_title",
+            "title_theirs",
             "comeback_of",
             "warranty_case",
             "not_covered_reason",
@@ -20181,6 +20194,7 @@
             "outcome",
             "fault",
             "public_title",
+            "title_theirs",
             "comeback_of",
             "warranty_case",
             "not_covered_reason",
@@ -20209,6 +20223,7 @@
             "outcome",
             "fault",
             "public_title",
+            "title_theirs",
             "comeback_of",
             "warranty_case",
             "not_covered_reason",
@@ -23566,7 +23581,7 @@
                   "limit": 30
                 },
                 "row": {
-                  "title": "{{row.public_title}}",
+                  "title": "{{row.title_theirs}}",
                   "meta": "{{row.number}}",
                   "amount": "{{row.promised_at.date}}"
                 }
@@ -23619,7 +23634,7 @@
                   "limit": 30
                 },
                 "row": {
-                  "title": "{{row.public_title}}",
+                  "title": "{{row.title_theirs}}",
                   "meta": "{{row.number}}",
                   "amount": "{{row.promised_at.date}}"
                 }
@@ -23668,7 +23683,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Total",
@@ -23733,7 +23748,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Summe",
@@ -23807,7 +23822,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Total",
@@ -23872,7 +23887,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Summe",
@@ -23946,7 +23961,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Total",
@@ -24011,7 +24026,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Summe",
@@ -24224,7 +24239,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -24263,7 +24278,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -24311,7 +24326,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "New day",
@@ -24354,7 +24369,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Neuer Tag",
@@ -24406,7 +24421,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Result",
@@ -24457,7 +24472,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Ergebnis",
@@ -24517,7 +24532,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -24556,7 +24571,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -24604,7 +24619,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -24643,7 +24658,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -24691,7 +24706,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -24730,7 +24745,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -24787,7 +24802,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -24835,7 +24850,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -25721,7 +25736,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -25769,7 +25784,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -25817,7 +25832,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Warranty until",
@@ -25860,7 +25875,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   },
                   {
                     "label": "Gewährleistung bis",
@@ -25912,7 +25927,7 @@
                   },
                   {
                     "label": "Item",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }
@@ -25951,7 +25966,7 @@
                   },
                   {
                     "label": "Stück",
-                    "amount": "{{job.public_title}}"
+                    "amount": "{{job.title_theirs}}"
                   }
                 ]
               }

@@ -135,13 +135,14 @@ describe("my jobs", () => {
     expect(workedMinutes(read.times, SAMPLE_MOMENT)).toBe(70);
     expect(read.next.map((j) => j["number"])).toEqual(["R-1025", "R-1021", "R-1037"]);
     expect(read.free.map((j) => j["number"]).slice(0, 3)).toEqual(["R-1041", "R-1045", "R-1046"]);
-    expect(read.free).toHaveLength(4);
+    expect(read.free).toHaveLength(5);
   });
-  it("shows the phone bench its job without a clock, and what is free on its own bench", async () => {
+  it("shows the phone bench its job without a clock, and what is free on its own bench first", async () => {
     const read = await readMine(portOf(sampleWorld(), "henrik"));
     expect(read.clock).toBeNull();
     expect(read.now?.["number"]).toBe("R-1039");
-    expect(read.free.map((j) => j["number"])).toEqual(["R-1044"]);
+    expect(read.free.map((j) => j["number"])[0]).toBe("R-1044");
+    expect(read.free.length).toBeGreaterThan(1);
   });
   it("says a job came back when its last part arrived today", async () => {
     const w = sampleWorld();

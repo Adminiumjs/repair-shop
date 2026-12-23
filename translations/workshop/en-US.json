@@ -52,7 +52,7 @@
   "workshop.outcome.not_repairable": "Cannot be repaired",
   "workshop.outcome.returned_as_is": "Given back as it was",
   "workshop.outcome.declined": "Declined",
-  "workshop.outcomeSub": "{name} gets the message: ready for pickup.",
+  "workshop.outcomeSub": "{name} gets the message: ready for pickup. Without an address, Today asks the counter to call.",
   "workshop.moveTo": "Move to …",
   "workshop.moveJob": "Move {no} to …",
   "workshop.scan": "Scan",
@@ -244,5 +244,16 @@
   "workshop.managersOnly": "managers only",
   "workshop.estimate": "Estimate",
   "workshop.noteAnswer": "Note the answer",
-  "workshop.invoice": "Invoice"
+  "workshop.invoice": "Invoice",
+  "workshop.taken": "At the drop-off",
+  "workshop.taken.noPhotos": "No photos were taken.",
+  "workshop.taken.limit": "May be spent without asking: {s}",
+  "workshop.taken.fee": "Check fee if they decline: {s}",
+  "workshop.allNo": "The customer said no to everything",
+  "workshop.allNoSub": "The counter calls, or sets it Ready to be given back.",
+  "workshop.answerIn": "The answer is in",
+  "workshop.answerInSub": "The job goes on by itself in a moment.",
+  "workshop.partUnseen": "Nobody has looked yet whether it is here.",
+  "workshop.slow1": "One entry is still on its way.",
+  "workshop.slow": "{n} entries are still on their way."
 }

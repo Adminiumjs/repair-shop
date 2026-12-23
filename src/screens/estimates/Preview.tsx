@@ -1,6 +1,6 @@
 /** What a customer reads: the item, the lines with their price and picture, and the sum. In their own language, on paper too. */
 import { Chip, Icon, type IconName, type Tone } from "../../components/ui.tsx";
-import { num, str, type Row } from "../../data/rows.ts";
+import { num, str, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { answersOnline, type EstimateRead, type Sum } from "../../staff/ports/estimates.ts";
@@ -26,7 +26,7 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
       <p className="shop"><b>{str(read.shop["shop_name"])}</b>{paper ? <span> {[read.shop["street"], read.shop["city"], read.shop["phone"]].map(str).filter((x) => x !== null).join(" · ")}</span> : null}</p>
       <div className="in">
         <p><bdi className="no">{str(read.job["number"])}</bdi></p>
-        <h3>{paper ? t("estimates.paper.estimate", { item: itemOf(read.job) }) : itemOf(read.job)}</h3>
+        <h3>{paper ? t("estimates.paper.estimate", { item: theirTitle(read.job) ?? "" }) : (theirTitle(read.job) ?? itemOf(read.job))}</h3>
         <p>{str(estimate?.["intro"]) ?? t("estimates.preview.intro")}</p>
         <ol>
           {lines.map((l, i) => (

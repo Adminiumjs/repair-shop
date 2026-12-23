@@ -68,7 +68,7 @@
   "staff.secondFactorDo": "Set it up",
   "staff.notBuilt": "This page is not here yet",
   "state.offline": "No connection.",
-  "state.offlineSub": "What you typed is kept on this device.",
+  "state.offlineSub": "What you typed stays on this page. Leave it open and try again.",
   "state.failed": "This could not be loaded.",
   "money.net": "Net",
   "money.tax": "VAT {rate}%",

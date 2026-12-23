@@ -1,5 +1,5 @@
 /** Drop-off, the second page: the item on the left, their words in the middle, the questions on the right. */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { iconOf } from "../../components/icons.ts";
 import { FieldInputs } from "../../components/fields.tsx";
@@ -13,11 +13,12 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
 import { readValues, valuesIn } from "../../staff/ports/fields.ts";
-import { draftOf, emptyItem, missingOf, readKinds, readTaken, saveDropOff, withHistory, withUsual, type Draft, type DraftItem, type First, type Kind, type Package } from "../../staff/ports/counter.ts";
+import { covered, draftOf, emptyItem, missingOf, readKinds, readTaken, saveDropOff, withHistory, withUsual, type Draft, type DraftItem, type First, type Kind, type Package } from "../../staff/ports/counter.ts";
 import { changed, goStaff, staff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { draftAt, keepDraft, useDraft } from "./drafts.ts";
-import { COLOURS, DropSteps, Failed, isColour, ItemPicture, paintIn, saveWords, shortMonth, Swatch, titleOf, useSaving } from "./parts.tsx";
+import { draftAt, dropDraft, keepDraft, useDraft } from "./drafts.ts";
+import { again } from "./start.ts";
+import { COLOURS, DropSteps, Failed, isColour, ItemPicture, paintIn, saveWordsFor, shortMonth, Swatch, titleOf, useSaving } from "./parts.tsx";
 
 export default function Intake({ port, rest }: ScreenProps) {
   const { t, locale } = useI18n();
@@ -48,12 +49,14 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
   const [wide, setWide] = useState(false);
   const item = draft.items[draft.open] ?? draft.items[0]!;
   const kind = kinds.find((k) => k.id === item.kindId);
-  const words = useMemo(() => saveWords(t, locale), [t, locale]);
   const personId = draft.person.id;
   const known = useAsync(async () => (personId === null ? null : ((await port.row("people", personId).then((p) => (p === null ? [] : withHistory(port, [p]))))[0] ?? null)), [port, personId]);
   const own = (known.status === "ready" ? known.value?.items : undefined) ?? [];
   // What was filled in before, for an item that was here already or a job that is saved: what is typed now goes over it.
   const written = useAsync(async () => valuesIn((await Promise.all([item.itemId === null ? [] : readValues(port, { item_id: item.itemId }), item.jobId === null ? [] : readValues(port, { job_id: item.jobId })])).flat()), [port, item.itemId, item.jobId]);
+  // Work on it that is still under warranty: said by itself, before it is taken in as a new job.
+  const pickedId = item.jobId === null && item.comebackOf === undefined ? item.itemId : null;
+  const warranty = useAsync(async () => (pickedId === null ? null : covered(port, pickedId)), [port, pickedId]);
   const icons = byId(kinds.map((k) => ({ id: k.id, icon: k.icon })));
   const set = (patch: Partial<Draft>) => keepDraft({ ...draftAt(draft.key)!, ...patch });
   const setItem = (patch: Partial<DraftItem>) => {
@@ -79,7 +82,7 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
       return;
     }
     void saving.run(async () => {
-      const saved = await saveDropOff(port, draftAt(draft.key)!, { kinds, settings: shop, words }, keepDraft);
+      const saved = await saveDropOff(port, draftAt(draft.key)!, { kinds, settings: shop, words: await saveWordsFor(port, t, locale, draft.person.language) }, keepDraft);
       changed();
       // Only if nobody went elsewhere while it was on its way.
       if (staff.get().view === "intake") goStaff("photos", saved.id);
@@ -96,6 +99,13 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
   const drop = () => {
     const now = draftAt(draft.key)!;
     keepDraft({ ...now, items: now.items.filter((_, i) => i !== now.open), open: 0 });
+  };
+  /** The comeback is a drop-off of its own; one that holds nothing else is not kept beside it. */
+  const cameBack = (jobId: string) => {
+    again.jobId = jobId;
+    again.fault = item.fault;
+    if (!many && draft.id === null) dropDraft(draft.key);
+    goStaff("comeback", jobId);
   };
   const pickKnown = (row: Row) => setItem({ itemId: String(row["id"]), title: str(row["public_name"]), kindId: String(row["kind_id"]), colour: str(row["colour"]), answers: {}, values: {} });
   const offline = saving.failed && refusalOf(saving.error) === null;
@@ -199,6 +209,9 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
       <label htmlFor="c-fault" className="c-h2">
         {t("counter.intake.fault")} <span className="mut">{t("counter.intake.faultSub")}</span>
       </label>
+      {warranty.status !== "ready" || warranty.value === null ? null : (
+        <Say tone="info" icon="rotate-ccw" title={t("counter.back.covered", { d: f.date(warranty.value.until) })} act={<Btn onClick={() => cameBack(String(warranty.value!.job["id"]))}>{t("counter.back.itCame")}</Btn>}>{t("counter.back.coveredSub", { x: warranty.value.work.join(", "), no: String(warranty.value.job["number"]) })}</Say>
+      )}
       <textarea id="c-fault" className="c-fault" rows={4} value={item.fault} aria-invalid={lack("fault") ? true : undefined} aria-describedby={lack("fault") ? "c-fe" : undefined} onChange={(e) => setItem({ fault: e.target.value })} />
       {lack("fault") ? <span id="c-fe" className="err"><Icon name="circle-alert" />{t("counter.intake.noFault")}</span> : null}
       {(kind?.usual.length ?? 0) > 0 ? (

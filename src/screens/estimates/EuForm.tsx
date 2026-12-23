@@ -8,7 +8,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Failed, useLast, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Empty, Say, TextArea, TextField, YesNo } from "../../components/ui.tsx";
-import { num, str, yes, type Row } from "../../data/rows.ts";
+import { num, str, yes, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -137,7 +137,7 @@ function Paper({ port, read, values, total, until, facts }: { port: StaffPort; r
   const rows: [string, string][] = [
     [t("estimates.euform.name"), str(shop["shop_name"]) ?? "–"],
     [`${t("estimates.euform.address")}, ${t("estimates.euform.contact")}`, `${facts.address} · ${facts.contact}`],
-    [t("estimates.euform.item"), itemOf(job)],
+    [t("estimates.euform.item"), theirTitle(job) ?? itemOf(job)],
     [`${t("estimates.euform.fault")}, ${t("estimates.euform.work")}`, [str(job["fault"])?.replace(/[.\s]+$/, ""), facts.work].filter((x) => x != null && x !== "").join(". ")],
     [`${t("estimates.euform.price")}, ${t("estimates.euform.max")}`, `${f.money(total)}, ${t("estimates.euform.atMost", { sum: f.money(num(values["max_price"]) ?? total) })}`],
     [t("estimates.euform.days"), num(values["days"]) === null ? "–" : f.count(num(values["days"])!, "day")],

@@ -215,6 +215,12 @@
     padding: 12px 14px 18px;
   }
 }
+/* Little height, as at 200% zoom: the bars scroll away with the page, or nothing is left to read in. */
+@media (max-height: 520px) {
+  .rs :is(.top, .p-head, .p-foot) {
+    position: static;
+  }
+}
 /* What was just done is said above the page's own bar, never over its buttons. */
 .rs:has(.p-foot) .toast {
   bottom: 96px;

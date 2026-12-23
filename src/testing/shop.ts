@@ -86,7 +86,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
   /** A drop-off with its jobs, as the counter takes them in: one save. */
   const dropOff = async (who: Row | null = null, jobs: readonly Child[] = [{}], caller: Caller = staff.counter.caller): Promise<{ dropOff: Row; person: Row; jobs: Row[] }> => {
     const someone = who ?? (await person(caller));
-    const taken = await make("drop_offs", { person_id: someone["id"], state: "arrived", source: "counter" }, { jobs: jobs.map((job) => ({ kind_id: at.bike["id"], fault: "The brakes squeak.", public_title: "Grey bike", customer_short: shortName(String(someone["name"])), ...job })) }, caller);
+    const taken = await make("drop_offs", { person_id: someone["id"], state: "arrived", source: "counter" }, { jobs: jobs.map((job) => ({ kind_id: at.bike["id"], fault: "The brakes squeak.", public_title: "Grey bike", title_theirs: "Grey bike", customer_short: shortName(String(someone["name"])), ...job })) }, caller);
     return { dropOff: taken, person: someone, jobs: (await rows("jobs")).filter((job) => job["drop_off_id"] === taken["id"]) };
   };
   /** An estimate that is out, waiting for its answer. */

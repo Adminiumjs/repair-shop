@@ -68,9 +68,9 @@ export interface Billing {
   /** The jobs of its drop-off that have something to bill or billed, in their order; the job itself always. */
   jobs: BillJob[];
 }
-const feeOf = (job: Row, billed: ReadonlySet<string>): number | null => (job["outcome"] === "declined" && cents(job["check_fee_agreed"]) > 0 && !billed.has(String(job["id"])) ? num(job["check_fee_agreed"]) : null);
+export const feeOf = (job: Row, billed: ReadonlySet<string>): number | null => (job["outcome"] === "declined" && cents(job["check_fee_agreed"]) > 0 && !billed.has(String(job["id"])) ? num(job["check_fee_agreed"]) : null);
 /** The jobs whose check fee is on an invoice that stands. One for a whole drop-off names no job: then every job of it. */
-async function feesBilled(port: StaffPort, jobs: readonly Row[]): Promise<Set<string>> {
+export async function feesBilled(port: StaffPort, jobs: readonly Row[]): Promise<Set<string>> {
   const declined = jobs.filter((j) => j["outcome"] === "declined" && cents(j["check_fee_agreed"]) > 0);
   if (declined.length === 0) return new Set();
   const sent = eq("state", "sent");

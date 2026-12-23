@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 import { Mono } from "../../components/ui.tsx";
-import { num, str, yes, type Row } from "../../data/rows.ts";
+import { num, str, yes, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
 import type { T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -26,7 +26,7 @@ export function Paper({ v, shop, words: { t, locale } }: { v: Issued; shop: Row;
     <div className="mo-print" aria-hidden="true">
       <Head invoice={invoice} shop={shop} t={t} />
       <h2>{t(isVoid(invoice) ? "money.paper.void" : "money.paper.title", { n: String(invoice["number"]) })}</h2>
-      <p>{t("money.paper.dates", { d: day(invoice["issued_on"]), a: day(invoice["service_from"]), b: day(invoice["service_to"]) })}{v.jobs.length > 0 ? <><br />{v.jobs.map((j) => `${String(j["number"])} ${str(j["public_title"]) ?? ""}`).join(", ")}</> : null}</p>
+      <p>{t("money.paper.dates", { d: day(invoice["issued_on"]), a: day(invoice["service_from"]), b: day(invoice["service_to"]) })}{v.jobs.length > 0 ? <><br />{v.jobs.map((j) => `${String(j["number"])} ${theirTitle(j) ?? ""}`).join(", ")}</> : null}</p>
       <table>
         <thead><tr><th>{t("money.paper.what")}</th><th>{t("money.paper.quantity")}</th><th>{t("money.net")}</th><th>{t("money.taxAll")}</th><th>{t("money.total")}</th></tr></thead>
         <tbody>

@@ -508,6 +508,23 @@
   color: var(--pos);
   font-weight: 600;
 }
+.rs .ws-taken {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rs .ws-asks > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rs .ws-asks dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: end;
+}
 .rs .ws-strip {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));

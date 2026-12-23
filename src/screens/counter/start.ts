@@ -7,6 +7,9 @@ import { keepDraft } from "./drafts.ts";
 /** The booking whose person is asked for: the page "Who is it?" shows it above its hits. */
 export const from: { booking: Row | null; items: DraftItem[] | null } = { booking: null, items: null };
 
+/** What was typed about an item before it turned out to be a comeback: the page "It came back" begins with it. */
+export const again: { jobId: string | null; fault: string } = { jobId: null, fault: "" };
+
 export function begin(port: StaffPort, person: DraftPerson, items?: DraftItem[], bookingId: string | null = null): Draft {
   const draft = newDraft(port, person, items, bookingId);
   keepDraft(draft);

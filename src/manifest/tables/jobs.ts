@@ -133,6 +133,8 @@ export const JOBS: Table = table(
     choice("outcome", "How it ended", { repaired: "Repaired", declined: "Declined", not_repairable: "Cannot be repaired", returned_as_is: "Given back unrepaired" }, { ...opt, tones: { repaired: "pos", declined: "warn", not_repairable: "danger", returned_as_is: "neutral" }, rules: { requiredWhen: { column: "state", in: ["ready", "collected"] } } }),
     text("fault", 1000, "Fault, in the customer's words", opt),
     text("public_title", 160, "What the customer's page calls it", opt),
+    // The shop reads its own language on its lists; what goes to the customer names the item in theirs.
+    text("title_theirs", 160, "Its name in the customer's language", opt),
     fk("comeback_of", "jobs", "Comes back from", true),
     bool("warranty_case", "Under warranty", false),
     text("not_covered_reason", 300, "Why it is not under warranty", opt),

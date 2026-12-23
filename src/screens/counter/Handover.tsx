@@ -12,10 +12,12 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { NoTaxNumber } from "../../components/tax.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
-import { cents, handOver, monthsOf, newProgress, openLines, owedBy, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Unsafe, type Way } from "../../staff/ports/counter.ts";
+import { cents, handOver, monthsOf, newProgress, openLines, owedBy, photosOf, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Unsafe, type Way } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useTheirWords } from "../estimates/shared.tsx";
+import { Marks } from "../workshop/AsTaken.tsx";
+import { Strip } from "../workshop/parts.tsx";
 import { Failed, ItemPicture, paintIn, scanned, SignaturePad, useSaving, type Written } from "./parts.tsx";
 
 const WAYS = [["till_receipt", "receipt"], ["card", "credit-card"], ["bank_transfer", "landmark"], ["not", "minus"]] as const satisfies readonly (readonly [Way, IconName])[];
@@ -155,6 +157,10 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
   const email = str(h.person?.["email"]);
   const all = jobs.flatMap((j) => (h.stays.get(String(j["id"])) ?? []).filter((a) => str(a["given_back_at"]) === null));
 
+  // How it came in: somebody who says a scratch is new is shown the picture.
+  const asTaken = jobs.flatMap(photosOf).map((p) => port.fileUrl(p)).filter((u) => u !== null);
+  const marks = jobs.flatMap((j) => h.marks.get(String(j["id"])) ?? []);
+
   // The words begin with what the bench wrote; whoever hands it over may say more.
   const wordsOf = (u: Unsafe): string => words[u.id] ?? t(u.note === null ? "counter.hand.unsafe" : "counter.hand.unsafeNote", { x: wordsIn(u.what, locale), note: u.note ?? "" });
   const unsafe = jobs.flatMap((j) => h.unsafe.get(String(j["id"])) ?? []);
@@ -224,6 +230,13 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
             <Tag no={String(h.job["number"])} />
           </div>
         </>
+      )}
+      {asTaken.length + marks.length === 0 ? null : (
+        <div className="c-gap col tight_">
+          <span className="lbl">{t("workshop.taken")}</span>
+          {asTaken.length === 0 ? null : <Strip urls={asTaken} mine={[]} />}
+          {marks.length === 0 ? null : <Marks marks={marks} />}
+        </div>
       )}
       {all.map((a) => <Tick key={String(a["id"])} on={back[String(a["id"])] !== false} onChange={(on) => setBack({ ...back, [String(a["id"])]: on })} label={str(a["what"])} sub={t("counter.hand.giveBack")} />)}
       {unsafe.map((u) => (

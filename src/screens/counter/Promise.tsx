@@ -5,10 +5,10 @@ import { Faces } from "../../components/job.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, Mono, Pick, Say, TextField, YesNo } from "../../components/ui.tsx";
-import { num, str, yes, type Row } from "../../data/rows.ts";
+import { num, str, theirTitle, yes, type Row } from "../../data/rows.ts";
 import { instantIn } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
-import { LANGUAGES, languageStore, NATIVE, setLanguage, type Language } from "../../i18n/locale.ts";
+import { translator, useI18n } from "../../i18n/index.tsx";
+import { LANGUAGES, languageStore, matchLanguage, NATIVE, setLanguage, type Language } from "../../i18n/locale.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
@@ -66,16 +66,23 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
   const saving = useSaving();
   // The page speaks the customer's language while it is theirs, and the shop's again afterwards.
   const before = useRef<Language>(languageStore.get().language);
-  useEffect(() => () => void setLanguage(before.current), []);
+  const theirs = matchLanguage(str(taken.drop["language"]));
+  useEffect(() => {
+    const back = before.current;
+    if (theirs !== null && theirs !== back) void setLanguage(theirs);
+    return () => void setLanguage(back);
+  }, [theirs]);
 
   const limitSum = limit === "other" ? priceIn(sum) : limit === null || limit === "none" ? null : Number(limit);
   const lacks = by === null ? "day" : limit === "other" && limitSum === null ? "sum" : !without && !written ? "sign" : without && who === null ? "who" : null;
   const done = () => {
     if (lacks !== null) return setTried(true);
     void saving.run(async () => {
+      // The notes are for the bench: in the shop's language.
+      const shops = translator(before.current);
       const notes = [
-        ...(without ? [t("counter.promise.noteUnsigned", { who: str(team.find((p) => String(p["id"]) === who)?.["name"]) ?? port.me().name })] : []),
-        ...(test === "here" ? [t("counter.promise.noteUnlock")] : []),
+        ...(without ? [shops("counter.promise.noteUnsigned", { who: str(team.find((p) => String(p["id"]) === who)?.["name"]) ?? port.me().name })] : []),
+        ...(test === "here" ? [shops("counter.promise.noteUnlock")] : []),
       ];
       await finishIntake(port, taken, { readyBy: by, limit: limits ? limitSum : null, fee: agreed === true ? fee : null, codeRefused: test === "none", signature: without ? null : ((await pad.current?.picture()) ?? null), signedName: str(taken.person?.["name"]) ?? "", termsVersion: terms?.version ?? null, notes }, sent.current);
       dropDraft(id);
@@ -93,7 +100,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
       <li key={key} className="row top_">
         <ItemPicture src={pictureOf(port, j, taken.items.get(String(j["item_id"])), several ? null : taken.drop)} icon={kindIcon(taken, j)} colour={paintIn(t, j["public_title"])} w={several ? 88 : 132} h={several ? 66 : 98} />
         <div className="grow col tight_">
-          <b className="who">{str(j["public_title"])}</b>
+          <b className="who">{theirTitle(j)}</b>
           <p className="c-said">{str(j["fault"]) === null ? null : <q>{str(j["fault"])}</q>}</p>
           <p className="mut">
             {t("counter.promise.damage", { x: marks.length === 0 ? t("counter.promise.none") : list(marks) })}
@@ -156,6 +163,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
           </div>
         </fieldset>
       ) : null}
+      {without ? null : <p>{t("counter.promise.signs")}</p>}
       {terms === null || without ? null : terms.body.length > 600 && reading ? null : <p>{rich("counter.promise.terms", { l: <button type="button" className="c-link" onClick={() => setReading(true)}>{t("counter.promise.termsWord")}</button> })}</p>}
       {without ? (
         <>
