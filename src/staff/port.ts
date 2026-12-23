@@ -78,6 +78,16 @@ export interface StaffPort {
   published(): Promise<readonly ShopText[]>;
   /** Whether a text can go out at all: a provider is connected and not switched off. When it can't be asked: no. */
   texts(): Promise<boolean>;
+  /** Whether a mail can go out at all: Adminium has a mail server. Null when it can't be asked. */
+  mails(): Promise<boolean | null>;
+  /** The page for customers, asked as a customer's browser asks it: where it is, and whether it answers. */
+  customerPage(): Promise<CustomerPage>;
+  /** The currency set in Adminium, which its mails and papers go by; null while none is, and `currency()` stands in for it. */
+  money(): Promise<Money>;
+  /** Sets it there, for whoever may. */
+  setCurrency(code: string): Promise<void>;
+  /** Who can sign in to this Adminium, by name; null when it does not say so to this person. */
+  signIns(): Promise<readonly SignIn[] | null>;
   /** Pay links and money that goes back: Adminium's own payments. */
   readonly desk?: PayDesk;
   /** A paper drawn by Invoices & Receipts: where it opens. */
@@ -92,6 +102,26 @@ export interface Terms {
   body: string;
   /** The language the text is written in. */
   language: string;
+}
+
+/**
+ * `off`: Adminium's public API is switched off. `unserved`: the server was started without it. `closed`: Adminium has shut
+ * the page itself, or has no key for it. `unknown`: it could not be asked.
+ */
+export type PageState = "on" | "off" | "unserved" | "closed" | "unknown";
+export interface CustomerPage {
+  state: PageState;
+  /** Where it is, or null where this address does not tell. */
+  url: string | null;
+}
+export interface Money {
+  currency: string | null;
+  /** This person may change what is set in Adminium itself. */
+  mayChange: boolean;
+}
+export interface SignIn {
+  id: string;
+  name: string;
 }
 
 /** A key for one press of a save button. Keep it until the save has answered, so a second try is the same press. */

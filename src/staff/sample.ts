@@ -30,6 +30,7 @@ export interface SamplePerson extends Who {
 }
 export function sampleStaff(world: World, person: SamplePerson, { addOns = ["invoices"] as readonly string[] } = {}): StaffPort {
   const files = new Map<string, string>();
+  let currency = "EUR";
   const me = { id: person.id, name: person.name, email: person.email, secondFactorNeeded: person.secondFactorNeeded === true, ...rolesOf(person.roles, person.roles.length === 0), can: (table: string, action: "read" | "create" | "update" | "delete") => world.can(person, table, action) };
   // As a server answers: later, and never the rows themselves.
   const later = async <T,>(run: () => T): Promise<T> => {
@@ -47,7 +48,7 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = ["inv
     me: () => me,
     now: () => world.now(),
     zone: () => world.zone,
-    currency: () => "EUR",
+    currency: () => currency,
     addOns: () => addOns,
     rows,
     row: async (table, id) => (await rows(table, { where: [{ column: "id", op: "eq", value: id }] }))[0] ?? null,
@@ -64,6 +65,13 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = ["inv
     terms: async () => ({ version: "1", language: "en-US", body: Array.from({ length: 7 }, (_, i) => `${String(i + 1)}. SAMPLE. The text of the shop stands here and scrolls. It is kept in the version you sign.`).join("\n\n") }),
     published: async () => SHOP_TEXTS,
     texts: async () => true,
+    mails: async () => true,
+    customerPage: async () => ({ state: "on", url: "https://shop.example/apps/repairs/customer/" }),
+    money: async () => ({ currency, mayChange: person.roles.length === 0 }),
+    setCurrency: async (code) => {
+      currency = code;
+    },
+    signIns: async () => (person.roles.length === 0 ? [{ id: person.id, name: person.name }, ...(await rows("staff")).flatMap((p) => (typeof p["user_id"] === "string" && p["user_id"] !== person.id ? [{ id: p["user_id"], name: String(p["name"]) }] : []))] : null),
     desk: sampleDesk(world, person),
     signOut: async () => undefined,
   };

@@ -92,7 +92,7 @@ async function bootStaff(): Promise<void> {
     if (config.theme === "dark" || config.theme === "light") theme = config.theme;
     const port = liveStaff(config, async () => (await load())?.csrfToken ?? null);
     staff.set({ port });
-    await Promise.all([enter(port), setLanguage(pickLanguage(config.locale, keptLanguage(), ...browserLanguages()))]);
+    await Promise.all([enter(port), setLanguage(pickLanguage(keptLanguage(), config.locale, ...browserLanguages()))]);
   }
   staff.set({ theme });
   let bridge: { navigated: (path: string) => void; embedded: boolean } | null = null;
