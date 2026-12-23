@@ -5,6 +5,7 @@
 import { useState, useSyncExternalStore, type DragEvent, type KeyboardEvent } from "react";
 
 import { iconOf } from "../../components/icons.ts";
+import { useSaving } from "../../components/saving.tsx";
 import { Btn, Card, Chip, Icon, IconBtn, Pick, Say, TextField, Tick } from "../../components/ui.tsx";
 import { wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -12,7 +13,6 @@ import { NATIVE, type Language } from "../../i18n/locale.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { choicesOf, lastPlace, moved, putInOrder, putTexts, savePart, setActive, textsOf, typedNew, type KindRow, type StaffPort, type Typed } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { useSavingHere } from "../money/parts.tsx";
 import { PartForm, PartSheet, typeWord, wrongIn, type Editing } from "./PartSheet.tsx";
 import { lacks, WordsIn, Wrong } from "./parts.tsx";
 
@@ -40,7 +40,7 @@ function textsOfKind(k: KindRow) {
 
 function Words({ port, kind, language }: { port: StaffPort; kind: KindRow; language: Language }) {
   const { t } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [said, setSaid] = useState<Record<string, string>>({});
   const now = (column: string) => said[column] ?? textsOf(kind.row[column])[language] ?? "";
   const dirty = Object.keys(said).filter((c) => said[c]!.trim() !== (textsOf(kind.row[c])[language] ?? ""));
@@ -63,7 +63,7 @@ function Words({ port, kind, language }: { port: StaffPort; kind: KindRow; langu
 
 function Steps({ port, kind }: { port: StaffPort; kind: KindRow }) {
   const { t } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const put = (column: string, on: boolean) => void saving.run(async () => {
     await port.update("kinds", kind.id, { [column]: on });
     changed();
@@ -87,7 +87,7 @@ function Steps({ port, kind }: { port: StaffPort; kind: KindRow }) {
 /** A list whose rows are put in another order: dragged, or moved with the arrow keys on the handle. */
 function useOrder(port: StaffPort, table: string, rows: readonly Row[]) {
   const { t } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [held, setHeld] = useState<number | null>(null);
   const move = (from: number, to: number) => {
     if (from === to || to < 0 || to >= rows.length) return;
@@ -122,7 +122,7 @@ function useOrder(port: StaffPort, table: string, rows: readonly Row[]) {
 
 function Hidden({ port, table, rows, text }: { port: StaffPort; table: string; rows: readonly Row[]; text: "text" | "label" }) {
   const { t, locale } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   if (rows.length === 0) return null;
   return (
     <div className="su-hidden">
@@ -170,7 +170,7 @@ export function KindPage({ port, kind }: { port: StaffPort; kind: KindRow }) {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [adding, setAdding] = useState<Typed | null>(null);
   const [tried, setTried] = useState(false);
-  const saving = useSavingHere();
+  const saving = useSaving();
   const on = (rows: readonly Row[]) => rows.filter((r) => yes(r["active"]));
   const off = (rows: readonly Row[]) => rows.filter((r) => !yes(r["active"]));
   const questions = on(kind.questions);

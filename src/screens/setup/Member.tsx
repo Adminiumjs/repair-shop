@@ -2,18 +2,19 @@
 import { useState } from "react";
 
 import { Sheet } from "../../components/Sheet.tsx";
+import { useSaving } from "../../components/saving.tsx";
 import { Btn, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { priceIn } from "../../staff/ports/counter.ts";
 import { saveMember, type StaffPort } from "../../staff/ports/setup.ts";
 import { tell } from "../../staff/state.ts";
-import { typed, useSavingHere } from "../money/parts.tsx";
+import { typed } from "../money/parts.tsx";
 import { refresh, Wrong } from "./parts.tsx";
 
 export function MemberSheet({ port, row, team, onClose }: { port: StaffPort; row: Row | null; team: readonly Row[]; onClose: () => void }) {
   const { t, locale } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const me = port.me();
   const [name, setName] = useState(str(row?.["name"]) ?? "");
   const [note, setNote] = useState(str(row?.["role_note"]) ?? "");

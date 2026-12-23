@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import { Sheet } from "../../components/Sheet.tsx";
+import { useSaving } from "../../components/saving.tsx";
 import { Btn, IconBtn, Say, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { wordsIn, type Row } from "../../data/rows.ts";
 import type { MessageKey } from "../../i18n/en.ts";
@@ -10,7 +11,6 @@ import type { Language } from "../../i18n/locale.ts";
 import { refusalOf } from "../../staff/port.ts";
 import { ownKey, savePart, setActive, takeOut, typedNew, typedOf, type Part, type StaffPort, type Typed } from "../../staff/ports/setup.ts";
 import { changed, tell } from "../../staff/state.ts";
-import { useSavingHere } from "../money/parts.tsx";
 import { Wrong } from "./parts.tsx";
 
 export type Editing = { part: Part; usual?: true } & ({ row: Row } | { row: null; parent: string; position: number });
@@ -71,7 +71,7 @@ export function PartForm({ part, typed, language, onChange, label, brief = false
 
 export function PartSheet({ port, editing, language, onClose }: { port: StaffPort; editing: Editing; language: Language; onClose: () => void }) {
   const { t } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const { part, row, usual } = editing;
   const column = part === "kind_fields" ? "label" : "text";
   const [typed, setTyped] = useState<Typed>(() => (row === null ? typedNew({ type: part === "kind_fields" ? "text" : "yes_no" }) : typedOf(row, language, column)));

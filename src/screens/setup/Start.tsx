@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { useSaving } from "../../components/saving.tsx";
 import { Btn, classes, Go, Icon, Initials, Say, TextField, Tick } from "../../components/ui.tsx";
 import { hrefOf } from "../../app/address.ts";
 import { num, str, wordsIn, yes } from "../../data/rows.ts";
@@ -14,7 +15,7 @@ import { mayOpen } from "../../staff/nav.ts";
 import { priceIn } from "../../staff/ports/counter.ts";
 import { chooseKinds, faultOf, hoursInWords, hoursOf, nameOf, paysOnline, saveHours, saveSettings, type ShopNow, type StaffPort } from "../../staff/ports/setup.ts";
 import { goStaff, staff } from "../../staff/state.ts";
-import { typed, useSavingHere } from "../money/parts.tsx";
+import { typed } from "../money/parts.tsx";
 import { dayName, HoursRows, KindCard, refresh, Wrong } from "./parts.tsx";
 
 export const STEPS = ["kinds", "name", "pay", "price"] as const;
@@ -26,7 +27,7 @@ interface StepProps {
   shop: ShopNow;
 }
 /** The bar of the first set-up in place of the shop's menu, the step's own words, and what goes on from it at the bottom. */
-function Step({ port, step, shop, title, sub, wide = false, saving, left, go, onGo, later = true, blocked = false, children }: StepProps & { step: StepKey; title: string; sub?: string; wide?: boolean; saving: ReturnType<typeof useSavingHere>; left?: ReactNode; go: string; onGo: () => void; later?: boolean; blocked?: boolean; children: ReactNode }) {
+function Step({ port, step, shop, title, sub, wide = false, saving, left, go, onGo, later = true, blocked = false, children }: StepProps & { step: StepKey; title: string; sub?: string; wide?: boolean; saving: ReturnType<typeof useSaving>; left?: ReactNode; go: string; onGo: () => void; later?: boolean; blocked?: boolean; children: ReactNode }) {
   const { t } = useI18n();
   const at = STEPS.indexOf(step);
   const head = useRef<HTMLHeadingElement>(null);
@@ -74,7 +75,7 @@ function Step({ port, step, shop, title, sub, wide = false, saving, left, go, on
 
 function KindsStep({ port, shop }: StepProps) {
   const { t } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const inUse = shop.kinds.filter((k) => k.active).map((k) => k.key);
   const [chosen, setChosen] = useState<readonly string[]>(inUse);
   const n = chosen.length;
@@ -95,7 +96,7 @@ function KindsStep({ port, shop }: StepProps) {
 
 function NameStep({ port, shop }: StepProps) {
   const { t, locale } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [name, setName] = useState(nameOf(shop.settings) ?? "");
   const [phone, setPhone] = useState(str(shop.settings?.["phone"]) ?? "");
   const [hours, setHours] = useState(() => hoursOf(shop.hours));
@@ -123,7 +124,7 @@ function NameStep({ port, shop }: StepProps) {
 
 function PayStep({ port, shop }: StepProps) {
   const { t } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const was = yes(shop.settings?.["till_receipts_on"] ?? true);
   const [till, setTill] = useState(was);
   const online = paysOnline(port);
@@ -147,7 +148,7 @@ function PayStep({ port, shop }: StepProps) {
 
 function PriceStep({ port, shop }: StepProps) {
   const { t, locale } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const kind = shop.kinds.find((k) => k.active && k.packages.some((p) => yes(p["active"])));
   // A service says more about a shop than a flat tyre does.
   const packs = (kind?.packages ?? []).filter((p) => yes(p["active"]));

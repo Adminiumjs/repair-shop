@@ -2,6 +2,7 @@
 import { useState } from "react";
 
 import { Sheet } from "../../components/Sheet.tsx";
+import { useSaving } from "../../components/saving.tsx";
 import { Btn, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { idOf, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -10,13 +11,13 @@ import { priceIn } from "../../staff/ports/counter.ts";
 import { lastPlace, ownKey, savePackage, textsOf, WARRANTY_MONTHS, type KindRow, type StaffPort } from "../../staff/ports/setup.ts";
 import { changed, tell } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { typed, useSavingHere } from "../money/parts.tsx";
+import { typed } from "../money/parts.tsx";
 import { WordsIn, Wrong } from "./parts.tsx";
 
 const whole = (text: string): number | null => (/^\d{1,5}$/.test(text.trim()) ? Number(text) : null);
 export function PackageSheet({ port, row, kinds, parts, withTax, onClose, onSaved }: { port: StaffPort; row: Row | null; kinds: readonly KindRow[]; parts: readonly Row[]; withTax: boolean; onClose: () => void; onSaved: (id: string) => void }) {
   const { t, locale } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [key] = useState(ownKey);
   const [language, setLanguage] = useState<Language>(locale as Language);
   const texts = textsOf(row?.["name"]);

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Loading, NotRead } from "../../components/States.tsx";
+import { useSaving } from "../../components/saving.tsx";
 import { Btn, Card, classes, Empty, Icon, Pick, Say } from "../../components/ui.tsx";
 import { num, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -11,7 +12,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { priceIn } from "../../staff/ports/counter.ts";
 import { agreedWith, readKinds, readParts, readSettings, savePrices, type KindRow, type PriceChange, type StaffPort } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { typed, useSavingHere } from "../money/parts.tsx";
+import { typed } from "../money/parts.tsx";
 import { PackageSheet } from "./PackageSheet.tsx";
 import { useShop, Wrong } from "./parts.tsx";
 
@@ -43,7 +44,7 @@ function useAgreed(port: StaffPort, pack: Row | null): number | null {
 function List({ port, kinds, parts, shop, rest }: { port: StaffPort; kinds: readonly KindRow[]; parts: ReadonlyMap<string, Row[]>; shop: Row | null; rest: string | null }) {
   const { t, locale } = useI18n();
   const f = useFormat();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [said, setSaid] = useState<Record<string, Said>>({});
   const [find, setFind] = useState("");
   const [only, setOnly] = useState<string | null>(null);

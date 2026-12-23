@@ -3,6 +3,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { hrefOf } from "../../app/address.ts";
 import { iconOf } from "../../components/icons.ts";
 import { Loading, NotRead } from "../../components/States.tsx";
+import { useSaving } from "../../components/saving.tsx";
 import { Btn, Card, Empty, Go, Icon } from "../../components/ui.tsx";
 import { wordsIn, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -10,14 +11,13 @@ import { KIND_SEEDS } from "../../kinds/seeds.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { countOf, leaveKind, readKinds, setActive, takeUpKind, type KindRow } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { useSavingHere } from "../money/parts.tsx";
 import { KindPage } from "./KindPage.tsx";
 import { useShop, Wrong } from "./parts.tsx";
 
 
 function List({ port, kinds }: { port: ScreenProps["port"]; kinds: readonly KindRow[] }) {
   const { t, locale } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const nameOf = (k: KindRow) => wordsIn(k.row["name"], locale);
   const live = (rows: KindRow["questions"]) => rows.filter((r) => yes(r["active"])).length;
   const act = (work: () => Promise<unknown>, said: string) => void saving.run(async () => {

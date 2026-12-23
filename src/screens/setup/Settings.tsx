@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Loading, NotRead } from "../../components/States.tsx";
+import { useSaving } from "../../components/saving.tsx";
 import { Btn, Card, Chip, Empty, Icon, Say, SelectField, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { EN, type MessageKey } from "../../i18n/en.ts";
@@ -15,7 +16,6 @@ import { Page } from "../../staff/Frame.tsx";
 import { nameOf, readSettings, saveSettings, type StaffPort } from "../../staff/ports/setup.ts";
 import { goStaff, tell } from "../../staff/state.ts";
 import { useStore } from "../../state/store.ts";
-import { useSavingHere } from "../money/parts.tsx";
 import { MemberSheet } from "./Member.tsx";
 import { refresh, useShop, Wrong } from "./parts.tsx";
 import { countriesIn, ITEMS, readAll, SECTIONS, settingsAt, shownOf, type Item, type Section, type SettingColumn, type Typed } from "./sections.ts";
@@ -87,7 +87,7 @@ function Team({ port, team }: { port: StaffPort; team: readonly Row[] }) {
 export default function Settings({ port }: ScreenProps) {
   const { t, locale } = useI18n();
   const { section } = useStore(settingsAt, (s) => s);
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [typed, setTyped] = useState<Typed>({});
   const [tried, setTried] = useState(false);
   const read = useShop(async () => {

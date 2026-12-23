@@ -1,8 +1,233 @@
-/** What set-up do on a real Adminium, each as the person who does it: the kinds, their packages, the hours, the settings. `shopOn(engine, "setup", port)` opens the shop. */
-import { describe, it } from "vitest";
+/**
+ * Set-up on a real Adminium, each as the person who does it, through the very calls the pages make: the five kinds put in, taken
+ * out and put back, the price list, the hours, the settings, the team. What a second press, a lost answer, a colleague at
+ * the same moment or somebody else's role gets is tried here.
+ */
+import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { why } from "../testing/shop.ts";
+import { num, yes } from "../data/rows.ts";
+import { KIND_SEEDS } from "../kinds/seeds.ts";
+import { liveStaff } from "../staff/live.ts";
+import { refusalOf } from "../staff/port.ts";
+import { emptyItem, emptyPerson, newDraft, readKinds as readDesk, readProposals, saveDropOff, type Shop as Counter } from "../staff/ports/counter.ts";
+import {
+  agreedWith, chooseKinds, hoursOf, leaveKind, ownKey, putInOrder, putTexts, readKinds, readParts, readSettings, readShop, saveHours, saveMember, savePackage, savePart, savePrices, saveSettings, setActive, takeOut, takeUpKind, textsOf, typedNew, typedOf,
+  type PackageTyped, type StaffPort,
+} from "../staff/ports/setup.ts";
+import { ENGINES, ok, type Caller, type Engine } from "../testing/contract-harness.ts";
+import { PORT_BASE, shopOn, why, type StaffKey } from "../testing/shop.ts";
 
-describe.skipIf(why !== null)("setup", () => {
-  it.todo("is tried as the people who do it");
+const n = (value: unknown) => Number(value ?? 0);
+const refused = async (work: Promise<unknown>) => work.then(() => null, (error: unknown) => refusalOf(error));
+const status = async (work: Promise<unknown>) => (await refused(work))?.status ?? 200;
+
+describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`, () => {
+  ENGINES.forEach(([engine, available], i) => {
+    describe.skipIf(!available)(`on ${engine}`, () => {
+      const shop = shopOn(engine as Engine, "setup", PORT_BASE + 96 + i * 4);
+      const as = (who: StaffKey): Caller => shop.staff[who].caller;
+      const ports = {} as Record<StaffKey, StaffPort>;
+      const portOf = async (who: StaffKey): Promise<StaffPort> => {
+        const load = async () => parseStaffConfig(ok(await as(who).get("/apps/repairs/staff/surface-config.json")));
+        return liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, as(who).fetcher());
+      };
+      const kind = async (key: string, port = ports.setup) => (await readKinds(port)).find((k) => k.key === key)!;
+      const seed = (key: string) => KIND_SEEDS.find((s) => s.key === key)!;
+
+      beforeAll(async () => {
+        // The shop these tests open has two bare kinds; set-up begins without them.
+        for (const [key, row] of [["old_bike", shop.at.bike], ["old_phone", shop.at.phone]] as const) await shop.set("kinds", row["id"], { key, active: false });
+        for (const who of ["counter", "bench", "priced", "manager", "setup"] as const) ports[who] = await portOf(who);
+      }, 120_000);
+
+      describe("the kinds", () => {
+        it("are put in once, with all their content, by two people who press twice at once", async () => {
+          await Promise.all([takeUpKind(ports.setup, seed("bike")), takeUpKind(ports.setup, seed("bike")), takeUpKind(ports.manager, seed("bike"))]);
+          await chooseKinds(ports.setup, KIND_SEEDS.map((s) => s.key));
+          await chooseKinds(ports.setup, KIND_SEEDS.map((s) => s.key));
+          const kinds = await readKinds(ports.setup);
+          expect(kinds.filter((k) => k.active).map((k) => k.key).sort()).toEqual(KIND_SEEDS.map((s) => s.key).sort());
+          for (const s of KIND_SEEDS) {
+            const k = kinds.filter((one) => one.key === s.key);
+            expect(k, s.key).toHaveLength(1);
+            const { questions, usual, fields, lists, packages, row } = k[0]!;
+            expect([...(usual === null ? [] : [usual]), ...questions].map((q) => q["key"]).sort(), s.key).toEqual(s.questions.map((q) => q.key).sort());
+            expect(fields.map((f) => f["key"]), s.key).toEqual(s.fields.map((f) => f.key));
+            for (const list of s.checklists) expect(lists.find((l) => l.row["key"] === list.key)!.items.map((c) => [c["key"], yes(c["safety"])]), s.key).toEqual(list.items.map((c) => [c.key, c.safety === true]));
+            expect(packages.map((p) => [p["key"], num(p["price"]), n(p["warranty_months"]), n(p["minutes"])]), s.key).toEqual(s.packages.map((p) => [p.key, null, 24, p.minutes]));
+            expect(textsOf(row["name"])).toEqual(s.name);
+            for (const [flag, on] of Object.entries(s.flags)) expect(yes(row[flag]), `${s.key}.${flag}`).toBe(on);
+          }
+        });
+        it("come back as the shop left them", async () => {
+          const { id, questions } = await kind("tailor");
+          await putTexts(ports.setup, "kinds", id, { item_word: "Garment" }, "en-US");
+          await setActive(ports.setup, "kind_questions", String(questions[0]!["id"]), false);
+          await leaveKind(ports.setup, id);
+          expect((await kind("tailor")).active).toBe(false);
+          expect(await takeUpKind(ports.manager, seed("tailor"))).toBe(id);
+          const back = await kind("tailor");
+          expect([back.active, textsOf(back.row["item_word"])["en-US"], textsOf(back.row["item_word"])["de-DE"], yes(back.questions[0]!["active"])]).toEqual([true, "Garment", seed("tailor").item_word["de-DE"], false]);
+        });
+        it("a question sent twice is one question, and moves to its new place", async () => {
+          const { id, questions } = await kind("garage");
+          const typed = typedNew({ text: "Is it leased?", warnOn: "yes", warning: "Ask the leasing company first." });
+          const at = { parent: id, position: questions.length + 1 };
+          const [a, b] = await Promise.all([savePart(ports.setup, "kind_questions", typed, "en-US", at), savePart(ports.setup, "kind_questions", typed, "en-US", at)]);
+          expect(a["id"]).toBe(b["id"]);
+          await savePart(ports.setup, "kind_questions", { ...typedOf(a, "de-DE", "text"), text: "Ist es geleast?", warning: "Erst fragen." }, "de-DE", { id: String(a["id"]) });
+          const row = (await ports.setup.row("kind_questions", String(a["id"])))!;
+          expect([textsOf(row["text"]), textsOf(row["warning"])]).toEqual([{ "en-US": "Is it leased?", "de-DE": "Ist es geleast?" }, { "en-US": "Ask the leasing company first.", "de-DE": "Erst fragen." }]);
+          await putInOrder(ports.setup, "kind_questions", [row, ...questions]);
+          expect((await kind("garage")).questions[0]!["id"]).toBe(a["id"]);
+          expect(await takeOut(ports.setup, "kind_questions", String(a["id"]))).toEqual({ gone: true });
+          expect(await takeOut(ports.setup, "kind_questions", String(a["id"]))).toEqual({ gone: true });
+        });
+        it("a choice is written with its choices, and a check with what it asks for", async () => {
+          const { id, lists } = await kind("appliance");
+          const field = await savePart(ports.setup, "kind_fields", typedNew({ text: "Colour", type: "choice", choices: [{ key: "white", label: { "en-US": "White" } }, { key: "none", label: {} }] }), "en-US", { parent: id, position: 90 });
+          expect(typedOf((await ports.setup.row("kind_fields", String(field["id"])))!, "en-US", "label").choices).toEqual([{ key: "white", label: { "en-US": "White" } }]);
+          const check = await savePart(ports.setup, "checklist_items", typedNew({ text: "Plug", safety: true, needsPhoto: true }), "en-US", { parent: String(lists[0]!.row["id"]), position: 90 });
+          expect(typedOf((await ports.setup.row("checklist_items", String(check["id"])))!, "en-US", "text")).toMatchObject({ text: "Plug", safety: true, needsPhoto: true, needsValue: false });
+        });
+        it("no kind takes a thirteenth field", async () => {
+          const { id, fields } = await kind("phone");
+          for (let at = fields.length + 1; at <= 12; at += 1) await savePart(ports.setup, "kind_fields", typedNew({ text: `Own ${String(at)}`, type: "text" }), "en-US", { parent: id, position: at });
+          expect(await status(savePart(ports.setup, "kind_fields", typedNew({ text: "One more", type: "text" }), "en-US", { parent: id, position: 13 }))).toBeGreaterThanOrEqual(400);
+          expect((await kind("phone")).fields).toHaveLength(12);
+        });
+      });
+
+      describe("the first item", () => {
+        it("is taken in with what set-up put in, and what it used can only be hidden", async () => {
+          const bikes = await kind("bike");
+          const pack = bikes.packages.find((p) => p["key"] === "small")!;
+          await savePrices(ports.setup, [{ id: String(pack["id"]), was: pack, patch: { price: 35 } }], () => undefined);
+          const [kinds, [settings]] = await Promise.all([readDesk(ports.counter, "en-US"), ports.counter.rows("settings")]);
+          expect(kinds.map((k) => k.key).sort()).toEqual(KIND_SEEDS.map((s) => s.key).sort());
+          const desk: Counter = { kinds, settings: settings!, words: { titleOf: (one, k) => `${one.colour ?? ""} ${k.word}`.trim(), battery: "Battery", key: "Key" } };
+          const mine = kinds.find((k) => k.key === "bike")!;
+          const asked = mine.questions[0]!;
+          const draft = await saveDropOff(ports.counter, newDraft(ports.counter, emptyPerson({ name: "Nora Setup", email: "nora.setup@example.com", language: "en-US" }), [emptyItem({ kindId: mine.id, colour: "Red", fault: "It squeaks.", answers: { [asked.id]: "yes" }, first: "package", packageId: String(pack["id"]) })]), desk);
+          expect(draft.items[0]!.jobNo).toMatch(/^R-/);
+          // Set-up reads no job: Adminium refuses. The manager is told how often.
+          expect(await takeOut(ports.setup, "kind_questions", asked.id)).toEqual({ gone: false, used: null });
+          expect(await takeOut(ports.manager, "kind_questions", asked.id)).toEqual({ gone: false, used: 1 });
+          await setActive(ports.setup, "kind_questions", asked.id, false);
+          expect((await shop.rows("job_answers")).filter((a) => String(a["question_id"]) === asked.id)).toHaveLength(1);
+          expect((await readDesk(ports.counter, "en-US")).find((k) => k.key === "bike")!.questions.map((q) => q.id)).not.toContain(asked.id);
+          expect((await readProposals(ports.counter, settings!)).length).toBeGreaterThan(0);
+        });
+        it("keeps its price, its steps and its checks when the shop changes them", async () => {
+          const job = (await shop.rows("jobs")).at(-1)!;
+          const lines = async () => (await shop.rows("job_lines")).filter((l) => l["job_id"] === job["id"]).map((l) => [n(l["price"]), n(l["tax_rate"]), n(l["warranty_months"]), n(l["gross"])]);
+          const [before, was] = [await lines(), await shop.row("jobs", job["id"])];
+          expect(before.length).toBeGreaterThan(0);
+          const bikes = await kind("bike");
+          const pack = bikes.packages.find((p) => p["key"] === "small")!;
+          expect([await agreedWith(ports.manager, pack), await agreedWith(ports.setup, pack)]).toEqual([1, null]);
+          await savePrices(ports.manager, [{ id: String(pack["id"]), was: pack, patch: { price: 45 } }], () => undefined);
+          await ports.setup.update("kinds", bikes.id, { step_check: !yes(bikes.row["step_check"]) });
+          await saveSettings(ports.setup, { tax_rate: 7 });
+          const now = await shop.row("jobs", job["id"]);
+          expect(await lines()).toEqual(before);
+          expect(Object.keys(was).filter((c) => /^step_/.test(c)).map((c) => [c, yes(now[c])])).toEqual(Object.keys(was).filter((c) => /^step_/.test(c)).map((c) => [c, yes(was[c])]));
+          await ports.setup.update("kinds", bikes.id, { step_check: yes(bikes.row["step_check"]) });
+          await saveSettings(ports.setup, { tax_rate: 19 });
+        });
+      });
+
+      describe("the price list", () => {
+        const typed = async (over: Partial<PackageTyped> = {}): Promise<PackageTyped> => ({ key: ownKey(), kindId: (await kind("bike")).id, names: { "en-US": "Wheel true" }, price: 25, from: false, minutes: 20, months: 24, quick: false, part: { title: "Spoke", itemId: null }, ...over });
+        it("a package sent twice is one, with its part; changed, it has one part still", async () => {
+          const one = await typed();
+          const [a, b] = await Promise.all([savePackage(ports.setup, one, "en-US", { position: 50 }), savePackage(ports.setup, one, "en-US", { position: 50 })]);
+          expect(a["id"]).toBe(b["id"]);
+          const id = String(a["id"]);
+          const parts = async () => (await readParts(ports.setup)).get(id) ?? [];
+          expect((await parts()).map((p) => textsOf(p["title"])["en-US"])).toEqual(["Spoke"]);
+          await savePackage(ports.setup, { ...one, names: { "en-US": "Wheel true", "de-DE": "Laufrad zentrieren" }, months: 36, part: { title: "Speiche", itemId: null } }, "de-DE", { id, parts: await parts() });
+          expect((await parts()).map((p) => textsOf(p["title"]))).toEqual([{ "en-US": "Spoke", "de-DE": "Speiche" }]);
+          const row = (await ports.setup.row("packages", id))!;
+          expect([n(row["price"]), n(row["warranty_months"]), textsOf(row["name"])["de-DE"]]).toEqual([25, 36, "Laufrad zentrieren"]);
+          await savePackage(ports.setup, { ...one, part: null }, "en-US", { id, parts: await parts() });
+          expect(await parts()).toEqual([]);
+        });
+        it("a price a colleague changed meanwhile is not written over", async () => {
+          const pack = (await kind("bike")).packages.find((p) => p["key"] === "large")!;
+          const id = String(pack["id"]);
+          await savePrices(ports.manager, [{ id, was: pack, patch: { price: 92 } }], () => undefined);
+          const done: string[] = [];
+          expect(await refused(savePrices(ports.setup, [{ id, was: pack, patch: { price: 95 } }], (one) => done.push(one)))).toMatchObject({ status: 409, code: "ROW_CHANGED" });
+          expect([n((await ports.setup.row("packages", id))!["price"]), done]).toEqual([92, []]);
+          await savePrices(ports.setup, [{ id, was: { price: 92 }, patch: { price: 95 } }], (one) => done.push(one));
+          expect([n((await ports.setup.row("packages", id))!["price"]), done]).toEqual([95, [id]]);
+        });
+      });
+
+      describe("the shop", () => {
+        it("starts without hours and settings: both are there once after two devices save them", async () => {
+          for (const row of await shop.rows("opening_hours")) expect((await shop.owner.delete(`${shop.url("opening_hours")}/${String(row["id"])}`)).status).toBeLessThan(300);
+          expect((await shop.owner.delete(`${shop.url("settings")}/${String(shop.at.settings["id"])}`)).status).toBeLessThan(300);
+          expect(await readSettings(ports.setup)).toBeNull();
+          const week = hoursOf([]).map((d) => (d.day === "mon" ? { ...d, opens: "8.30", closes: "17" } : d));
+          await Promise.all([saveHours(ports.setup, week), saveHours(ports.manager, week)]);
+          const rows = await ports.setup.rows("opening_hours");
+          expect(rows).toHaveLength(7);
+          expect(hoursOf(rows).map((d) => [d.day, d.open, d.opens, d.closes])).toEqual([["mon", true, "08:30", "17:00"], ...["tue", "wed", "thu", "fri"].map((d) => [d, true, "09:00", "18:00"]), ["sat", true, "10:00", "14:00"], ["sun", false, "", ""]]);
+          await saveSettings(ports.setup, { street: "Musterstraße 12" });
+          await saveSettings(ports.setup, { shop_name: "Speiche & Platine", city: "04229 Leipzig", country: "DE", tax_rate: 19 });
+          const settings = await ports.setup.rows("settings");
+          expect(settings).toHaveLength(1);
+          expect(settings[0]).toMatchObject({ shop_name: "Speiche & Platine", street: "Musterstraße 12" });
+          expect(n(settings[0]!["tax_rate"])).toBe(19);
+        });
+        it("a setting a colleague changed meanwhile is not written over, and another one is no matter", async () => {
+          const shown = await readSettings(ports.setup);
+          await saveSettings(ports.manager, { phone: "0341 1" }, shown);
+          expect(await refused(saveSettings(ports.setup, { phone: "0341 2" }, shown))).toMatchObject({ status: 409, code: "ROW_CHANGED" });
+          await saveSettings(ports.setup, { reply_to: "shop@example.com" }, shown);
+          expect(await readSettings(ports.setup)).toMatchObject({ phone: "0341 1", reply_to: "shop@example.com" });
+        });
+        it("somebody new is in the team, and only once after a lost answer", async () => {
+          const typed = { name: "Ada Novak", note: "Workshop", atCounter: true, limit: 200, active: true, userId: null };
+          const made = await saveMember(ports.setup, typed, null);
+          expect((await saveMember(ports.setup, typed, null, true))["id"]).toBe(made["id"]);
+          await saveMember(ports.setup, { ...typed, limit: null, active: false }, String(made["id"]));
+          expect(await ports.setup.row("staff", String(made["id"]))).toMatchObject({ name: "Ada Novak", phone_answer_limit: null });
+        });
+        it("is read in one go by whoever sets it up", async () => {
+          const now = await readShop(ports.setup);
+          expect([now.kinds.filter((k) => k.active).length, now.hours.length, now.team.length > 0, now.settings !== null]).toEqual([5, 7, true, true]);
+        });
+      });
+
+      describe("the roles", () => {
+        it("the counter and the bench change none of it", async () => {
+          const bikes = await kind("bike");
+          const pack = String(bikes.packages[0]!["id"]);
+          const settings = String((await readSettings(ports.setup))!["id"]);
+          const day = String((await ports.setup.rows("opening_hours"))[0]!["id"]);
+          for (const who of ["counter", "bench", "priced"] as const) {
+            const port = ports[who];
+            const tries: [string, Promise<unknown>][] = [
+              ["price", port.update("packages", pack, { price: 1 })], ["new package", port.save("packages", { key: ownKey(), kind_id: bikes.id, name: { "en-US": "Mine" } })], ["kind", port.update("kinds", bikes.id, { active: false })],
+              ["question", port.save("kind_questions", { key: ownKey(), kind_id: bikes.id, text: { "en-US": "Mine?" }, answer: "yes_no" })], ["question gone", port.remove("kind_questions", String(bikes.questions[0]!["id"]))],
+              ["check", port.update("checklist_items", String(bikes.lists[0]!.items[0]!["id"]), { safety: false })], ["settings", port.update("settings", settings, { tax_rate: 0 })], ["hours", port.update("opening_hours", day, { open: false })],
+              ["closed", port.save("closures", { from_on: "2027-08-02", to_on: "2027-08-13" })], ["team", port.save("staff", { name: "Me", active: true })],
+            ];
+            for (const [what, work] of tries) expect(await status(work), `${who}: ${what}`).toBe(403);
+          }
+          expect([n((await readSettings(ports.setup))!["tax_rate"]), (await kind("bike")).active]).toEqual([19, true]);
+        });
+        it("whoever only sets up sees no customer, no job and no money", async () => {
+          for (const table of ["people", "items", "jobs", "drop_offs", "estimates", "payments", "invoices"]) {
+            expect(ports.setup.me().can(table, "read"), table).toBe(false);
+            expect((await as("setup").get(`${shop.url(table)}?limit=1`)).status, table).toBe(403);
+          }
+        });
+      });
+    });
+  });
 });

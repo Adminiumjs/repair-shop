@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Loading, NotRead } from "../../components/States.tsx";
+import { useSaving } from "../../components/saving.tsx";
 import { Btn, Card, Empty, IconBtn, TextField } from "../../components/ui.tsx";
 import { str, yes, type Row } from "../../data/rows.ts";
 import { dayIn } from "../../i18n/format.ts";
@@ -12,13 +13,12 @@ import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
 import { clockIn, faultOf, hoursInWords, hoursOf, readSettings, saveHours, saveSettings, type DayHours, type StaffPort } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
-import { useSavingHere } from "../money/parts.tsx";
 import { dayName, HoursRows, refresh, useShop, Wrong } from "./parts.tsx";
 
 function Closed({ port, days }: { port: StaffPort; days: readonly Row[] }) {
   const { t } = useI18n();
   const f = useFormat();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const today = dayIn(new Date(port.now()).toISOString(), port.zone());
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -75,7 +75,7 @@ function Closed({ port, days }: { port: StaffPort; days: readonly Row[] }) {
 
 function Week({ port, rows, closures, shop }: { port: StaffPort; rows: readonly Row[]; closures: readonly Row[]; shop: Row | null }) {
   const { t, locale } = useI18n();
-  const saving = useSavingHere();
+  const saving = useSaving();
   const [hours, setHours] = useState<DayHours[]>(() => hoursOf(rows));
   const inWords = (h: readonly DayHours[]) => hoursInWords(h, (d) => dayName(locale, d, "short"));
   const saidNow = str(shop?.["hours_text"]) ?? "";
