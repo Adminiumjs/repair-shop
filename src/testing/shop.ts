@@ -103,7 +103,11 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     const open = (await cards(job, caller)).cards.find((c) => c.state === "open" && c.about?.value === job["title_theirs"] && Number(c.version?.value) === Number(out.estimate["version"]));
     const asked = (open?.lines ?? []).filter((l) => l.adds !== null);
     const gross = asked.reduce((n, l, i) => n + (yes[i] === true ? Math.round(Number(l.adds!.gross) * 1e6) : 0), 0) / 1e6;
-    const reply = await caller.post<{ data: Row }>("/api/v1/status-answers", { connection: connectionId, table: ids["drop_offs"], row: String(job["drop_off_id"]), proof: open?.proof ?? "none", choices: out.lines.map((_, i) => yes[i] === true), gross: gross.toFixed(6), key: more.key ?? crypto.randomUUID(), channel: more.channel ?? "counter", ...(more.name === undefined ? {} : { name: more.name }) });
+    const key = more.key ?? crypto.randomUUID();
+    const send = () => caller.post<{ data: Row }>("/api/v1/status-answers", { connection: connectionId, table: ids["drop_offs"], row: String(job["drop_off_id"]), proof: open?.proof ?? "none", choices: out.lines.map((_, i) => yes[i] === true), gross: gross.toFixed(6), key, channel: more.channel ?? "counter", ...(more.name === undefined ? {} : { name: more.name }) });
+    const first = await send();
+    // Two saves at one moment: the database took this one back whole, and the page sends it again.
+    const reply = first.status === 409 && JSON.stringify(first.body).includes('"WRITE_CONFLICT"') ? await send() : first;
     if (reply.status !== 200) return reply;
     const kept = (await rows("approvals")).find((a) => String(a["estimate_id"]) === String(out.estimate["id"]))!;
     return { ...reply, status: 201, body: { data: kept } } as Reply<{ data: Row }>;

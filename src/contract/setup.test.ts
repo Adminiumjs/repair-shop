@@ -327,8 +327,7 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
           await setCurrency(mine, "CHF");
           expect([mine.currency(), (await portOf("counter")).currency()]).toEqual(["CHF", "CHF"]);
           await setCurrency(mine, "EUR");
-          const { jobs } = await shop.dropOff();
-          await shop.make("invoices", { drop_off_id: jobs[0]!["drop_off_id"], buyer_name: "Hanna Vogt" }, { invoice_lines: [{ title: "Chain", quantity: 1, price: 42, tax_rate: 19, with_tax: true }] }, as("counter"));
+          await shop.make("invoices", { buyer_name: "Hanna Vogt" }, { invoice_lines: [{ title: "Chain", quantity: 1, price: 42, tax_rate: 19, with_tax: true }] }, as("counter"));
           await expect(setCurrency(mine, "CHF")).rejects.toBeInstanceOf(Billed);
           expect((await (await portFor(shop.owner)).money()).currency).toBe("EUR");
         });

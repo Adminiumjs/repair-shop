@@ -15,9 +15,10 @@ const DEADLINE = 20_000;
 /** A save Adminium was too busy to take is sent again this often, after the wait it asks for (at most this long). */
 const BUSY_TRIES = 2;
 const BUSY_WAIT = 30_000;
-/** The wait Adminium asked for, or null when the save was refused for another reason: only "too many requests" ran nothing at all. */
+/** The wait Adminium asked for, or null when the save was refused for another reason. Sent again are only two that left nothing behind: "too many requests" ran nothing, and two saves at one moment had one of them taken back whole by the database. */
 const busyFor = (error: unknown): number | null => {
-  const e = error as { status?: unknown; retryAfterMs?: unknown } | null;
+  const e = error as { status?: unknown; retryAfterMs?: unknown; code?: unknown; details?: { retry?: unknown } } | null;
+  if (e?.status === 409 && e.code === "WRITE_CONFLICT" && e.details?.retry === true) return 300;
   return e?.status === 429 ? Math.min(typeof e.retryAfterMs === "number" ? e.retryAfterMs : 5_000, BUSY_WAIT) : null;
 };
 

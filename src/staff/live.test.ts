@@ -26,6 +26,16 @@ it("a save on a busy minute waits as long as Adminium asks and is sent again", a
   expect((await made)["id"]).toBe("7");
   expect(saves()).toBe(2);
 });
+it("two saves at one moment: the one the database took back is sent again", async () => {
+  const { staff, saves } = port([() => answer(409, { error: { code: "WRITE_CONFLICT", message: "Try again.", details: { retry: true } } }), () => answer(200, { data: { id: 7, state: "sent" } })]);
+  const made = staff.update("jobs", "7", { state: "sent" });
+  await vi.advanceTimersByTimeAsync(400);
+  expect([(await made)["id"], saves()]).toEqual(["7", 2]);
+  // What somebody else changed meanwhile is not sent over their words.
+  const no = port([() => refused(409, "WRITE_CONFLICT")]);
+  await expect(no.staff.update("jobs", "7", { state: "sent" })).rejects.toMatchObject({ code: "WRITE_CONFLICT" });
+  expect(no.saves()).toBe(1);
+});
 it("gives up after the third time, and never repeats a save refused for another reason", async () => {
   const busy = port([() => refused(429, "RATE_LIMITED", { "retry-after": "1" })]);
   const one = expect(busy.staff.update("jobs", "7", { state: "sent" })).rejects.toMatchObject({ status: 429 });

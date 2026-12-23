@@ -47,6 +47,14 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
           token, language: "en-US", proof: card.proof, choices, key,
           gross: (card.lines.filter((l) => l.adds !== null).reduce((sum, l, at) => sum + (choices[at] === true ? Math.round(n(l.adds!.gross) * 100) : 0), 0) / 100).toFixed(2),
         });
+      /** Somebody a mail really goes to: Adminium writes to no made-up address of example.com. */
+      const somebody = (who: string) => shop.person(undefined, { email: `${who}.${engine}@customers.local` });
+      /** What reached their mailbox: a mail Adminium calls sent is still on its way there for a moment. */
+      const inbox = (who: string, many: number) =>
+        shop.until(async () => {
+          const got = ((await (await fetch(`${shop.server().sink}/messages`)).json()) as Row[]).filter((m) => JSON.stringify(m["to"]).includes(`${who}.${engine}@`));
+          return got.length >= many ? got : undefined;
+        }, `${String(many)} mails for ${who}`, 60_000, 1_000);
       const TWO = [{ title: "Rear brake disc", price: 36, urgency: "safety" }, { title: "Chain", price: 42, note: "It has stretched." }];
       const card = (p: Page, at = 0): Card => p.asks.cards.filter((c) => c.state === "open")[at]!;
 
@@ -60,27 +68,27 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
 
       it("a shop with no address on the internet still writes: received, and ready, with the way by phone and no link", async () => {
         ok(await shop.owner.put("/api/v1/settings/email", { publicOrigin: null }));
-        const { dropOff, person, jobs } = await shop.dropOff();
+        const { dropOff, person, jobs } = await shop.dropOff(await somebody("offline"));
         const id = jobs[0]!["id"];
         expect(await ports.counter.status.open()).toBe(false);
         expect(refusalOf(await ports.counter.status.link(String(dropOff["id"])).catch((e: unknown) => e))?.status).toBe(409);
         const sent = (kind: string) => shop.until(async () => (await shop.rows("messages")).find((m) => m["kind"] === kind && String(m["person_id"]) === String(person["id"]) && m["state"] === "sent"), `the mail "${kind}"`, 150_000, 2_000);
+        await shop.make("job_lines", { job_id: id, source: "agreed", type: "work", title: "Chain", quantity: 1, price: 42 }, undefined, as("counter"));
         await shop.set("drop_offs", dropOff["id"], { intake_done: true }, as("counter"));
         await sent("received");
-        await shop.set("jobs", id, { state: "in_work" }, as("bench"));
+        for (const state of ["to_do", "in_work"]) await shop.set("jobs", id, { state }, as("bench"));
         await shop.set("jobs", id, { state: "ready", outcome: "repaired" }, as("bench"));
         await sent("ready");
-        const mails = ((await (await fetch(`${shop.server().sink}/messages`)).json()) as Row[]).filter((m) => JSON.stringify(m["to"]).includes(String(person["email"])));
-        expect(mails).toHaveLength(2);
+        const mails = await inbox("offline", 2);
         for (const mail of mails) {
           expect(JSON.stringify(mail)).toContain("0341 0000 42");
           expect(JSON.stringify(mail)).not.toMatch(/x\/status|status_link|\{\{/);
         }
-        ok(await shop.owner.put("/api/v1/settings/email", { publicOrigin: HOME }));
       }, 400_000);
 
       it("is there once Adminium has an address on the internet, and its link is the counter's and the manager's to hand over", async () => {
         const { dropOff } = await shop.dropOff();
+        ok(await shop.owner.put("/api/v1/settings/email", { publicOrigin: HOME }));
         // A page asks once: opened anew, it knows.
         const load = async () => parseStaffConfig(ok(await as("counter").get("/apps/repairs/staff/surface-config.json")));
         ports.counter = liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, as("counter").fetcher());
@@ -110,7 +118,7 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
       });
 
       it("takes a yes to one line and a no to the other, once, and the shop has the work", async () => {
-        const { dropOff, jobs } = await shop.dropOff();
+        const { dropOff, jobs } = await shop.dropOff(await somebody("receipt"));
         const id = jobs[0]!["id"];
         const out = await shop.estimate(jobs[0]!, TWO);
         await shop.set("jobs", id, { state: "waiting_approval" }, as("counter"));
@@ -130,8 +138,10 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         const work = await shop.until(async () => { const made = await mine("job_lines", id); return made.length > 0 ? made : undefined; }, "the approved work", 150_000, 1_000);
         expect(work.map((l) => [l["title"], n(l["gross"]), l["source"]])).toEqual([["Rear brake disc", 36, "approved"]]);
         expect((await readToday(ports.counter)).answered).toMatchObject({ yes: 1, lines: 2 });
-        const mail = await shop.until(async () => (await shop.rows("messages")).find((m) => m["kind"] === "answer_receipt" && String(m["job_id"]) === String(id)), "the receipt of the answer", 90_000, 1_000);
-        expect(mail["state"]).not.toBe("failed");
+        const mail = await shop.until(async () => (await shop.rows("messages")).find((m) => m["kind"] === "answer_receipt" && String(m["job_id"]) === String(id) && m["state"] === "sent"), "the receipt of the answer", 150_000, 1_000);
+        const [text] = await inbox("receipt", 1);
+        expect(JSON.stringify(text)).toContain(`${HOME}/x/status#${token}`);
+        expect(mail["error"] ?? null).toBeNull();
         // Nothing is offered to be paid there until the owner has switched payments on.
         const person = await shop.row("people", dropOff["person_id"]);
         ok(await shop.save(as("counter"), "invoices", { drop_off_id: dropOff["id"], person_id: person["id"], buyer_name: person["name"], buyer_address: "Beispielweg 4" }, { invoice_lines: [{ job_line_id: work[0]!["id"], title: work[0]!["title"], quantity: 1, price: 36, tax_rate: 19 }] }), 201);
