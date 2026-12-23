@@ -49,7 +49,8 @@ it("knows where it is served", () => {
 });
 it("finds a table under the name Adminium gave it", () => {
   const r = (actions: string[]) => ({ actions }) as never;
-  const refs = { repairs_kinds: r(["read"]), repairs_kind_questions: r(["read"]), repairs_drop_offs_2: r(["create"]) };
+  const refs = { repairs_kinds: r(["read"]), repairs_kind_questions: r(["read"]), repairs_drop_offs_2: r(["create"]), repairs_drop_offs_availability: { actions: ["read"], kind: "availability" } as never };
+  expect(refOf(refs, "drop_offs", (x) => x.kind === "availability")).toBe("repairs_drop_offs_availability");
   expect([refOf(refs, "kinds", () => true), refOf(refs, "drop_offs", () => true), refOf(refs, "settings", () => true)]).toEqual(["repairs_kinds", "repairs_drop_offs_2", null]);
 });
 it("shows a kind by the item's word, and by its own name without one", () => {
@@ -72,6 +73,7 @@ describe("a refusal", () => {
   const said = (code: string, params: Record<string, unknown> = {}, wait: number | null = null) => troubleOf(new PublicApiError(code as never, 400, "no", wait ?? undefined, params), "p1");
   it("is told in the page's own terms", () => {
     expect(said("PUBLIC_RATE_LIMITED", {}, 600)).toEqual({ why: "many", seconds: 600 });
+    expect(said("PUBLIC_LIMIT_REACHED")).toEqual({ why: "many", seconds: null });
     expect(said("PUBLIC_NETWORK_UNAVAILABLE")).toEqual({ why: "offline" });
     expect(said("PUBLIC_SWITCHED_OFF")).toEqual({ why: "off" });
     expect(said("PUBLIC_UPLOAD_REFUSED", { reason: "too-big" })).toEqual({ why: "photo", id: "p1", problem: "big" });

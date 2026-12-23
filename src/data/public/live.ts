@@ -8,9 +8,9 @@ import { AskError, LEGAL_KINDS, lookOf, type Ask, type Day, type Hours, type Kin
 import { momentOf, spanOf, type Closure } from "./week.ts";
 
 type Refs = Readonly<Record<string, PublicRefConfig>>;
-/** The entry of the key for a table: by its short name, or as Adminium named it for this app (`<app>_<table>`, a number behind a second one). */
+/** The entry of the key for a table: by its short name, or as Adminium named it for this app (`<app>_<table>`, `_availability` behind its days, a number behind a second one). */
 export function refOf(refs: Refs, table: string, fits: (r: PublicRefConfig) => boolean): string | null {
-  const pattern = new RegExp(`(?:^|_)${table}(?:_\\d+)?$`);
+  const pattern = new RegExp(`(?:^|_)${table}(?:_availability)?(?:_\\d+)?$`);
   const found = Object.entries(refs).filter(([ref, r]) => (ref === table || pattern.test(ref)) && fits(r));
   return found.sort((a, b) => a[0].length - b[0].length || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
 }
@@ -25,6 +25,8 @@ export function troubleOf(error: unknown, photo: string | null = null): Trouble 
   if (!(error instanceof PublicApiError)) return { why: "other" };
   const { code, params, retryAfterSeconds } = error;
   if (code === "PUBLIC_NETWORK_UNAVAILABLE") return { why: "offline" };
+  // As many as one person or one line may ask for in a day or an hour: Adminium does not say how long that lasts.
+  if (code === "PUBLIC_LIMIT_REACHED") return { why: "many", seconds: null };
   if (code === "PUBLIC_RATE_LIMITED") return { why: "many", seconds: retryAfterSeconds };
   if (["PUBLIC_SWITCHED_OFF", "PUBLIC_API_DISABLED", "PUBLIC_KEY_OFF", "PUBLIC_KEY_INVALID", "PUBLIC_REF_NOT_FOUND", "APP_DISABLED", "SURFACE_OFF", "SURFACE_CLOSED", "SURFACE_COMING_SOON"].includes(code)) return { why: "off" };
   if (code === "PUBLIC_UPLOAD_REFUSED") {
@@ -125,7 +127,7 @@ export async function livePublic(client: PublicClient, origins: readonly string[
     },
     days: async (): Promise<Day[]> => {
       const ref = refOf(served.refs, "drop_offs", (r) => r.kind === "availability");
-      if (ref === null) return [];
+      if (ref === null) throw new AskError({ why: "off" });
       const today = dayIn(new Date(now()).toISOString(), zone);
       const [{ weeks }, open, closures] = await Promise.all([shop ?? readShop(), readHours().then(hoursOf), list("closures").catch(() => [] as Row[])]);
       const shut = closures.map((c): Closure => ({ from: String(c["from_on"]).slice(0, 10), to: String(c["to_on"]).slice(0, 10), reason: str(c["reason"]) }));
