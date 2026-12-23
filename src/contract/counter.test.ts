@@ -142,9 +142,31 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           }
           const bell = await shop.make("job_lines", { job_id: id, ...line, warranty_months: 36 }, undefined, as("counter"));
           expect((await shop.change(as("counter"), "job_lines", bell["id"], { warranty_months: 6 })).status).toBe(422);
+          for (const who of [shop.owner, as("counter"), as("manager")]) expect((await shop.change(who, "job_lines", bell["id"], { warranty_months: 24 })).status).toBe(422);
           // What was only looked at has none to give: the job goes by its work.
           await shop.make("job_lines", { job_id: id, source: "agreed", type: "check", title: "Looked at", price: 0, quantity: 1, warranty_months: 60 }, undefined, as("counter"));
           expect(n((await shop.row("jobs", id))["warranty_months"])).toBe(36);
+        });
+        it("keeps the warranty that was agreed: before and after the item is handed over it may grow, and shrinks for nobody", async () => {
+          const { draft, id } = await ready();
+          const line = async () => (await mine("job_lines", "job_id", id))[0]!;
+          const less = async (months: number) => {
+            for (const who of [shop.owner, as("counter"), as("manager")]) {
+              const tried = await shop.change(who, "job_lines", (await line())["id"], { warranty_months: months });
+              expect([tried.status, JSON.stringify(tried.body).includes("ONLY_LATER")], JSON.stringify(tried.body)).toEqual([422, true]);
+            }
+          };
+          await shop.set("job_lines", (await line())["id"], { warranty_months: 30 }, as("counter"));
+          await less(24);
+          const h = (await readHanding(ports.counter, draft.id!))!;
+          await handOver(ports.counter, h, plan(h.jobs), newProgress());
+          expect((await shop.row("jobs", id))["state"]).toBe("collected");
+          await less(24);
+          await shop.set("job_lines", (await line())["id"], { warranty_months: 36 }, as("manager"));
+          await less(30);
+          // A day of its own cannot be sent along to get round it.
+          expect((await shop.change(shop.owner, "job_lines", (await line())["id"], { warranty_months: 24, promised_until: "2099-01-01" })).status).toBe(422);
+          expect(n((await line())["warranty_months"])).toBe(36);
         });
         it("is not a technician's to write", async () => {
           expect(await status(ports.bench.save("drop_offs", { source: "counter", state: "arrived" }))).toBe(403);

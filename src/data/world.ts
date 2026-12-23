@@ -26,12 +26,18 @@ export interface Who {
 type Limit = { rows?: { delete?: { reach: string } }; readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
 type Where = { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gte?: number; lte?: number; gt?: number };
 interface Move { to: string; roles?: string[]; undo?: true; requires?: { where: Where[] } }
-interface States { effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; changeIn?: string[]; lock?: boolean; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
+interface States { onlyLater?: (string | { column: string; in: string[] })[]; effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; changeIn?: string[]; lock?: boolean; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
 
 const table = (ref: string): Table => {
   const found = TABLES.find((t) => t.ref === ref);
   if (found === undefined) throw new Error(`the app has no table "${ref}"`);
   return found;
+};
+/** The columns such a day reads, or null where the column is none: counted in days the row works out itself, whenever they change. */
+const dayOfSums = (t: Table, c: Column): string[] | null => {
+  const rule = c.rules?.["stamp"] as { set: { addDays?: { date: string; days: unknown } }; on: { columns?: string[] } } | undefined;
+  const days = rule?.set.addDays?.days;
+  return rule?.on.columns !== undefined && typeof days === "string" && t.columns.find((x) => x.ref === days)?.rules?.["formula"] !== undefined ? rule.on.columns : null;
 };
 const refuse = (status: number, code: string, message: string, details: Row = {}): never => {
   throw new SessionPortError(message, status, code, details);
@@ -110,6 +116,7 @@ export class World {
       this.settle();
       this.withinCaps(kept);
       this.afterwards();
+      this.lastDays(kept);
       if (clientKey !== undefined) this.keys.set(`${ref}/${clientKey}`, String(row["id"]));
       return { ...row };
     } catch (error) {
@@ -143,7 +150,10 @@ export class World {
       this.links(table(ref), row, kept, before);
       this.complete(table(ref), row);
       this.withinCaps(kept);
+      this.lastDays(kept);
+      if (states !== undefined) this.onlyLater(states, before, row);
       this.afterwards();
+      this.lastDays(kept);
       return { ...row };
     } catch (error) {
       this.back(kept);
@@ -300,12 +310,35 @@ export class World {
       const hit = on === "create" ? before === null : on.columns !== undefined ? on.columns.some(changed) : on.filled === true ? !empty(row[on.column!]) && (before === null || empty(before[on.column!])) : changed(on.column!) && on.values!.some((v) => v === row[on.column!] || (typeof v === "boolean" && v === yes(row[on.column!])));
       // A day counted from what is still to be worked out waits for it.
       const days = (rule.set as { addDays?: { days?: unknown } }).addDays?.days;
+      if (dayOfSums(t, c) !== null) continue;
       if (hit && !again && on === "create" && typeof days === "string" && t.columns.find((x) => x.ref === days)?.rules?.["formula"] !== undefined) continue;
       if (!hit) {
         if (rule.clearOnBack === true && on !== "create" && on.values !== undefined && changed(on.column!)) row[c.ref] = null;
         continue;
       }
       row[c.ref] = this.stamped(who, rule.set, row, setting);
+    }
+  }
+  /** The last days counted from what a save has just worked out, for every row it made or changed, wherever it hangs. */
+  private lastDays(kept: Map<string, Row[]>): void {
+    for (const t of TABLES) {
+      for (const c of t.columns) {
+        const reads = dayOfSums(t, c);
+        if (reads === null) continue;
+        const was = new Map((kept.get(t.ref) ?? []).map((r) => [r["id"], r]));
+        for (const row of this.rows.get(t.ref)!) {
+          const before = was.get(row["id"]);
+          if (before === undefined || reads.some((r) => (before[r] ?? null) !== (row[r] ?? null))) row[c.ref] = this.stamped({ id: "", name: "", roles: [] }, (c.rules!["stamp"] as { set: unknown }).set, row, (v) => v);
+        }
+      }
+    }
+  }
+  /** A day that may move later and never earlier. */
+  private onlyLater(states: States, before: Row, row: Row): void {
+    for (const entry of states.onlyLater ?? []) {
+      const { column, in: at } = typeof entry === "string" ? { column: entry, in: undefined } : entry;
+      if (at?.includes(String(before[states.column])) === false || empty(before[column])) continue;
+      if (empty(row[column]) || String(row[column]) < String(before[column])) refuse(422, "VALIDATION_FAILED", "Some values were refused.", { fields: { [column]: { code: "out-of-range" } }, reason: "ONLY_LATER" });
     }
   }
   private stamped(who: Who, set: unknown, row: Row, setting: (v: unknown) => unknown): unknown {

@@ -88,6 +88,9 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           // Adminium writes the work once the minute to undo is over.
           const lines = await shop.until(async () => { const made = (await shop.rows("job_lines")).filter((r) => r["job_id"] === id); return made.length === 2 ? made : undefined; }, "the approved work", 100_000, 1_000);
           expect(lines.map((r) => [r["title"], r["source"], n(r["gross"])]).sort()).toEqual([["Chain", "approved", 42], ["Rear brake disc", "approved", 36]]);
+          // What was approved keeps its warranty: longer is fine, shorter is not, whoever asks.
+          await shop.set("job_lines", lines[0]!["id"], { warranty_months: 36 }, as("counter"));
+          for (const who of [shop.owner, as("counter"), as("manager")]) expect((await shop.change(who, "job_lines", lines[0]!["id"], { warranty_months: 24 })).status).toBe(422);
           await shop.until(async () => ((await shop.rows("job_parts")).some((r) => r["job_id"] === id && r["title"] === "Rear brake disc") ? true : undefined), "the part to find", 20_000, 500);
           // The job wakes; nobody has to press for it.
           await shop.until(async () => ((await stateOf(id)) === "to_do" ? true : undefined), "the job to go on", 150_000, 2_000);

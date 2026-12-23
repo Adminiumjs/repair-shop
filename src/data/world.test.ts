@@ -79,6 +79,17 @@ describe("the shop in memory", () => {
     const made = w.save(counter, "invoices", { drop_off_id: ready["drop_off_id"], job_id: ready["id"], buyer_name: "Eva Brühl" }, { invoice_lines: [{ title: line["title"], quantity: 1, price: line["price"], tax_rate: 19, with_tax: true, job_line_id: line["id"] }] });
     expect(made["number"]).toBe("SP-2027-0213");
   });
+  it("lets nobody shorten the warranty of agreed work: before the yes is billed, after the item is gone, and by no step back", () => {
+    const w = sampleWorld();
+    const line = (source: string, state: string): string => String(w.rows.get("job_lines")!.find((l) => l["source"] === source && l["type"] === "work" && w.rows.get("jobs")!.some((j) => j["id"] === l["job_id"] && j["state"] === state))!["id"]);
+    const months = (id: string) => num(w.rows.get("job_lines")!.find((l) => l["id"] === id)!["warranty_months"]);
+    for (const id of [line("approved", "in_work"), line("approved", "collected")]) {
+      w.update(manager, "job_lines", id, { warranty_months: 36 });
+      for (const who of [counter, manager]) for (const less of [24, 35]) expect(code(() => w.update(who, "job_lines", id, { warranty_months: less }))).toBe("VALIDATION_FAILED");
+      w.update(counter, "job_lines", id, { warranty_months: 48 });
+      expect(months(id)).toBe(48);
+    }
+  });
   it("takes a quick job with its handover in one save, and works the warranty out from its work", () => {
     const w = sampleWorld();
     const kind = w.rows.get("kinds")![0]!["id"];
