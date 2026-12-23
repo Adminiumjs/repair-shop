@@ -155,7 +155,7 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         await port.send(a);
         expect((await requests()).length).toBe(before);
         const [mail] = await arrived(`once.${engine}@`, 1);
-        expect(mail!.text).toContain("11 Mar");
+        expect(mail!.text).toContain("Thursday, March 11, 2027");
         expect(mail!.text).not.toMatch(/Amira|Brakes/);
         expect(mail!.text).not.toMatch(/€|\bEUR\b/);
         expect(mail!.text).toMatch(/not a booking/i);
@@ -204,9 +204,10 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         // A kind that is not there, and one the shop took off its page.
         for (const id of ["999999", String((await shop.rows("kinds")).find((k) => k["key"] === "lamp")!["id"])]) expect(await at(values({ kind_id: id })), id).toEqual({ code: "PUBLIC_WRITE_REFUSED", column: "kind_id" });
         // Longer than the form lets anybody type, and what is no address or no day.
-        for (const [column, value] of [["fault_words", "x".repeat(1001)], ["item_words", "x".repeat(161)], ["new_name", "x".repeat(161)], ["new_phone", "1".repeat(41)], ["new_email", "not a mail address"], ["slot_at", "whenever"]] as const) {
+        for (const [column, value] of [["fault_words", "x".repeat(1001)], ["item_words", "x".repeat(161)], ["new_name", "x".repeat(161)], ["new_phone", "1".repeat(41)], ["new_email", "not a mail address"]] as const) {
           expect(await at(values({ [column]: value })), column).toMatchObject({ column });
         }
+        expect(await at(values({ slot_at: "whenever" }))).toMatchObject({ code: "PUBLIC_WRITE_REFUSED" });
         expect((await requests()).length).toBe(before);
       }, 180_000);
 
