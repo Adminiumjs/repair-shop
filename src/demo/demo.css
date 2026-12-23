@@ -351,8 +351,16 @@
   .dm-two {
     grid-template-columns: minmax(0, 1fr);
   }
-  .dm-mail[data-open="true"] :is(nav, header) {
+  .dm-mail[data-open="true"] nav {
     display: none;
+  }
+  /* The page keeps its name for who listens to it. */
+  .dm-mail[data-open="true"] > header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .rs .dm-back {
     display: inline-flex;

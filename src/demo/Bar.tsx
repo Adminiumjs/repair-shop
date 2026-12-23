@@ -49,7 +49,7 @@ export function Bar() {
   const eyes = useStage((s) => s.eyes);
   const who = useWho(eyes);
   return (
-    <header className="dm-bar" data-side={sideOf(eyes)}>
+    <section className="dm-bar" data-side={sideOf(eyes)} aria-label={w("demo.bar")}>
       <span className="dm-mark">{w("demo.bar")}</span>
       <button type="button" className="dm-who" aria-haspopup="dialog" aria-label={w("demo.whose", { name: who.name, role: who.role })} onClick={() => stage.set({ open: "who" })}>
         {who.icon === null ? <Initials name={who.name} size={32} /> : <span className="ini" style={{ width: 32, height: 32 }}><Icon name={who.icon} /></span>}
@@ -68,7 +68,7 @@ export function Bar() {
         <Icon name="rotate-ccw" size={20} />
         <span aria-hidden="true">{w("demo.again")}</span>
       </button>
-    </header>
+    </section>
   );
 }
 
