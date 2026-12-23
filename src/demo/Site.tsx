@@ -11,7 +11,7 @@ export default function Site() {
   const asked = messagesOf({ side: "site" }).length;
   return (
     <>
-      {asked === 0 ? null : <Own className="dm-asked"><Btn kind="main" icon="mail" onClick={() => asSite("mail")}>{w("demo.site.asked")}</Btn></Own>}
+      {asked === 0 ? null : <Own className="dm-asked"><Btn kind="main" icon="mail" onClick={() => void asSite("mail")}>{w("demo.site.asked")}</Btn></Own>}
       <CustomerApp />
     </>
   );

@@ -7,17 +7,20 @@
  */
 import "./demo.css";
 
-import { useEffect, useReducer } from "react";
+import { lazy, Suspense, useEffect, useReducer } from "react";
 
 import { setBase } from "../app/address.ts";
 import { StaffApp } from "../app/StaffApp.tsx";
+import { Loading } from "../components/States.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { languageStore } from "../i18n/locale.ts";
 import { staff, useStaff } from "../staff/state.ts";
 import { Bar, Own, Sheets, Strip } from "./Bar.tsx";
 import { attachBridge } from "./bridge.ts";
-import { CustomerSide } from "./Customer.tsx";
 import { setTheme, speak, startOver, tellStory, useStage } from "./stage.ts";
+
+/** The customers' side comes when somebody first looks through a customer's eyes. */
+const CustomerSide = lazy(() => import("./Customer.tsx"));
 
 export function DemoRoot() {
   const { dir } = useI18n();
@@ -38,7 +41,7 @@ export function DemoRoot() {
     <div className="demo" dir={dir}>
       <Own className="dm-top"><Bar /></Own>
       <Own className="dm-under"><Strip /></Own>
-      {eyes.side === "shop" ? <StaffApp key={turn} /> : <CustomerSide key={turn} />}
+      {eyes.side === "shop" ? <StaffApp key={turn} /> : <Suspense fallback={<Own className="dm-page"><Loading /></Own>}><CustomerSide key={turn} /></Suspense>}
       <Own className="dm-over"><Sheets /></Own>
     </div>
   );

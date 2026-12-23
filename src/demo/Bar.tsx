@@ -165,7 +165,7 @@ function WhoSheet() {
       <ul className="dm-people">{SAMPLE_PEOPLE.map((p) => one({ side: "shop", id: p.id }, p.name, w(`demo.do.${p.id}` as DemoWord), () => void asShop(p.id)))}</ul>
       <h3>{w("demo.pick.customers")}</h3>
       <ul className="dm-people">
-        {one({ side: "site" }, w("demo.pick.site"), w("demo.pick.siteSub"), () => asSite(), "globe")}
+        {one({ side: "site" }, w("demo.pick.site"), w("demo.pick.siteSub"), () => void asSite(), "globe")}
         {[...fresh, ...told].map(customer)}
       </ul>
     </Sheet>

@@ -4,8 +4,6 @@
  *
  * Demo build only.
  */
-import { samplePublic } from "../data/public/sample.ts";
-import { LEGAL_KINDS } from "../data/public/port.ts";
 import { idOf, str, type Row } from "../data/rows.ts";
 import { SAMPLE_PEOPLE, SAMPLE_ZONE } from "../data/sample/index.ts";
 import { formatFor } from "../i18n/format.ts";
@@ -97,7 +95,8 @@ export function asCustomer(id: string | null, { mail, job }: { mail?: string; jo
 /** Whoever the visitor took in themselves, the latest first. */
 export const newCustomers = (): string[] => theShop().rows.get("people")!.filter((p) => Number(p["id"]) > (marks.get("people") ?? 0)).map((p) => String(p["id"])).reverse();
 /** The page for customers, over the same shop. */
-export function asSite(page: "ask" | "mail" = "ask"): void {
+export async function asSite(page: "ask" | "mail" = "ask"): Promise<void> {
+  const [{ samplePublic }, { LEGAL_KINDS }] = await Promise.all([import("../data/public/sample.ts"), import("../data/public/port.ts")]);
   const port = samplePublic(theShop(), new URLSearchParams());
   const body = () => demoWord(languageStore.get().language, "demo.legal");
   customer.set({ port: { ...port, legal: async () => ({ version: null, publishedAt: null, texts: Object.fromEntries(LEGAL_KINDS.map((kind) => [kind, { body: body(), language: languageStore.get().language }])) }) }, view: "slot", rest: null, theme: themeNow() });

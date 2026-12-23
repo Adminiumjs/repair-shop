@@ -68,7 +68,7 @@ function Next({ eyes, message }: { eyes: Eyes; message: Row }) {
       ) : null}
       <div className="dm-both">
         <Btn icon="arrow-right-left" onClick={look}>{w("demo.mail.shop")}</Btn>
-        <Btn icon="calendar-plus" onClick={() => asSite()}>{w("demo.mail.ask")}</Btn>
+        <Btn icon="calendar-plus" onClick={() => void asSite()}>{w("demo.mail.ask")}</Btn>
       </div>
     </Card>
   );
@@ -154,7 +154,7 @@ function Nobody() {
   );
 }
 
-export function CustomerSide() {
+export default function CustomerSide() {
   const { eyes, letter } = useStage((s) => s);
   const shop = theShop();
   if (eyes.side === "site" && letter === null) return <Suspense fallback={<Own><Loading /></Own>}><Site /></Suspense>;
