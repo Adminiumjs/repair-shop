@@ -65,7 +65,7 @@ function Step({ port, step, shop, title, sub, wide = false, saving, left, go, on
         {at > 0 ? <Btn size="big" kind="quiet" icon="arrow-left" onClick={() => goStaff("setup", STEPS[at - 1]!)}>{t("common.back")}</Btn> : null}
         {left}
         <span className="grow" />
-        {later ? <Btn size="big" kind="quiet" onClick={() => (next === undefined ? goStaff("setup", "overview") : goStaff("setup", next))}>{t("setup.start.later")}</Btn> : null}
+        {later ? <Btn size="big" kind="quiet" className="su-later" onClick={() => (next === undefined ? goStaff("setup", "overview") : goStaff("setup", next))}>{t("setup.start.later")}</Btn> : null}
         <Btn size="big" kind="main" className="su-go" busy={saving.busy} disabled={blocked} onClick={onGo}>{go}</Btn>
       </footer>
     </main>

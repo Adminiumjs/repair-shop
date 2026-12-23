@@ -2,7 +2,7 @@
  * One kind of item: its words, its steps, what is asked at the drop-off, the fields of the item and the checks, with the
  * drop-off beside it as it will look. What was ever answered stays: a question in use is hidden, never thrown away.
  */
-import { useState, type DragEvent, type KeyboardEvent } from "react";
+import { useState, useSyncExternalStore, type DragEvent, type KeyboardEvent } from "react";
 
 import { iconOf } from "../../components/icons.ts";
 import { Btn, Card, Chip, Icon, IconBtn, Pick, Say, TextField, Tick } from "../../components/ui.tsx";
@@ -20,6 +20,14 @@ import { lacks, WordsIn, Wrong } from "./parts.tsx";
 const MOST = 12;
 const STEPS = [["has_check_step", "check"], ["has_approval_step", "approval"], ["has_parts_step", "parts"], ["keeps_items", "keep"]] as const;
 const ASKS = [["asks_reach", "reach"], ["code_possible", "code"], ["clock_on", "clock"]] as const;
+
+const NARROW = "(max-width: 1199px)";
+const watch = (tell: () => void) => {
+  const query = matchMedia(NARROW);
+  query.addEventListener("change", tell);
+  return () => query.removeEventListener("change", tell);
+};
+const useNarrow = (): boolean => useSyncExternalStore(watch, () => matchMedia(NARROW).matches, () => false);
 
 /** Every text of a kind that the shop writes. */
 function textsOfKind(k: KindRow) {
@@ -169,6 +177,8 @@ export function KindPage({ port, kind }: { port: StaffPort; kind: KindRow }) {
   const order = useOrder(port, "kind_questions", questions);
   const texts = textsOfKind(kind);
   const missing = lacks(texts, language);
+  // Three columns where there is room, two on a tablet, where the questions come first.
+  const narrow = useNarrow();
   const full = kind.fields.length >= MOST;
   const say = (r: Row, column: "text" | "label") => wordsIn(r[column], language);
   const add = () => {
@@ -183,70 +193,71 @@ export function KindPage({ port, kind }: { port: StaffPort; kind: KindRow }) {
     });
   };
   const name = wordsIn(kind.row["name"], language);
+  const words = <Words key={language} port={port} kind={kind} language={language} />;
+  const steps = <Steps port={port} kind={kind} />;
+  const asked = (
+    <Card title={t("setup.kind.questions")} right={<span className="m">{questions.length}</span>}>
+      {questions.length === 0 ? <Empty0 text={t("setup.kind.noQuestions")} /> : null}
+      <ul className="su-rows">
+        {questions.map((q, i) => (
+          <li key={String(q["id"])} {...order.drag(i)}>
+            {order.handle(i, say(q, "text"))}
+            <b className="grow">{say(q, "text")}{textsOf(q["text"])[language] === undefined ? <span className="hint">{t("setup.lang.is", { l: NATIVE[language] })}</span> : null}</b>
+            <span className="mut">{t(typeWord(String(q["answer"])))}</span>
+            <IconBtn icon="pencil" quiet label={t("setup.changeOf", { n: say(q, "text") })} onClick={() => setEditing({ part: "kind_questions", row: q })} />
+          </li>
+        ))}
+      </ul>
+      <Wrong saving={order.saving} />
+      {adding === null ? <div className="su-gap"><Btn icon="plus" onClick={() => setAdding(typedNew())}>{t("setup.kind.newQuestion")}</Btn></div> : (
+        <form className="su-new" onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <PartForm part="kind_questions" typed={adding} language={language} onChange={setAdding} label={t("setup.kind.newQuestion")} brief tried={tried} />
+          <div className="row wrap">
+            <Btn type="submit" kind="main" busy={saving.busy}>{t("setup.kind.saveQuestion")}</Btn>
+            <Btn onClick={() => { setAdding(null); setTried(false); saving.clear(); }}>{t("setup.kind.leaveIt")}</Btn>
+          </div>
+          <Wrong saving={saving} onRetry={add} />
+        </form>
+      )}
+      {kind.usual === null ? null : (
+        <div className="su-quick">
+          <div className="row"><h3 className="grow">{say(kind.usual, "text")}</h3><Btn kind="quiet" icon="pencil" aria-label={t("setup.changeOf", { n: say(kind.usual, "text") })} onClick={() => setEditing({ part: "kind_questions", row: kind.usual!, usual: true })}>{t("setup.change")}</Btn></div>
+          <p className="mut">{yes(kind.usual["active"]) ? choicesOf(kind.usual["choices"]).map((c) => wordsIn(c.label, language)).join(" · ") : t("setup.kind.hidden")}</p>
+        </div>
+      )}
+      <Hidden port={port} table="kind_questions" rows={off(kind.questions)} text="text" />
+    </Card>
+  );
+  const fields = (
+    <Card title={t("setup.kind.fields")} right={<span>{t("setup.kind.of", { a: kind.fields.length, b: MOST })}</span>}>
+      {on(kind.fields).length === 0 ? <Empty0 text={t("setup.kind.noFields")} /> : null}
+      <ul className="su-grid">
+        {on(kind.fields).map((r) => (
+          <li key={String(r["id"])}>
+            <button type="button" onClick={() => setEditing({ part: "kind_fields", row: r })} aria-label={t("setup.changeOf", { n: say(r, "label") })}>
+              <b className="grow">{say(r, "label")}</b>
+              <span className="mut">{t(typeWord(String(r["type"])))}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="row wrap su-gap">
+        <Btn icon="plus" disabled={full} onClick={() => setEditing({ part: "kind_fields", row: null, parent: kind.id, position: lastPlace(kind.fields) })}>{t("setup.kind.newField")}</Btn>
+        {full ? <span className="mut">{t("setup.kind.full")}</span> : null}
+      </div>
+      <Hidden port={port} table="kind_fields" rows={off(kind.fields)} text="label" />
+    </Card>
+  );
+  const checks = <Checks port={port} kind={kind} language={language} onEdit={setEditing} />;
+  const look = <Preview kind={kind} language={language} extra={adding} />;
   return (
     <Page
-      title={name} onBack={() => goStaff("kinds")} className="su-kindpage"
+      title={name} onBack={() => goStaff("kinds")} className="su su-kindpage"
       actions={<>{missing > 0 ? <Chip tone="warn" icon="languages">{t("setup.lang.is", { l: NATIVE[language] })}</Chip> : null}<WordsIn value={language} onPick={setLanguage} missing={(l) => lacks(texts, l)} /></>}
     >
       {kind.active ? null : <Say tone="warn" icon="eye-off" title={t("setup.kinds.notInUse")} act={<Btn onClick={() => void saving.run(async () => { await setActive(port, "kinds", kind.id, true); changed(); })}>{t("setup.kinds.back")}</Btn>}>{t("setup.kind.outSub")}</Say>}
       <div className="su-three">
-        <div className="su-words"><Words key={language} port={port} kind={kind} language={language} /></div>
-        <div className="su-steps-card"><Steps port={port} kind={kind} /></div>
-        <div className="su-questions">
-          <Card title={t("setup.kind.questions")} right={<span className="m">{questions.length}</span>}>
-            {questions.length === 0 ? <Empty0 text={t("setup.kind.noQuestions")} /> : null}
-            <ul className="su-rows">
-              {questions.map((q, i) => (
-                <li key={String(q["id"])} {...order.drag(i)}>
-                  {order.handle(i, say(q, "text"))}
-                  <b className="grow">{say(q, "text")}{textsOf(q["text"])[language] === undefined ? <span className="hint">{t("setup.lang.is", { l: NATIVE[language] })}</span> : null}</b>
-                  <span className="mut">{t(typeWord(String(q["answer"])))}</span>
-                  <IconBtn icon="pencil" quiet label={t("setup.changeOf", { n: say(q, "text") })} onClick={() => setEditing({ part: "kind_questions", row: q })} />
-                </li>
-              ))}
-            </ul>
-            <Wrong saving={order.saving} />
-            {adding === null ? <div className="su-gap"><Btn icon="plus" onClick={() => setAdding(typedNew())}>{t("setup.kind.newQuestion")}</Btn></div> : (
-              <form className="su-new" onSubmit={(e) => { e.preventDefault(); add(); }}>
-                <PartForm part="kind_questions" typed={adding} language={language} onChange={setAdding} label={t("setup.kind.newQuestion")} brief tried={tried} />
-                <div className="row wrap">
-                  <Btn type="submit" kind="main" busy={saving.busy}>{t("setup.kind.saveQuestion")}</Btn>
-                  <Btn onClick={() => { setAdding(null); setTried(false); saving.clear(); }}>{t("setup.kind.leaveIt")}</Btn>
-                </div>
-                <Wrong saving={saving} onRetry={add} />
-              </form>
-            )}
-            {kind.usual === null ? null : (
-              <div className="su-quick">
-                <div className="row"><h3 className="grow">{say(kind.usual, "text")}</h3><Btn kind="quiet" icon="pencil" aria-label={t("setup.changeOf", { n: say(kind.usual, "text") })} onClick={() => setEditing({ part: "kind_questions", row: kind.usual!, usual: true })}>{t("setup.change")}</Btn></div>
-                <p className="mut">{yes(kind.usual["active"]) ? choicesOf(kind.usual["choices"]).map((c) => wordsIn(c.label, language)).join(" · ") : t("setup.kind.hidden")}</p>
-              </div>
-            )}
-            <Hidden port={port} table="kind_questions" rows={off(kind.questions)} text="text" />
-          </Card>
-        </div>
-        <div className="su-fields">
-          <Card title={t("setup.kind.fields")} right={<span>{t("setup.kind.of", { a: kind.fields.length, b: MOST })}</span>}>
-            {on(kind.fields).length === 0 ? <Empty0 text={t("setup.kind.noFields")} /> : null}
-            <ul className="su-grid">
-              {on(kind.fields).map((r) => (
-                <li key={String(r["id"])}>
-                  <button type="button" onClick={() => setEditing({ part: "kind_fields", row: r })} aria-label={t("setup.changeOf", { n: say(r, "label") })}>
-                    <b className="grow">{say(r, "label")}</b>
-                    <span className="mut">{t(typeWord(String(r["type"])))}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <div className="row wrap su-gap">
-              <Btn icon="plus" disabled={full} onClick={() => setEditing({ part: "kind_fields", row: null, parent: kind.id, position: lastPlace(kind.fields) })}>{t("setup.kind.newField")}</Btn>
-              {full ? <span className="mut">{t("setup.kind.full")}</span> : null}
-            </div>
-            <Hidden port={port} table="kind_fields" rows={off(kind.fields)} text="label" />
-          </Card>
-        </div>
-        <div className="su-checks"><Checks port={port} kind={kind} language={language} onEdit={setEditing} /></div>
-        <Preview kind={kind} language={language} extra={adding} />
+        {narrow ? <><div className="col">{asked}{fields}{checks}</div><div className="col">{look}{words}{steps}</div></> : <><div className="col">{words}{steps}{checks}</div><div className="col">{asked}{fields}</div><div className="col">{look}</div></>}
       </div>
       {editing === null ? null : <PartSheet port={port} editing={editing} language={language} onClose={() => setEditing(null)} />}
     </Page>

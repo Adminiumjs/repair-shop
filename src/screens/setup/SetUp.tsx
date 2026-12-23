@@ -59,14 +59,14 @@ function Overview({ port, shop }: { port: StaffPort; shop: ShopNow }) {
     { view: "settings", icon: "sliders-horizontal", sub: t("setup.over.settings") },
   ];
   return (
-    <Page title={t("setup.setup.title")} sub={open === 0 ? t("setup.over.done") : open === 1 ? t("setup.over.open1") : t("setup.over.open", { n: open })} act={takes ? <><span className="grow" /><Btn size="big" kind="main" className="su-go" icon="inbox" onClick={() => goStaff("dropoff")}>{t("setup.over.take")}</Btn></> : undefined}>
+    <Page className="su" title={t("setup.setup.title")} sub={open === 0 ? t("setup.over.done") : open === 1 ? t("setup.over.open1") : t("setup.over.open", { n: open })} act={takes ? <><span className="grow" /><Btn size="big" kind="main" className="su-go" icon="inbox" onClick={() => goStaff("dropoff")}>{t("setup.over.take")}</Btn></> : undefined}>
       {half ? <Say tone="info" icon="info" title={t("setup.start.welcome")} act={<Btn kind="main" onClick={() => goStaff("setup", "name")}>{t("setup.start.go")}</Btn>}>{inUse.length === 1 ? t("setup.start.stillOne") : t("setup.start.still", { n: inUse.length })}</Say> : null}
       {!begun ? <Say tone="warn" icon="list-checks" title={t("setup.over.nothing")} /> : null}
       <div className="su-over">
         <div className="col">
           {list(t("setup.over.first"), t("setup.over.firstSub"), first)}
           {list(t("setup.over.later"), t("setup.over.laterSub"), later)}
-          {missing.length === 0 ? <Say tone="pos" icon="circle-check" title={t("setup.over.done")}>{t("setup.over.doneSub")}</Say> : null}
+          {missing.length === 0 ? <Say tone="pos" icon="circle-check" title={t("setup.over.all")}>{t("setup.over.doneSub")}</Say> : null}
         </div>
         <div className="col">
           <Card title={t("setup.over.change")}>
@@ -95,7 +95,7 @@ function Overview({ port, shop }: { port: StaffPort; shop: ShopNow }) {
 export default function SetUp({ port, rest }: ScreenProps) {
   const { t } = useI18n();
   const read = useShop(() => readShop(port));
-  if (read.status !== "ready") return <Page title={t("setup.setup.title")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
+  if (read.status !== "ready") return <Page className="su" title={t("setup.setup.title")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
   const step = isStep(rest) ? rest : rest === null && !read.value.kinds.some((k) => k.active) ? "kinds" : null;
   return step === null ? <Overview port={port} shop={read.value} /> : <Start step={step} port={port} shop={read.value} />;
 }

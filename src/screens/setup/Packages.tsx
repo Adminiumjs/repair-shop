@@ -158,7 +158,7 @@ function List({ port, kinds, parts, shop, rest }: { port: StaffPort; kinds: read
     </>
   );
   return (
-    <Page title={t("setup.packages.title")} sub={t("setup.pack.sub")} onBack={() => goStaff("setup", "overview")} actions={<Btn icon="plus" disabled={inUse.length === 0} onClick={() => setOpen("new")}>{t("setup.pack.new")}</Btn>} act={act}>
+    <Page className="su" title={t("setup.packages.title")} sub={t("setup.pack.sub")} onBack={() => goStaff("setup", "overview")} actions={<Btn icon="plus" disabled={inUse.length === 0} onClick={() => setOpen("new")}>{t("setup.pack.new")}</Btn>} act={act}>
       <Wrong saving={saving} onRetry={save} />
       {inUse.length === 0 ? <Card><Empty act={<Btn icon="list-checks" onClick={() => goStaff("kinds")}>{t("nav.kinds")}</Btn>}>{t("setup.pack.noKind")}</Empty></Card> : null}
       {all.length > 0 && without === all.length ? <Say tone="info" icon="tag" title={t("setup.pack.noPrices")}>{t("setup.pack.noPricesSub")}</Say> : null}
@@ -200,6 +200,6 @@ export default function Packages({ port, rest }: ScreenProps) {
     const [kinds, parts, shop] = await Promise.all([readKinds(port), readParts(port), readSettings(port)]);
     return { kinds, parts, shop };
   });
-  if (read.status !== "ready") return <Page title={t("setup.packages.title")} sub={t("setup.pack.sub")} onBack={() => goStaff("setup", "overview")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
+  if (read.status !== "ready") return <Page className="su" title={t("setup.packages.title")} sub={t("setup.pack.sub")} onBack={() => goStaff("setup", "overview")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
   return <List port={port} rest={rest} {...read.value} />;
 }

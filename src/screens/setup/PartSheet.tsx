@@ -110,7 +110,7 @@ export function PartSheet({ port, editing, language, onClose }: { port: StaffPor
         <div className="row wrap">
           <Btn kind="main" size="big" busy={saving.busy} onClick={save}>{t("common.save")}</Btn>
           <span className="grow" />
-          {row === null || usual === true ? null : <><Btn kind="quiet" icon="eye-off" disabled={saving.busy} onClick={hide}>{t("setup.part.hide")}</Btn><Btn kind="quiet" icon="trash-2" disabled={saving.busy || kept !== null} onClick={away}>{t("setup.part.away")}</Btn></>}
+          {row === null || usual === true || kept !== null ? null : <><Btn kind="quiet" icon="eye-off" disabled={saving.busy} onClick={hide}>{t("setup.part.hide")}</Btn><Btn kind="quiet" icon="trash-2" disabled={saving.busy} onClick={away}>{t("setup.part.away")}</Btn></>}
         </div>
       }
     >

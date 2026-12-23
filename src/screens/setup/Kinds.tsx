@@ -29,7 +29,7 @@ function List({ port, kinds }: { port: ScreenProps["port"]; kinds: readonly Kind
   const out = kinds.filter((k) => !k.active);
   const more = KIND_SEEDS.filter((s) => !kinds.some((k) => k.key === s.key));
   return (
-    <Page title={t("setup.kinds.title")} sub={t("setup.kinds.sub")} onBack={() => goStaff("setup", "overview")}>
+    <Page className="su" title={t("setup.kinds.title")} sub={t("setup.kinds.sub")} onBack={() => goStaff("setup", "overview")}>
       <Wrong saving={saving} />
       <Card title={t("setup.kinds.inUse")}>
         {inUse.length === 0 ? <Empty>{t("setup.kinds.none")}</Empty> : (
@@ -85,9 +85,9 @@ export default function Kinds({ port, rest }: ScreenProps) {
   const { t } = useI18n();
   const read = useShop(() => readKinds(port));
   const back = () => (rest === null ? goStaff("setup", "overview") : goStaff("kinds"));
-  if (read.status !== "ready") return <Page title={t("setup.kinds.title")} onBack={back}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
+  if (read.status !== "ready") return <Page className="su" title={t("setup.kinds.title")} onBack={back}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
   if (rest === null) return <List port={port} kinds={read.value} />;
   const kind = read.value.find((k) => k.id === rest);
-  if (kind === undefined) return <Page title={t("setup.kinds.title")} onBack={back}><Empty act={<Btn onClick={back}>{t("setup.kinds.all")}</Btn>}>{t("setup.kinds.gone")}</Empty></Page>;
+  if (kind === undefined) return <Page className="su" title={t("setup.kinds.title")} onBack={back}><Empty act={<Btn onClick={back}>{t("setup.kinds.all")}</Btn>}>{t("setup.kinds.gone")}</Empty></Page>;
   return <KindPage port={port} kind={kind} />;
 }

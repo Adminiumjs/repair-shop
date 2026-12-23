@@ -94,7 +94,7 @@ function Week({ port, rows, closures, shop }: { port: StaffPort; rows: readonly 
     tell(t("setup.hours.saved"));
   });
   return (
-    <Page title={t("setup.hours.title")} onBack={() => goStaff("setup", "overview")} act={dirty ? <><span role="status">{bad ? t("setup.hours.look") : t("setup.hours.open")}</span><span className="grow" /><Btn size="big" kind="main" className="su-go" busy={saving.busy} disabled={bad} onClick={save}>{t("setup.hours.save")}</Btn></> : undefined}>
+    <Page className="su" title={t("setup.hours.title")} onBack={() => goStaff("setup", "overview")} act={dirty ? <><span role="status">{bad ? t("setup.hours.look") : t("setup.hours.open")}</span><span className="grow" /><Btn size="big" kind="main" className="su-go" busy={saving.busy} disabled={bad} onClick={save}>{t("setup.hours.save")}</Btn></> : undefined}>
       <div className="su-two">
         <div className="col">
           <Wrong saving={saving} onRetry={save} />
@@ -117,6 +117,6 @@ export default function Hours({ port }: ScreenProps) {
     const [rows, closures, shop] = await Promise.all([port.rows("opening_hours"), port.rows("closures"), readSettings(port)]);
     return { rows, closures, shop };
   });
-  if (read.status !== "ready") return <Page title={t("setup.hours.title")} onBack={() => goStaff("setup", "overview")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
+  if (read.status !== "ready") return <Page className="su" title={t("setup.hours.title")} onBack={() => goStaff("setup", "overview")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
   return <Week port={port} {...read.value} />;
 }

@@ -95,7 +95,7 @@ export default function Settings({ port }: ScreenProps) {
     return { shop, team };
   });
   const title = t("setup.settings.title");
-  if (read.status !== "ready") return <Page title={title} onBack={() => goStaff("setup", "overview")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
+  if (read.status !== "ready") return <Page className="su" title={title} onBack={() => goStaff("setup", "overview")}>{read.status === "loading" ? <Loading /> : <NotRead error={read.error} onRetry={read.reload} />}</Page>;
   const { shop, team } = read.value;
   const { patch, faults } = readAll(typed, shop, locale);
   const wrong = Object.keys(faults) as SettingColumn[];
@@ -136,7 +136,7 @@ export default function Settings({ port }: ScreenProps) {
     </>
   );
   return (
-    <Page title={title} sub={nameOf(shop) ?? undefined} onBack={() => goStaff("setup", "overview")} act={act}>
+    <Page className="su" title={title} sub={nameOf(shop) ?? undefined} onBack={() => goStaff("setup", "overview")} act={act}>
       <div className="su-set">
         <nav aria-label={title} className="su-nav">
           {SECTIONS.map((s) => (

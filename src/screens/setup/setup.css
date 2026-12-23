@@ -199,6 +199,7 @@
   align-items: start;
 }
 .rs .su-over > .col,
+.rs .su-three > .col,
 .rs .su-two > .col,
 .rs .su-page {
   gap: 18px;
@@ -210,6 +211,20 @@
   min-height: 60px;
   padding: 10px 0;
   border-top: 1px solid var(--border);
+}
+.rs .su-list > li {
+  flex-wrap: wrap;
+}
+.rs .su-list > li > .grow {
+  flex-basis: 150px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rs .su .sheet > * {
+  flex-shrink: 0;
+}
+.rs .su-item:has(> .tick) + .su-item:has(> .tick:first-child) {
+  margin-top: -10px;
 }
 .rs :is(.su-still, .su-list) > li > .btn {
   flex-shrink: 0;
@@ -226,6 +241,16 @@
   color: var(--fg);
   text-decoration: none;
 }
+.rs .su-ways .hint {
+  font-weight: 400;
+}
+.rs a.btn {
+  text-decoration: none;
+}
+/* A quiet button under a text begins where the text does. */
+.rs :is(.su-over, .su-two) .card > .btn.q {
+  margin-inline-start: -16px;
+}
 .rs .su-ways a:hover b {
   text-decoration: underline;
 }
@@ -237,27 +262,8 @@
 .rs .su-three {
   display: grid;
   grid-template-columns: 330px minmax(0, 1fr) 400px;
-  grid-template-rows: auto auto 1fr;
-  gap: 18px 20px;
+  gap: 20px;
   align-items: start;
-}
-.rs .su-words {
-  grid-area: 1 / 1;
-}
-.rs .su-steps-card {
-  grid-area: 2 / 1;
-}
-.rs .su-checks {
-  grid-area: 3 / 1;
-}
-.rs .su-questions {
-  grid-area: 1 / 2 / span 2 / auto;
-}
-.rs .su-fields {
-  grid-area: 3 / 2;
-}
-.rs .su-look {
-  grid-area: 1 / 3 / span 3 / auto;
 }
 .rs .su-pair {
   display: grid;
@@ -387,6 +393,26 @@
 }
 
 /* ── the price list ── */
+@media (min-width: 900px) {
+  .rs .su-pk {
+    table-layout: fixed;
+  }
+  .rs .su-pk th:nth-child(2) {
+    width: 19%;
+  }
+  .rs .su-pk th:nth-child(3) {
+    width: 10%;
+  }
+  .rs .su-pk th:nth-child(4) {
+    width: 15%;
+  }
+  .rs .su-pk th:nth-child(5) {
+    width: 13%;
+  }
+  .rs .su-pk th:nth-child(6) {
+    width: 18%;
+  }
+}
 .rs .su-pk .mid {
   text-align: center;
 }
@@ -396,15 +422,13 @@
 .rs .su-pk td {
   font-variant-numeric: tabular-nums;
 }
-.rs .su-pk td:first-child {
-  min-width: 150px;
-}
 .rs .su-pk .tick {
   display: inline-flex;
   justify-content: center;
   width: 44px;
 }
 .rs .su-link {
+  min-width: 48px;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -444,6 +468,9 @@
 }
 
 /* ── hours and settings ── */
+.rs[data-theme="dark"] .su input[type="date"] {
+  color-scheme: dark;
+}
 .rs .su-two {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -456,6 +483,12 @@
   gap: 14px;
   align-items: start;
   margin-top: 16px;
+}
+.rs .su-days > :nth-child(3) {
+  grid-column: 1 / -1;
+}
+.rs .su-days > .btn {
+  justify-self: start;
 }
 .rs .su-set {
   display: grid;
@@ -494,7 +527,7 @@
   flex-direction: column;
   gap: 18px;
 }
-.rs .su-item h3 {
+.rs .page .card .su-item h3 {
   margin: 8px 0 14px;
   padding-top: 18px;
   border-top: 1px solid var(--border);
@@ -524,26 +557,7 @@
   }
   .rs .su-three {
     grid-template-columns: minmax(0, 1fr) 370px;
-    grid-template-rows: auto auto auto 1fr;
     gap: 16px;
-  }
-  .rs .su-questions {
-    grid-area: 1 / 1 / span 2 / auto;
-  }
-  .rs .su-fields {
-    grid-area: 3 / 1;
-  }
-  .rs .su-checks {
-    grid-area: 4 / 1;
-  }
-  .rs .su-look {
-    grid-area: 1 / 2;
-  }
-  .rs .su-words {
-    grid-area: 2 / 2;
-  }
-  .rs .su-steps-card {
-    grid-area: 3 / 2 / span 2 / auto;
   }
   .rs .su-set {
     grid-template-columns: 230px minmax(0, 1fr);
@@ -553,10 +567,33 @@
 @media (max-width: 899px) {
   .rs :is(.su-over, .su-two, .su-set, .su-three, .su-days) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
   }
-  .rs .su-three > * {
-    grid-area: auto;
+  /* The line under a title, and what is done from it, stand below it: a long word needs the whole row. */
+  .rs .su .p-head .sub-line {
+    order: 8;
+    flex-basis: 100%;
+    font-size: 15px;
+  }
+  .rs .su .p-head > .btn:not(.sq) {
+    order: 9;
+    flex-basis: 100%;
+  }
+  .rs .su .say {
+    flex-wrap: wrap;
+  }
+  .rs .su .say > .grow {
+    flex-basis: calc(100% - 40px);
+  }
+  .rs .su-ways > li.row {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-bottom: 8px;
+  }
+  .rs .su-ways > li.row > a {
+    flex-basis: 100%;
+  }
+  .rs .su-start .su-later {
+    margin-inline-start: auto;
   }
   .rs .su-nav {
     display: none;
