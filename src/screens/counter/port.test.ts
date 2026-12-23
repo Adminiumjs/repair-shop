@@ -9,6 +9,7 @@ import {
   type Draft, type DraftItem, type HandPlan, type Kind, type Package, type Shop, type StaffPort,
 } from "../../staff/ports/counter.ts";
 import { saveValues } from "../../staff/ports/fields.ts";
+import { noteAsked, noteCalled } from "../../staff/ports/estimates.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 
 const at = (who = "miriam", now?: number) => {
@@ -114,6 +115,18 @@ describe("today", () => {
     expect(needOf({ ...job, questions_open: 1 }, [asked])?.kind).toBe("question");
     expect(needOf(job, [asked])).toBeNull();
     expect(needOf(job, [])).toBeNull();
+  });
+  it("a wish for a call stands until somebody notes that they talked, and the next one is a new wish", async () => {
+    const { port, world } = at();
+    const of = async () => (await readToday(port)).needs.find((n) => n.job["number"] === "R-1032");
+    const wish = (await of())!;
+    expect(wish.kind).toBe("call");
+    await noteCalled(port, wish.approval, "Called back.");
+    expect(await of()).toBeUndefined();
+    // After it was collected they write from their page too.
+    const job = world.rows.get("jobs")!.find((j) => j["state"] === "collected")!;
+    await noteAsked(port, { estimate: { job_id: job["id"] }, words: "", how: "phone", name: "Lena Krause", staffId: null }, "ask-again-0123456789abcdef");
+    expect((await readToday(port)).needs.find((n) => n.job["id"] === job["id"])?.kind).toBe("call");
   });
 });
 

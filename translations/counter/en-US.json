@@ -573,5 +573,7 @@
   "counter.hand.invoiceNoServer": "The invoice is made. No mail goes out, because your Adminium has no mail server yet: print it.",
   "counter.photos.closed": "This drop-off is finished.",
   "counter.photos.closedSub": "The customer signed for what stands here, so it stays as it is. Damage you see now is written below.",
-  "counter.photos.toSlip": "To the slip"
+  "counter.photos.toSlip": "To the slip",
+  "counter.today.talked": "We talked",
+  "counter.today.talkedNote": "Called back, as they asked."
 }

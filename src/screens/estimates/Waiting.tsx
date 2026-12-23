@@ -13,7 +13,7 @@ import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, type StaffPort } from "../../staff/port.ts";
-import { addNote, copyDraft, draftOf, readEstimates, readWaiting, remindAgain, wordsAsked, type Asking, type Lacking } from "../../staff/ports/estimates.ts";
+import { addNote, copyDraft, draftOf, noteCalled, readEstimates, readWaiting, remindAgain, wordsAsked, type Asking, type Lacking } from "../../staff/ports/estimates.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysAgo, itemOf, JobCell, LaterSheet, nameOf, onThePhone, reaches, Since, toReady, WriteSheet } from "./shared.tsx";
@@ -199,9 +199,11 @@ function CallSheet({ port, row, onClose }: { port: StaffPort; row: Asking; onClo
   const phone = str(row.person?.["phone"]);
   const id = String(row.job["id"]);
   const open = row.stand === "open";
-  const note = (text: string) =>
+  // Whoever talked to them met their wish to be called; whoever did not reach them has not.
+  const note = (text: string, talked = true) =>
     void saving.run(async () => {
-      await addNote(port, row.job["id"], text);
+      if (talked && row.asks === "call" && row.approval !== null) await noteCalled(port, row.approval, text);
+      else await addNote(port, row.job["id"], text);
       tell(t("estimates.call.noted"));
       changed();
       onClose();
@@ -214,7 +216,7 @@ function CallSheet({ port, row, onClose }: { port: StaffPort; row: Asking; onClo
       </div>
       {writing ? <TextArea label={t("estimates.call.note")} value={body} onChange={(e) => setBody(e.target.value)} autoFocus /> : (
         <div className="choices" style={{ "--cols": 2 } as Record<string, number>}>
-          <Btn size="big" icon="phone" disabled={saving.busy} onClick={() => note(t("estimates.call.notReachedNote"))}>{t("estimates.call.notReached")}</Btn>
+          <Btn size="big" icon="phone" disabled={saving.busy} onClick={() => note(t("estimates.call.notReachedNote"), false)}>{t("estimates.call.notReached")}</Btn>
           <Btn size="big" icon="clock" disabled={saving.busy} onClick={() => note(t("estimates.call.laterNote"))}>{t("estimates.call.later")}</Btn>
           {open ? <Btn size="big" icon="check" disabled={saving.busy} onClick={() => { onThePhone.job = id; goStaff("answer", id); }}>{t("estimates.call.gave")}</Btn> : null}
           <Btn size="big" icon="pencil" disabled={saving.busy} onClick={() => setWriting(true)}>{t("estimates.call.write")}</Btn>

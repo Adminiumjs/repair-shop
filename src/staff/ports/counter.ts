@@ -11,6 +11,7 @@ import { askedFor } from "../find.ts";
 import { fieldsIn, filledIn, saveValues, type Field, type Values } from "./fields.ts";
 import { newKey, type ChildRows, type Condition, type StaffPort } from "../port.ts";
 import { readCalls, type Call } from "./calls.ts";
+import { lastSaid, openQuestion, openWish } from "./estimates.ts";
 import { stopClock } from "./workshop.ts";
 import { feeOf, feesBilled, moneyTill } from "./money.ts";
 
@@ -162,16 +163,17 @@ export interface TodayLists {
   answered: { job: Row; lines: number; yes: number; at: string } | null;
 }
 const JUST_NOW = 15 * 60_000;
-/** What the counter has to do about a job's answers: the newest one counts. */
-export function needOf(job: Row, approvals: readonly Row[]): Need | null {
-  const last = [...approvals].sort((a, b) => String(b["said_at"] ?? b["created_at"]).localeCompare(String(a["said_at"] ?? a["created_at"])) || Number(b["id"]) - Number(a["id"]));
+/** What the counter has to do about a job's answers: a question first, then a wish for a call; else the newest answer counts. */
+export function needOf(job: Row, approvals: readonly Row[], notes: readonly Row[] = []): Need | null {
+  const last = lastSaid(approvals);
   const at = (a: Row) => String(a["said_at"] ?? a["created_at"]);
-  const question = (num(job["questions_open"]) ?? 0) > 0 ? last.find((a) => a["kind"] === "question") : undefined;
-  if (question !== undefined) return { kind: "question", job, approval: question, at: at(question) };
-  const [newest] = last;
-  if (newest === undefined || job["state"] !== "waiting_approval") return null;
-  if (newest["kind"] === "call") return { kind: "call", job, approval: newest, at: at(newest) };
-  return newest["kind"] === "answered" && (num(newest["lines_yes"]) ?? 0) === 0 ? { kind: "declined", job, approval: newest, at: at(newest) } : null;
+  const need = (kind: Need["kind"], of: Row | undefined): Need | null => (of === undefined ? null : { kind, job, approval: of, at: at(of) });
+  const question = openQuestion(job, last, notes);
+  if (question !== undefined) return need("question", question);
+  const wish = openWish(job, last);
+  if (wish !== undefined) return need("call", wish);
+  const [newest] = last.filter((a) => a["kind"] === "answered");
+  return job["state"] === "waiting_approval" && (num(job["open_estimates"]) ?? 0) === 0 && newest !== undefined && (num(newest["lines_yes"]) ?? 0) === 0 ? need("declined", newest) : null;
 }
 export async function readToday(port: StaffPort): Promise<TodayLists> {
   const day = today(port);
@@ -181,13 +183,14 @@ export async function readToday(port: StaffPort): Promise<TodayLists> {
     port.rows("drop_offs", { where: [eq("state", "booked"), { column: "slot_at", op: "gte", value: instantIn(day, "00:00", zone) }, { column: "slot_at", op: "lt", value: instantIn(addDays(day, 1), "00:00", zone) }], order: "slot_at.asc" }),
     port.rows("drop_offs", { where: [eq("state", "requested")], order: "slot_at.asc" }),
     port.rows("jobs", { where: [eq("state", "ready")], order: "ready_at.desc" }),
-    port.rows("jobs", { where: [among("state", RUNNING), { column: "heard_count", op: "gt", value: 0 }] }),
+    port.rows("jobs", { where: [eq("wants_word", 1)] }),
     port.rows("approvals", { where: [eq("kind", "answered"), { column: "said_at", op: "gte", value: new Date(port.now() - JUST_NOW).toISOString() }], order: "said_at.desc", limit: 1 }),
   ]);
-  const [draftJobs, approvals, spoken, drops, billed] = await Promise.all([port.rows("jobs", { where: [among("id", ids(written, "job_id"))] }), port.rows("approvals", { where: [among("job_id", ids(asked))] }), port.rows("spoken", { where: [among("job_id", ids(asked)), among("kind", ["call", "question"])] }), port.rows("drop_offs", { where: [among("id", ids(ready, "drop_off_id"))] }), feesBilled(port, ready)]);
+  const [draftJobs, approvals, spoken, notes, drops, billed] = await Promise.all([port.rows("jobs", { where: [among("id", ids(written, "job_id"))] }), port.rows("approvals", { where: [among("job_id", ids(asked))] }), port.rows("spoken", { where: [among("job_id", ids(asked)), among("kind", ["call", "question"])] }), port.rows("job_notes", { where: [among("job_id", ids(asked)), eq("is_answer", 1)] }), port.rows("drop_offs", { where: [among("id", ids(ready, "drop_off_id"))] }), feesBilled(port, ready)]);
   const said = groupBy([...approvals, ...spoken], "job_id");
+  const replies = groupBy(notes, "job_id");
   const of = byId(drops);
-  const needs = asked.map((j) => needOf(j, said.get(String(j["id"])) ?? [])).filter((n): n is Need => n !== null);
+  const needs = asked.map((j) => needOf(j, said.get(String(j["id"])) ?? [], replies.get(String(j["id"])) ?? [])).filter((n): n is Need => n !== null);
   const rank = { question: 0, call: 1, declined: 2 };
   const [fresh] = late;
   const freshJob = fresh === undefined ? undefined : (asked.find((j) => String(j["id"]) === String(fresh["job_id"])) ?? (await port.row("jobs", String(fresh["job_id"]))) ?? undefined);

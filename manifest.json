@@ -7459,6 +7459,282 @@
             }
           },
           {
+            "ref": "wish_page_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Asked for a call on their page",
+              "de-DE": "Rückruf auf der Seite gewünscht"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "approvals",
+                "via": "job_id",
+                "latest": {
+                  "of": "said_at",
+                  "by": "said_at"
+                },
+                "where": {
+                  "column": "kind",
+                  "eq": "call"
+                }
+              }
+            }
+          },
+          {
+            "ref": "wish_spoken_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Asked for a call in person",
+              "de-DE": "Rückruf im Gespräch gewünscht"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "spoken",
+                "via": "job_id",
+                "latest": {
+                  "of": "said_at",
+                  "by": "said_at"
+                },
+                "where": {
+                  "column": "kind",
+                  "eq": "call"
+                }
+              }
+            }
+          },
+          {
+            "ref": "answered_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Newest answer",
+              "de-DE": "Neueste Antwort"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "approvals",
+                "via": "job_id",
+                "latest": {
+                  "of": "said_at",
+                  "by": "said_at"
+                },
+                "where": {
+                  "column": "kind",
+                  "eq": "answered"
+                }
+              }
+            }
+          },
+          {
+            "ref": "talked_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Called back, as they asked",
+              "de-DE": "Wie gewünscht zurückgerufen"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "job_notes",
+                "via": "job_id",
+                "latest": {
+                  "of": "created_at",
+                  "by": "created_at"
+                },
+                "where": {
+                  "column": "called",
+                  "eq": true
+                }
+              }
+            }
+          },
+          {
+            "ref": "wish_open",
+            "type": "int",
+            "label": {
+              "en-US": "Wants to be called",
+              "de-DE": "Möchte angerufen werden"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "max": [
+                  {
+                    "if": [
+                      {
+                        "isNull": "wish_page_at"
+                      },
+                      0,
+                      {
+                        "if": [
+                          {
+                            "and": [
+                              {
+                                "or": [
+                                  {
+                                    "isNull": "answered_at"
+                                  },
+                                  {
+                                    "gt": [
+                                      {
+                                        "hoursBetween": [
+                                          "answered_at",
+                                          "wish_page_at"
+                                        ]
+                                      },
+                                      0
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "isNull": "talked_at"
+                                  },
+                                  {
+                                    "gt": [
+                                      {
+                                        "hoursBetween": [
+                                          "talked_at",
+                                          "wish_page_at"
+                                        ]
+                                      },
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          1,
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "wish_spoken_at"
+                      },
+                      0,
+                      {
+                        "if": [
+                          {
+                            "and": [
+                              {
+                                "or": [
+                                  {
+                                    "isNull": "answered_at"
+                                  },
+                                  {
+                                    "gt": [
+                                      {
+                                        "hoursBetween": [
+                                          "answered_at",
+                                          "wish_spoken_at"
+                                        ]
+                                      },
+                                      0
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "isNull": "talked_at"
+                                  },
+                                  {
+                                    "gt": [
+                                      {
+                                        "hoursBetween": [
+                                          "talked_at",
+                                          "wish_spoken_at"
+                                        ]
+                                      },
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          1,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "wants_word",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "The customer waits for a word",
+              "de-DE": "Kunde wartet auf eine Rückmeldung"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "gt": [
+                          "questions_open",
+                          0
+                        ]
+                      },
+                      {
+                        "gt": [
+                          "wish_open",
+                          0
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "waiting_approval"
+                            ]
+                          },
+                          {
+                            "gt": [
+                              "answered_count",
+                              0
+                            ]
+                          },
+                          {
+                            "lte": [
+                              "open_estimates",
+                              0
+                            ]
+                          },
+                          {
+                            "lte": [
+                              "live_lines",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "go",
             "type": "int",
             "default": 0,
@@ -9802,6 +10078,15 @@
             "nullable": true
           },
           {
+            "ref": "called",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "They were called, as they asked",
+              "de-DE": "Wie gewünscht zurückgerufen"
+            }
+          },
+          {
             "ref": "is_answer",
             "type": "int",
             "label": {
@@ -9813,12 +10098,22 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
+                    "or": [
                       {
-                        "isNull": "answers_id"
+                        "eq": [
+                          "called",
+                          true
+                        ]
                       },
                       {
-                        "isNull": "answers_spoken_id"
+                        "and": [
+                          {
+                            "isNull": "answers_id"
+                          },
+                          {
+                            "isNull": "answers_spoken_id"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -21674,14 +21969,16 @@
             "body",
             "to_customer",
             "answers_id",
-            "answers_spoken_id"
+            "answers_spoken_id",
+            "called"
           ],
           "writable": [
             "job_id",
             "body",
             "to_customer",
             "answers_id",
-            "answers_spoken_id"
+            "answers_spoken_id",
+            "called"
           ]
         },
         "handovers": {
@@ -22027,6 +22324,12 @@
             "questions_spoken",
             "answers",
             "questions_open",
+            "wish_page_at",
+            "wish_spoken_at",
+            "answered_at",
+            "talked_at",
+            "wish_open",
+            "wants_word",
             "go",
             "park",
             "wake",
@@ -22575,14 +22878,16 @@
             "body",
             "to_customer",
             "answers_id",
-            "answers_spoken_id"
+            "answers_spoken_id",
+            "called"
           ],
           "writable": [
             "job_id",
             "body",
             "to_customer",
             "answers_id",
-            "answers_spoken_id"
+            "answers_spoken_id",
+            "called"
           ]
         }
       }
@@ -23120,14 +23425,16 @@
             "body",
             "to_customer",
             "answers_id",
-            "answers_spoken_id"
+            "answers_spoken_id",
+            "called"
           ],
           "writable": [
             "job_id",
             "body",
             "to_customer",
             "answers_id",
-            "answers_spoken_id"
+            "answers_spoken_id",
+            "called"
           ]
         }
       }
@@ -24162,14 +24469,16 @@
             "body",
             "to_customer",
             "answers_id",
-            "answers_spoken_id"
+            "answers_spoken_id",
+            "called"
           ],
           "writable": [
             "job_id",
             "body",
             "to_customer",
             "answers_id",
-            "answers_spoken_id"
+            "answers_spoken_id",
+            "called"
           ]
         },
         "handovers": {

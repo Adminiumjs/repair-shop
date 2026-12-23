@@ -573,5 +573,7 @@
   "counter.hand.invoiceNoServer": "Die Rechnung wird erstellt. Es geht keine Mail hinaus, denn dein Adminium hat noch keinen Mailserver: Druck sie aus.",
   "counter.photos.closed": "Diese Annahme ist fertig.",
   "counter.photos.closedSub": "Die Kundschaft hat für das unterschrieben, was hier steht. Darum bleibt es so. Schäden, die du jetzt siehst, kommen unten dazu.",
-  "counter.photos.toSlip": "Zum Beleg"
+  "counter.photos.toSlip": "Zum Beleg",
+  "counter.today.talked": "Wir haben gesprochen",
+  "counter.today.talkedNote": "Wie gewünscht zurückgerufen."
 }

@@ -349,6 +349,17 @@ export const addNote = (port: StaffPort, jobId: unknown, body: string): Promise<
 export const writeTo = (port: StaffPort, jobId: unknown, body: string, answers: Row | null = null): Promise<Row> => saveOnce(port, "job_notes", { job_id: jobId, body, to_customer: true, ...(answers === null ? {} : answersTo(answers)) }, "job_id");
 /** A question comes from the customer's page or from a talk: the reply names the one it was. */
 export const answersTo = (asked: Row): Row => ("words" in asked ? { answers_spoken_id: asked["id"] } : { answers_id: asked["id"] });
+/** They were called, as they asked: the wish is met, and stands on nobody's list any more. */
+export const noteCalled = (port: StaffPort, wish: Row, body: string): Promise<Row> => saveOnce(port, "job_notes", { job_id: wish["job_id"], body, called: true, ...answersTo(wish) }, "job_id");
+const markOf = (asked: Row): string => `${"words" in asked ? "s" : "a"}${String(asked["id"])}`;
+/** The newest question nobody replied to; a job says how many are open. */
+export function openQuestion(job: Row, said: readonly Row[], notes: readonly Row[]): Row | undefined {
+  if ((num(job["questions_open"]) ?? 0) < 1) return undefined;
+  const replied = new Set(notes.flatMap((n) => [...(idOf(n["answers_id"]) === null ? [] : [`a${String(n["answers_id"])}`]), ...(idOf(n["answers_spoken_id"]) === null ? [] : [`s${String(n["answers_spoken_id"])}`])]));
+  return said.find((a) => a["kind"] === "question" && !replied.has(markOf(a)));
+}
+/** The newest wish for a call, while the job says that one is open. */
+export const openWish = (job: Row, said: readonly Row[]): Row | undefined => ((num(job["wish_open"]) ?? 0) < 1 ? undefined : said.find((a) => a["kind"] === "call"));
 /** What was asked, wherever it was. */
 export const wordsAsked = (asked: Row | null | undefined): string | null => str(asked?.["words"]) ?? str(asked?.["question"]);
 
@@ -414,9 +425,8 @@ export async function readWaiting(port: StaffPort): Promise<WaitingRead> {
     const declined = state === "answered" && job["state"] === "waiting_approval" && (num(job["live_lines"]) ?? 0) === 0 && said.some((a) => String(a["estimate_id"]) === String(out["id"]) && a["kind"] === "answered" && (num(a["lines_yes"]) ?? 0) === 0);
     if (state !== "sent" && !declined && !(state === "expired" && draft === undefined)) continue;
     const at = String(out["sent_at"] ?? out["created_at"]);
-    const replied = new Set((of.notes.get(id) ?? []).flatMap((n) => [idOf(n["answers_id"]) === null ? [] : [`a${String(n["answers_id"])}`], idOf(n["answers_spoken_id"]) === null ? [] : [`s${String(n["answers_spoken_id"])}`]].flat()));
-    const question = (num(job["questions_open"]) ?? 0) > 0 ? said.find((a) => a["kind"] === "question" && !replied.has(`${"words" in a ? "s" : "a"}${String(a["id"])}`)) : undefined;
-    const call = said[0]?.["kind"] === "call" ? said[0] : undefined;
+    const question = openQuestion(job, said, of.notes.get(id) ?? []);
+    const call = openWish(job, said);
     const since = newest(of.notes.get(id) ?? [], "created_at").filter((n) => String(n["created_at"]) >= at);
     const own = newest(of.mails.get(id) ?? [], "sent_at").find((m) => isToday(m["sent_at"]));
     const wrote = since.find((n) => yes(n["to_customer"]) && idOf(n["answers_id"]) === null && idOf(n["answers_spoken_id"]) === null && isToday(n["created_at"]))?.["created_at"] ?? (isToday(out["remind_again_at"]) ? out["remind_again_at"] : undefined);

@@ -8,8 +8,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { liveStaff } from "../staff/live.ts";
 import { refusalOf, type StaffPort } from "../staff/port.ts";
-import { needOf, readToday } from "../staff/ports/counter.ts";
-import { askedOf, linesOf, noteAnswer, readEstimates, wordsAsked, writeTo } from "../staff/ports/estimates.ts";
+import { readToday } from "../staff/ports/counter.ts";
+import { askedOf, linesOf, noteAnswer, noteCalled, readEstimates, wordsAsked, writeTo } from "../staff/ports/estimates.ts";
 import { ENGINES, ok, type Engine } from "../testing/contract-harness.ts";
 import { PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing/shop.ts";
 
@@ -74,6 +74,7 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         const who = await shop.person(undefined, { name: "Wilma Nameless", email: `wilma.${engine}@example.com`, phone: "0341 0000 777" });
         const { dropOff, jobs } = await shop.dropOff(who, [{ title_theirs: "Rotes Fahrrad", public_title: "Red bike" }, { title_theirs: "Blaues Fahrrad", public_title: "Blue bike" }]);
         await shop.estimate(jobs[0]!, TWO, { intro: "Bitte einmal ansehen.", check_fee: 19 });
+        await shop.set("jobs", jobs[0]!["id"], { state: "waiting_approval" }, as("counter"));
         const p = await page(await linkTo(dropOff["id"]), "de-DE");
         expect([p.language, p.status.title, p.status.show[0]!.value.value]).toEqual(["de-DE", "Ihre Reparatur", dropOff["number"]]);
         expect(p.status.lines.rows.map((r) => r[0]?.value)).toEqual(["Rotes Fahrrad", "Blaues Fahrrad"]);
@@ -89,6 +90,7 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         const { dropOff, jobs } = await shop.dropOff();
         const id = jobs[0]!["id"];
         const out = await shop.estimate(jobs[0]!, TWO);
+        await shop.set("jobs", id, { state: "waiting_approval" }, as("counter"));
         const token = await linkTo(dropOff["id"]);
         const c = card(await page(token));
         const key = crypto.randomUUID();
@@ -107,11 +109,10 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         expect((await readToday(ports.counter)).answered).toMatchObject({ yes: 1, lines: 2 });
         const mail = await shop.until(async () => (await shop.rows("messages")).find((m) => m["kind"] === "answer_receipt" && String(m["job_id"]) === String(id)), "the receipt of the answer", 90_000, 1_000);
         expect(mail["state"]).not.toBe("failed");
-        // What is billed is owed there too. Nobody pays online here: no payment service is connected.
+        // Nothing is offered to be paid there until the owner has switched payments on.
         const person = await shop.row("people", dropOff["person_id"]);
-        const invoice = ok(await shop.save(as("counter"), "invoices", { drop_off_id: dropOff["id"], person_id: person["id"], buyer_name: person["name"], buyer_address: "Beispielweg 4" }, { invoice_lines: [{ job_line_id: work[0]!["id"], title: work[0]!["title"], quantity: 1, price: 36, tax_rate: 19 }] }), 201).data;
-        await shop.set("invoices", invoice["id"], { state: "sent" }, as("counter"));
-        expect((await page(token)).pay.map((x) => [n(x.due), x.online])).toEqual([[36, false]]);
+        ok(await shop.save(as("counter"), "invoices", { drop_off_id: dropOff["id"], person_id: person["id"], buyer_name: person["name"], buyer_address: "Beispielweg 4" }, { invoice_lines: [{ job_line_id: work[0]!["id"], title: work[0]!["title"], quantity: 1, price: 36, tax_rate: 19 }] }), 201);
+        expect((await page(token)).pay).toEqual([]);
       }, 260_000);
 
       it("does not take an answer to an older version, nor agrees to more than the shop lets a link agree to", async () => {
@@ -141,7 +142,7 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         expect(answers.sort()).toEqual([[false, 0], [true, 1]]);
       });
 
-      it("a question and a wish for a call come to the counter's day, and a reply settles the question", async () => {
+      it("a question and a wish for a call come to the counter's day whatever the job does, and each is settled by its own word", async () => {
         const { dropOff, jobs } = await shop.dropOff();
         await shop.estimate(jobs[0]!, TWO);
         const token = await linkTo(dropOff["id"]);
@@ -154,18 +155,26 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         const asks = (await need())!;
         expect([asks.kind, wordsAsked(asks.approval)]).toEqual(["question", "Is it still safe?"]);
         await writeTo(ports.counter, id, "Yes, for a week.", asks.approval);
-        const job = await shop.row("jobs", id);
-        expect([n(job["questions_open"]), needOf(job, await mine("approvals", id))?.kind ?? null]).toEqual([0, null]);
+        // The call is still wanted.
+        const wish = (await need())!;
+        expect([wish.kind, n((await shop.row("jobs", id))["questions_open"])]).toEqual(["call", 0]);
+        await noteCalled(ports.counter, wish.approval, "Called back, as they asked.");
+        expect([await need(), n((await shop.row("jobs", id))["wants_word"])]).toEqual([undefined, 0]);
+        // Later they ask again: what was settled before hides nothing.
+        expect((await door("say", { token, language: "en-US", about, kind: "call", key: crypto.randomUUID() })).status).toBe(200);
+        expect((await need())?.kind).toBe("call");
         expect((await shop.rows("estimates")).filter((e: Row) => String(e["job_id"]) === id).map((e) => e["state"])).toEqual(["sent"]);
       });
 
       it("says that a repair was cancelled, and ends thirty days after the last item left", async () => {
         const { dropOff, jobs } = await shop.dropOff();
         const token = await linkTo(dropOff["id"]);
-        expect((await page(token)).pay).toEqual([]);
         await shop.set("jobs", jobs[0]!["id"], { state: "voided", void_reason: "Written twice" }, as("manager"));
         await shop.until(async () => ((await shop.row("drop_offs", dropOff["id"]))["state"] === "closed" ? true : undefined), "the drop-off to close", 150_000, 2_000);
         const after = await page(token);
+        // Their page is open for a while yet, and what they write there is on the counter's day.
+        expect((await door("say", { token, language: "en-US", about: after.asks.about[0]!.ref, kind: "question", text: "Where is my bell?", key: crypto.randomUUID() })).status).toBe(200);
+        expect((await readToday(ports.counter)).needs.map((x) => String(x.job["id"]))).toContain(String(jobs[0]!["id"]));
         expect(after.status.lines.steps[0]!.some((s) => s.state === "stopped" && s.label === "Repair cancelled")).toBe(true);
         await shop.later(shop.now() + 31 * 86_400_000);
         expect((await open(token)).status).toBe(404);

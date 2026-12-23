@@ -63,6 +63,8 @@ export function holds(condition: Record<string, unknown>, row: Row): boolean {
   }
 }
 
+/** A moment and a number, each as a number to sort by. */
+const placeOf = (v: unknown): number => (typeof v === "string" && /^\d{4}-/.test(v) ? Date.parse(v) : Number(v ?? 0));
 interface Rollup { from: string; via: string; sum?: string; count?: true; latest?: { of: string; by: string }; unlessSet?: string; where?: { column: string; eq: Cell }; balance?: { column: string; of: string } }
 
 /** The columns nobody types, in the order a table names them. */
@@ -98,7 +100,7 @@ export function workOut(tables: readonly Table[], rows: Rows): void {
           } else if (rules["rollup"] !== undefined) {
             const rule = rules["rollup"] as Rollup;
             const mine = childrenOf(rule.from, rule.via, String(row["id"])).filter((child) => (rule.where === undefined || same(child[rule.where.column], rule.where.eq)) && (rule.unlessSet === undefined || (child[rule.unlessSet] ?? null) === null));
-            if (rule.latest !== undefined) next = [...mine].sort((a, b) => Number(b[rule.latest!.by] ?? 0) - Number(a[rule.latest!.by] ?? 0))[0]?.[rule.latest.of] ?? null;
+            if (rule.latest !== undefined) next = [...mine].sort((a, b) => placeOf(b[rule.latest!.by]) - placeOf(a[rule.latest!.by]))[0]?.[rule.latest.of] ?? null;
             else next = rule.count === true ? mine.length : near(mine.reduce((sum, child) => sum + Number(child[rule.sum!] ?? 0), 0));
           } else next = value(rules["formula"] as Expr, row);
           const left = (rules["rollup"] as Rollup | undefined)?.balance;

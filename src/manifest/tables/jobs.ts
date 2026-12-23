@@ -102,6 +102,9 @@ export const SIGNATURES: Table = table(
   ],
 );
 
+/** When something was last said on a job. */
+const newest = (ref: string, label: string, from: string, of: string, where: { column: string; eq: string | boolean }) =>
+  at(ref, label, { ...opt, rules: { rollup: { from, via: "job_id", latest: { of, by: of }, where } } });
 /** The state and the condition together, so it never matters which of the two came first. */
 const GO = { and: [eq("state", "waiting_approval"), { lte: ["open_estimates", 0] }, { gte: ["live_lines", 1] }] };
 const PARK = { and: [eq("state", "to_do"), { gte: ["parts_missing", 1] }, eq("has_parts_step", true)] };
@@ -211,6 +214,17 @@ export const JOBS: Table = table(
     count("questions_spoken", "Questions asked in person", "spoken", "job_id", { where: { column: "kind", eq: "question" } }),
     count("answers", "Questions answered", "job_notes", "job_id", { where: { column: "is_answer", eq: 1 } }),
     int("questions_open", "Questions open", { default: 0, rules: { formula: { max: [0, { sub: [{ add: ["questions", "questions_spoken"] }, "answers"] }] } } }),
+    // Asked to be called: open until an estimate is answered after it, or somebody notes that they talked.
+    newest("wish_page_at", "Asked for a call on their page", "approvals", "said_at", { column: "kind", eq: "call" }),
+    newest("wish_spoken_at", "Asked for a call in person", "spoken", "said_at", { column: "kind", eq: "call" }),
+    newest("answered_at", "Newest answer", "approvals", "said_at", { column: "kind", eq: "answered" }),
+    newest("talked_at", "Called back, as they asked", "job_notes", "created_at", { column: "called", eq: true }),
+    int("wish_open", "Wants to be called", {
+      default: 0,
+      rules: { formula: { max: (["wish_page_at", "wish_spoken_at"] as const).map((wish) => ({ if: [{ isNull: wish }, 0, { if: [{ and: (["answered_at", "talked_at"] as const).map((since) => ({ or: [{ isNull: since }, { gt: [{ hoursBetween: [since, wish] }, 0] }] })) }, 1, 0] }] })) } },
+    }),
+    // What the counter's day lists, whatever state the job is in: they may write from their page after it was collected, too.
+    flag("wants_word", "The customer waits for a word", { or: [{ gt: ["questions_open", 0] }, { gt: ["wish_open", 0] }, { and: [eq("state", "waiting_approval"), { gt: ["answered_count", 0] }, { lte: ["open_estimates", 0] }, { lte: ["live_lines", 0] }] }] }),
     heard("go", "Approved: goes on", GO),
     heard("park", "Parts missing: waits", PARK),
     heard("wake", "Nothing missing: goes on", WAKE),
@@ -289,7 +303,9 @@ export const JOB_NOTES: Table = table(
   "job_notes",
   "Note",
   "Notes",
-  aboutJob({ ...longText("body", "Note", { rules: { mentions: { about: "job_id" } } }), nullable: undefined as never }, bool("to_customer", "Sent to the customer", false), fk("answers_id", "approvals", "Answers the question", true), fk("answers_spoken_id", "spoken", "Answers what was asked in person", true), int("is_answer", "Is an answer", { default: 0, rules: { formula: { if: [{ and: [{ isNull: "answers_id" }, { isNull: "answers_spoken_id" }] }, 0, 1] } } }), JOB_CHANNEL, by),
+  aboutJob({ ...longText("body", "Note", { rules: { mentions: { about: "job_id" } } }), nullable: undefined as never }, bool("to_customer", "Sent to the customer", false), fk("answers_id", "approvals", "Answers the question", true), fk("answers_spoken_id", "spoken", "Answers what was asked in person", true), bool("called", "They were called, as they asked", false),
+    int("is_answer", "Is an answer", { default: 0, rules: { formula: { if: [{ or: [eq("called", true), { and: [{ isNull: "answers_id" }, { isNull: "answers_spoken_id" }] }] }, 0, 1] } } }),
+    JOB_CHANNEL, by),
   { keyField: "body" },
 );
 export const TIMES: Table = table(

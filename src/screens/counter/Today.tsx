@@ -17,7 +17,7 @@ import { mayOpen } from "../../staff/nav.ts";
 import { refusalOf } from "../../staff/port.ts";
 import { called, type Call } from "../../staff/ports/calls.ts";
 import { openOn, readHours, readToday, today as dayNow, type Need, type StaffPort } from "../../staff/ports/counter.ts";
-import { answersTo, wordsAsked } from "../../staff/ports/estimates.ts";
+import { answersTo, noteCalled, wordsAsked } from "../../staff/ports/estimates.ts";
 import { makeReady } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
@@ -332,6 +332,13 @@ function CallSheet({ port, need, onClose }: SheetProps & { need: Need }) {
   const id = str(need.job["person_id"]);
   const person = useAsync(async () => (id === null ? null : port.row("people", id)), [port, id]);
   const phone = person.status === "ready" ? str(person.value?.["phone"]) : null;
+  const saving = useSaving();
+  const met = () =>
+    void saving.run(async () => {
+      await noteCalled(port, need.approval, t("counter.today.talkedNote"));
+      changed();
+      onClose();
+    });
   return (
     <Sheet title={person.status === "ready" ? (str(person.value?.["name"]) ?? String(need.job["customer_short"])) : String(need.job["customer_short"])} onClose={onClose}>
       <div className="row">
@@ -345,9 +352,11 @@ function CallSheet({ port, need, onClose }: SheetProps & { need: Need }) {
         </a>
       )}
       <div className="c-pair">
-        <Btn wide size="glove" onClick={() => goStaff("answer", String(need.job["id"]))}>{t("counter.today.noteAnswer")}</Btn>
+        {(num(need.job["open_estimates"]) ?? 0) > 0 ? <Btn wide size="glove" onClick={() => goStaff("answer", String(need.job["id"]))}>{t("counter.today.noteAnswer")}</Btn> : null}
         <Btn wide size="glove" onClick={() => goStaff("job", String(need.job["id"]))}>{t("counter.openJob")}</Btn>
+        {need.kind === "call" ? <Btn wide size="glove" icon="check" busy={saving.busy} onClick={met}>{t("counter.today.talked")}</Btn> : null}
       </div>
+      <Failed saving={saving} />
     </Sheet>
   );
 }
