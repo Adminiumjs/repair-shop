@@ -31,6 +31,8 @@ const TWO_FACTORS: ReadonlySet<StaffKey> = new Set(["counter", "manager"]);
 export interface ShopOptions {
   /** Add-ons installed beside the app, from `ADD_ONS_REPO`. */
   addOns?: readonly string[];
+  /** As it is right after it was installed: no currency, no hours, no kinds, nobody's name. People can sign in, and that is all. */
+  bare?: boolean;
 }
 
 /** Opens the shop before the file's tests and closes it after. Call it inside a `describe`. */
@@ -110,7 +112,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     const caller = new Caller(base, { origin: base });
     await caller.signInToScreens(email, password, KEY);
     if (TWO_FACTORS.has(who)) await caller.setUpSecondFactor(password, now());
-    staff[who] = { caller, id: invited.user.id, row: await make("staff", { name: `${ROLE[who]} person`, user_id: invited.user.id, active: true }) };
+    staff[who] = { caller, id: invited.user.id, row: options.bare === true ? {} : await make("staff", { name: `${ROLE[who]} person`, user_id: invited.user.id, active: true }) };
   };
 
   beforeAll(async () => {
@@ -119,7 +121,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     await owner.signIn(ADMIN.email, ADMIN.password);
     await later(NOW);
     connectionId = ok(await owner.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
-    ok(await owner.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: "EUR" }));
+    if (options.bare !== true) ok(await owner.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: "EUR" }));
     const upload = async (kind: "apps" | "add-ons", b: Bundle) => {
       const reply = await owner.post(`/api/v1/${kind}/upload?expectedSha512=${encodeURIComponent(b.integrity)}`, b.buffer);
       expect([200, 201], `${b.key}: ${JSON.stringify(reply.body).slice(0, 800)}`).toContain(reply.status);
@@ -135,8 +137,12 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     expect(JSON.stringify(installed.rules.skipped)).toBe("[]");
     const schema = ok(await owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
     ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX) || /^(inventory|invoices)_/.test(t.name)).map((t) => [t.name.startsWith(PREFIX) ? t.name.slice(PREFIX.length) : t.name.replace("_", "/"), t.id]));
-    ok(await owner.put("/api/v1/public-api", { enabled: true }));
     ok(await owner.put("/api/v1/settings/email", { publicOrigin: base }));
+    if (options.bare === true) {
+      for (const who of ["counter", "bench", "priced", "manager", "setup"] as const) await hire(who);
+      return void (await later(now() + 31_000));
+    }
+    ok(await owner.put("/api/v1/public-api", { enabled: true }));
     ok(await owner.put("/api/v1/privacy/notice", { businessName: "Speiche & Platine", noticeUrl: "https://shop.example/privacy" }));
 
     const shop = { shop_name: "Speiche & Platine", street: "Musterstraße 12", city: "04229 Leipzig", country: "DE", phone: "0341 0000 42", reply_to: "shop@example.com", tax_rate: 19, slots_a_day: 6, slots_online: true, invoice_prefix: "SP-", invoice_first_number: 209 };
