@@ -22,7 +22,7 @@
   "setup.start.whatSub": "Choisissez-en un ou plusieurs. Tout peut être modifié plus tard.",
   "setup.start.asked": "{q} questions et contrôles",
   "setup.start.packages": "{p} forfaits",
-  "setup.start.notKept": "les objets ne sont pas gardés en mémoire",
+  "setup.start.notKept": "objets non mémorisés",
   "setup.start.noCatalogue": "pas de catalogue de pièces",
   "setup.start.none": "Rien de choisi",
   "setup.start.one": "Un type choisi",
@@ -559,5 +559,5 @@
   "setup.set.bad.url": "Saisissez une adresse complète, par exemple https://www.example.com/terms",
   "setup.answers.offline": "Les clients ne peuvent pas encore répondre en ligne",
   "setup.answers.offlineSub": "Adminium n’a pas d’adresse sur Internet. D’ici là, les e-mails et les SMS demandent à vos clients d’appeler.",
-  "setup.answers.terms": "Reprendre les conditions de votre page pour les clients"
+  "setup.answers.terms": "Reprendre celles de votre page"
 }
