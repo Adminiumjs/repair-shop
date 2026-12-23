@@ -75,7 +75,7 @@ export default function NotCollected({ port }: ScreenProps) {
                     <>
                       {last === undefined ? t("money.left.noneSent") : rich(c.notices.length === 1 ? "money.left.sent1" : "money.left.sent", { n: c.notices.length, d: <>{f.day(last.at)}</> })}
                       <br />
-                      <span className="mut">{c.next !== null ? rich("money.left.next", { d: <>{f.day(c.next)}</> }) : reach === "phone" ? rich("money.left.call", { p: str(c.person?.["phone"]) ?? "" }) : t("money.left.noMore")}</span>
+                      <span className="mut">{c.next !== null ? rich("money.left.next", { d: <>{f.day(c.next)}</> }) : reach === "phone" ? rich("money.left.call", { p: str(c.person?.["phone"]) ?? "" }) : on ? t("money.left.noMore") : null}</span>
                     </>
                   )}
                 </div>

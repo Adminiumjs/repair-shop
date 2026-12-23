@@ -16,23 +16,25 @@ const item = (view: StaffView): StaffItem => {
 };
 const FRONT: readonly StaffView[] = ["today", "dropoff", "jobs", "waiting", "ready", "messages"];
 const BENCH: readonly StaffView[] = ["myjobs", "board"];
-const OFFICE: readonly StaffView[] = ["load", "notcollected", "figures", "setup"];
+/** Who and what the shop knows: not opened every hour, so behind "More". */
+const KNOWN: readonly StaffView[] = ["people", "items"];
+const OFFICE: readonly StaffView[] = [...KNOWN, "load", "notcollected", "figures", "setup"];
 
 const MENUS: Record<StaffRole, { bar: readonly StaffView[]; office: readonly StaffView[] }> = {
   owner: { bar: [...FRONT, "board"], office: OFFICE },
   manager: { bar: [...FRONT, "board"], office: OFFICE },
-  counter: { bar: FRONT, office: [] },
+  counter: { bar: FRONT, office: KNOWN },
   "technician-prices": { bar: BENCH, office: [] },
   technician: { bar: BENCH, office: [] },
   "set-up": { bar: ["setup"], office: [] },
 };
-/** The top bar's words, and those behind "Office". */
+/** The top bar's words, and those behind "More". */
 export const menuOf = (role: StaffRole): { bar: StaffItem[]; office: StaffItem[] } => ({ bar: MENUS[role].bar.map(item), office: MENUS[role].office.map(item) });
 
 /** The menu word a screen reached from another one stands under. */
 const UNDER: Partial<Record<StaffView, StaffView>> = {
   intake: "dropoff", photos: "dropoff", promise: "dropoff", slip: "dropoff", quick: "dropoff", comeback: "dropoff",
-  items: "jobs", people: "jobs", invoice: "ready", payment: "ready", handover: "ready",
+  invoice: "ready", payment: "ready", handover: "ready",
   answer: "waiting", estimate: "waiting", euform: "waiting",
   load: "dropoff", notcollected: "ready", leftitem: "ready", kinds: "setup", packages: "setup", hours: "setup", settings: "setup",
 };
@@ -43,6 +45,7 @@ export function underOf(role: StaffRole | null, view: StaffView): StaffView {
   if (role === null) return view;
   const bench = role === "technician" || role === "technician-prices";
   if (OF_A_JOB.includes(view)) return bench ? "myjobs" : "jobs";
+  if (MENUS[role].office.includes(view)) return view;
   // Whoever has the office menu finds both there; the counter under what they lead from.
   if (MENUS[role].office.includes("load") && (view === "load" || view === "notcollected" || view === "leftitem")) return view === "load" ? "load" : "notcollected";
   return bench && (view === "estimate" || view === "items" || view === "jobs") ? "myjobs" : (UNDER[view] ?? view);

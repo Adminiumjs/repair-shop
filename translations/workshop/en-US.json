@@ -255,5 +255,6 @@
   "workshop.answerInSub": "The job goes on by itself in a moment.",
   "workshop.partUnseen": "Nobody has looked yet whether it is here.",
   "workshop.slow1": "One entry is still on its way.",
-  "workshop.slow": "{n} entries are still on their way."
+  "workshop.slow": "{n} entries are still on their way.",
+  "workshop.codeAs": "You look as {by}."
 }

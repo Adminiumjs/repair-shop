@@ -330,7 +330,7 @@ describe("a quick job", () => {
     const shop = await shopOf(port);
     const pack = bikeOf(shop).packages.find((p) => p.quick)!;
     const before = [(await port.rows("jobs")).length, (await port.rows("invoices")).length, (await port.rows("payments")).length];
-    const plan = { pack, price: pack.price!, way: "till_receipt" as const, receipt: "0902", person: null, settings: shop.settings };
+    const plan = { pack, item: "Bike", price: pack.price!, way: "till_receipt" as const, receipt: "0902", person: null, settings: shop.settings };
     const progress = newQuick();
     if (table !== null) await expect(doQuick(broken(port, once("save", table, "lost")), plan, progress)).rejects.toThrow();
     const job = await doQuick(port, plan, progress);

@@ -21,6 +21,8 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
   const until = str(estimate?.["valid_until"])?.slice(0, 10) ?? null;
   const phone = str(read.shop["phone"]) ?? "";
   const kind = str(estimate?.["price_type"]) ?? str(read.job["price_type"]) ?? "rough";
+  // Nothing to say about a line: its title stands beside its price.
+  const bare = (l: Row): boolean => (str(l["urgency"]) === null || paper === true) && l["type"] !== "part" && (num(l["quantity"]) ?? 1) === 1;
   return (
     <div className={paper ? "es-paper" : "es-xp"} lang={locale} dir={locale.startsWith("ar") ? "rtl" : "ltr"}>
       <p className="shop"><b>{str(read.shop["shop_name"])}</b>{paper ? <span> {[read.shop["street"], read.shop["city"], read.shop["phone"]].map(str).filter((x) => x !== null).join(" · ")}</span> : null}</p>
@@ -35,12 +37,12 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
                 {str(l["urgency"]) !== null && !paper ? <Chip {...URGENT[l["urgency"] as "safety"]}>{t(`job.urgency.${l["urgency"] as "safety"}`)}</Chip> : null}
                 {l["type"] === "part" ? <span className="mut">{partWord(t, l["part_state"])}</span> : null}
                 {(num(l["quantity"]) ?? 1) === 1 ? null : <span className="mut">{t("estimates.pieces", { n: countText(num(l["quantity"]) ?? 1, locale) })}</span>}
-                <span className="grow" />
+                {bare(l) ? <b className="grow">{str(l["title"])}</b> : <span className="grow" />}
                 {l["type"] === "note" || sum === null || num(l["price"]) === null ? null : <bdi dir="ltr" className="m">{f.money(grossOf(l))}</bdi>}
               </div>
               <div className="mid">
                 <div>
-                  <b>{str(l["title"])}</b>
+                  {bare(l) ? null : <b>{str(l["title"])}</b>}
                   {str(l["note"]) !== null ? <p className="mut">{str(l["note"])}</p> : null}
                 </div>
                 {str(l["photos"]) !== null || (Array.isArray(l["photos"]) && l["photos"].length > 0) ? <Picture port={port} photos={l["photos"]} type={String(l["type"])} label="" /> : null}

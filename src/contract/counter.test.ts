@@ -256,7 +256,7 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
 
       it("a quick job is work, invoice, payment and handover, once for each time it is done", async () => {
         const progress = newQuick();
-        const quick = { pack: pack("Flat tyre"), price: 12, way: "till_receipt" as const, receipt: "0399", person: null, settings: desk.settings };
+        const quick = { pack: pack("Flat tyre"), item: "Bike", price: 12, way: "till_receipt" as const, receipt: "0399", person: null, settings: desk.settings };
         const job = await doQuick(ports.counter, quick, progress);
         const again = await doQuick(ports.counter, quick, { keys: progress.keys });
         expect(again["id"]).toBe(job["id"]);

@@ -144,7 +144,6 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
               {stand === "disputed" ? <Say tone="warn" icon="scale" title={rich("money.left.disagrees", { who: <bdi>{first}</bdi> })}>{t("money.left.disagreesSub")}</Say> : <ol className="mo-stepsl">{steps}</ol>}
               {stops === null ? null : <p className="mo-stop">{stops}</p>}
               {str(shop["left_steps"]) === null ? null : <p className="mo-stop mo-own">{str(shop["left_steps"])}</p>}
-              <p className="sm mut mo-law">{t("money.left.law")}</p>
               {stand === "disputed" ? null : (
                 <div className="row wrap mo-acts">
                   {reach === "mail" ? <Btn icon={remindedToday ? "check" : "bell"} disabled={remindedToday} busy={saving.busy} onClick={() => save(async () => writeNotice(port, id, { kind: "reminder", way: "mail", body: reminderFor(c, shop, await wordsFor(job, locale), port), owed: c.owed }), t("money.left.reminded", { who }))}>{t(remindedToday ? "money.left.done" : "money.left.remind")}</Btn> : null}
@@ -197,6 +196,7 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
       </div>
       {printing === null ? null : <OnPaper port={port} shop={shop} letter={printing} job={job} by={str(team.find((p) => String(p["id"]) === me)?.["name"]) ?? port.me().name} onAsk={printing.body !== "" && !letters.some((n) => str(n.row!["body"]) === printing.body) ? () => setAsked(printing) : null} />}
       {ending ? <End port={port} c={c} sale={sale !== null && sale <= day && stand === "own"} onClose={() => setEnding(false)} /> : null}
+      {over ? null : <p className="sm mut mo-law">{t("money.left.law")}</p>}
     </Page>
   );
 }

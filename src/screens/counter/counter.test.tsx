@@ -93,7 +93,7 @@ describe("a drop-off", () => {
     await press(control(page, "Red"));
     await press(control(page, "Flat tyre"));
     expect(textOf(page.querySelector("main"))).not.toContain("Frame number");
-    await press(control(page, "More"));
+    await press(control(page.querySelector("main")!, "More"));
     await type(field(page, "Frame number"), "WTU 123");
     await type(field(page, "Mileage"), "1240");
     await twice(control(page, /^Next: photos/));

@@ -179,7 +179,7 @@
         },
         {
           "key": "battery",
-          "text": { "en-US": "Battery fitted and locked", "de-DE": "Akku eingesetzt und verriegelt", "fr-FR": "Batterie en place et verrouillée", "da-DK": "Batteri monteret og låst", "cs-CZ": "Baterie nasazená a zajištěná", "ar-EG": "البطارية مركّبة ومقفلة", "zh-CN": "电池已装好并锁定", "zh-TW": "電池已裝好並鎖定" }
+          "text": { "en-US": "Battery fitted and locked, if it has one", "de-DE": "Akku eingesetzt und verriegelt, falls vorhanden", "fr-FR": "Batterie en place et verrouillée, s’il y en a une", "da-DK": "Batteri monteret og låst, hvis der er et", "cs-CZ": "Baterie nasazená a zajištěná, pokud ji kolo má", "ar-EG": "البطارية مركّبة ومقفلة، إن وُجدت", "zh-CN": "电池已装好并锁定（如有）", "zh-TW": "電池已裝好並鎖定（如有）" }
         }
       ]
     }

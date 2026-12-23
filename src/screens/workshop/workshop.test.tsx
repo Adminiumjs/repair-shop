@@ -293,7 +293,7 @@ describe("the checks", () => {
   });
   it("keeps what is not OK as one finding, however it is typed on", async () => {
     const { page, world } = await open("R-1042", "timo");
-    await press(control(row(page, "Battery fitted and locked"), "Not OK"));
+    await press(control(row(page, "Battery fitted and locked, if it has one"), "Not OK"));
     await type(field(page, "What did you find?"), "Lock is stiff");
     await press(control(page, "Soon"));
     await type(field(page, "What did you find?"), "Lock is stiff, needs oil");
@@ -305,7 +305,7 @@ describe("the checks", () => {
   });
   it("offers Ready at the bottom once nothing is left", async () => {
     const { page } = await open("R-1042", "timo");
-    for (const name of ["Brake test", "Test ride", "Battery fitted and locked"]) await press(control(row(page, name), "OK"));
+    for (const name of ["Brake test", "Test ride", "Battery fitted and locked, if it has one"]) await press(control(row(page, name), "OK"));
     expect(textOf(page)).toContain("All 9 are OK");
     expect(textOf(page.querySelector(".p-foot"))).toBe("Ready");
   });
@@ -334,10 +334,9 @@ describe("the checks", () => {
 });
 
 describe("an unlock code", () => {
-  it("is shown for a minute after two presses, then hidden, with whoever looked written down", async () => {
+  it("is shown for a minute after one press, then hidden, with whoever looked written down", async () => {
     const { page } = await openStaff("code", { as: "katja", rest: "R-1039" });
     expect(textOf(page)).not.toContain("SAMPLE-CODE");
-    await press(control(page, /Katja/, ".faces button"));
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     await act(async () => control(page, "Show for 60 seconds").click());
     await act(async () => vi.advanceTimersByTimeAsync(50));

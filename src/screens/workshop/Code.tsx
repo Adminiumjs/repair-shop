@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
-import { Faces, Tag } from "../../components/job.tsx";
+import { Tag } from "../../components/job.tsx";
 import { Loading, NotRead, Refused } from "../../components/States.tsx";
 import { Btn, Card, Empty, Initials, Rows, Say } from "../../components/ui.tsx";
 import { idOf, str, type Row } from "../../data/rows.ts";
@@ -14,7 +14,7 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { codeOf, showCode, type KeptCode } from "../../staff/ports/workshop.ts";
-import { changed, goStaff, staff, useStaff } from "../../staff/state.ts";
+import { changed, goStaff } from "../../staff/state.ts";
 import { byName, Since, titleOf } from "./parts.tsx";
 import { jobIdOf, useAct, useNow, useRead } from "./use.ts";
 
@@ -42,12 +42,10 @@ function TheCode({ port, job, code, team }: { port: StaffPort; job: Row; code: K
   const me = port.me();
   const now = useNow(port, 1000);
   const act = useAct();
-  const person = useStaff((s) => s.person);
   const [shown, setShown] = useState<{ code: string; at: string; by: string } | null>(null);
   const [hidden, setHidden] = useState<{ at: string; by: string } | null>(null);
-  const mine = idOf(team.find((p) => idOf(p["user_id"]) === me.id)?.["id"]);
-  const who = team.find((p) => idOf(p["id"]) === (person ?? mine)) ?? null;
-  const faces = [...team].sort((a, b) => Number(idOf(b["id"]) === mine) - Number(idOf(a["id"]) === mine));
+  // The right to a code is the sign-in's, and the look is written down under it: nobody looks in another's name.
+  const by = str(team.find((p) => idOf(p["user_id"]) === me.id)?.["name"]) ?? me.name;
 
   const gone = useRef<() => void>(() => undefined);
   gone.current = () => {
@@ -70,7 +68,6 @@ function TheCode({ port, job, code, team }: { port: StaffPort; job: Row; code: K
 
   const show = () =>
     act.run("show", async () => {
-      const by = str(who?.["name"]) ?? me.name;
       const got = await showCode(port, job, by);
       setHidden(null);
       if (got !== null) setShown({ ...got, by });
@@ -83,7 +80,7 @@ function TheCode({ port, job, code, team }: { port: StaffPort; job: Row; code: K
     : shown !== null ? <Btn size="big" icon="eye-off" className="ws-foot" onClick={() => gone.current()}>{t("workshop.hideCode")}</Btn>
     : !allowed ? undefined
     : second ? <Btn kind="main" size="big" icon="shield-check" className="ws-foot" onClick={() => (window.top ?? window).location.assign("/account/security")}>{t("workshop.setUp")}</Btn>
-    : <Btn kind="main" size="big" icon="eye" className="ws-foot" busy={act.busy !== null} disabled={who === null} onClick={() => void show()}>{t("workshop.showFor", { n: SECONDS })}</Btn>;
+    : <Btn kind="main" size="big" icon="eye" className="ws-foot" busy={act.busy !== null} onClick={() => void show()}>{t("workshop.showFor", { n: SECONDS })}</Btn>;
   return (
     <Page className="ws-narrow" onBack={() => goStaff("job", String(job["id"]))} title={<span className="ws-bar-title"><Tag no={str(job["number"]) ?? ""} /> <span>{titleOf(job)}</span></span>} act={foot}>
       {hidden !== null ? <Say tone="n" icon="eye-off" title={t("workshop.hiddenAgain")}>{rich("workshop.seenBy", { by: <>{byName(hidden.by)}</>, at: f.time(hidden.at) })}</Say> : null}
@@ -106,7 +103,7 @@ function TheCode({ port, job, code, team }: { port: StaffPort; job: Row; code: K
           <div className="col">
             <p style={{ fontSize: 17 }}>{rich("workshop.codeFor", { reason: <b>{code.reason}</b> })}</p>
             <p>{t("workshop.everyLook")}</p>
-            {!allowed ? <Say tone="danger" icon="circle-x" title={t("workshop.codeNotYou")}>{t("workshop.codeAsk")}</Say> : second ? <Say tone="warn" icon="shield-check" title={t("workshop.secondFirst")}>{t("workshop.secondFirstSub")}</Say> : <Faces team={faces} value={idOf(who?.["id"])} onPick={(id) => staff.set({ person: id })} />}
+            {!allowed ? <Say tone="danger" icon="circle-x" title={t("workshop.codeNotYou")}>{t("workshop.codeAsk")}</Say> : second ? <Say tone="warn" icon="shield-check" title={t("workshop.secondFirst")}>{t("workshop.secondFirstSub")}</Say> : <p className="row"><Initials name={by} size={34} /> <span>{rich("workshop.codeAs", { by: <b>{byName(by)}</b> })}</span></p>}
           </div>
         )}
       </Card>

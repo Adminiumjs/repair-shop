@@ -255,5 +255,6 @@
   "workshop.answerInSub": "Der Auftrag geht gleich von selbst weiter.",
   "workshop.partUnseen": "Noch hat niemand nachgesehen, ob es da ist.",
   "workshop.slow1": "Eine Eingabe ist noch unterwegs.",
-  "workshop.slow": "{n} Eingaben sind noch unterwegs."
+  "workshop.slow": "{n} Eingaben sind noch unterwegs.",
+  "workshop.codeAs": "Du siehst ihn als {by} an."
 }

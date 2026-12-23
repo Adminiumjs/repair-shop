@@ -23388,7 +23388,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, your slot is booked. Bring your item in on {{drop_off.slot_at.date}} during our opening hours."
+                  "Hello {{recipient.name}}, your slot is booked. Bring your item in on {{drop_off.slot_at.date}} during our opening hours."
                 ]
               }
             }
@@ -23411,7 +23411,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, Ihr Termin ist gebucht. Bringen Sie uns Ihr Stück am {{drop_off.slot_at.date}} während der Öffnungszeiten."
+                  "Guten Tag {{recipient.name}}, Ihr Termin ist gebucht. Bringen Sie uns Ihr Stück am {{drop_off.slot_at.date}} während der Öffnungszeiten."
                 ]
               }
             }
@@ -23443,7 +23443,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, we cannot take your item on {{drop_off.slot_at.date}}: {{drop_off.reason}}"
+                  "Hello {{recipient.name}}, we cannot take your item on {{drop_off.slot_at.date}}: {{drop_off.reason}}"
                 ]
               }
             }
@@ -23466,7 +23466,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, am {{drop_off.slot_at.date}} können wir Ihr Stück nicht annehmen: {{drop_off.reason}}"
+                  "Guten Tag {{recipient.name}}, am {{drop_off.slot_at.date}} können wir Ihr Stück nicht annehmen: {{drop_off.reason}}"
                 ]
               }
             }
@@ -23498,7 +23498,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, you wanted to bring something in on {{drop_off.slot_at.date}}. If that no longer suits you, please call us: {{practice.phone|}}"
+                  "Hello {{recipient.name}}, you wanted to bring something in on {{drop_off.slot_at.date}}. If that no longer suits you, please call us: {{practice.phone|}}"
                 ]
               }
             }
@@ -23521,7 +23521,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, Sie wollten uns am {{drop_off.slot_at.date}} etwas bringen. Wenn es nicht mehr passt, rufen Sie uns bitte an: {{practice.phone|}}"
+                  "Guten Tag {{recipient.name}}, Sie wollten uns am {{drop_off.slot_at.date}} etwas bringen. Wenn es nicht mehr passt, rufen Sie uns bitte an: {{practice.phone|}}"
                 ]
               }
             }
@@ -23553,7 +23553,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, this is what we took in from you, each with the day it should be ready."
+                  "Hello {{recipient.name}}, this is what we took in from you, each with the day it should be ready."
                 ]
               }
             },
@@ -23606,7 +23606,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, das haben wir von Ihnen angenommen, jeweils mit dem Tag, an dem es fertig sein soll."
+                  "Guten Tag {{recipient.name}}, das haben wir von Ihnen angenommen, jeweils mit dem Tag, an dem es fertig sein soll."
                 ]
               }
             },
@@ -23668,7 +23668,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, we have looked at your item and worked out what it costs. You find each piece of work with its price below. Please tell us which of them we should do: call us on {{practice.phone|}} or come by. Until then we do nothing."
+                  "Hello {{recipient.name}}, we have looked at your item and worked out what it costs. You find each piece of work with its price below. Please tell us which of them we should do: call us on {{practice.phone|}} or come by. Until then we do nothing."
                 ]
               }
             },
@@ -23733,7 +23733,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, wir haben uns Ihr Stück angesehen und die Kosten berechnet. Unten finden Sie jede Arbeit mit ihrem Preis. Bitte sagen Sie uns, welche davon wir machen sollen: Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei. Bis dahin tun wir nichts."
+                  "Guten Tag {{recipient.name}}, wir haben uns Ihr Stück angesehen und die Kosten berechnet. Unten finden Sie jede Arbeit mit ihrem Preis. Bitte sagen Sie uns, welche davon wir machen sollen: Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei. Bis dahin tun wir nichts."
                 ]
               }
             },
@@ -23807,7 +23807,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, our estimate is still waiting for your answer. Call us on {{practice.phone|}} or come by."
+                  "Hello {{recipient.name}}, our estimate is still waiting for your answer. Call us on {{practice.phone|}} or come by."
                 ]
               }
             },
@@ -23872,7 +23872,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, unser Kostenvoranschlag wartet noch auf Ihre Antwort. Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei."
+                  "Guten Tag {{recipient.name}}, unser Kostenvoranschlag wartet noch auf Ihre Antwort. Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei."
                 ]
               }
             },
@@ -23946,7 +23946,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, we can only go on with your repair once we have your answer. Please tell us which of the work below we should do: call us on {{practice.phone|}} or come by."
+                  "Hello {{recipient.name}}, we can only go on with your repair once we have your answer. Please tell us which of the work below we should do: call us on {{practice.phone|}} or come by."
                 ]
               }
             },
@@ -24011,7 +24011,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, wir können erst weiterarbeiten, wenn wir Ihre Antwort haben. Bitte sagen Sie uns, welche der Arbeiten unten wir machen sollen: Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei."
+                  "Guten Tag {{recipient.name}}, wir können erst weiterarbeiten, wenn wir Ihre Antwort haben. Bitte sagen Sie uns, welche der Arbeiten unten wir machen sollen: Rufen Sie an unter {{practice.phone|}} oder kommen Sie vorbei."
                 ]
               }
             },
@@ -24085,7 +24085,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, this is the answer we noted. If something here is wrong, tell us at once: {{practice.phone|}}"
+                  "Hello {{recipient.name}}, this is the answer we noted. If something here is wrong, tell us at once: {{practice.phone|}}"
                 ]
               }
             },
@@ -24150,7 +24150,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, diese Antwort haben wir festgehalten. Wenn etwas nicht stimmt, sagen Sie es uns bitte sofort: {{practice.phone|}}"
+                  "Guten Tag {{recipient.name}}, diese Antwort haben wir festgehalten. Wenn etwas nicht stimmt, sagen Sie es uns bitte sofort: {{practice.phone|}}"
                 ]
               }
             },
@@ -24224,7 +24224,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, a part for your repair has to be ordered. We go on as soon as it arrives."
+                  "Hello {{recipient.name}}, a part for your repair has to be ordered. We go on as soon as it arrives."
                 ]
               }
             },
@@ -24263,7 +24263,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, für Ihre Reparatur muss ein Teil bestellt werden. Wir machen weiter, sobald es da ist."
+                  "Guten Tag {{recipient.name}}, für Ihre Reparatur muss ein Teil bestellt werden. Wir machen weiter, sobald es da ist."
                 ]
               }
             },
@@ -24311,7 +24311,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, your item should now be ready on {{job.promised_at.date}}."
+                  "Hello {{recipient.name}}, your item should now be ready on {{job.promised_at.date}}."
                 ]
               }
             },
@@ -24354,7 +24354,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, Ihr Stück soll jetzt am {{job.promised_at.date}} fertig sein."
+                  "Guten Tag {{recipient.name}}, Ihr Stück soll jetzt am {{job.promised_at.date}} fertig sein."
                 ]
               }
             },
@@ -24406,7 +24406,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, your item is ready for you."
+                  "Hello {{recipient.name}}, your item is ready for you."
                 ]
               }
             },
@@ -24457,7 +24457,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, Ihr Stück liegt für Sie bereit."
+                  "Guten Tag {{recipient.name}}, Ihr Stück liegt für Sie bereit."
                 ]
               }
             },
@@ -24517,7 +24517,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, your item has been ready for some time. Please collect it, or call us on {{practice.phone|}}."
+                  "Hello {{recipient.name}}, your item has been ready for some time. Please collect it, or call us on {{practice.phone|}}."
                 ]
               }
             },
@@ -24556,7 +24556,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, Ihr Stück liegt schon eine Weile bereit. Bitte holen Sie es ab oder rufen Sie uns an: {{practice.phone|}}"
+                  "Guten Tag {{recipient.name}}, Ihr Stück liegt schon eine Weile bereit. Bitte holen Sie es ab oder rufen Sie uns an: {{practice.phone|}}"
                 ]
               }
             },
@@ -24604,7 +24604,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, your item has been ready for some time. Please collect it, or call us on {{practice.phone|}}."
+                  "Hello {{recipient.name}}, your item has been ready for some time. Please collect it, or call us on {{practice.phone|}}."
                 ]
               }
             },
@@ -24643,7 +24643,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, Ihr Stück liegt schon eine Weile bereit. Bitte holen Sie es ab oder rufen Sie uns an: {{practice.phone|}}"
+                  "Guten Tag {{recipient.name}}, Ihr Stück liegt schon eine Weile bereit. Bitte holen Sie es ab oder rufen Sie uns an: {{practice.phone|}}"
                 ]
               }
             },
@@ -24691,7 +24691,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, your item has been ready for some time. Please collect it, or call us on {{practice.phone|}}."
+                  "Hello {{recipient.name}}, your item has been ready for some time. Please collect it, or call us on {{practice.phone|}}."
                 ]
               }
             },
@@ -24730,7 +24730,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, Ihr Stück liegt schon eine Weile bereit. Bitte holen Sie es ab oder rufen Sie uns an: {{practice.phone|}}"
+                  "Guten Tag {{recipient.name}}, Ihr Stück liegt schon eine Weile bereit. Bitte holen Sie es ab oder rufen Sie uns an: {{practice.phone|}}"
                 ]
               }
             },
@@ -24778,7 +24778,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, we write to you about an item you left with us."
+                  "Hello {{recipient.name}}, we write to you about an item you left with us."
                 ]
               }
             },
@@ -24826,7 +24826,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, wir schreiben Ihnen wegen eines Stücks, das noch bei uns ist."
+                  "Guten Tag {{recipient.name}}, wir schreiben Ihnen wegen eines Stücks, das noch bei uns ist."
                 ]
               }
             },
@@ -24883,7 +24883,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, this is the invoice for your repair."
+                  "Hello {{recipient.name}}, this is the invoice for your repair."
                 ]
               }
             },
@@ -25164,7 +25164,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, das ist die Rechnung zu Ihrer Reparatur."
+                  "Guten Tag {{recipient.name}}, das ist die Rechnung zu Ihrer Reparatur."
                 ]
               }
             },
@@ -25454,7 +25454,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, we received your payment. Thank you."
+                  "Hello {{recipient.name}}, we received your payment. Thank you."
                 ]
               }
             },
@@ -25497,7 +25497,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, wir haben Ihre Zahlung erhalten. Vielen Dank."
+                  "Guten Tag {{recipient.name}}, wir haben Ihre Zahlung erhalten. Vielen Dank."
                 ]
               }
             },
@@ -25549,7 +25549,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, we have noted an amount in your favour on this invoice. If you paid it online, the money goes back the same way."
+                  "Hello {{recipient.name}}, we have noted an amount in your favour on this invoice. If you paid it online, the money goes back the same way."
                 ]
               }
             },
@@ -25626,7 +25626,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, wir haben zu dieser Rechnung einen Betrag zu Ihren Gunsten vermerkt. Haben Sie online bezahlt, kommt das Geld auf demselben Weg zurück."
+                  "Guten Tag {{recipient.name}}, wir haben zu dieser Rechnung einen Betrag zu Ihren Gunsten vermerkt. Haben Sie online bezahlt, kommt das Geld auf demselben Weg zurück."
                 ]
               }
             },
@@ -25712,7 +25712,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, we have a message about your repair:"
+                  "Hello {{recipient.name}}, we have a message about your repair:"
                 ]
               }
             },
@@ -25760,7 +25760,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, wir haben eine Nachricht zu Ihrer Reparatur:"
+                  "Guten Tag {{recipient.name}}, wir haben eine Nachricht zu Ihrer Reparatur:"
                 ]
               }
             },
@@ -25817,7 +25817,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, your item is back with you. Keep this mail for the warranty."
+                  "Hello {{recipient.name}}, your item is back with you. Keep this mail for the warranty."
                 ]
               }
             },
@@ -25860,7 +25860,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, Ihr Stück ist wieder bei Ihnen. Heben Sie diese Mail für die Gewährleistung auf."
+                  "Guten Tag {{recipient.name}}, Ihr Stück ist wieder bei Ihnen. Heben Sie diese Mail für die Gewährleistung auf."
                 ]
               }
             },
@@ -25912,7 +25912,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, here are the details of your repair again. For questions call us on {{practice.phone|}}."
+                  "Hello {{recipient.name}}, here are the details of your repair again. For questions call us on {{practice.phone|}}."
                 ]
               }
             },
@@ -25951,7 +25951,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, hier sind noch einmal die Angaben zu Ihrer Reparatur. Bei Fragen rufen Sie uns an: {{practice.phone|}}"
+                  "Guten Tag {{recipient.name}}, hier sind noch einmal die Angaben zu Ihrer Reparatur. Bei Fragen rufen Sie uns an: {{practice.phone|}}"
                 ]
               }
             },

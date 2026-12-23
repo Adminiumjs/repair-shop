@@ -275,7 +275,7 @@ describe("what is ready, and what nobody came for", () => {
     const id = (await billed(port, world))["id"];
     const now = await readReady(port);
     const then = now.ready.find((r) => r.key === entry.key)!;
-    expect([then.toBill, then.open, then.invoice?.["id"], now.unpaid.map((i) => i["id"])]).toEqual([0, 64, id, [id]]);
+    expect([then.toBill, then.open, then.invoice?.["id"], now.unpaid.map((i) => i["buyer_name"])]).toEqual([0, 64, id, ["Deniz Polat", "Holger Dietz", then.invoice?.["buyer_name"]]]);
     expect((await findInvoices(port, "0213")).map((i) => i["id"])).toEqual([id]);
     expect((await findInvoices(port, "brühl")).length).toBeGreaterThan(0);
     expect(await findInvoices(port, "%")).toEqual([]);

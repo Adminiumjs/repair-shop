@@ -772,6 +772,8 @@ export async function handOver(port: StaffPort, h: Handing, plan: HandPlan, prog
 // ── a quick job ──────────────────────────────────────────────────────────────
 export interface QuickPlan {
   pack: Package;
+  /** What the shop calls such an item, "Bike": nobody typed another name. */
+  item: string;
   price: number;
   way: "till_receipt" | "card";
   receipt: string;
@@ -791,7 +793,7 @@ export async function doQuick(port: StaffPort, plan: QuickPlan, progress: QuickP
   const { pack } = plan;
   progress.job ??= await port.save(
     "jobs",
-    { quick: true, state: "ready", outcome: "repaired", kind_id: pack.kindId, public_title: pack.name, title_theirs: pack.name },
+    { quick: true, state: "ready", outcome: "repaired", kind_id: pack.kindId, public_title: plan.item, title_theirs: plan.item },
     { clientKey: progress.keys.job, children: { job_lines: [{ source: "package", type: "work", title: pack.name, price: plan.price, quantity: 1, minutes: pack.minutes, warranty_months: pack.warrantyMonths, ...(plan.settings["prices_with_tax"] === undefined ? {} : { with_tax: yes(plan.settings["prices_with_tax"]) }) }], handovers: [{ proof: "known" }] } },
   );
   let person: Row | null = null;

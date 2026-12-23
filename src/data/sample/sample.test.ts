@@ -36,9 +36,9 @@ describe("the made-up shop", () => {
     expect(num(job("R-1031")["approved_total"])).toBe(25);
     expect(num(job("R-1030")["approved_total"])).toBe(0);
   });
-  it("a job that is over is paid", () => {
+  it("a job that is over is paid, but for two that wait for a transfer", () => {
     const open = rows("invoices").filter((i) => i["state"] === "sent" && num(i["balance"])! > 0);
-    expect(open).toEqual([]);
+    expect(open.map((i) => [i["buyer_name"], num(i["balance"])])).toEqual([["Deniz Polat", 89], ["Holger Dietz", 49]]);
     expect(num(job("R-0934")["to_bill"])).toBe(79);
   });
   it("holds no row Adminium would refuse", () => {

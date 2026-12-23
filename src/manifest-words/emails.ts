@@ -60,7 +60,7 @@ const creditIn = ({ label }: Words): Block[] => [
   facts("back", [[label("back"), "{{money_event.amount.money}}"]], only("money_event.amount")),
 ];
 
-const COMMON: Marks = { "{SHOP}": "{{appName}}", "{FIRST}": "{{recipient.first_name}}", "{HOURS}": "{{practice.hours_text|}}", "{PHONE}": "{{practice.phone|}}" };
+const COMMON: Marks = { "{SHOP}": "{{appName}}", "{NAME}": "{{recipient.name}}", "{HOURS}": "{{practice.hours_text|}}", "{PHONE}": "{{practice.phone|}}" };
 const SLOT: Layout = { marks: { "{DAY}": "{{drop_off.slot_at.date}}" } };
 const JOB: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{DAY}": "{{job.promised_at.date}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"]] };
 const ESTIMATE: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{TOTAL}": "{{estimate.total.money}}", "{UNTIL}": "{{estimate.valid_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["total", "{TOTAL}"], ["valid", "{UNTIL}"]], rows: { link: "estimate", table: "estimate_lines", via: "estimate_id", title: "{{row.title}}", meta: "{{row.note|}}", amount: "{{row.gross.money}}", orderBy: "position" } };

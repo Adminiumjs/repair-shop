@@ -9,7 +9,7 @@ const EXPECTED: Record<string, { item: string[]; job: string[]; questions: strin
   bike: {
     item: ["Frame number", "Frame size", "Wheel size", "Motor system", "Battery number", "Lease company"], job: ["Mileage", "Battery left here", "Key left here"],
     questions: ["What is wrong?", "E-bike?", "Battery and key here?", "Changed to go faster?"],
-    before: ["Frame and fork", "Brakes on arrival", "Lights on arrival"], after: ["Bolts to torque", "Gears", "Lights", "Brake test", "Test ride", "Battery fitted and locked"],
+    before: ["Frame and fork", "Brakes on arrival", "Lights on arrival"], after: ["Bolts to torque", "Gears", "Lights", "Brake test", "Test ride", "Battery fitted and locked, if it has one"],
     safety: ["Frame and fork", "Brakes on arrival", "Bolts to torque", "Brake test", "Test ride"],
     packages: ["Flat tyre", "Brake pads", "Small service", "City bike service", "Large service", "E-bike service"], quick: ["Flat tyre"], flags: {},
   },

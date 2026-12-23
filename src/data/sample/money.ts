@@ -1,6 +1,8 @@
 /** Handing over, invoices and what was paid, and what nobody came for. */
 import { addDays, both, dayOf, jobLabel, later, Link, link, OVER, packageOf, stories, type Made, type Sample } from "./maker.ts";
 
+/** Collected on an invoice: the transfer has not come in, and one of them is late. */
+const OPEN_STILL: Record<string, true> = { "R-0962": true, "R-1014": true };
 const PAID_BY = ["card", "till_receipt", "bank_transfer", "card", "online"];
 
 /** How long the jobs of the last weeks were planned for, and where they stood on the way: what the load and the figures count. */
@@ -34,6 +36,7 @@ export function moneyRows(s: Sample): void {
     const day = dayOf(j.collected);
     const at = s.add("invoices", { number, drop_off_id: link(`drop:${j.no}`), job_id: link(jobLabel(j.no)), ...buyer(j.who), state: "sent", due_days: 14, issued_on: day, due_on: addDays(day, 14), service_from: dayOf(j.received), service_to: dayOf(j.ready), currency: "EUR", by_name: "Miriam Roth", created_at: j.collected }, `invoice:${number}`);
     j.lines.forEach((l, k) => s.add("invoice_lines", { invoice_id: at, position: k + 1, job_line_id: link(`done:${j.no}:${String(k + 1)}`), kind: "line", title: both(l.title), quantity: 1, price: l.gross / 100, tax_rate: 19, with_tax: true, created_at: j.collected }));
+    if (OPEN_STILL[j.no] === true) continue;
     const way = PAID_BY[i % PAID_BY.length]!;
     s.add("payments", { invoice_id: at, amount: j.lines.reduce((sum, l) => sum + l.gross, 0) / 100, way, till_receipt_no: way === "till_receipt" ? `0${String(230 + i)}` : null, currency: "EUR", paid_at: j.collected, by_name: "Miriam Roth", created_at: j.collected });
   }
@@ -54,7 +57,7 @@ export function moneyRows(s: Sample): void {
   for (const j of OVER) {
     const day = dayOf(j.collected);
     const months = Math.max(...j.lines.map((l) => l.months ?? 24));
-    s.add("handovers", { job_id: link(jobLabel(j.no)), is_customer: true, proof: j.quick ? "known" : "slip", collected_on: day, warranty_until: `${String(Number(day.slice(0, 4)) + Math.floor(months / 12))}${day.slice(4)}`, by_name: j.quick ? "Jonas Weber" : "Miriam Roth", created_at: j.collected });
+    s.add("handovers", { job_id: link(jobLabel(j.no)), is_customer: true, proof: j.quick ? "known" : "slip", collected_on: day, warranty_until: `${String(Number(day.slice(0, 4)) + Math.floor(months / 12))}${day.slice(4)}`, ...(OPEN_STILL[j.no] === true ? { unpaid_reason: both(["Pays by bank transfer", "Zahlt per Überweisung"]) } : {}), by_name: j.quick ? "Jonas Weber" : "Miriam Roth", created_at: j.collected });
   }
 
   const LETTER: Record<string, string> = { reminder: "Your item is ready. Please collect it." };

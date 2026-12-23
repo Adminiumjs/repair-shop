@@ -1087,6 +1087,12 @@
   .rs :is(.c-flow, .c-agree, .c-pictures) .p-foot > .btn.p {
     flex-basis: 100%;
   }
+  .rs .c-slip .p-foot > .btn:not(.p) {
+    flex: 1 1 40%;
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 16px;
+  }
 }
 @media (max-width: 679px) {
   .rs :is(.c-shots, .c-turned) {

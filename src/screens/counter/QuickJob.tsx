@@ -67,7 +67,7 @@ export default function QuickJob({ port }: ScreenProps) {
         if (on !== null) return setUsed(on);
       }
       try {
-        const job = await doQuick(port, { pack, price: sum, way, receipt, person, settings: shop }, progress.current);
+        const job = await doQuick(port, { pack, item: (kinds.status === "ready" ? kinds.value : []).find((k) => k.id === pack.kindId)?.word || pack.name, price: sum, way, receipt, person, settings: shop }, progress.current);
         setLast({ job, sum });
       } catch (error) {
         if (refusalOf(error)?.column === "till_receipt_no") return setUsed((await receiptUsed(port, receipt)) ?? "");

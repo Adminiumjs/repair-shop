@@ -162,7 +162,7 @@ export const OVER: Over[] = stories.closed.map((c, i) => {
     received: `${received} ${quick ? "10:02" : `${hour}:${nth % 2 === 0 ? "10" : "40"}`}`,
     ready: quick ? stories.r1048.at : `${collected > openDay(received, 1) ? openDay(received, 1) : collected} 09:20`,
     collected: quick ? stories.r1048.at : `${collected} ${String(11 + (i % 6))}:${i % 2 === 0 ? "05" : "35"}`,
-    title: c.no === "R-0987" ? ["Red city bike", "Rotes Stadtrad"] : who === FRIEDA ? ["Blue e-bike", "Blaues E-Bike"] : looks[i % looks.length]!,
+    title: quick ? ["Bike", "Fahrrad"] : c.no === "R-0987" ? ["Red city bike", "Rotes Stadtrad"] : who === FRIEDA ? ["Blue e-bike", "Blaues E-Bike"] : looks[i % looks.length]!,
   };
 });
 /** Every job of the sample by its number, over or not. */
