@@ -470,7 +470,7 @@ async function bringUp(port: StaffPort, draft: Draft, item: DraftItem, shop: Sho
     if (there === undefined) await port.save("job_answers", { job_id: id, ...row });
     else if (there["answer"] !== row["answer"]) await port.update("job_answers", String(there["id"]), { answer: row["answer"], warned: row["warned"] === true });
   }
-  const mine = lines.filter((l) => l["source"] === "package" || l["source"] === "agreed" || l["source"] === "warranty");
+  const mine = lines.filter((l) => yes(l["live"] ?? 1)).filter((l) => l["source"] === "package" || l["source"] === "agreed" || l["source"] === "warranty");
   const now = linesOf(item, shop, draft.person.language);
   const same = (a: Row, b: Row) => a["title"] === b["title"] && a["source"] === b["source"] && cents(a["price"]) === cents(b["price"]);
   const [added, gone] = [now.filter((line) => !mine.some((l) => same(l, line))), mine.filter((line) => !now.some((l) => same(l, line)))];
@@ -482,7 +482,8 @@ async function bringUp(port: StaffPort, draft: Draft, item: DraftItem, shop: Sho
   for (const p of noted) if (left.includes(String(p["title"])) && !wants.some((w) => w["title"] === p["title"])) await port.update("job_parts", String(p["id"]), { state: "given_back" });
   if (added.some((l) => l["source"] === "package")) for (const w of wants) if (!noted.some((p) => p["title"] === w["title"])) await port.save("job_parts", { job_id: id, ...w });
   for (const line of added) await port.save("job_lines", { job_id: id, ...line });
-  for (const line of gone) await port.remove("job_lines", String(line["id"]));
+  // What was agreed is never deleted: it no longer counts, and the job keeps that it was once said.
+  for (const line of gone) await port.update("job_lines", String(line["id"]), { state: "dropped" });
 }
 
 /** A saved drop-off with all that was written about it, for the tablet, the customer's page and the slip. */
@@ -526,7 +527,7 @@ export async function readTaken(port: StaffPort, id: string): Promise<Taken | nu
   const of = { where: [among("job_id", ids(jobs))] };
   const person = idOf(drop["person_id"]);
   const [signed, who, items, kinds, marks, stays, answers, lines, questions] = await Promise.all([
-    port.me().can("signatures", "read") ? port.rows("signatures", { where: [eq("drop_off_id", id)], limit: 1 }) : [], person === null ? null : port.row("people", person), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("kinds"), port.rows("marks", { where: [...of.where, LISTED], order: "id.asc" }), port.rows("accessories", { where: [...of.where, LISTED], order: "id.asc" }), port.rows("job_answers", of), port.rows("job_lines", of), port.rows("kind_questions"),
+    port.me().can("signatures", "read") ? port.rows("signatures", { where: [eq("drop_off_id", id)], limit: 1 }) : [], person === null ? null : port.row("people", person), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("kinds"), port.rows("marks", { where: [...of.where, LISTED], order: "id.asc" }), port.rows("accessories", { where: [...of.where, LISTED], order: "id.asc" }), port.rows("job_answers", of), port.rows("job_lines", { where: [...of.where, eq("live", 1)] }), port.rows("kind_questions"),
   ]);
   const [photos, later] = await Promise.all([asTaken(port, jobs), port.rows("findings", { where: [...of.where, eq("seen_later", true)], order: "id.asc" })]);
   return { photos, later: groupBy(later, "job_id"), drop, signed: signed[0] ?? null, person: who, jobs, items: byId(items), kinds: byId(kinds), marks: groupBy(marks, "job_id"), stays: groupBy(stays, "job_id"), answers: groupBy(answers, "job_id"), lines: groupBy(lines, "job_id"), questions: byId(questions) };

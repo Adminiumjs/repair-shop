@@ -298,7 +298,7 @@ export const JOB_CHECKS: Table = table(
   ),
   { unique: [["job_id", "checklist_item_id"]] },
 );
-export const FINDINGS: Table = table("findings", "Finding", "Findings", aboutJob(text("body", 1000, "What was found"), bool("seen_later", "Damage seen after the drop-off", false), choice("urgency", "Urgency", URGENCY, { default: "notice", tones: URGENCY_TONES }), photos("photos", "Photos", 6), fk("estimate_line_id", "estimate_lines", "On the estimate as", true), by), { keyField: "body" });
+export const FINDINGS: Table = table("findings", "Finding", "Findings", aboutJob(clientKey, text("body", 1000, "What was found"), bool("seen_later", "Damage seen after the drop-off", false), choice("urgency", "Urgency", URGENCY, { default: "notice", tones: URGENCY_TONES }), photos("photos", "Photos", 6), fk("estimate_line_id", "estimate_lines", "On the estimate as", true), by), { keyField: "body" });
 export const JOB_NOTES: Table = table(
   "job_notes",
   "Note",

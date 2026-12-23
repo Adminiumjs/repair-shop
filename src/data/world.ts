@@ -111,6 +111,7 @@ export class World {
 
   // ── a save ──
   save(who: Who, ref: string, values: Row, children: Children = {}, clientKey?: string): Row {
+    if (clientKey !== undefined && !table(ref).columns.some((c) => c.rules?.["retryKey"] === true)) throw new Error("This table keeps no retry key.");
     if (clientKey !== undefined && this.keys.has(`${ref}/${clientKey}`)) return this.one(ref, this.keys.get(`${ref}/${clientKey}`)!);
     const kept = this.copy();
     try {
@@ -201,6 +202,8 @@ export class World {
     const row = this.one(ref, id);
     this.locked(ref, row);
     if (this.ownOnly(who, ref, "delete") && !this.isOwn(who, ref, row)) refuse(404, "NOT_FOUND", "There is no such row.", { table: ref, id });
+    // Closed is closed: Adminium deletes no row whose state locks it, either.
+    if (states?.lock?.when.includes(String(row[states.column])) === true) refuse(409, "RECORD_LOCKED", `This ${ref} row is ${String(row[states.column])}, so it cannot be deleted.`, {});
     if (states?.noDelete?.when.includes(String(row[states.column])) === true) refuse(409, "STATE_ROW_KEPT", "This row stays.", {});
     // As Adminium has it: what another row stands on goes only when that is confirmed, and no page does.
     if (TABLES.some((t) => t.columns.some((c) => c.references === ref && this.rows.get(t.ref)?.some((r) => String(r[c.ref]) === id)))) refuse(409, "CONFLICT", "Other rows need this one.", { table: ref, id });

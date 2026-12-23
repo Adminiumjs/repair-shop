@@ -155,14 +155,11 @@ describe.skipIf(why !== null)(`money${why === null ? "" : `, skipped: ${why}`}`,
           const before = await numbers();
           for (const caller of [as("counter"), shop.owner]) expect(await shop.save(caller, "invoices", { buyer_name: "Nobody" }).then((r) => [r.status, r.code])).toEqual([409, "BALANCE_EXCEEDED"]);
           expect(await numbers()).toBe(before);
-          const made = ok(await shop.save(as("counter"), "invoices", { buyer_name: "Anna Vogt" }, { invoice_lines: [{ title: "Tube", quantity: 2, price: 8 }, { title: "Bell", quantity: 1, price: 12 }] }), 201).data;
+          const made = ok(await shop.save(as("counter"), "invoices", { buyer_name: "Anna Vogt" }, { invoice_lines: [{ title: "Tube", quantity: 2, price: 8, tax_rate: 19 }, { title: "Bell", quantity: 1, price: 12, tax_rate: 19 }] }), 201).data;
           expect([n(made["total"]), n(made["lines_count"])]).toEqual([28, 2]);
         }, 60_000);
         it("carries the shop's tax and VAT number as they stood that day, and goes out without either", async () => {
-          const made = async () => {
-            const { jobs } = await shop.dropOff();
-            return shop.make("invoices", { drop_off_id: jobs[0]!["drop_off_id"], buyer_name: "Hanna Vogt" }, { invoice_lines: [{ title: "Chain", quantity: 1, price: 42, tax_rate: 19, with_tax: true }] }, as("counter"));
-          };
+          const made = () => shop.make("invoices", { buyer_name: "Hanna Vogt" }, { invoice_lines: [{ title: "Chain", quantity: 1, price: 42, tax_rate: 19, with_tax: true }] }, as("counter"));
           const numbers = async (id: unknown) => { const row = await shop.row("invoices", id); return [row["tax_number"] ?? null, row["vat_id"] ?? null]; };
           const bare = await made();
           await shop.set("settings", shop.at.settings["id"], { tax_number: "231/123/45678", vat_id: "DE999999999" }, as("manager"));

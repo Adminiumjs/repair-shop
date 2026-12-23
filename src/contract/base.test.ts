@@ -47,7 +47,7 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
         });
         it("only the manager voids an invoice, gives money back, voids a job and closes an item left behind", async () => {
           const { jobs, person } = await shop.dropOff();
-          const invoice = await shop.make("invoices", { drop_off_id: jobs[0]!["drop_off_id"], person_id: person["id"], buyer_name: "A" }, { invoice_lines: [{ title: "Check", quantity: 1, price: 20, tax_rate: 19, with_tax: true }] }, as("counter"));
+          const invoice = await shop.make("invoices", { person_id: person["id"], buyer_name: "A" }, { invoice_lines: [{ title: "Check", quantity: 1, price: 20, tax_rate: 19, with_tax: true }] }, as("counter"));
           expect((await shop.change(as("counter"), "invoices", invoice["id"], { state: "void", void_reason: "Wrong buyer" })).status).toBe(403);
           expect((await shop.save(as("counter"), "credits", { invoice_id: invoice["id"], amount: 5, reason: "Late" })).status).toBe(403);
           ok(await shop.save(as("manager"), "credits", { invoice_id: invoice["id"], amount: 5, reason: "Late" }), 201);
@@ -134,8 +134,8 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
 
       describe("money", () => {
         it("two invoices saved at the same moment get two numbers, one after the other", async () => {
-          const { jobs, person } = await shop.dropOff();
-          const one = (title: string) => shop.save(as("counter"), "invoices", { drop_off_id: jobs[0]!["drop_off_id"], person_id: person["id"], buyer_name: "B", client_key: crypto.randomUUID() }, { invoice_lines: [{ title, quantity: 1, price: 10, tax_rate: 19, with_tax: true }] });
+          const { person } = await shop.dropOff();
+          const one = (title: string) => shop.save(as("counter"), "invoices", { person_id: person["id"], buyer_name: "B", client_key: crypto.randomUUID() }, { invoice_lines: [{ title, quantity: 1, price: 10, tax_rate: 19, with_tax: true }] });
           const made = await Promise.all(["a", "b", "c", "d", "e", "f"].map(one));
           for (const reply of made) ok(reply, 201);
           const all = (await shop.rows("invoices")).map((r) => n(r["number_seq"])).sort((a, b) => a - b);
@@ -144,16 +144,18 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           expect((await shop.rows("invoices")).every((r) => /^SP-\d{4}$/.test(String(r["number"])))).toBe(true);
         });
         it("the same press sent twice makes one invoice", async () => {
-          const { jobs, person } = await shop.dropOff();
+          const { person } = await shop.dropOff();
           const key = crypto.randomUUID();
-          const send = () => shop.save(as("counter"), "invoices", { drop_off_id: jobs[0]!["drop_off_id"], person_id: person["id"], buyer_name: "B" }, { invoice_lines: [{ title: "x", quantity: 1, price: 10, tax_rate: 19, with_tax: true }] }, key);
+          const send = () => shop.save(as("counter"), "invoices", { person_id: person["id"], buyer_name: "B" }, { invoice_lines: [{ title: "x", quantity: 1, price: 10, tax_rate: 19, with_tax: true }] }, key);
           const [first, second] = [await send(), await send()];
           expect(ok(first, 201).data["id"]).toBe(ok(second).data["id"]);
         });
         it("a job's line is billed once, and VAT is rounded a line at a time", async () => {
           const { jobs, person } = await shop.dropOff();
-          const line = await shop.make("job_lines", { job_id: jobs[0]!["id"], title: "Small service", quantity: 1, price: 35, source: "agreed" }, undefined, as("counter"));
-          const bill = (jobLine: unknown) => shop.save(as("counter"), "invoices", { drop_off_id: jobs[0]!["drop_off_id"], person_id: person["id"], buyer_name: "Julia Sommer" }, { invoice_lines: [{ job_line_id: jobLine }, { title: "Small service", quantity: 1, price: 35, tax_rate: 19, with_tax: true }, { title: "Flat tyre", quantity: 1, price: 12, tax_rate: 19, with_tax: true }, { title: "Small service", quantity: 1, price: 35, tax_rate: 19, with_tax: true }] });
+          const agree = (title: string, price: number) => shop.make("job_lines", { job_id: jobs[0]!["id"], title, quantity: 1, price, source: "agreed" }, undefined, as("counter"));
+          const line = await agree("Small service", 35);
+          const more = [await agree("Small service", 35), await agree("Flat tyre", 12), await agree("Small service", 35)];
+          const bill = (first: unknown) => shop.save(as("counter"), "invoices", { drop_off_id: jobs[0]!["drop_off_id"], person_id: person["id"], buyer_name: "Julia Sommer" }, { invoice_lines: [first, ...more.map((l) => l["id"])].map((id) => ({ job_line_id: id })) });
           const made = await shop.row("invoices", ok(await bill(line["id"]), 201).data["id"]);
           expect([n(made["net"]), n(made["tax"]), n(made["total"])]).toEqual([98.31, 18.69, 117]);
           expect((await bill(line["id"])).status).toBeGreaterThanOrEqual(400);
@@ -219,8 +221,8 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
         }, 400_000);
         it("with an invoice: the law keeps the invoice as it was, and nothing else", async () => {
           const who = await shop.person(undefined, { name: "Paula Invoiced", email: `paula.${engine}@example.com`, phone: "0341 0000 991" });
-          const { jobs } = await shop.dropOff(who);
-          const invoice = ok(await shop.save(as("counter"), "invoices", { drop_off_id: jobs[0]!["drop_off_id"], person_id: who["id"], buyer_name: "Paula Invoiced", buyer_address: "Beispielweg 4" }, { invoice_lines: [{ title: "Service", quantity: 1, price: 35, tax_rate: 19, with_tax: true }] }), 201).data;
+          await shop.dropOff(who);
+          const invoice = ok(await shop.save(as("counter"), "invoices", { person_id: who["id"], buyer_name: "Paula Invoiced", buyer_address: "Beispielweg 4" }, { invoice_lines: [{ title: "Service", quantity: 1, price: 35, tax_rate: 19, with_tax: true }] }), 201).data;
           await forget(who);
           const kept = await shop.row("invoices", invoice["id"]);
           expect([kept["buyer_name"], kept["buyer_address"], n(kept["total"]), kept["number"]]).toEqual(["Paula Invoiced", "Beispielweg 4", 35, invoice["number"]]);

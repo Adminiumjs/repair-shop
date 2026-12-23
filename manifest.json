@@ -9879,6 +9879,20 @@
             }
           },
           {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Schlüssel der Aktion"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          },
+          {
             "ref": "body",
             "type": "text",
             "maxLength": 1000,
@@ -21948,6 +21962,7 @@
         "findings": {
           "creatable": [
             "job_id",
+            "client_key",
             "body",
             "seen_later",
             "urgency",
@@ -21956,6 +21971,7 @@
           ],
           "writable": [
             "job_id",
+            "client_key",
             "body",
             "seen_later",
             "urgency",
@@ -22857,6 +22873,7 @@
         "findings": {
           "creatable": [
             "job_id",
+            "client_key",
             "body",
             "seen_later",
             "urgency",
@@ -22865,6 +22882,7 @@
           ],
           "writable": [
             "job_id",
+            "client_key",
             "body",
             "seen_later",
             "urgency",
@@ -23404,6 +23422,7 @@
         "findings": {
           "creatable": [
             "job_id",
+            "client_key",
             "body",
             "seen_later",
             "urgency",
@@ -23412,6 +23431,7 @@
           ],
           "writable": [
             "job_id",
+            "client_key",
             "body",
             "seen_later",
             "urgency",
@@ -24448,6 +24468,7 @@
         "findings": {
           "creatable": [
             "job_id",
+            "client_key",
             "body",
             "seen_later",
             "urgency",
@@ -24456,6 +24477,7 @@
           ],
           "writable": [
             "job_id",
+            "client_key",
             "body",
             "seen_later",
             "urgency",

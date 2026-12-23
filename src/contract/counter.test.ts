@@ -131,10 +131,15 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           expect((await mine("job_lines", "job_id", id)).map((l) => [l["title"], n(l["gross"])])).toEqual([["New tube", 19]]);
           await saveDropOff(ports.counter, { ...draft, items: [{ ...draft.items[0]!, packageId: pack("Small service").id }] }, desk);
           expect(await parts()).toEqual([["Inner tube 28", "given_back", 2, 0, null]]);
-          expect((await mine("job_lines", "job_id", id)).map((l) => l["title"])).toEqual(["Small service"]);
+          expect((await mine("job_lines", "job_id", id)).filter((l) => n(l["live"]) === 1).map((l) => l["title"])).toEqual(["Small service"]);
+          // And back again, as somebody who cannot decide does.
+          await saveDropOff(ports.counter, { ...draft, items: [{ ...draft.items[0]!, packageId: pack("New tube").id }] }, desk);
+          const taken = (await readTaken(ports.counter, String(draft.id)))!;
+          expect([taken.lines.get(id)!.map((l) => l["title"]), n((await shop.row("jobs", id))["work_total"])]).toEqual([["New tube"], 19]);
         });
         it("gives no line a warranty under 24 months, by whoever and by any door", async () => {
-          const { id } = await ready();
+          // While it is taken in: later a line comes from an estimate.
+          const id = (await packed()).items[0]!.jobId!;
           const line = { source: "agreed", type: "work", title: "Bell", price: 5, quantity: 1 };
           for (const who of [shop.owner, as("counter"), as("manager")]) {
             expect((await shop.save(who, "job_lines", { job_id: id, ...line, warranty_months: 12 })).status).toBe(422);
