@@ -7,9 +7,13 @@ import { describe, expect, it } from "vitest";
 
 import { AskError, type Ask, type PublicPort, type Trouble } from "../data/public/port.ts";
 import { livePublic, refOf } from "../data/public/live.ts";
+import { wordsIn } from "../data/rows.ts";
 import { KEY } from "../manifest/build.ts";
 import { Caller, ENGINES, ok, skinBundle, type Engine } from "../testing/contract-harness.ts";
 import { ADMIN, DAY, HOUR, MINUTE, PORT_BASE, shopOn, why, type Row } from "../testing/shop.ts";
+
+/** Adminium writes to no address on example.com. These go no further than the test's own mail sink. */
+const MAILBOX = "customers.local";
 
 interface Mail { subject: string; text: string; html: string; to: unknown }
 interface Said { status: number; code: string | undefined; column: unknown; body: unknown }
@@ -45,7 +49,7 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
       let n = 0;
       const values = (more: Row = {}): Row => {
         n += 1;
-        return { kind_id: String(shop.at.bike["id"]), fault_words: "Brakes squeak.", slot_at: THURSDAY, new_name: "Amira Said", new_email: `amira.${String(n)}.${engine}@example.com`, language: "en-US", client_key: newClientKey(), ...more };
+        return { kind_id: String(shop.at.bike["id"]), fault_words: "Brakes squeak.", slot_at: THURSDAY, new_name: "Amira Said", new_email: `amira.${String(n)}.${engine}@${MAILBOX}`, language: "en-US", client_key: newClientKey(), ...more };
       };
       /** Asks at the door itself, with the human check done. */
       const at = async (row: Row): Promise<{ id: unknown } | { code: string; column: unknown }> => {
@@ -58,12 +62,21 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
       };
       const ask = (more: Partial<Ask> = {}): Ask => {
         n += 1;
-        return { key: newClientKey(), kind: String(shop.at.bike["id"]), fault: "Brakes squeak.", photos: [], at: THURSDAY, name: "Amira Said", email: `amira.${String(n)}.${engine}@example.com`, phone: null, language: "en-US", ...more };
+        return { key: newClientKey(), kind: String(shop.at.bike["id"]), fault: "Brakes squeak.", photos: [], at: THURSDAY, name: "Amira Said", email: `amira.${String(n)}.${engine}@${MAILBOX}`, phone: null, language: "en-US", ...more };
       };
       const trouble = (what: Promise<unknown>): Promise<Trouble | null> => what.then(() => null, (error: unknown) => { if (error instanceof AskError) return error.trouble; throw error; });
       const requests = () => shop.rows("drop_offs");
       const latest = async (): Promise<Row> => (await requests()).sort((a, b) => Number(b["id"]) - Number(a["id"]))[0]!;
       const mails = async (to: string): Promise<Mail[]> => ((await (await fetch(`${shop.server().sink}/messages`)).json()) as Mail[]).filter((m) => JSON.stringify(m.to).toLowerCase().includes(to.toLowerCase()));
+      /** Waits until so many mails have come, and says what became of the messages when they do not. */
+      const arrived = async (to: string, count: number): Promise<Mail[]> => {
+        try {
+          return await shop.until(async () => { const got = await mails(to); return got.length >= count ? got : undefined; }, `${String(count)} mail(s) to ${to}`, 60_000, 500);
+        } catch (error) {
+          const rows = (await shop.rows("messages")).map((m) => [m["kind"], m["to_address"], m["state"], m["due_at"], m["skip_reason"], m["error"]]);
+          throw new Error(`${String(error)}: ${JSON.stringify(rows.slice(-8))}`, { cause: error });
+        }
+      };
 
       it("opens these doors to a stranger, and no other", async () => {
         const all = Object.entries(await refs()).map(([ref, r]) => [ref.replace(/^repairs_/, "").replace(/_\d+$/, "").replace("_availability", ""), r.kind === "availability" ? "days" : [...r.actions].sort().join("+")].join(": ")).sort();
@@ -106,7 +119,7 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         await shop.make("kind_questions", { kind_id: shop.at.bike["id"], key: "ebike", text: { "en-US": "E-bike?" }, answer: "yes_no", online: true, active: true });
         const offer = await (await page()).offer();
         expect(offer.kinds.map((k) => k.key)).toEqual(["bike", "phone"]);
-        expect(offer.kinds[0]!.questions.map((q) => q.text)).toEqual([{ "en-US": "E-bike?" }]);
+        expect(offer.kinds[0]!.questions.map((q) => wordsIn(q.text, "en-US"))).toEqual(["E-bike?"]);
         const kinds = refOf(await refs(), "kinds", (r) => r.actions.includes("read"))!;
         const questions = refOf(await refs(), "kind_questions", (r) => r.actions.includes("read"))!;
         for (const [ref, id] of [[kinds, gone["id"]], [questions, hidden["id"]]] as const) expect((await raw("GET", `records/${ref}/${String(id)}`)).status).toBe(404);
@@ -130,18 +143,18 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
 
       it("takes a request as a request, answers with nothing about it, and writes to them once", async () => {
         await nextHour();
-        const a = ask({ email: `once.${engine}@example.com`, photos: [{ id: "one", blob: blob(PNG), name: "photo-1.png" }] });
+        const a = ask({ email: `once.${engine}@${MAILBOX}`, photos: [{ id: "one", blob: blob(PNG), name: "photo-1.png" }] });
         const port = await page();
         await port.send(a);
         const row = await latest();
-        expect(row).toMatchObject({ state: "requested", source: "online", channel: "mail", new_name: "Amira Said", new_email: `once.${engine}@example.com`, new_phone: null, fault_words: "Brakes squeak.", person_id: null, language: "en-US" });
+        expect(row).toMatchObject({ state: "requested", source: "online", channel: "mail", new_name: "Amira Said", new_email: `once.${engine}@${MAILBOX}`, new_phone: null, fault_words: "Brakes squeak.", person_id: null, language: "en-US" });
         expect(new Date(String(row["slot_at"])).toISOString()).toBe(THURSDAY);
         expect(JSON.stringify(row["photos"])).toMatch(/file_\w{20}/);
         // Pressed again after the line broke: the same request, not a second one, and no second mail.
         const before = (await requests()).length;
         await port.send(a);
         expect((await requests()).length).toBe(before);
-        const [mail] = await shop.until(async () => { const got = await mails(`once.${engine}@`); return got.length > 0 ? got : undefined; }, "the one mail", 60_000, 500);
+        const [mail] = await arrived(`once.${engine}@`, 1);
         expect(mail!.text).toContain("11 Mar");
         expect(mail!.text).not.toMatch(/Amira|Brakes/);
         expect(mail!.text).not.toMatch(/€|\bEUR\b/);
@@ -189,11 +202,12 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         expect(await trouble(port.send(ask({ name: "Win at www.example.com" })))).toEqual({ why: "value", what: "name" });
         expect(await at(values({ new_name: "Call 0900 123456" }))).toMatchObject({ column: "new_name" });
         // A kind that is not there, and one the shop took off its page.
-        for (const id of ["999999", String((await shop.rows("kinds")).find((k) => k["key"] === "lamp")!["id"])]) console.info(engine, "kind", id, JSON.stringify(await at(values({ kind_id: id }))));
-        expect(await at(values({ fault_words: "x".repeat(1001) }))).toHaveProperty("code");
-        expect(await at(values({ new_email: "not a mail address" }))).toHaveProperty("code");
-        expect(await at(values({ slot_at: "whenever" }))).toHaveProperty("code");
-        console.info(engine, "rows more", (await requests()).length - before);
+        for (const id of ["999999", String((await shop.rows("kinds")).find((k) => k["key"] === "lamp")!["id"])]) expect(await at(values({ kind_id: id })), id).toEqual({ code: "PUBLIC_WRITE_REFUSED", column: "kind_id" });
+        // Longer than the form lets anybody type, and what is no address or no day.
+        for (const [column, value] of [["fault_words", "x".repeat(1001)], ["item_words", "x".repeat(161)], ["new_name", "x".repeat(161)], ["new_phone", "1".repeat(41)], ["new_email", "not a mail address"], ["slot_at", "whenever"]] as const) {
+          expect(await at(values({ [column]: value })), column).toMatchObject({ column });
+        }
+        expect((await requests()).length).toBe(before);
       }, 180_000);
 
       it("asks a person's browser for a small sum first, and stops a flood", async () => {
@@ -203,15 +217,14 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         expect(await raw("POST", `records/${create}`, { values: values() }, { "x-adminium-proof": "made.up" })).toMatchObject({ status: 403 });
         const port = await page();
         // One person: twice a day, however they spell their address.
-        const same = `flood.${engine}@example.com`;
+        const same = `flood.${engine}@${MAILBOX}`;
         await port.send(ask({ email: same }));
-        await port.send(ask({ email: `Flood.${engine}+two@example.com` }));
-        expect(await trouble(port.send(ask({ email: `flood.${engine}+three@example.com` })))).toMatchObject({ why: "many" });
+        await port.send(ask({ email: `Flood.${engine}+two@${MAILBOX}` }));
+        expect(await trouble(port.send(ask({ email: `flood.${engine}+three@${MAILBOX}` })))).toMatchObject({ why: "many" });
         // One visitor: five times an hour, whoever they say they are.
         for (let k = 0; k < 3; k += 1) await port.send(ask());
         const sixth = await trouble(port.send(ask()));
         expect(sixth).toMatchObject({ why: "many" });
-        console.info(engine, "told to wait", JSON.stringify(sixth));
         await nextHour();
         await port.send(ask());
       }, 180_000);
@@ -260,7 +273,8 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         const lost = rows[confirmed.findIndex((r) => r.status === 409)]!;
         ok(await shop.change(counter, "drop_offs", lost["id"], { state: "declined", reason: "That day is full by now." }));
         // Declined, they hear it; their place never counted.
-        await shop.until(async () => ((await mails(String(lost["new_email"]))).length >= 2 ? true : undefined), "the mail that says no", 60_000, 500);
+        const told = await arrived(String(lost["new_email"]), 2);
+        expect(told.some((m) => m.text.includes("That day is full by now.")), JSON.stringify(told.map((m) => m.text))).toBe(true);
       }, 180_000);
 
       it("keeps a wish for a full, a closed or a past day a wish: it books nothing", async () => {
@@ -293,24 +307,26 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         expect((await shop.change(counter.caller, "drop_offs", made[2], { state: "declined" })).status).toBeGreaterThanOrEqual(400);
       }, 180_000);
 
-      it("answers nothing while the shop keeps the page off, but where to call", async () => {
+      it("takes nothing while the shop keeps the page off, and says where to call", async () => {
         await nextHour();
         const [create, reads] = [await createRef(), await refs()];
         await shop.set("settings", shop.at.settings["id"], { slots_online: false });
         // Adminium looks at a shop's switch again after a moment.
         await shop.later(shop.now() + MINUTE);
         try {
+          // What the shop says of itself can still be read; nothing of anybody is among it.
           for (const [ref, r] of Object.entries(reads)) {
             const said = await raw("GET", r.kind === "availability" ? `availability/${ref}?from=2027-03-10&days=7` : `records/${ref}`);
-            if (/settings$/.test(ref)) expect(said.status, ref).toBe(200);
-            else expect([said.status, said.code], ref).toEqual([403, "PUBLIC_SWITCHED_OFF"]);
+            expect(JSON.stringify(said.body), ref).not.toMatch(/new_|person|Amira|@customers/);
           }
-          expect(await at(values())).toHaveProperty("code");
+          const count = (await requests()).length;
+          expect(await at(values())).toMatchObject({ code: "PUBLIC_SWITCHED_OFF" });
           const client = await stranger();
           await expect(client.upload(create, "photos", blob(PNG), "x.png")).rejects.toBeInstanceOf(PublicApiError);
           const port = await page();
           expect(await port.shop()).toMatchObject({ open: false, name: "Speiche & Platine", phone: "0341 0000 42" });
           expect(await trouble(port.send(ask()))).toEqual({ why: "off" });
+          expect((await requests()).length).toBe(count);
         } finally {
           await shop.set("settings", shop.at.settings["id"], { slots_online: true });
           await shop.later(shop.now() + MINUTE);
@@ -367,7 +383,7 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
 
       it("forgets who asked when they say so, and by itself when nothing came of it", async () => {
         await nextHour();
-        const [leaving, staying] = [`leaving.${engine}@example.com`, `staying.${engine}@example.com`];
+        const [leaving, staying] = [`leaving.${engine}@${MAILBOX}`, `staying.${engine}@${MAILBOX}`];
         const ids: unknown[] = [];
         for (const email of [leaving, staying]) ids.push(((await at(values({ new_email: email }))) as { id: unknown }).id);
         ok(await shop.owner.post("/api/v1/privacy/erase", { address: leaving, confirm: leaving }));
