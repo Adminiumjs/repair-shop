@@ -61,12 +61,13 @@ export default function SlotApp({ port, view, rest }: { port: PublicPort; view: 
   let page: ReactNode;
   if (failed !== null) page = <SendTrouble trouble={troubleOf(failed)} phone={read?.shop.phone ?? null} reading onRetry={() => void load()} />;
   else if (read === null) page = <OnItsWay />;
-  else if (view === "legal") page = <LegalPage legal={read.legal} rest={rest} />;
   else if (!read.shop.open || read.offer.kinds.length === 0 || read.offer.hours.length === 0) page = <CallUs shop={read.shop} offer={read.offer} />;
   else page = <Form port={port} shop={read.shop} offer={read.offer} legal={read.legal} onOff={() => setRead({ ...read, shop: { ...read.shop, open: false } })} />;
   const inside = (
     <main id="main" ref={main} tabIndex={-1} className="sl-main" {...(isOwnScreen(view) ? { "data-kit-rules-main": "" } : {})}>
-      {page}
+      {view === "legal" && read !== null ? <LegalPage legal={read.legal} rest={rest} /> : null}
+      {/* What was typed waits here while somebody reads the privacy notice. */}
+      <div className="sl-page" hidden={view === "legal" && read !== null}>{page}</div>
     </main>
   );
   return (

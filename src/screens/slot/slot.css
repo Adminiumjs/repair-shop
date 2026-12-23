@@ -102,6 +102,11 @@
 }
 
 /* ── the page ── */
+.rs .sl-page:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
 .rs .sl-main {
   flex: 1;
   width: 100%;

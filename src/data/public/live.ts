@@ -17,7 +17,7 @@ export function refOf(refs: Refs, table: string, fits: (r: PublicRefConfig) => b
 const reads = (r: PublicRefConfig) => r.actions.includes("read") && r.kind !== "availability";
 
 const LEGAL_NAME: Record<LegalKind, PublicLegalKind> = { notice: "legal_notice", privacy: "privacy", terms: "terms", accessibility: "accessibility" };
-const VALUE_OF: Record<string, Extract<Trouble, { why: "value" }>["what"]> = { kind_id: "kind", fault_words: "fault", slot_at: "day", new_name: "name", new_email: "contact", new_phone: "contact", may_start: "contact" };
+const VALUE_OF: Record<string, Extract<Trouble, { why: "value" }>["what"]> = { kind_id: "kind", fault_words: "fault", slot_at: "day", new_name: "name", new_email: "contact", new_phone: "contact" };
 
 /** What Adminium's answer means on this page. */
 export function troubleOf(error: unknown, photo: string | null = null): Trouble {

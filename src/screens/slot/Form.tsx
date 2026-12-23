@@ -154,12 +154,15 @@ export function Form({ port, shop, offer, legal, onOff }: { port: PublicPort; sh
   const keys = useRef(new Map<string, string>());
   const wait = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (wait.current !== null && clearTimeout(wait.current)), []);
+  // Two presses before the page is drawn again are one.
+  const going = useRef(false);
   const send = async () => {
-    if (busy || blocked) return;
+    if (going.current || blocked) return;
     setTried(true);
     setTrouble(null);
     const first = PARTS.find((p) => missing[p] !== undefined);
     if (first !== undefined || kind === null || chosen === null || reach === null) return bring(first);
+    going.current = true;
     setBusy(true);
     try {
       // A day can fill while somebody writes: it is looked at once more. Unanswered, the shop's counter sees it anyway.
@@ -200,6 +203,7 @@ export function Form({ port, shop, offer, legal, onOff }: { port: PublicPort; sh
         }
       }
     } finally {
+      going.current = false;
       setBusy(false);
     }
   };
