@@ -200,6 +200,7 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
         }
         // Neither a mail address nor a phone number: nobody could answer it.
         for (const none of [undefined, null, ""]) for (const phone of [undefined, null, ""]) expect(await at(values({ new_email: none, new_phone: phone })), `${String(none)} ${String(phone)}`).toMatchObject({ column: "new_email" });
+        await nextHour();
         const port = await page();
         expect(await trouble(port.send(ask({ name: "Win at www.example.com" })))).toEqual({ why: "value", what: "name" });
         expect(await at(values({ new_name: "Call 0900 123456" }))).toMatchObject({ column: "new_name" });
