@@ -21,7 +21,8 @@ const LEGAL = "/studio/legal";
 
 const toSettings = (section: Section): void => goStaff("settings", section);
 function Still({ m }: { m: Missing }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const list = new Intl.ListFormat(locale, { type: "unit", style: "short" }).format((m.texts ?? []).map((kind) => t(`setup.text.${kind}`)));
   const section = SECTION[m.key];
   const view = LEADS[m.key];
   const does = t(`setup.miss.${m.key === "texts" ? "terms" : m.key}.do`);
@@ -30,7 +31,7 @@ function Still({ m }: { m: Missing }) {
       <Icon name={ICONS[m.key]} size={24} className="su-glyph" />
       <span className="grow">
         <b>{m.key === "prices" ? t("setup.miss.prices", { n: m.n ?? 0, m: m.of ?? 0 }) : t(`setup.miss.${m.key}`)}</b> {m.check === true ? <Chip tone="warn">{t("setup.over.check")}</Chip> : null}
-        <span className="hint">{t(`setup.miss.${m.key}.sub`)}</span>
+        <span className="hint">{t(`setup.miss.${m.key}.sub`, { list })}</span>
       </span>
       {m.key === "terms" ? <a className="btn" href={LEGAL} target="_top"><Icon name="external-link" /><span>{does}</span></a> : m.key === "texts" ? null : <Btn aria-label={`${does}: ${m.key === "prices" ? t("nav.packages") : t(`setup.miss.${m.key}`)}`} onClick={() => (section !== undefined ? toSettings(section) : m.key === "kinds" ? goStaff("setup", "kinds") : goStaff(view!))}>{does}</Btn>}
     </li>

@@ -74,6 +74,8 @@ export interface StaffPort {
   fileUrl(ref: unknown): string | null;
   /** The shop's terms as its customers read them today; null while none are published, or its pages are switched off. */
   terms(): Promise<Terms | null>;
+  /** Which of the texts only the shop can write are published; none while its pages are switched off. */
+  published(): Promise<readonly ShopText[]>;
   /** Whether a text can go out at all: a provider is connected and not switched off. When it can't be asked: no. */
   texts(): Promise<boolean>;
   /** Pay links and money that goes back: Adminium's own payments. */
@@ -82,6 +84,8 @@ export interface StaffPort {
   readonly paper?: DrawPaper;
   signOut(): Promise<void>;
 }
+export const SHOP_TEXTS = ["terms", "privacy", "legal_notice"] as const;
+export type ShopText = (typeof SHOP_TEXTS)[number];
 /** Adminium itself notes the version a drop-off was made under (`terms_version`); a screen writes the one that was signed. */
 export interface Terms {
   version: string;

@@ -2,7 +2,7 @@
 import type { Row } from "../data/rows.ts";
 import { World, type Who } from "../data/world.ts";
 import { sampleDesk } from "../screens/money/desk.sample.ts";
-import type { Condition, RowsQuery, StaffPort } from "./port.ts";
+import { SHOP_TEXTS, type Condition, type RowsQuery, type StaffPort } from "./port.ts";
 import { rolesOf } from "./roles.ts";
 
 const order = (a: unknown, b: unknown): number => (typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "").localeCompare(String(b ?? ""), "en", { numeric: true }));
@@ -62,6 +62,7 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = ["inv
       }),
     fileUrl: (ref) => (typeof ref !== "string" || ref === "" ? null : (files.get(ref) ?? `${import.meta.env.BASE_URL}${ref}`)),
     terms: async () => ({ version: "1", language: "en-US", body: Array.from({ length: 7 }, (_, i) => `${String(i + 1)}. SAMPLE. The text of the shop stands here and scrolls. It is kept in the version you sign.`).join("\n\n") }),
+    published: async () => SHOP_TEXTS,
     texts: async () => true,
     desk: sampleDesk(world, person),
     signOut: async () => undefined,

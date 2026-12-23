@@ -25,7 +25,7 @@ const SETTER: SamplePerson = { id: "sam", name: "Sam Weber", email: "sam@example
 const who = (id: string): SamplePerson => (id === "sam" ? SETTER : SAMPLE_PEOPLE.find((p) => p.id === id)!);
 const empty = () => new World(new Map(), { now: Date.parse("2027-03-09T09:20:00Z"), zone: "Europe/Berlin" });
 async function open(view: StaffView, { as = "katja", rest = null, world = sampleWorld(), locale, bare = false }: { as?: string; rest?: string | null; world?: World; locale?: string; bare?: boolean } = {}): Promise<World> {
-  const port = { ...sampleStaff(world, who(as)), ...(bare ? { terms: async () => null, texts: async () => false } : {}) };
+  const port = { ...sampleStaff(world, who(as)), ...(bare ? { terms: async () => null, published: async () => [], texts: async () => false } : {}) };
   staff.set({ port, view, rest, find: "", toast: null, menuOpen: false, person: null });
   await enter(port);
   await draw(<StaffApp />, locale);
@@ -109,7 +109,7 @@ describe("the first set-up", () => {
     for (let i = 0; i < 4; i += 1) await press(control(page(), "Later"));
     expect(at()).toEqual(["setup", "overview"]);
     expect([...world.rows.values()].every((rows) => rows.length === 0)).toBe(true);
-    for (const said of ["What you repair", "The name of your shop", "An invoice needs street, town and country.", "Your VAT rate is 0 %", "Your opening hours", "Who works here", "Your terms and your privacy notice"]) expect(main()).toContain(said);
+    for (const said of ["What you repair", "The name of your shop", "An invoice needs street, town and country.", "Your VAT rate is 0 %", "Your opening hours", "Who works here", "Your legal texts", "Not published yet: terms."]) expect(main()).toContain(said);
     // Whoever only sets the shop up is offered no drop-off.
     expect(has(page(), "Take in an item")).toBe(false);
     await press(control(page(), "Choose: What you repair"));
