@@ -76,7 +76,10 @@
   "counter.today.allDeclined": "Alt blev afvist kl. {t}. Ring, eller meld klar.",
   "counter.today.toPay": "{sum} at betale",
   "counter.today.nothingToPay": "Intet at betale",
-  "counter.today.daysHere": "{n} dage her",
+  "counter.today.daysHere": {
+    "one": "{n} dag her",
+    "other": "{n} dage her"
+  },
   "counter.today.since": "siden {t}",
   "counter.today.decline": "Afvis",
   "counter.today.dayFull": "{d} er fuldt booket.",
@@ -92,7 +95,10 @@
     "one": "{n} person har en tid i dag.",
     "other": "{n} personer har en tid i dag."
   },
-  "counter.today.answered": "{who} svarede for {n} minutter siden og sagde ja til {lines}.",
+  "counter.today.answered": {
+    "one": "{who} svarede for et minut siden og sagde ja til {lines}.",
+    "other": "{who} svarede for {n} minutter siden og sagde ja til {lines}."
+  },
   "counter.today.linesYes": {
     "one": "{yes} af {n} linje",
     "other": "{yes} af {n} linjer"
@@ -180,7 +186,10 @@
     "one": "{n} tidligere opgave",
     "other": "{n} tidligere opgaver"
   },
-  "counter.intake.items": "{n} genstande",
+  "counter.intake.items": {
+    "one": "{n} genstand",
+    "other": "{n} genstande"
+  },
   "counter.intake.kept": "gemt på denne enhed siden {t}",
   "counter.intake.saved": "{no} gemt {t}",
   "counter.intake.add": "Tilføj en genstand",
@@ -225,7 +234,10 @@
   "counter.photos.landed": "Billeder fra tabletten vises her, når de kommer. Det seneste kom kl. {t}.",
   "counter.photos.refused": "Billedet blev ikke modtaget. Brug et foto som JPG, PNG eller WebP.",
   "counter.photos.hint": "To til fire billeder: hele genstanden, derefter skaden.",
-  "counter.photos.enough": "Der kan højst være {n} billeder.",
+  "counter.photos.enough": {
+    "one": "Der kan højst være {n} billede.",
+    "other": "Der kan højst være {n} billeder."
+  },
   "counter.photos.choose": "Vælg billeder",
   "counter.photos.back": "Tilbage til genstand og fejl",
   "counter.photos.turn": "Næste: vend tabletten mod kunden",
@@ -307,7 +319,10 @@
   "counter.test.noneSub": "Så kan vi ikke teste alt.",
   "counter.slip.size": "Papir",
   "counter.slip.label": "Mærkat",
-  "counter.slip.labels": "{n} mærkater",
+  "counter.slip.labels": {
+    "one": "{n} mærkat",
+    "other": "{n} mærkater"
+  },
   "counter.slip.labelSub": "62 × 29 mm. Den sættes på genstanden, så der står intet navn på den.",
   "counter.slip.noPaper": "Intet papir",
   "counter.slip.noPaperSub": "Sedlen sendes som mail med det samme indhold og linket til siden.",
@@ -318,7 +333,10 @@
   "counter.slip.mailOnly": "Kun som mail",
   "counter.slip.without": "Afslut uden at udskrive",
   "counter.slip.print": "Udskriv begge",
-  "counter.slip.printMany": "Udskriv sedlen og {n} mærkater",
+  "counter.slip.printMany": {
+    "one": "Udskriv sedlen og {n} mærkat",
+    "other": "Udskriv sedlen og {n} mærkater"
+  },
   "counter.slip.again": "Udskriv igen",
   "counter.slip.finish": "Afslut",
   "counter.slip.send": "Send sedlen, udskriv mærkaten",
@@ -387,7 +405,10 @@
   "counter.hand.unsafeTitle": "“{x}” er ikke i orden",
   "counter.hand.unsafeSay": "Det får kunden at vide",
   "counter.hand.titleMany": "Udlevering {no}",
-  "counter.hand.ticked": "{a} af {n} genstande afkrydset",
+  "counter.hand.ticked": {
+    "one": "{a} af {n} genstand afkrydset",
+    "other": "{a} af {n} genstande afkrydset"
+  },
   "counter.hand.open": "Mangler stadig: {x}",
   "counter.hand.lackItem": "hvad der udleveres",
   "counter.hand.lackSafety": "hvad kunden får at vide",

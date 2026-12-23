@@ -13,7 +13,11 @@
   "counter.messages.title": "Zprávy",
   "counter.people.title": "Zákazníci",
   "counter.openJob": "Otevřít zakázku",
-  "counter.jobs": "Zakázky: {n}",
+  "counter.jobs": {
+    "one": "{n} zakázka",
+    "few": "{n} zakázky",
+    "other": "{n} zakázek"
+  },
   "counter.lastHere": "naposledy tu {d}",
   "counter.mail": "E-mail",
   "counter.text": "SMS",
@@ -73,7 +77,11 @@
   "counter.today.allDeclined": "V {t} bylo vše odmítnuto. Zavolejte, nebo označte jako hotové.",
   "counter.today.toPay": "K zaplacení {sum}",
   "counter.today.nothingToPay": "Nic k zaplacení",
-  "counter.today.daysHere": "{n} dní tady",
+  "counter.today.daysHere": {
+    "one": "{n} den tady",
+    "few": "{n} dny tady",
+    "other": "{n} dní tady"
+  },
   "counter.today.since": "od {t}",
   "counter.today.decline": "Odmítnout",
   "counter.today.dayFull": "{d} je plno.",
@@ -85,9 +93,21 @@
   "counter.today.newDropOff": "Nový příjem",
   "counter.today.quick": "Rychlá zakázka",
   "counter.today.opensAt": "Opravna otevírá v {t}.",
-  "counter.today.booked": "Objednaní na dnešek: {n}.",
-  "counter.today.answered": "{who}: odpověď před {n} min, souhlas: {lines}.",
-  "counter.today.linesYes": "{yes} z {n} položek",
+  "counter.today.booked": {
+    "one": "Na dnešek je objednaný {n} člověk.",
+    "few": "Na dnešek jsou objednaní {n} lidé.",
+    "other": "Na dnešek je objednaných {n} lidí."
+  },
+  "counter.today.answered": {
+    "one": "{who}: odpověď před minutou, ano u {lines}.",
+    "few": "{who}: odpověď před {n} minutami, ano u {lines}.",
+    "other": "{who}: odpověď před {n} minutami, ano u {lines}."
+  },
+  "counter.today.linesYes": {
+    "one": "{yes} z {n} položky",
+    "few": "{yes} z {n} položek",
+    "other": "{yes} z {n} položek"
+  },
   "counter.today.coming": "Dnes přijdou",
   "counter.today.noneComing": "Na dnešek už nikdo další objednaný není.",
   "counter.today.needs": "Čeká na odpověď",
@@ -110,7 +130,11 @@
   "counter.today.reasonKind": "Tohle neopravujeme.",
   "counter.today.moveTitle": "Jiný den: {who}",
   "counter.today.moveHint": "Zákazník dostane e-mail s novým dnem.",
-  "counter.today.slotsLeft": "Volné termíny: {n}",
+  "counter.today.slotsLeft": {
+    "one": "{n} volný termín",
+    "few": "{n} volné termíny",
+    "other": "{n} volných termínů"
+  },
   "counter.who.new": "Nový zákazník",
   "counter.who.thisPerson": "Je to tento člověk",
   "counter.who.find": "Telefon, jméno nebo e-mail",
@@ -164,12 +188,24 @@
   "counter.intake.askLater": "Otázky se objeví, až bude jasné, co to je.",
   "counter.intake.reach": "Kde vás mezitím zastihneme?",
   "counter.intake.newCustomer": "Nový zákazník",
-  "counter.intake.jobsBefore": "Dřívější zakázky: {n}",
-  "counter.intake.items": "Předměty: {n}",
+  "counter.intake.jobsBefore": {
+    "one": "{n} dřívější zakázka",
+    "few": "{n} dřívější zakázky",
+    "other": "{n} dřívějších zakázek"
+  },
+  "counter.intake.items": {
+    "one": "{n} předmět",
+    "few": "{n} předměty",
+    "other": "{n} předmětů"
+  },
   "counter.intake.kept": "uloženo na tomto zařízení od {t}",
   "counter.intake.saved": "{no} uloženo {t}",
   "counter.intake.add": "Přidat další předmět",
-  "counter.intake.missing": "Ještě chybí: {n}, nejdřív {x}",
+  "counter.intake.missing": {
+    "one": "Ještě chybí jedna věc: {x}",
+    "few": "Ještě chybí {n} věci, nejdřív {x}",
+    "other": "Ještě chybí {n} věcí, nejdřív {x}"
+  },
   "counter.intake.next": "Dále: fotky na tabletu",
   "counter.intake.warranty": "V záruce",
   "counter.intake.comeback": "Reklamace",
@@ -207,7 +243,11 @@
   "counter.photos.landed": "Fotky z tabletu se tu objeví, jakmile dorazí. Poslední přišla v {t}.",
   "counter.photos.refused": "Tento obrázek nebyl přijat. Použijte fotku JPG, PNG nebo WebP.",
   "counter.photos.hint": "Dvě až čtyři fotky: celý předmět, potom poškození.",
-  "counter.photos.enough": "Nejvyšší počet fotek: {n}.",
+  "counter.photos.enough": {
+    "one": "Víc než {n} fotku přidat nejde.",
+    "few": "Víc než {n} fotky přidat nejde.",
+    "other": "Víc než {n} fotek přidat nejde."
+  },
   "counter.photos.choose": "Vybrat fotky",
   "counter.photos.back": "Zpět na předmět a závadu",
   "counter.photos.turn": "Dále: otočte tablet k zákazníkovi",
@@ -289,7 +329,11 @@
   "counter.test.noneSub": "Pak nemůžeme vyzkoušet všechno.",
   "counter.slip.size": "Papír",
   "counter.slip.label": "Štítek",
-  "counter.slip.labels": "Štítky: {n}",
+  "counter.slip.labels": {
+    "one": "{n} štítek",
+    "few": "{n} štítky",
+    "other": "{n} štítků"
+  },
   "counter.slip.labelSub": "62 × 29 mm. Lepí se na předmět, proto na něm není jméno.",
   "counter.slip.noPaper": "Bez papíru",
   "counter.slip.noPaperSub": "Zakázkový list odejde e-mailem, se stejným obsahem a odkazem na stránku.",
@@ -300,7 +344,11 @@
   "counter.slip.mailOnly": "Jen e-mailem",
   "counter.slip.without": "Dokončit bez tisku",
   "counter.slip.print": "Vytisknout obojí",
-  "counter.slip.printMany": "Vytisknout list a štítky ({n})",
+  "counter.slip.printMany": {
+    "one": "Vytisknout list a {n} štítek",
+    "few": "Vytisknout list a {n} štítky",
+    "other": "Vytisknout list a {n} štítků"
+  },
   "counter.slip.again": "Vytisknout znovu",
   "counter.slip.finish": "Dokončit",
   "counter.slip.send": "Odeslat list, vytisknout štítek",
@@ -329,7 +377,11 @@
   "counter.hand.alreadySub": "{t}, {who}.",
   "counter.hand.notReady": "{no} ještě není hotovo: {state}",
   "counter.hand.promised": "Slíbeno na {t}.",
-  "counter.hand.checks": "Zbývající kontroly: {n}.",
+  "counter.hand.checks": {
+    "one": "Zbývá jedna kontrola.",
+    "few": "Zbývají {n} kontroly.",
+    "other": "Zbývá {n} kontrol."
+  },
   "counter.hand.done": "Vydáno {t}",
   "counter.hand.warranty": "Záruka do {d}.",
   "counter.hand.invoiceMade": "Faktura {n} je vystavená.",
@@ -366,7 +418,11 @@
   "counter.hand.unsafeTitle": "„{x}“ není v pořádku",
   "counter.hand.unsafeSay": "Co se zákazníkovi řekne",
   "counter.hand.titleMany": "Výdej {no}",
-  "counter.hand.ticked": "{a} z {n} předmětů odškrtnuto",
+  "counter.hand.ticked": {
+    "one": "Odškrtnuto {a} z {n} předmětu",
+    "few": "Odškrtnuto {a} z {n} předmětů",
+    "other": "Odškrtnuto {a} z {n} předmětů"
+  },
   "counter.hand.open": "Ještě chybí: {x}",
   "counter.hand.lackItem": "co se vydává",
   "counter.hand.lackSafety": "co se zákazníkovi řekne",
@@ -479,7 +535,11 @@
   "counter.history.work": "Práce",
   "counter.history.first": "Poprvé tady.",
   "counter.history.firstSub": "Co se teď udělá, objeví se potom tady.",
-  "counter.history.before": "Starší zakázky předchozího zákazníka: {n}.",
+  "counter.history.before": {
+    "one": "Jedna starší zakázka patří předchozímu zákazníkovi.",
+    "few": "{n} starší zakázky patří předchozímu zákazníkovi.",
+    "other": "{n} starších zakázek patří předchozímu zákazníkovi."
+  },
   "counter.history.beforeSub": "Zůstávají u něj. Tady vidíte, co se dělalo od {d}.",
   "counter.history.serial": "Sériové číslo …{n}",
   "counter.history.today": "tady ode dneška",

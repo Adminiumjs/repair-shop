@@ -15,7 +15,10 @@
   "workshop.since": "siden {when}",
   "workshop.noPromise": "ingen dag lovet",
   "workshop.promised": "lovet {day}",
-  "workshop.daysHere": "{n} dage her",
+  "workshop.daysHere": {
+    "one": "{n} dag her",
+    "other": "{n} dage her"
+  },
   "workshop.nobodyYet": "Ingen endnu",
   "workshop.somebody": "Nogen",
   "workshop.noJob": "Opgaven findes ikke.",
@@ -113,7 +116,10 @@
   "workshop.movedYes": "{no} er flyttet til “{state}”: Kunden sagde ja.",
   "workshop.nothing": "Intet her.",
   "workshop.noParts": "Intet venter på dele.",
-  "workshop.more": "{n} mere",
+  "workshop.more": {
+    "one": "{n} mere",
+    "other": "{n} mere"
+  },
   "workshop.moreBtn": "Mere",
   "workshop.startWork": "Gå i gang",
   "workshop.startCheck": "Begynd undersøgelsen",
@@ -200,7 +206,10 @@
   "workshop.beforeAfter": "Før og efter",
   "workshop.before": "Før",
   "workshop.after": "Efter",
-  "workshop.afterWork": "Efter arbejdet: {n} tjek",
+  "workshop.afterWork": {
+    "one": "Efter arbejdet: {n} tjek",
+    "other": "Efter arbejdet: {n} tjek"
+  },
   "workshop.noFullTest": "Ingen kode: fuld test ikke mulig.",
   "workshop.noFullTestSub": "Det, du ikke kan teste, markeres “Ikke relevant”.",
   "workshop.notes": "Notater",
@@ -231,10 +240,22 @@
     "other": "{n} fund af {by}"
   },
   "workshop.past.findingsN": "Fund: {n}",
-  "workshop.past.answered.link": "Svar via link: ja til {a} af {n} linjer",
-  "workshop.past.answered.phone": "Svar i telefonen: ja til {a} af {n} linjer",
-  "workshop.past.answered.message": "Svar i en besked: ja til {a} af {n} linjer",
-  "workshop.past.answered.counter": "Svar ved skranken: ja til {a} af {n} linjer",
+  "workshop.past.answered.link": {
+    "one": "Svar via link: ja til {a} af {n} linje",
+    "other": "Svar via link: ja til {a} af {n} linjer"
+  },
+  "workshop.past.answered.phone": {
+    "one": "Svar i telefonen: ja til {a} af {n} linje",
+    "other": "Svar i telefonen: ja til {a} af {n} linjer"
+  },
+  "workshop.past.answered.message": {
+    "one": "Svar i en besked: ja til {a} af {n} linje",
+    "other": "Svar i en besked: ja til {a} af {n} linjer"
+  },
+  "workshop.past.answered.counter": {
+    "one": "Svar ved skranken: ja til {a} af {n} linje",
+    "other": "Svar ved skranken: ja til {a} af {n} linjer"
+  },
   "workshop.past.copied": "Linket blev kopieret af {by}, {at}",
   "workshop.past.asked": "Kunden stillede et spørgsmål",
   "workshop.past.callMe": "Kunden beder om et opkald",
@@ -243,7 +264,10 @@
   "workshop.codeGiven": "Givet {given}. Slettes senest {until}.",
   "workshop.showCode": "Vis koden",
   "workshop.everyLook": "Hver visning noteres med dit navn.",
-  "workshop.showFor": "Vis i {n} sekunder",
+  "workshop.showFor": {
+    "one": "Vis i {n} sekund",
+    "other": "Vis i {n} sekunder"
+  },
   "workshop.hideCode": "Skjul",
   "workshop.hiddenAt": "Skjult igen kl. {time}",
   "workshop.secondsLeft": "{n} s tilbage",

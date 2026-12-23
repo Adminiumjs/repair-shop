@@ -76,7 +76,10 @@
   "counter.today.allDeclined": "Tout a été refusé à {t}. Appelez, ou marquez prêt.",
   "counter.today.toPay": "{sum} à payer",
   "counter.today.nothingToPay": "Rien à payer",
-  "counter.today.daysHere": "ici depuis {n} jours",
+  "counter.today.daysHere": {
+    "one": "ici depuis {n} jour",
+    "other": "ici depuis {n} jours"
+  },
   "counter.today.since": "depuis {t}",
   "counter.today.decline": "Refuser",
   "counter.today.dayFull": "{d} : complet.",
@@ -92,8 +95,14 @@
     "one": "{n} personne a un créneau aujourd’hui.",
     "other": "{n} personnes ont un créneau aujourd’hui."
   },
-  "counter.today.answered": "{who} a répondu il y a {n} minutes : oui à {lines}.",
-  "counter.today.linesYes": "{yes} ligne(s) sur {n}",
+  "counter.today.answered": {
+    "one": "{who} a répondu il y a {n} minute, {lines}.",
+    "other": "{who} a répondu il y a {n} minutes, {lines}."
+  },
+  "counter.today.linesYes": {
+    "one": "ligne acceptée : {yes} sur {n}",
+    "other": "lignes acceptées : {yes} sur {n}"
+  },
   "counter.today.coming": "Attendus aujourd’hui",
   "counter.today.noneComing": "Personne d’autre n’a de créneau aujourd’hui.",
   "counter.today.needs": "Réponse attendue",
@@ -177,12 +186,15 @@
     "one": "{n} dossier précédent",
     "other": "{n} dossiers précédents"
   },
-  "counter.intake.items": "{n} objets",
+  "counter.intake.items": {
+    "one": "{n} objet",
+    "other": "{n} objets"
+  },
   "counter.intake.kept": "conservé sur cet appareil depuis {t}",
   "counter.intake.saved": "{no} enregistré à {t}",
   "counter.intake.add": "Ajouter un objet",
   "counter.intake.missing": {
-    "one": "Il manque une chose : {x}",
+    "one": "Il manque {n} chose : {x}",
     "other": "Il manque {n} choses, d’abord {x}"
   },
   "counter.intake.next": "Suite : photos sur la tablette",
@@ -222,7 +234,10 @@
   "counter.photos.landed": "Les photos de la tablette s’affichent ici à leur arrivée. La dernière est arrivée à {t}.",
   "counter.photos.refused": "Cette image n’a pas été acceptée. Une photo en JPG, PNG ou WebP convient.",
   "counter.photos.hint": "Deux à quatre photos : l’objet entier, puis les dégâts.",
-  "counter.photos.enough": "{n} photos au maximum.",
+  "counter.photos.enough": {
+    "one": "{n} photo au maximum.",
+    "other": "{n} photos au maximum."
+  },
   "counter.photos.choose": "Choisir des photos",
   "counter.photos.back": "Retour à l’objet et au problème",
   "counter.photos.turn": "Suite : tournez la tablette vers le client",
@@ -304,7 +319,10 @@
   "counter.test.noneSub": "Dans ce cas, nous ne pouvons pas tout tester.",
   "counter.slip.size": "Papier",
   "counter.slip.label": "Étiquette",
-  "counter.slip.labels": "{n} étiquettes",
+  "counter.slip.labels": {
+    "one": "{n} étiquette",
+    "other": "{n} étiquettes"
+  },
   "counter.slip.labelSub": "62 × 29 mm. Elle se colle sur l’objet, donc sans nom.",
   "counter.slip.noPaper": "Sans papier",
   "counter.slip.noPaperSub": "Le bon part par e-mail, avec le même contenu et le lien vers la page.",
@@ -315,7 +333,10 @@
   "counter.slip.mailOnly": "Seulement par e-mail",
   "counter.slip.without": "Terminer sans imprimer",
   "counter.slip.print": "Imprimer les deux",
-  "counter.slip.printMany": "Imprimer le bon et {n} étiquettes",
+  "counter.slip.printMany": {
+    "one": "Imprimer le bon et {n} étiquette",
+    "other": "Imprimer le bon et {n} étiquettes"
+  },
   "counter.slip.again": "Réimprimer",
   "counter.slip.finish": "Terminer",
   "counter.slip.send": "Envoyer le bon, imprimer l’étiquette",
@@ -345,7 +366,7 @@
   "counter.hand.notReady": "{no} n’est pas prêt : {state}",
   "counter.hand.promised": "Promis pour {t}.",
   "counter.hand.checks": {
-    "one": "Un contrôle reste à faire.",
+    "one": "{n} contrôle reste à faire.",
     "other": "{n} contrôles restent à faire."
   },
   "counter.hand.done": "Rendu {t}",
@@ -384,7 +405,10 @@
   "counter.hand.unsafeTitle": "« {x} » n’est pas en ordre",
   "counter.hand.unsafeSay": "Ce que l’on dit au client",
   "counter.hand.titleMany": "Restitution {no}",
-  "counter.hand.ticked": "{a} objets cochés sur {n}",
+  "counter.hand.ticked": {
+    "one": "Objet coché : {a} sur {n}",
+    "other": "Objets cochés : {a} sur {n}"
+  },
   "counter.hand.open": "Il manque encore : {x}",
   "counter.hand.lackItem": "ce qui est rendu",
   "counter.hand.lackSafety": "ce que l’on dit au client",
@@ -498,7 +522,7 @@
   "counter.history.first": "Première fois ici.",
   "counter.history.firstSub": "Ce qui est fait maintenant apparaîtra ici ensuite.",
   "counter.history.before": {
-    "one": "Un ancien dossier appartient au client précédent.",
+    "one": "{n} ancien dossier appartient au client précédent.",
     "other": "{n} anciens dossiers appartiennent au client précédent."
   },
   "counter.history.beforeSub": "Ils y restent. Vous voyez ici ce qui a été fait depuis le {d}.",

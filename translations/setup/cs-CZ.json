@@ -20,7 +20,11 @@
   "setup.start.title": "Nastavte svou opravnu",
   "setup.start.what": "Co opravujete?",
   "setup.start.whatSub": "Vyberte jeden nebo víc. Všechno můžete později změnit.",
-  "setup.count.asked": "otázky a kontroly: {n}",
+  "setup.count.asked": {
+    "one": "{n} otázka nebo kontrola",
+    "few": "{n} otázky a kontroly",
+    "other": "{n} otázek a kontrol"
+  },
   "setup.count.questions": {
     "one": "{n} otázka",
     "few": "{n} otázky",
@@ -31,15 +35,27 @@
     "few": "{n} kontroly",
     "other": "{n} kontrol"
   },
-  "setup.count.packages": "balíčky: {n}",
+  "setup.count.packages": {
+    "one": "{n} balíček",
+    "few": "{n} balíčky",
+    "other": "{n} balíčků"
+  },
   "setup.start.notKept": "předměty se neukládají",
   "setup.start.noCatalogue": "bez katalogu dílů",
   "setup.start.none": "Zatím nic vybráno",
-  "setup.start.many": "Vybrané druhy: {n}",
+  "setup.start.many": {
+    "one": "Vybraný jeden druh",
+    "few": "Vybrané {n} druhy",
+    "other": "Vybráno {n} druhů"
+  },
   "setup.start.go": "Dál",
   "setup.start.later": "Později",
   "setup.start.welcome": "Vítejte zpět.",
-  "setup.start.still": "Vaše druhy ({n}) jsou pořád vybrané.",
+  "setup.start.still": {
+    "one": "Váš druh je pořád vybraný.",
+    "few": "Vaše {n} druhy jsou pořád vybrané.",
+    "other": "Vašich {n} druhů je pořád vybraných."
+  },
   "setup.start.name": "Název opravny",
   "setup.start.phone": "Telefon pro zákazníky",
   "setup.start.open": "Kdy máte otevřeno?",
@@ -53,13 +69,21 @@
   "setup.pay.onlineOn": "Poskytovatel plateb je připojený.",
   "setup.price.title": "Jedna cena na začátek",
   "setup.price.sub": "Kolik to u vás stojí? Ostatní počkají.",
-  "setup.price.minutes": "{n} minut",
+  "setup.price.minutes": {
+    "one": "{n} minuta",
+    "few": "{n} minuty",
+    "other": "{n} minut"
+  },
   "setup.price.vat": "Vaše sazba DPH v %",
   "setup.price.vatSub": "Nechte prázdné, pokud ji teď nevíte. Dokud ji nezadáte, DPH se nepočítá.",
   "setup.price.first": "Přijmout první předmět",
   "setup.price.save": "Uložit cenu",
   "setup.price.noKind": "Cena patří k druhu předmětu. Nejdřív vyberte, co opravujete.",
-  "setup.over.open": "Ještě chybí: {n}",
+  "setup.over.open": {
+    "one": "Ještě chybí jedna věc",
+    "few": "Ještě chybí {n} věci",
+    "other": "Ještě chybí {n} věcí"
+  },
   "setup.over.done": "Všechno je nastavené",
   "setup.over.all": "Všechno je nastavené.",
   "setup.over.doneSub": "Cokoli z toho můžete kdykoli změnit.",
@@ -71,7 +95,11 @@
   "setup.over.laterSub": "Udělejte to, až se vám to bude hodit.",
   "setup.over.take": "Přijmout předmět",
   "setup.over.change": "Něco změnit",
-  "setup.over.kinds": "Používané druhy: {n}",
+  "setup.over.kinds": {
+    "one": "Jeden používaný druh",
+    "few": "{n} používané druhy",
+    "other": "{n} používaných druhů"
+  },
   "setup.over.hours": "Týden a dny, kdy máte zavřeno",
   "setup.over.settings": "Opravna, DPH, faktury, zprávy, tým",
   "setup.miss.kinds": "Co opravujete",
@@ -86,7 +114,11 @@
   "setup.miss.vat": "Vaše sazba DPH je 0 %",
   "setup.miss.vat.sub": "To je správně jen tehdy, když vaše opravna DPH neúčtuje. Nastavte ji, než první cena odejde zákazníkovi.",
   "setup.miss.vat.do": "Podívat se",
-  "setup.miss.prices": "Balíčky bez ceny: {a} z {n}",
+  "setup.miss.prices": {
+    "one": "Bez ceny: {a} z {n} balíčku",
+    "few": "Bez ceny: {a} z {n} balíčků",
+    "other": "Bez ceny: {a} z {n} balíčků"
+  },
   "setup.miss.prices.sub": "Do té doby musí cenu pokaždé někdo napsat.",
   "setup.miss.prices.do": "Zadat",
   "setup.miss.hours": "Vaše otevírací doba",
@@ -203,7 +235,11 @@
   "setup.part.gone": "{n}: odebráno.",
   "setup.part.hidden": "{n}: skryto. Starým zakázkám zůstává.",
   "setup.part.cannotGo": "„{n}“ odebrat nejde.",
-  "setup.part.usedBy": "Používají to zakázky nebo předměty: {n}.",
+  "setup.part.usedBy": {
+    "one": "Používá to jedna zakázka nebo jeden předmět.",
+    "few": "Používají to {n} zakázky nebo předměty.",
+    "other": "Používá to {n} zakázek nebo předmětů."
+  },
   "setup.part.used": "Používají to zakázky nebo předměty.",
   "setup.part.canHide": "Můžete to skrýt: starým zakázkám to zůstane, u nových se ptát nebudeme.",
   "setup.pack.sub": "váš ceník",
@@ -231,8 +267,16 @@
   "setup.pack.badNumber": "Zadejte celé číslo.",
   "setup.pack.one": "Změněna jedna cena: {n}, {x}.",
   "setup.pack.oneAway": "Odebrána jedna cena: {n}.",
-  "setup.pack.changes": "Neuložené změny: {n}",
-  "setup.pack.keep": "Už dohodnutým zakázkám zůstává {x}. Počet: {n}.",
+  "setup.pack.changes": {
+    "one": "{n} neuložená změna",
+    "few": "{n} neuložené změny",
+    "other": "{n} neuložených změn"
+  },
+  "setup.pack.keep": {
+    "one": "Jedné už dohodnuté zakázce zůstává {x}.",
+    "few": "{n} už dohodnutým zakázkám zůstává {x}.",
+    "other": "{n} už dohodnutým zakázkám zůstává {x}."
+  },
   "setup.pack.keepAll": "Už dohodnutým zakázkám zůstávají jejich ceny.",
   "setup.pack.save": "Uložit cenu",
   "setup.pack.saveAll": "Uložit ceny",
@@ -296,7 +340,11 @@
   "setup.group.repair": "K opravě",
   "setup.group.money": "K penězům a k tomu, co píšete",
   "setup.group.slots": "K termínům předání",
-  "setup.set.many": "Neuložené změny: {n}",
+  "setup.set.many": {
+    "one": "Jedna neuložená změna",
+    "few": "{n} neuložené změny",
+    "other": "{n} neuložených změn"
+  },
   "setup.set.look": "Něco ještě není správně. Je to označené červeně.",
   "setup.set.leave": "Nechat, jak to bylo",
   "setup.set.save": "Uložit nastavení",

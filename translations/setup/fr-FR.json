@@ -20,7 +20,10 @@
   "setup.start.title": "Configurez votre atelier",
   "setup.start.what": "Que réparez-vous ?",
   "setup.start.whatSub": "Choisissez-en un ou plusieurs. Tout peut être modifié plus tard.",
-  "setup.count.asked": "{n} questions et contrôles",
+  "setup.count.asked": {
+    "one": "{n} question ou contrôle",
+    "other": "{n} questions et contrôles"
+  },
   "setup.count.questions": {
     "one": "{n} question",
     "other": "{n} questions"
@@ -29,19 +32,22 @@
     "one": "{n} contrôle",
     "other": "{n} contrôles"
   },
-  "setup.count.packages": "{n} forfaits",
+  "setup.count.packages": {
+    "one": "{n} forfait",
+    "other": "{n} forfaits"
+  },
   "setup.start.notKept": "objets non mémorisés",
   "setup.start.noCatalogue": "pas de catalogue de pièces",
   "setup.start.none": "Rien de choisi",
   "setup.start.many": {
-    "one": "Un type choisi",
+    "one": "{n} type choisi",
     "other": "{n} types choisis"
   },
   "setup.start.go": "Continuer",
   "setup.start.later": "Plus tard",
   "setup.start.welcome": "Nous revoilà.",
   "setup.start.still": {
-    "one": "Votre type est toujours choisi.",
+    "one": "{n} type est toujours choisi.",
     "other": "Vos {n} types sont toujours choisis."
   },
   "setup.start.name": "Nom de l’atelier",
@@ -57,14 +63,17 @@
   "setup.pay.onlineOn": "Un prestataire de paiement est connecté.",
   "setup.price.title": "Un prix pour commencer",
   "setup.price.sub": "Combien cela coûte-t-il chez vous ? Les autres peuvent attendre.",
-  "setup.price.minutes": "{n} minutes",
+  "setup.price.minutes": {
+    "one": "{n} minute",
+    "other": "{n} minutes"
+  },
   "setup.price.vat": "Votre taux de TVA, en %",
   "setup.price.vatSub": "Laissez vide si vous ne le savez pas maintenant. Tant qu’il n’est pas saisi, aucune TVA n’est calculée.",
   "setup.price.first": "Prendre le premier objet",
   "setup.price.save": "Enregistrer le prix",
   "setup.price.noKind": "Un prix va avec un type d’objet. Choisissez d’abord ce que vous réparez.",
   "setup.over.open": {
-    "one": "Il manque encore une chose",
+    "one": "Il manque encore {n} chose",
     "other": "Il manque encore {n} choses"
   },
   "setup.over.done": "Tout est configuré",
@@ -79,7 +88,7 @@
   "setup.over.take": "Prendre un objet",
   "setup.over.change": "Modifier quelque chose",
   "setup.over.kinds": {
-    "one": "Un type utilisé",
+    "one": "{n} type utilisé",
     "other": "{n} types utilisés"
   },
   "setup.over.hours": "La semaine et vos jours de fermeture",
@@ -96,7 +105,10 @@
   "setup.miss.vat": "Votre taux de TVA est de 0 %",
   "setup.miss.vat.sub": "Ce n’est juste que si votre atelier ne facture pas de TVA. Réglez-le avant d’envoyer un premier prix à un client.",
   "setup.miss.vat.do": "Regarder",
-  "setup.miss.prices": "{a} forfaits sur {n} n’ont pas de prix",
+  "setup.miss.prices": {
+    "one": "Forfait sans prix : {a} sur {n}",
+    "other": "Forfaits sans prix : {a} sur {n}"
+  },
   "setup.miss.prices.sub": "D’ici là, quelqu’un doit saisir le prix à chaque fois.",
   "setup.miss.prices.do": "Les saisir",
   "setup.miss.hours": "Vos horaires",
@@ -214,7 +226,7 @@
   "setup.part.hidden": "{n} : masqué. Les anciens dossiers le gardent.",
   "setup.part.cannotGo": "« {n} » ne peut pas être retiré.",
   "setup.part.usedBy": {
-    "one": "Un dossier ou un objet l’utilise.",
+    "one": "{n} dossier ou objet l’utilise.",
     "other": "{n} dossiers ou objets l’utilisent."
   },
   "setup.part.used": "Des dossiers ou des objets l’utilisent.",
@@ -244,10 +256,13 @@
   "setup.pack.badNumber": "Saisissez un nombre entier.",
   "setup.pack.one": "Un prix modifié : {n}, {x}.",
   "setup.pack.oneAway": "Un prix retiré : {n}.",
-  "setup.pack.changes": "{n} modifications non enregistrées",
+  "setup.pack.changes": {
+    "one": "{n} modification non enregistrée",
+    "other": "{n} modifications non enregistrées"
+  },
   "setup.pack.keep": {
-    "one": "Un dossier déjà convenu garde {x}. Il y en a {n}.",
-    "other": "Les dossiers déjà convenus gardent {x}. Il y en a {n}."
+    "one": "{n} dossier déjà convenu garde {x}.",
+    "other": "{n} dossiers déjà convenus gardent {x}."
   },
   "setup.pack.keepAll": "Les dossiers déjà convenus gardent leurs prix.",
   "setup.pack.save": "Enregistrer le prix",
@@ -313,7 +328,7 @@
   "setup.group.money": "Sur l’argent, et ce que vous écrivez",
   "setup.group.slots": "Sur les créneaux de dépôt",
   "setup.set.many": {
-    "one": "Une modification non enregistrée",
+    "one": "{n} modification non enregistrée",
     "other": "{n} modifications non enregistrées"
   },
   "setup.set.look": "Quelque chose n’est pas encore correct. C’est marqué en rouge.",

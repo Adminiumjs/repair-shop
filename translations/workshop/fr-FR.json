@@ -15,7 +15,10 @@
   "workshop.since": "depuis {when}",
   "workshop.noPromise": "aucun jour promis",
   "workshop.promised": "promis pour {day}",
-  "workshop.daysHere": "ici depuis {n} jours",
+  "workshop.daysHere": {
+    "one": "ici depuis {n} jour",
+    "other": "ici depuis {n} jours"
+  },
   "workshop.nobodyYet": "Encore personne",
   "workshop.somebody": "Quelqu’un",
   "workshop.noJob": "Ce dossier n’existe pas.",
@@ -26,17 +29,17 @@
   "workshop.why.noWork": "Rien n’est encore convenu",
   "workshop.why.noneMissing": "Aucune pièce ne manque",
   "workshop.why.missing": {
-    "one": "Il manque encore une pièce",
+    "one": "Il manque encore {n} pièce",
     "other": "Il manque encore {n} pièces"
   },
   "workshop.why.checks": {
-    "one": "Un contrôle reste à faire",
+    "one": "{n} contrôle reste à faire",
     "other": "{n} contrôles restent à faire"
   },
   "workshop.why.first": "Il passe d’abord par « À faire »",
   "workshop.why.isReady": "Il est prêt ; l’accueil peut le reprendre",
   "workshop.kept": {
-    "one": "Une saisie attend sur cet appareil et partira dès le retour de la connexion.",
+    "one": "{n} saisie attend sur cet appareil et partira dès le retour de la connexion.",
     "other": "{n} saisies attendent sur cet appareil et partiront dès le retour de la connexion."
   },
   "workshop.noConnection": "Pas de connexion. Appuyez de nouveau quand elle est revenue.",
@@ -82,7 +85,7 @@
   "workshop.allDone": "Tout est fait.",
   "workshop.noneFree": "Aucun dossier n’est libre.",
   "workshop.nFree": {
-    "one": "Un dossier est libre.",
+    "one": "{n} dossier est libre.",
     "other": "{n} dossiers sont libres."
   },
   "workshop.partHere": "{part} : la pièce est là.",
@@ -113,7 +116,10 @@
   "workshop.movedYes": "{no} est passé à « {state} » : le client a dit oui.",
   "workshop.nothing": "Rien ici.",
   "workshop.noParts": "Rien n’attend de pièces.",
-  "workshop.more": "{n} de plus",
+  "workshop.more": {
+    "one": "{n} de plus",
+    "other": "{n} de plus"
+  },
   "workshop.moreBtn": "Plus",
   "workshop.startWork": "Commencer",
   "workshop.startCheck": "Commencer le contrôle",
@@ -200,7 +206,10 @@
   "workshop.beforeAfter": "Avant et après",
   "workshop.before": "Avant",
   "workshop.after": "Après",
-  "workshop.afterWork": "Après le travail : {n} contrôles",
+  "workshop.afterWork": {
+    "one": "Après le travail : {n} contrôle",
+    "other": "Après le travail : {n} contrôles"
+  },
   "workshop.noFullTest": "Pas de code : test complet impossible.",
   "workshop.noFullTestSub": "Ce que vous ne pouvez pas tester est marqué « Sans objet ».",
   "workshop.notes": "Notes",
@@ -211,7 +220,7 @@
   "workshop.money": "Argent",
   "workshop.agreed": "Convenu",
   "workshop.withExtra": {
-    "one": "Avec la ligne en plus : {sum}",
+    "one": "Avec {n} ligne en plus : {sum}",
     "other": "Avec les {n} lignes en plus : {sum}"
   },
   "workshop.askedSum": "Demandé, pas encore de réponse : {sum}",
@@ -223,18 +232,30 @@
   "workshop.past.sent": "Devis {n} envoyé",
   "workshop.past.sentAgain": "Devis {n} envoyé, il remplace {old}",
   "workshop.past.extra": {
-    "one": "Travail en plus demandé : une chose",
+    "one": "Travail en plus demandé : {n} chose",
     "other": "Travail en plus demandé : {n} choses"
   },
   "workshop.past.findings": {
-    "one": "Un constat par {by}",
+    "one": "{n} constat par {by}",
     "other": "{n} constats par {by}"
   },
   "workshop.past.findingsN": "Constats : {n}",
-  "workshop.past.answered.link": "Réponse par lien : oui à {a} lignes sur {n}",
-  "workshop.past.answered.phone": "Réponse par téléphone : oui à {a} lignes sur {n}",
-  "workshop.past.answered.message": "Réponse par message : oui à {a} lignes sur {n}",
-  "workshop.past.answered.counter": "Réponse à l’accueil : oui à {a} lignes sur {n}",
+  "workshop.past.answered.link": {
+    "one": "Réponse par lien, ligne acceptée : {a} sur {n}",
+    "other": "Réponse par lien, lignes acceptées : {a} sur {n}"
+  },
+  "workshop.past.answered.phone": {
+    "one": "Réponse par téléphone, ligne acceptée : {a} sur {n}",
+    "other": "Réponse par téléphone, lignes acceptées : {a} sur {n}"
+  },
+  "workshop.past.answered.message": {
+    "one": "Réponse par message, ligne acceptée : {a} sur {n}",
+    "other": "Réponse par message, lignes acceptées : {a} sur {n}"
+  },
+  "workshop.past.answered.counter": {
+    "one": "Réponse à l’accueil, ligne acceptée : {a} sur {n}",
+    "other": "Réponse à l’accueil, lignes acceptées : {a} sur {n}"
+  },
   "workshop.past.copied": "Lien copié par {by}, {at}",
   "workshop.past.asked": "Le client a posé une question",
   "workshop.past.callMe": "Le client demande un appel",
@@ -243,7 +264,10 @@
   "workshop.codeGiven": "Donné {given}. Supprimé au plus tard {until}.",
   "workshop.showCode": "Afficher le code",
   "workshop.everyLook": "Chaque consultation est notée avec votre nom.",
-  "workshop.showFor": "Afficher {n} secondes",
+  "workshop.showFor": {
+    "one": "Afficher {n} seconde",
+    "other": "Afficher {n} secondes"
+  },
   "workshop.hideCode": "Masquer",
   "workshop.hiddenAt": "De nouveau masqué à {time}",
   "workshop.secondsLeft": "encore {n} s",
@@ -277,7 +301,7 @@
   "workshop.answerInSub": "Le dossier avance tout seul dans un instant.",
   "workshop.partUnseen": "Personne n’a encore vérifié si elle est là.",
   "workshop.slow": {
-    "one": "Une saisie est encore en route.",
+    "one": "{n} saisie est encore en route.",
     "other": "{n} saisies sont encore en route."
   },
   "workshop.codeAs": "Vous regardez en tant que {by}.",
