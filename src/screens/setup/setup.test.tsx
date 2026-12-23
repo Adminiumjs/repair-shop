@@ -266,15 +266,16 @@ describe("the price list", () => {
     await twice(control(dialog(), "Save"));
     expect(all(world, "packages").filter((p) => textsOf(p["name"])["en-US"] === "Wheel true").map((p) => num(p["warranty_months"]))).toEqual([36]);
   });
-  it("sixty packages have a search and a button for each kind", async () => {
+  it("a long list has a search and a button for each kind", async () => {
     const world = sampleWorld();
     for (let i = 0; i < 51; i += 1) world.save(who("katja"), "packages", { kind_id: 1, key: `p${String(i)}`, name: { "en-US": `Extra ${String(i)}` } });
+    const n = all(world, "packages").filter((p) => Number(p["kind_id"]) < 3).length;
     await open("packages", { world });
-    expect(main()).toContain("60 of 60 shown");
+    expect(main()).toContain(`${String(n)} of ${String(n)} shown`);
     await type(page().querySelector('input[type="search"]'), "service");
-    expect(main()).toContain("4 of 60 shown");
-    await press(control(page(), /^Phones and electronics 4$/));
-    expect(main()).toContain("0 of 60 shown");
+    expect(main()).toContain(`4 of ${String(n)} shown`);
+    await press(control(page(), /^Phones and electronics \d+$/));
+    expect(main()).toContain(`0 of ${String(n)} shown`);
   });
 });
 

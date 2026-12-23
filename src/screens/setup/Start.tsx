@@ -152,7 +152,7 @@ function PriceStep({ port, shop }: StepProps) {
   const kind = shop.kinds.find((k) => k.active && k.packages.some((p) => yes(p["active"])));
   // A service says more about a shop than a flat tyre does.
   const packs = (kind?.packages ?? []).filter((p) => yes(p["active"]));
-  const pack = packs.find((p) => !yes(p["quick"])) ?? packs[0];
+  const pack = packs.find((p) => p["key"] === "small") ?? packs.find((p) => !yes(p["quick"])) ?? packs[0];
   const was = num(pack?.["price"]);
   const rate = num(shop.settings?.["tax_rate"]) ?? 0;
   const [price, setPrice] = useState(was === null ? "" : typed(was, locale));
