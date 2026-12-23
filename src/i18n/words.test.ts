@@ -1,30 +1,30 @@
-/** English and German have every word; a language still open has no word English lacks; none says what a shop must not. */
+/** Every language has every word and none English lacks; none says what a shop must not. */
 import { describe, expect, it } from "vitest";
 
 import { EN } from "./en.ts";
 import { fill, translator } from "./index.tsx";
 import { LANGUAGES } from "./locale.ts";
 import { MESSAGES, WORDS, wordsOf } from "./messages.ts";
-import { PARTS, WRITTEN } from "./parts.ts";
+import { PARTS } from "./parts.ts";
 
 const holes = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
 const stars = (s: string) => s.match(/\*/g)?.length ?? 0;
 
 describe("the words", () => {
   for (const tag of LANGUAGES)
-    it(`${tag}: no word English lacks, each with its holes and its bold marks${(WRITTEN as readonly string[]).includes(tag) ? ", and none missing" : ""}`, () => {
+    it(`${tag}: no word English lacks, each with its holes and its bold marks, and none missing`, () => {
       for (const part of PARTS) {
         const en = WORDS["en-US"]![part];
         const words = WORDS[tag]![part];
         expect(Object.keys(words).filter((k) => !(k in en)), part).toEqual([]);
         expect(Object.entries(words).filter(([k, v]) => v.trim() === "" || holes(v) !== holes(en[k]!) || stars(v) !== stars(en[k]!)).map(([k]) => k), part).toEqual([]);
-        if ((WRITTEN as readonly string[]).includes(tag)) expect(Object.keys(en).filter((k) => !(k in words)), part).toEqual([]);
+        expect(Object.keys(en).filter((k) => !(k in words)), part).toEqual([]);
       }
     });
-  it.each(["mail", "manifest"] as const)("%s: each written language has every text, with its marks", (part) => {
+  it.each(["mail", "manifest"] as const)("%s: each language has every text, with its marks", (part) => {
     const marks = (s: string) => [...s.matchAll(/\{\{.*?\}\}|\{\w+\}/g)].map((m) => m[0]).sort().join();
     const en = wordsOf(part, "en-US");
-    for (const tag of WRITTEN) {
+    for (const tag of LANGUAGES) {
       const words = wordsOf(part, tag);
       expect(Object.keys(en).filter((k) => !words[k]?.trim() || marks(words[k]) !== marks(en[k]!)), tag).toEqual([]);
       expect(Object.keys(words).filter((k) => !(k in en)), tag).toEqual([]);
