@@ -97,7 +97,9 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           expect(there.person!["language"]).toBe("de-DE");
           // Gone back to and saved again, the package is still the same one.
           await saveDropOff(ports.counter, { ...saved, person: { ...saved.person, language: "de-DE" } }, desk);
-          expect((await mine("job_lines", "job_id", there.jobs[0]!["id"])).map((l) => l["title"])).toEqual(["Kleine Inspektion"]);
+          expect((await mine("job_lines", "job_id", there.jobs[0]!["id"])).filter((l) => n(l["live"]) === 1).map((l) => [l["title"], n(l["warranty_months"])])).toEqual([["Kleine Inspektion", 24]]);
+          // What it takes from the stock was noted once, and stays noted.
+          expect(n((await ports.counter.row("jobs", String(there.jobs[0]!["id"])))!["work_total"])).toBe(35);
         });
         it("two presses at the same moment are one drop-off", async () => {
           const row = await shop.person();

@@ -74,7 +74,7 @@ describe("an answer on the phone", () => {
     await say(true, true, false);
     expect(main()).toContain("Choose how they said it.");
     await press(control(page, "On the phone"));
-    expect(main()).toContain("You agree that Lena said yes to €78.00. Lena gets a receipt now.");
+    expect(main()).toContain("You agree that Lena said yes to €78.00. Lena gets a confirmation now.");
     expect(all(world, "approvals")).toHaveLength(before);
     await twice(control(page, "Write down the answer"));
     expect(all(world, "approvals")).toHaveLength(before + 1);

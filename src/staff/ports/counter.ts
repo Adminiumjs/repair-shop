@@ -518,11 +518,22 @@ export async function speakTo(port: StaffPort, taken: Taken, language: string, k
   for (const job of taken.jobs) {
     const id = String(job["id"]);
     jobs.push(await port.update("jobs", id, clean({ language, title_theirs: titled(job, taken.items.get(String(job["item_id"]))) ?? undefined })));
+    // Read anew: a try before this one may have written some of it. A line stays as it was written, so one in their
+    // language takes its place, at the same price.
+    const there = await port.rows("job_lines", { where: [eq("job_id", id), eq("live", 1)] });
     const renamed: Row[] = [];
-    for (const line of taken.lines.get(id) ?? []) {
+    for (const line of there) {
       const pack = line["source"] === "package" ? packages.find((p) => p.kindId === String(job["kind_id"]) && isCalled(p, line["title"])) : undefined;
       const title = pack === undefined ? line["title"] : calledIn(pack, language);
-      renamed.push(title === line["title"] ? line : await port.update("job_lines", String(line["id"]), { title }));
+      if (title === line["title"]) {
+        renamed.push(line);
+        continue;
+      }
+      if (!there.some((l) => l !== line && l["source"] === "package" && l["title"] === title)) {
+        const same = Object.fromEntries(["source", "type", "price", "quantity", "minutes", "warranty_months", "with_tax"].map((column) => [column, line[column] ?? undefined]));
+        renamed.push(await port.save("job_lines", { job_id: id, ...clean(same), title }));
+      }
+      await port.update("job_lines", String(line["id"]), { state: "dropped" });
     }
     lines.set(id, renamed);
   }

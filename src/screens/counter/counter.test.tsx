@@ -61,7 +61,7 @@ describe("the tablet in the customer's hand", () => {
         const [first, second] = ofDrop(w);
         first!["public_title"] = "Red bike";
         second!["public_title"] = "Robin";
-        for (const j of ofDrop(w)) j["state"] = "received";
+        for (const j of ofDrop(w)) Object.assign(j, { state: "received", taking_in: 1 });
       },
     });
     await act(async () => goStaff("promise", rest));
@@ -70,19 +70,20 @@ describe("the tablet in the customer's hand", () => {
     await type(page.querySelector(".c-lang select"), "fr-FR");
     await act(async () => { await new Promise((r) => setTimeout(r, 600)); });
     await settle();
+    expect(page.querySelector(".say.danger")).toBeNull();
     const [first, second] = ofDrop(world);
-    expect([first, second].map((j) => [j!["language"], j!["title_theirs"]])).toEqual([["fr-FR", "Vélo rouge"], ["fr-FR", "Robin"]]);
+    expect([first, second].map((j) => [j!["language"], j!["title_theirs"]])).toEqual([["fr-FR", "Vélo, rouge"], ["fr-FR", "Robin"]]);
     const drop = all(world, "drop_offs").find((d) => String(d["id"]) === rest)!;
     expect([drop["language"], all(world, "people").find((p) => String(p["id"]) === String(drop["person_id"]))!["language"]]).toEqual(["fr-FR", "fr-FR"]);
-    expect(textOf(page.querySelector("main"))).toContain("Vélo rouge");
-    const line = all(world, "job_lines").find((l) => String(l["job_id"]) === String(first!["id"]) && l["source"] === "package")!;
-    expect(line["title"]).toBe("Petite révision");
+    expect(textOf(page.querySelector("main"))).toContain("Vélo, rouge");
+    const lines = all(world, "job_lines").filter((l) => String(l["job_id"]) === String(first!["id"]) && l["source"] === "package" && l["state"] !== "dropped");
+    expect(lines.map((l) => l["title"])).toEqual(["Petite révision"]);
     await act(async () => goStaff("slip", rest));
     await settle();
     await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
     const slip = page.querySelector(".c-paper")!;
     expect([slip.getAttribute("lang"), slip.getAttribute("dir")]).toEqual(["fr-FR", "ltr"]);
-    expect(textOf(slip)).toContain("Vélo rouge");
+    expect(textOf(slip)).toContain("Vélo, rouge");
   });
 });
 
