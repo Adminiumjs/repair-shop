@@ -13,10 +13,11 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import { cents, priceIn, receiptUsed, today } from "../../staff/ports/counter.ts";
-import { deskOf, giveBack, isVoid, leftOf, mostBack, newBack, newPress, openOf, readIssued, referenceUsed, takePayment, TestLink, toGiveBack, type BackPress, type HandWay, type Issued, type PayDesk, type PayLink, type PayPlan, type Press, type Underway } from "../../staff/ports/money.ts";
+import { deskOf, giveBack, isVoid, leftOf, mostBack, ratesLeft, newBack, newPress, openOf, readIssued, referenceUsed, takePayment, TestLink, toGiveBack, type BackPress, type HandWay, type Issued, type PayDesk, type PayLink, type PayPlan, type Press, type Underway } from "../../staff/ports/money.ts";
 import { transferTo } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import { ForWhat, roomAt, WHOLE } from "./ForWhat.tsx";
 import { Line, lineIcon, useHeld, wayIcon, wayOf, Which } from "./parts.tsx";
 
 export default function Payment({ port, rest }: ScreenProps) {
@@ -272,18 +273,23 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
   const [reason, setReason] = useState("");
   const [way, setWay] = useState<HandWay | null>(null);
   const [receipt, setReceipt] = useState("");
+  const [target, setTarget] = useState(WHOLE);
   const saving = useSaving();
   const held = useHeld<{ what: Parameters<typeof giveBack>[2]; press: BackPress }>(saving);
   const [done, setDone] = useState<{ how: "asked" | "done"; amount: number; note: string | null; at: string } | null>(null);
   const text = amount ?? (toDo > 0 ? typed(toDo, locale) : "");
   const sum = priceIn(text);
-  const tooMuch = sum !== null && cents(sum) > cents(most);
+  // What goes back beyond what was paid too much needs a credit note, and that says for what.
+  const rates = ratesLeft(invoice, v.credits);
+  const noted = Math.max(0, cents(sum ?? 0) - cents(waiting)) / 100;
+  const { at, most: room } = roomAt(v.lines, rates, target);
+  const tooMuch = sum !== null && (cents(sum) > cents(most) || cents(noted) > cents(room));
   const byHand: HandWay = way ?? (payment === null || online ? "bank_transfer" : (wayOf(payment) as HandWay));
   const lacks = [...(sum === null || sum <= 0 || tooMuch ? [t("money.pay.lackAmount")] : []), ...(reason.trim() === "" ? [t("money.back.lackReason")] : []), ...(!online && !plain && byHand === "till_receipt" && receipt.trim() === "" ? [t("money.pay.lackReceipt")] : [])];
   const go = () => {
     if (payment === null || sum === null) return;
     void held.run(
-      () => ({ what: { invoiceId: id, payment, amount: sum, reason, way: byHand, receipt }, press: newBack() }),
+      () => ({ what: { invoiceId: id, payment, amount: sum, reason, way: byHand, receipt, at }, press: newBack() }),
       async ({ what, press }) => {
         const how = await giveBack(port, plain ? null : desk, what, press);
         setDone({ how, amount: what.amount, note: str(press.note?.["number"]), at: new Date(port.now()).toISOString() });
@@ -347,7 +353,8 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
         <Card title={t("money.back.much")}>
           <fieldset disabled={held.frozen} className="col mo-form">
             {could.length > 1 ? <Choose stack label={t("money.back.which")} list={could.map((p) => ({ value: String(p["id"]), label: `${t(`money.way.${wayOf(p)}`)}, ${f.day(String(p["paid_at"]))}`, sub: f.money(num(p["amount"]) ?? 0), icon: wayIcon(wayOf(p)) }))} value={String(payment["id"])} onPick={(p) => { setChosen(p); setAmount(null); setWay(null); }} /> : null}
-            <div className="mo-amount"><TextField mono inputMode="decimal" autoFocus autoComplete="off" label={t("money.amount")} value={text} hint={rich("money.upTo", { x: f.money(most) })} error={tooMuch ? rich("money.back.most", { x: f.money(most) }) : text.trim() !== "" && sum === null ? t("money.pay.notSum") : undefined} onChange={(e) => setAmount(e.target.value)} /></div>
+            <div className="mo-amount"><TextField mono inputMode="decimal" autoFocus autoComplete="off" label={t("money.amount")} value={text} hint={rich("money.upTo", { x: f.money(most) })} error={tooMuch ? rich("money.back.most", { x: f.money(Math.min(most, room + waiting)) }) : text.trim() !== "" && sum === null ? t("money.pay.notSum") : undefined} onChange={(e) => setAmount(e.target.value)} /></div>
+            {rates.length > 1 && cents(most) > cents(waiting) ? <ForWhat lines={v.lines} value={target} disabled={held.frozen} onPick={(to, gross) => { setTarget(to); if (gross !== null) setAmount(typed(Math.min(gross + waiting, most), locale)); }} /> : null}
             <TextField label={t("money.reason")} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
             {online || plain ? null : (
               <>

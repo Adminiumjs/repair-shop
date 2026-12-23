@@ -132,6 +132,10 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       const answer = await send<{ currency?: string | null }>(`/api/v1/connections/${encodeURIComponent(await transport.connection())}`, "PATCH", { currency: code });
       currency = answer.currency ?? code;
     },
+    addresses: async () => {
+      const users = (await ask<{ users?: { id: string; email: string }[] }>("/api/v1/users?limit=100")).body?.users;
+      return users === undefined ? null : new Map(users.map((u) => [u.id, u.email]));
+    },
     signIns: async () => (await ask<{ people?: { id: string; name: string; sample?: boolean }[] }>("/api/v1/people?limit=200")).body?.people?.filter((p) => p.sample !== true).map(({ id, name }) => ({ id, name })) ?? null,
     ...(tables["invoices"] === undefined ? {} : { desk: payDesk((where, body) => send(where, "POST", body), async () => ({ connectionId: await transport.connection(), table: tables["invoices"]! }), now, zone) }),
     signOut: async () => {

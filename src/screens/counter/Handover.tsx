@@ -12,12 +12,13 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { NoTaxNumber } from "../../components/tax.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
-import { cents, handOver, monthsOf, newProgress, openLines, owedBy, photosOf, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Unsafe, type Way } from "../../staff/ports/counter.ts";
+import { cents, handOver, monthsOf, newProgress, openLines, owedBy, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Unsafe, type Way } from "../../staff/ports/counter.ts";
 import { transferTo } from "../../staff/ports/setup.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useTheirWords } from "../estimates/shared.tsx";
 import { Marks } from "../workshop/AsTaken.tsx";
+import { LaterList } from "../workshop/Later.tsx";
 import { Strip } from "../workshop/parts.tsx";
 import { Failed, ItemPicture, paintIn, scanned, SignaturePad, useSaving, type Written } from "./parts.tsx";
 
@@ -159,7 +160,8 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
   const all = jobs.flatMap((j) => (h.stays.get(String(j["id"])) ?? []).filter((a) => str(a["given_back_at"]) === null));
 
   // How it came in: somebody who says a scratch is new is shown the picture.
-  const asTaken = jobs.flatMap(photosOf).map((p) => port.fileUrl(p)).filter((u) => u !== null);
+  const later = jobs.flatMap((j) => h.later.get(String(j["id"])) ?? []);
+  const asTaken = jobs.flatMap((j) => h.photos.get(String(j["id"])) ?? []).map((p) => port.fileUrl(p)).filter((u) => u !== null);
   const marks = jobs.flatMap((j) => h.marks.get(String(j["id"])) ?? []);
 
   // The words begin with what the bench wrote; whoever hands it over may say more.
@@ -241,6 +243,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
           {marks.length === 0 ? null : <Marks marks={marks} />}
         </div>
       )}
+      {later.length === 0 ? null : <div className="c-gap col tight_"><span className="lbl">{t("workshop.later")}</span><LaterList port={port} rows={later} /></div>}
       {all.map((a) => <Tick key={String(a["id"])} on={back[String(a["id"])] !== false} onChange={(on) => setBack({ ...back, [String(a["id"])]: on })} label={str(a["what"])} sub={t("counter.hand.giveBack")} />)}
       {unsafe.map((u) => (
         <div key={u.id} className="c-gap col tight_">

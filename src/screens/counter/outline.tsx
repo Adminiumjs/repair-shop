@@ -19,6 +19,8 @@ const CAR: readonly Spot[] = [spot("counter.place.front", 34, 80, 40, 40), spot(
 const PLAIN: readonly Spot[] = [spot("counter.place.top", 107, 24, 100, 24), spot("counter.place.left", 48, 70, 34, 60), spot("counter.place.front", 107, 70, 70, 60), spot("counter.place.right", 166, 70, 34, 60), spot("counter.place.bottom", 107, 116, 100, 24)];
 export const spotsOf = (icon: string): readonly Spot[] => (icon === "bike" ? BIKE : icon === "smartphone" || icon === "laptop" ? PHONE : icon === "car" ? CAR : PLAIN);
 /** The part nearest to where the outline was tapped. */
+/** Every place that can be tapped, by its key. */
+export const PLACES: readonly MessageKey[] = [...new Set([BIKE, PHONE, CAR, PLAIN].flat().map((x) => x.key))];
 export function nearest(spots: readonly Spot[], x: number, y: number): Spot {
   const far = (s: Spot) => Math.hypot(Math.max(0, Math.abs(x - s.x) - s.w / 2), Math.max(0, Math.abs(y - s.y) - s.h / 2)) * 1000 + Math.hypot(x - s.x, y - s.y);
   return [...spots].sort((a, b) => far(a) - far(b))[0]!;

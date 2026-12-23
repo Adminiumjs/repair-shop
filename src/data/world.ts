@@ -25,8 +25,9 @@ export interface Who {
 }
 type Limit = { rows?: { read?: { reach: string }; delete?: { reach: string } }; readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
 type Where = { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gte?: number; lte?: number; gt?: number };
-interface Move { to: string; roles?: string[]; undo?: true; requires?: { where: Where[] } }
-interface States { onlyLater?: (string | { column: string; in: string[] })[]; effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; changeIn?: string[]; lock?: boolean; lockLinked?: Record<string, string[]>; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
+interface Linked { via: string; where: Where[] }
+interface Move { to: string; roles?: string[]; undo?: true; requires?: { where?: Where[]; linked?: Linked[] } }
+interface States { onlyLater?: (string | { column: string; in: string[] })[]; effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where?: Where[]; linked?: Linked[] } }; children?: Record<string, { via: string; createIn?: string[]; changeIn?: string[]; lock?: boolean; lockLinked?: Record<string, string[]>; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
 
 const table = (ref: string): Table => {
   const found = TABLES.find((t) => t.ref === ref);
@@ -137,7 +138,9 @@ export class World {
       const states = table(ref).states as unknown as States | undefined;
       for (const [column, was] of Object.entries(seen ?? {})) if (String(before[column] ?? "") !== String(was ?? "")) refuse(409, "ROW_CHANGED", "The row changed while you were changing it; look again.", { column });
       const move = states === undefined ? null : this.move(who, ref, states, before, patch, from);
+      if (move !== null) this.beside(table(ref), row, move.requires?.linked);
       Object.assign(row, patch);
+      this.guarded(table(ref), before, row);
       // Another row linked: what is copied from it is taken again, unless the save says it itself.
       for (const c of table(ref).columns) {
         const via = (c.rules?.["copy"] as { via: string } | undefined)?.via;
@@ -274,6 +277,10 @@ export class World {
     if (!system && create.length > 0) {
       workOut(TABLES, this.rows);
       for (const w of create) if (!meets(row, w)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row is made only when ${w.column} allows it.`, { requires: w.column });
+    }
+    if (!system) {
+      this.beside(t, row, (t.states as unknown as States | undefined)?.create?.requires.linked);
+      this.guarded(t, null, row);
     }
     for (const [child, below] of Object.entries(children)) {
       const via = table(child).columns.find((c) => c.references === ref && c.rules?.["copy"] === undefined)?.ref ?? refuse(422, "VALIDATION_FAILED", `This table has no relation called "${child}".`);
@@ -449,6 +456,24 @@ export class World {
   }
   private allows(ref: string, states: States, now: string, move: Move, after: Row): void {
     for (const w of move.requires?.where ?? []) if (!meets(after, w)) refuse(409, "STATE_MOVE_REFUSED", `A ${ref} row goes from ${now} to ${move.to} only when ${w.column} allows it.`, { column: states.column, from: now, to: move.to, requires: w.column });
+  }
+  /** What a row must find on the rows its links name, as they stand. */
+  private beside(t: Table, row: Row, linked: Linked[] | undefined): void {
+    if (linked === undefined) return;
+    workOut(TABLES, this.rows);
+    for (const { via, where } of linked) {
+      const named = this.one(t.columns.find((c) => c.ref === via)!.references!, String(row[via]));
+      for (const w of where) if (!meets(named, w)) refuse(409, "STATE_MOVE_REFUSED", `The row that ${via} names does not allow it.`, { requires: `${via}.${w.column}` });
+    }
+  }
+  /** A column that changes only while another says so, before and after. */
+  private guarded(t: Table, before: Row | null, row: Row): void {
+    for (const c of t.columns) {
+      const guards = c.rules?.["changes"] as { while: { column: string; in: unknown[] } }[] | undefined;
+      if (guards === undefined || (empty(before?.[c.ref]) ? empty(row[c.ref]) : before !== null && String(before[c.ref]) === String(row[c.ref] ?? ""))) continue;
+      workOut(TABLES, this.rows);
+      for (const { while: w } of guards) if (![before, row].every((r) => r === null || w.in.includes(r[w.column]))) refuse(403, "COLUMN_FORBIDDEN", `${c.ref} no longer changes.`, { table: t.ref, column: c.ref });
+    }
   }
   /** A row that moves the one above it, by being made (a handover makes its job collected). */
   private moveParent(t: Table, row: Row): void {

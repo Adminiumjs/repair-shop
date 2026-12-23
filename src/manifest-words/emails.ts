@@ -40,27 +40,51 @@ const OPEN = "invoice.to_pay";
  * The mail is the invoice: who sells and who buys, each line, the VAT of each rate, and how to pay. No paper hangs on it: the
  * add-on that could draw one knows the shop's name, address and currency from settings of its own only.
  */
-const invoiceIn = ({ label, say }: Words): Block[] => [
+const sellerIn = ({ label }: Words): Block[] => [
   { block: "email.two-col", id: "parties", data: { a: "{{practice.shop_name}}\n{{practice.street|}}\n{{practice.city|}}", b: `${label("buyer")}\n{{invoice.buyer_name|}}\n{{invoice.buyer_address|}}\n{{invoice.buyer_tax_id|}}` } },
   text("tax-number", `${label("taxNumber")}: {{invoice.tax_number}}`, only("invoice.tax_number")),
   text("vat-id", `${label("vatId")}: {{invoice.vat_id}}`, only("invoice.vat_id")),
+];
+/** Net and VAT at each rate that `table` holds, and over all of them where there is more than one. */
+const ratesIn = ({ label }: Words, table: "invoice" | "credit", holds: (n: number) => string): Block[] => [
+  ...[1, 2, 3].map((n) => facts(`rate-${String(n)}`, [[`${label("net")}, ${label("tax")} {{${table}.rate_${String(n)}.percent}}`, `{{${table}.net_${String(n)}.money}}`], [`${label("tax")} {{${table}.rate_${String(n)}.percent}}`, `{{${table}.tax_${String(n)}.money}}`]], only(holds(n)))),
+  // With one rate its lines above are the sums already.
+  facts("sums", [[label("net"), `{{${table}.net.money}}`], [label("taxAll"), `{{${table}.tax.money}}`]], only(`${table}.more_rates`)),
+];
+const invoiceIn = (words: Words): Block[] => {
+  const { label, say } = words;
+  return [
+  ...sellerIn(words),
   { block: "email.rows", id: "lines", data: { from: { link: "invoice", table: "invoice_lines", via: "invoice_id", orderBy: "position", limit: 50, where: { column: "kind", in: ["line", "check_fee", "credit"] } }, row: { title: "{{row.title|}}", meta: `{{row.quantity.number}} × {{row.price.money}} · ${label("tax")} {{row.tax_rate.percent}} · ${label("net")} {{row.net.money}}`, amount: "{{row.gross.money}}" } } },
   { block: "email.rows", id: "notes", data: { from: { link: "invoice", table: "invoice_lines", via: "invoice_id", orderBy: "position", limit: 10, where: { column: "kind", in: ["note"] } }, row: { title: "{{row.title|}}" } } },
-  ...[1, 2, 3].map((n) => facts(`rate-${String(n)}`, [[`${label("net")}, ${label("tax")} {{invoice.rate_${String(n)}.percent}}`, `{{invoice.net_${String(n)}.money}}`], [`${label("tax")} {{invoice.rate_${String(n)}.percent}}`, `{{invoice.tax_${String(n)}.money}}`]], only(`invoice.rate_${String(n)}`))),
-  // With one rate its lines above are the sums already.
-  facts("sums", [[label("net"), "{{invoice.net.money}}"], [label("taxAll"), "{{invoice.tax.money}}"]], only("invoice.rate_2")),
+  ...ratesIn(words, "invoice", (n) => `invoice.rate_${String(n)}`),
   facts("total", [[label("total"), "{{invoice.total.money}}"]]),
   text("settled", say("settled"), { onlyWithout: OPEN }),
   text("please", say("please"), only(OPEN)),
-  facts("iban", [[label("holder"), "{{practice.transfer_holder|}}"], [label("iban"), "{{practice.transfer_iban}}"]], only("practice.transfer_iban"), OPEN),
-  facts("bic", [[label("bic"), "{{practice.transfer_bic}}"]], only("practice.transfer_bic"), OPEN),
-  facts("account", [[label("holder"), "{{practice.transfer_holder|}}"], [label("account"), "{{practice.transfer_account}}"], [label("bankCode"), "{{practice.transfer_bank_code|}}"]], only("practice.transfer_account"), OPEN),
-];
-/** A credit note is as complete as its invoice: its own number, what it corrects, and the VAT in it. */
-const creditIn = ({ label }: Words): Block[] => [
-  facts("credit", [[label("credit"), "{{credit.number}}"], [label("why"), "{{credit.reason}}"], [label("net"), "{{credit.net.money}}"], [label("taxAll"), "{{credit.tax.money}}"], [label("total"), "{{credit.amount.money}}"]], only("credit.number")),
+  facts("iban", [[label("holder"), "{{practice.transfer_holder|}}"], [label("iban"), "{{practice.transfer_iban}}"]], only("practice.by_iban"), OPEN),
+  facts("bic", [[label("bic"), "{{practice.transfer_bic}}"]], only("practice.by_bic"), OPEN),
+  facts("account", [[label("holder"), "{{practice.transfer_holder|}}"], [label("account"), "{{practice.transfer_account}}"], [label("bankCode"), "{{practice.transfer_bank_code|}}"]], only("practice.by_number"), OPEN),
+  ];
+};
+/** A credit note is as complete as its invoice: its own number, what it corrects, the VAT at each rate, and what it changes. */
+const creditIn = (words: Words): Block[] => {
+  const { label, say } = words;
+  return [
+    ...sellerIn(words),
+    ...ratesIn(words, "credit", (n) => `credit.has_${String(n)}`),
+    facts("total", [[label("total"), "{{credit.amount.money}}"]]),
+    facts("open", [[label("open"), `{{${OPEN}.money}}`]], only(OPEN)),
+    facts("return", [[label("back"), "{{invoice.to_return.money}}"]], only("invoice.to_return")),
+    text("settled", say("settled"), { onlyWithout: OPEN }),
+  ];
+};
+/** Money that went back: heard from the payment service, or given by hand. */
+const backIn = ({ label }: Words): Block[] => [
   facts("back", [[label("back"), "{{money_event.amount.money}}"]], only("money_event.amount")),
+  facts("by-hand", [[label("back"), "{{payment.back_amount.money}}"], [label("how"), "{{payment.back_way.label}}"]], only("payment.back_amount")),
 ];
+/** Paid in part, the receipt says what is open yet. */
+const openIn = ({ label }: Words): Block[] => [facts("open", [[label("open"), `{{${OPEN}.money}}`]], only(OPEN))];
 
 const COMMON: Marks = { "{SHOP}": "{{appName}}", "{NAME}": "{{recipient.name}}", "{HOURS}": "{{practice.hours_text|}}", "{PHONE}": "{{practice.phone|}}" };
 const SLOT: Layout = { marks: { "{DAY}": "{{drop_off.slot_at.date}}" } };
@@ -89,8 +113,9 @@ export const LAYOUTS: Record<string, Layout> = {
   left_3: JOB,
   left_notice: { ...JOB, body: "{{notice.body}}" },
   invoice_sent: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{invoice.total.money}}", "{DUE}": "{{invoice.due_on}}", "{OPEN}": "{{invoice.to_pay.money}}" }, facts: [["invoice", "{N}"], ["date", "{{invoice.issued_on}}"], ["service", "{{invoice.service_from|}} – {{invoice.service_to|}}"]], more: invoiceIn, pay: true },
-  payment_receipt: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{payment.amount.money}}", "{HOW}": "{{payment.way.label}}" }, facts: [["invoice", "{N}"], ["paid", "{TOTAL}"], ["how", "{HOW}"]] },
-  refund: { marks: { "{N}": "{{invoice.number}}" }, facts: [["invoice", "{N}"]], more: creditIn },
+  payment_receipt: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{payment.amount.money}}", "{HOW}": "{{payment.way.label}}" }, facts: [["invoice", "{N}"], ["paid", "{TOTAL}"], ["how", "{HOW}"]], more: openIn },
+  refund: { marks: { "{N}": "{{invoice.number}}" }, facts: [["invoice", "{N}"]], more: backIn },
+  credit_note: { marks: { "{N}": "{{invoice.number}}", "{NOTE}": "{{credit.number}}" }, facts: [["credit", "{NOTE}"], ["date", "{{credit.created_at.date}}"], ["invoice", "{N}"], ["why", "{{credit.reason}}"]], more: creditIn },
   shop_writes: { ...JOB, body: "{{note.body}}" },
   collected: { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{UNTIL}": "{{handover.warranty_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["warranty", "{UNTIL}"]] },
   link_again: JOB,

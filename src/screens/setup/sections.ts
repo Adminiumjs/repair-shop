@@ -1,4 +1,5 @@
 /** The shop's settings as data: which page of them each stands on, how it is typed, and what may be typed. */
+import { byIban } from "../../data/banks.ts";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { clockIn, nameOf } from "../../staff/ports/setup.ts";
 import { priceIn } from "../../staff/ports/counter.ts";
@@ -51,13 +52,11 @@ export const ALL: readonly Item<SettingColumn>[] = SECTIONS.flatMap((s) => ITEMS
 
 type Bank = Extract<SettingColumn, `transfer_${string}`>;
 export const isBank = (column: SettingColumn): column is Bank => column.startsWith("transfer_");
-/** Where an account is known by its IBAN. The United Kingdom has them too and goes by sort code and number. */
-const IBAN = new Set("AD AE AL AT AX AZ BA BE BG BH BY CH CY CZ DE DK EE ES FI FO FR GE GF GG GI GL GP GR HR HU IE IL IS IT JO KW KZ LB LC LI LT LU LV MC MD ME MF MK MQ MR MT MU NL NO PK PL PM PS PT QA RE RO RS SA SC SE SI SK SM TL TN TR UA VA VG XK YT".split(" "));
-/** The fields of the shop's bank account, as its country writes one; what is filled in already stays to be seen. */
+/** The fields of the shop's bank account, as its country writes one. An account of another country stays kept, and is neither shown nor used. */
 export function bankFields(shop: Row | null): Item<SettingColumn>[] {
   const country = str(shop?.["country"]);
-  const own: readonly string[] = country === null || IBAN.has(country) ? ["transfer_iban", "transfer_bic"] : ["transfer_account", "transfer_bank_code"];
-  return (ITEMS.invoices as readonly Item<SettingColumn>[]).filter((i) => i.column === "transfer_holder" || (isBank(i.column) && (own.includes(i.column) || str(shop?.[i.column]) !== null)));
+  const own: readonly string[] = byIban(country) ? ["transfer_iban", "transfer_bic"] : ["transfer_account", "transfer_bank_code"];
+  return (ITEMS.invoices as readonly Item<SettingColumn>[]).filter((i) => i.column === "transfer_holder" || (isBank(i.column) && own.includes(i.column)));
 }
 /** An IBAN's own check: moved round and read as one number, it leaves one over 97. */
 export function ibanIn(text: string): string | null {
@@ -67,6 +66,12 @@ export function ibanIn(text: string): string | null {
   for (const c of iban.slice(4) + iban.slice(0, 4)) for (const d of /\d/.test(c) ? c : String(c.charCodeAt(0) - 55)) left = (left * 10 + Number(d)) % 97;
   return left === 1 ? iban : null;
 }
+
+const routing = (n: string): boolean => /^\d{9}$/.test(n) && [...n].reduce((sum, d, i) => sum + Number(d) * [3, 7, 1][i % 3]!, 0) % 10 === 0;
+const FORMS: Record<string, Record<"transfer_account" | "transfer_bank_code", (n: string) => boolean>> = {
+  US: { transfer_account: (n) => /^\d{4,17}$/.test(n), transfer_bank_code: routing },
+  GB: { transfer_account: (n) => /^\d{8}$/.test(n), transfer_bank_code: (n) => /^\d{6}$/.test(n) },
+};
 
 export type Typed = Partial<Record<SettingColumn, string | boolean>>;
 /** A setting as the page shows it before anybody typed. */
@@ -126,11 +131,12 @@ export function readAll(typedIn: Typed, shop: Row | null, locale: string): { pat
   if (Object.keys(patch).some((c) => isBank(c as SettingColumn))) {
     const of = (c: Bank) => str(c in patch ? patch[c] : shop?.[c]);
     const lack = (c: Bank) => void (of(c) === null && faults[c] === undefined && (faults[c] = "required"));
-    const [iban, byNumber] = [of("transfer_iban") !== null, of("transfer_account") !== null || of("transfer_bank_code") !== null];
-    const any = iban || byNumber || of("transfer_bic") !== null || of("transfer_holder") !== null;
-    if (any) lack("transfer_holder");
-    if (byNumber) for (const c of ["transfer_account", "transfer_bank_code"] as const) lack(c);
-    else if (any && !iban) for (const { column } of bankFields({ ...shop, ...patch })) if (column !== "transfer_bic" && isBank(column)) lack(column);
+    const own = bankFields({ ...shop, ...patch }).map((i) => i.column).filter(isBank);
+    if (own.some((c) => of(c) !== null)) for (const c of own) if (c !== "transfer_bic") lack(c);
+    // Two countries' own forms are known here; elsewhere numbers are all that is asked.
+    const form = FORMS[str("country" in patch ? patch["country"] : shop?.["country"]) ?? ""];
+    if (form !== undefined)
+      for (const c of ["transfer_account", "transfer_bank_code"] as const) if (typeof patch[c] === "string" && !form[c](patch[c].replace(/[\s-]/g, ""))) faults[c] = c === "transfer_account" ? "account" : "bankCode";
   }
   return { patch, faults };
 }

@@ -1,5 +1,6 @@
 /** The shop itself: its one row of settings, its people at work, its days. */
 
+import { IBAN_COUNTRIES } from "../../data/banks.ts";
 import { addOnLink, at, bool, choice, count, createdAt, date, decimal, eq, fk, hhmm, id, int, longText, money, opt, personal, photo, stampNow, staffUser, sum, table, text, WEEKDAYS, words, type Table } from "../columns.ts";
 import { clientKey, warranty } from "./shared.ts";
 
@@ -28,6 +29,12 @@ export const SWITCHES: Record<string, { label: string; on: boolean }> = {
 
 const positive = { rules: { validation: { min: 0 } } };
 
+/** A condition names at most eight others, so the countries are asked in groups of groups. */
+const oneOf = (list: readonly unknown[]): unknown => (list.length <= 8 ? { or: list } : oneOf(Array.from({ length: Math.ceil(list.length / 8) }, (_, i) => ({ or: list.slice(i * 8, i * 8 + 8) }))));
+const GOES_BY_IBAN = oneOf(IBAN_COUNTRIES.map((c) => eq("country", c)));
+
+const bank = (ref: string, label: string, needs: string, where: Record<string, unknown>) => int(ref, label, { ...opt, rules: { formula: { div: [1, { if: [{ isNull: needs }, 0, { if: [where, 1, 0] }] }] } } });
+
 export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings", [
   id,
   // The same in every row, so there is never a second one, however many devices save the first at once.
@@ -48,6 +55,11 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   text("transfer_bic", 11, "BIC", { ...opt, rules: { personal: false } }),
   text("transfer_account", 20, "Account number", { ...opt, rules: { personal: false } }),
   text("transfer_bank_code", 12, "Sort code or routing number", { ...opt, rules: { personal: false } }),
+  // Only the account of the country the shop is in now stands on an invoice: these are filled where that one is.
+  bank("by_iban", "Paid to an IBAN", "transfer_iban", { or: [{ isNull: "country" }, GOES_BY_IBAN] }),
+  bank("by_bic", "Has a BIC", "transfer_bic", { or: [{ isNull: "country" }, GOES_BY_IBAN] }),
+  int("numbered", "Its country goes by account numbers", { default: 0, rules: { formula: { if: [{ or: [{ isNull: "country" }, GOES_BY_IBAN] }, 0, 1] } } }),
+  bank("by_number", "Paid to an account number", "transfer_account", { or: [{ isNull: "country" }, { gt: ["numbered", 0] }] }),
   // Prices and estimates
   decimal("tax_rate", "VAT rate (%)", 2, { default: 0, ...positive }),
   bool("prices_with_tax", "Prices include VAT", true),
@@ -110,6 +122,8 @@ export const SIGN_IN_WISHES: Table = table(
     createdAt,
     staffUser("user_id", "Who", { ...opt, unique: true, rules: { stamp: { set: "user-id", on: "create", strict: true } } }),
     text("user_name", 120, "Signed in as", { ...opt, rules: { personal: false, stamp: { set: "user-name", on: "create", strict: true } } }),
+    // Sent by the page they sign in to, since a name is easily changed. Whoever may see the accounts is shown the account's own.
+    text("user_mail", 254, "Signs in with", { ...opt, rules: { personal: false } }),
     fk("staff_id", "staff", "Says they are"),
   ],
   { belongs: [{ column: "user_id", identity: true }] },

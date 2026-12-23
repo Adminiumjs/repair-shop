@@ -7,7 +7,7 @@ import type { World } from "../../data/world.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import {
   bookSlot, buyerOf, closeCase, deadlineOf, declineSlot, deskOf, findInvoices, giveBack, isVoid, letterOf, moneyTill, mostBack, newBack, newPress, openOf, owedOnShelf, payDesk, periodOf, readBilling, readFigures, readIssued, readLeft, readLoad, readReady, readShelf, referenceUsed,
-  roomOn, runsShop, saleDay, splitTown, standOf, stepOf, stillTied, takeBack, takeOff, takePayment, TestLink, tickedAtFirst, toGiveBack, undoPayment, writeNotice, type PayPlan,
+  partsOf, ratesLeft, roomOn, runsShop, saleDay, splitTown, standOf, stepOf, stillTied, takeBack, takeOff, takePayment, TestLink, tickedAtFirst, toGiveBack, undoPayment, writeNotice, type PayPlan,
 } from "../../staff/ports/money.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 import { sampleDesk } from "./desk.sample.ts";
@@ -229,6 +229,21 @@ describe("money that goes back", () => {
     const id = String((await billed(port, world))["id"]);
     await takeOff(port, id, 4, " Waited too long ", newPress());
     expect(await port.row("invoices", id)).toMatchObject({ total: 64, credited: 4, balance: 60 });
+  });
+});
+
+describe("a credit note on an invoice with two rates", () => {
+  const rates = [{ no: 1, rate: 19, left: 100 }, { no: 2, rate: 7, left: 10.7 }];
+  it("is at the rate of what it is for, and shared out by what is left where it is for all of it", () => {
+    expect(partsOf(rates, 5, 2)).toEqual({ amount_1: 0, amount_2: 5 });
+    expect(partsOf(rates, 110.7, null)).toEqual({ amount_1: 100, amount_2: 10.7 });
+    const some = partsOf(rates, 33.33, null) as Record<string, number>;
+    expect(Math.round((some["amount_1"]! + some["amount_2"]!) * 100)).toBe(3333);
+    expect(partsOf(rates.slice(0, 1), 5, null)).toEqual({});
+  });
+  it("counts what other credit notes took off already", () => {
+    const invoice = { rate_1: 19, net_1: 84.03, tax_1: 15.97, rate_2: 7, net_2: 10, tax_2: 0.7, rate_3: null };
+    expect(ratesLeft(invoice, [{ part_1: 0, part_2: 10.7 }])).toEqual([{ no: 1, rate: 19, left: 100 }, { no: 2, rate: 7, left: 0 }]);
   });
 });
 

@@ -9,7 +9,7 @@ import type { World } from "../../data/world.ts";
 import { richly, translator } from "../../i18n/index.tsx";
 import { kindOf } from "../../staff/ports/calls.ts";
 import { staff } from "../../staff/state.ts";
-import { clean, control, has, openStaff, press, textOf } from "../../testing/render.tsx";
+import { clean, control, has, openStaff, press, textOf, type } from "../../testing/render.tsx";
 import { clearDrafts } from "./drafts.ts";
 import { whyOf } from "./Messages.tsx";
 
@@ -107,10 +107,26 @@ describe("how an item came in", () => {
     const { page } = await openStaff("job", { prepare: (w) => {
       const job = jobNo(w, "R-1033");
       job["limit_amount"] = 50;
-      w.rows.set("marks", [...all(w, "marks"), { id: "9901", job_id: job["id"], place: "Frame", what: "dent" }]);
-      w.rows.set("accessories", [...all(w, "accessories"), { id: "9902", job_id: job["id"], what: "Lock" }]);
+      w.rows.set("marks", [...all(w, "marks"), { id: "9901", job_id: job["id"], place: "Frame", what: "dent", state: "written" }]);
+      w.rows.set("accessories", [...all(w, "accessories"), { id: "9902", job_id: job["id"], what: "Lock", state: "written" }]);
     }, rest: String(jobNo(sampleWorld(), "R-1033")["id"]) });
     for (const said of ["At the drop-off", "Frame: Dent", "Lock", "May be spent without asking: €50.00"]) expect(main(page), said).toContain(said);
+  });
+});
+
+describe("a drop-off the customer has signed", () => {
+  it("shows its pictures page closed, and takes damage seen later as an entry of its own", async () => {
+    const w0 = sampleWorld();
+    const [dropId, jobId] = [String(jobNo(w0, "R-1033")["drop_off_id"]), String(jobNo(w0, "R-1033")["id"])];
+    const { page, world } = await openStaff("photos", { rest: dropId });
+    expect(main(page)).toContain("This drop-off is finished.");
+    expect(main(page)).not.toContain("Tap the place");
+    await press(control(page, "Damage seen later"));
+    await type(document.querySelector("textarea")!, "Crack in the saddle");
+    await press(control(document, "Save"));
+    expect(all(world, "findings").at(-1)).toMatchObject({ job_id: jobId, body: "Crack in the saddle", seen_later: true });
+    expect(all(world, "marks").filter((m) => String(m["job_id"]) === jobId)).toEqual([]);
+    expect(main(page)).toContain("Crack in the saddle");
   });
 });
 

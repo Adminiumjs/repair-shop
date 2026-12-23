@@ -78,6 +78,9 @@ export const DROP_OFFS: Table = table(
   },
 );
 
+/** What the customer signs for may change until the drop-off is taken in, by anybody; from then on by nobody. */
+const UNTIL_SIGNED = { changes: [{ while: { column: "taking_in", in: [1] } }] };
+
 /** What was signed at the drop-off. Proof, so it is closed from its first moment (`states.ts`): only a keeping period or an erasure empties it. */
 export const SIGNATURES: Table = table(
   "signatures",
@@ -121,6 +124,8 @@ export const JOBS: Table = table(
     fk("drop_off_id", "drop_offs", "Drop-off", true),
     int("drop_off_no", "Running number of the drop-off", { ...opt, rules: always("drop_off_id", "number_seq") }),
     fk("item_id", "items", "Item", true),
+    // Whose work it is: the same number as on its lines and on an invoice.
+    int("work_of", "Work of", { ...opt, rules: { formula: { coalesce: ["drop_off_no", { sub: [0, "number_seq"] }] } } }),
     { ...fk("person_id", "people", "Customer", true), rules: always("drop_off_id", "person_id") },
     // "Lena K.": all a technician ever sees of a customer. The counter writes it; listed in `people.ts`, so an erasure empties it.
     text("customer_short", 80, "Customer", { ...opt, rules: { personal: false } }),
@@ -131,7 +136,10 @@ export const JOBS: Table = table(
     choice("state", "State", JOB_STATES, { default: "received", tones: JOB_TONES }),
     bool("quick", "Quick job", false),
     choice("outcome", "How it ended", { repaired: "Repaired", declined: "Declined", not_repairable: "Cannot be repaired", returned_as_is: "Given back unrepaired" }, { ...opt, tones: { repaired: "pos", declined: "warn", not_repairable: "danger", returned_as_is: "neutral" }, rules: { requiredWhen: { column: "state", in: ["ready", "collected"] } } }),
-    text("fault", 1000, "Fault, in the customer's words", opt),
+    // The slip says it, and the customer signs for it.
+    bool("taken_in", "Drop-off is finished", null, { ...opt, rules: { copy: { via: "drop_off_id", from: "intake_done", mode: "always", follow: true } } }),
+    int("taking_in", "Is being taken in", { default: 1, rules: { formula: { if: [eq("taken_in", true), 0, 1] } } }),
+    text("fault", 1000, "Fault, in the customer's words", { ...opt, rules: UNTIL_SIGNED }),
     text("public_title", 160, "What the customer's page calls it", opt),
     // The shop reads its own language on its lists; what goes to the customer names the item in theirs.
     text("title_theirs", 160, "Its name in the customer's language", opt),
@@ -143,11 +151,11 @@ export const JOBS: Table = table(
     int("planned_minutes", "Planned minutes", { default: 0, rules: { validation: { min: 0, max: 60000 } } }),
     at("promised_at", "Promised for", opt),
     choice("price_type", "Kind of price", PRICE_TYPES, { default: "rough" }),
-    money("limit_amount", "May spend without asking", { ...opt, rules: { validation: { min: 0 } } }),
-    money("check_fee_agreed", "Check fee agreed", { ...opt, rules: { validation: { min: 0 } } }),
+    money("limit_amount", "May spend without asking", { ...opt, rules: { validation: { min: 0 }, ...UNTIL_SIGNED } }),
+    money("check_fee_agreed", "Check fee agreed", { ...opt, rules: { validation: { min: 0 }, ...UNTIL_SIGNED } }),
     at("check_fee_agreed_at", "Check fee agreed on", { ...opt, rules: { stamp: { set: "now", on: { column: "check_fee_agreed", filled: true } } } }),
-    // As it came in; the bench's own pictures are its findings'.
-    photos("photos", "Photos at the drop-off", 6),
+    // How it is shown on lists. The pictures of the drop-off are rows of their own, closed once the customer has signed.
+    photo("picture", "Picture"),
     bool("code_refused", "No code given: full test not possible", false),
     text("language", 16, "Language", { ...opt, rules: copied("drop_off_id", "language") }),
     choice("channel", "Wants to hear by", CHANNELS, { default: "mail" }),
@@ -183,6 +191,9 @@ export const JOBS: Table = table(
     int("estimates_most", "Estimates out at a time", { default: 1 }),
     int("estimates_left", "Estimates that may still go out", { default: 1 }),
     count("answers_count", "Answers", "approvals", "job_id"),
+    count("answered_count", "Estimates answered", "approvals", "job_id", { where: { column: "kind", eq: "answered" } }),
+    // Work agreed on by word of mouth is written while the item is taken in. Later, the customer is asked with an estimate.
+    flag("by_word", "Work may be agreed by word", { and: [{ gt: ["taking_in", 0] }, { lte: ["answered_count", 0] }] }),
     count("live_lines", "Agreed lines", "job_lines", "job_id", { where: { column: "live", eq: 1 } }),
     sum("parts_missing", "Parts missing", "job_parts", "job_id", "missing", {}, "int"),
     count("open_checks", "Checks open", "job_checks", "job_id", { where: { column: "open", eq: 1 } }),
@@ -234,8 +245,13 @@ export const ITEM_VALUES: Table = table(
   { unique: [["item_id", "field_id"], ["job_id", "field_id"]] },
 );
 export const JOB_ANSWERS: Table = table("job_answers", "Answer at drop-off", "Answers at drop-off", aboutJob(fk("question_id", "kind_questions", "Question"), text("answer", 500, "Answer", opt), bool("warned", "Warned", false)), { unique: [["job_id", "question_id"]] });
-export const ACCESSORIES: Table = table("accessories", "Accessory", "Accessories", aboutJob(text("what", 120, "What"), int("count", "How many", { default: 1, rules: { validation: { min: 1, max: 999 } } }), at("given_back_at", "Given back", opt)), { keyField: "what" });
-export const MARKS: Table = table("marks", "Mark on the item", "Marks on the item", aboutJob(text("place", 120, "Where"), ...(["x", "y"] as const).map((way) => decimal(way, way === "x" ? "From the left (%)" : "From the top (%)", 1, { ...opt, rules: { validation: { min: 0, max: 100 } } })), choice("what", "What", { scratch: "Scratch", dent: "Dent", crack: "Crack", missing: "Missing", other: "Other" }, { default: "scratch" }), text("note", 300, "Note", opt), photo("photo", "Photo")), { keyField: "place" });
+/** On the slip, or taken off it again before the customer signed (`states.ts`). */
+const LISTED = choice("state", "State", { written: "Written", removed: "Taken off" }, { default: "written" });
+export const ACCESSORIES: Table = table("accessories", "Accessory", "Accessories", aboutJob(LISTED, text("what", 120, "What"), int("count", "How many", { default: 1, rules: { validation: { min: 1, max: 999 } } }), at("given_back_at", "Given back", opt)), { keyField: "what" });
+export const MARKS: Table = table("marks", "Mark on the item", "Marks on the item", aboutJob(LISTED, text("place", 120, "Where"), ...(["x", "y"] as const).map((way) => decimal(way, way === "x" ? "From the left (%)" : "From the top (%)", 1, { ...opt, rules: { validation: { min: 0, max: 100 } } })), choice("what", "What", { scratch: "Scratch", dent: "Dent", crack: "Crack", missing: "Missing", other: "Other" }, { default: "scratch" }), text("note", 300, "Note", opt), photo("photo", "Photo")), { keyField: "place" });
+
+/** How the item came in; the bench's own pictures are its findings'. */
+export const JOB_PHOTOS: Table = table("job_photos", "Photo at the drop-off", "Photos at the drop-off", aboutJob(clientKey, LISTED, { ...photo("photo", "Photo"), nullable: undefined as never }, by), { keep: KEPT_FOR_CONTRACT });
 
 export const JOB_CHECKS: Table = table(
   "job_checks",
@@ -263,7 +279,7 @@ export const JOB_CHECKS: Table = table(
   ),
   { unique: [["job_id", "checklist_item_id"]] },
 );
-export const FINDINGS: Table = table("findings", "Finding", "Findings", aboutJob(text("body", 1000, "What was found"), choice("urgency", "Urgency", URGENCY, { default: "notice", tones: URGENCY_TONES }), photos("photos", "Photos", 6), fk("estimate_line_id", "estimate_lines", "On the estimate as", true), by), { keyField: "body" });
+export const FINDINGS: Table = table("findings", "Finding", "Findings", aboutJob(text("body", 1000, "What was found"), bool("seen_later", "Damage seen after the drop-off", false), choice("urgency", "Urgency", URGENCY, { default: "notice", tones: URGENCY_TONES }), photos("photos", "Photos", 6), fk("estimate_line_id", "estimate_lines", "On the estimate as", true), by), { keyField: "body" });
 export const JOB_NOTES: Table = table(
   "job_notes",
   "Note",
@@ -342,4 +358,4 @@ export const HANDOVERS: Table = table(
   { keep: { law: "contract" } },
 );
 
-export const JOB_TABLES: Table[] = [DROP_OFFS, SIGNATURES, JOBS, ITEM_VALUES, JOB_ANSWERS, ACCESSORIES, MARKS, JOB_CHECKS, FINDINGS, JOB_NOTES, TIMES, SEALED_CODES, HANDOVERS];
+export const JOB_TABLES: Table[] = [DROP_OFFS, SIGNATURES, JOBS, ITEM_VALUES, JOB_ANSWERS, ACCESSORIES, MARKS, JOB_PHOTOS, JOB_CHECKS, FINDINGS, JOB_NOTES, TIMES, SEALED_CODES, HANDOVERS];

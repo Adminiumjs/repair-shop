@@ -107,13 +107,16 @@ export async function standing(ask: typeof fetch = fetch): Promise<Standing> {
     return { is: "away" };
   }
 }
-const ONCE = "app-loaded-anew-for";
-/** The page is loaded anew by itself once for each update, never round and round. */
-function firstFor(start: string): boolean {
+const LAST = "app-loaded-anew-at";
+const REST = 10 * 60_000;
+/** The page is loaded anew by itself at most once in ten minutes, whichever version answers: never round and round. */
+function rested(): boolean {
   try {
     const place = store();
-    if (place === null || place.getItem(ONCE) === start) return false;
-    place.setItem(ONCE, start);
+    const since = Date.now() - Number(place?.getItem(LAST) ?? 0);
+    // A clock that was set back says nothing.
+    if (place === null || (since >= 0 && since < REST)) return false;
+    place.setItem(LAST, String(Date.now()));
     return true;
   } catch {
     return false;
@@ -165,8 +168,8 @@ export class Pieces extends Component<Props, State> {
     const turn = (this.turn += 1);
     void standing().then((now) => {
       if (turn !== this.turn) return;
-      if (now.is === "updated" && pack() && firstFor(now.start)) return this.anew();
-      if (now.is === "same" && this.tried && pack()) return this.anew();
+      if (now.is === "updated" && pack() && rested()) return this.anew();
+      if (now.is === "same" && this.tried && pack() && rested()) return this.anew();
       this.setState({ fault: now.is === "away" ? "offline" : "unloaded" });
     });
   }

@@ -89,7 +89,10 @@ export const PRODUCERS: Producer[] = [
   mail({ kind: "invoice_sent", link: "invoice_id", on: "invoice_sent_on", event: "onCreate", of: { table: "invoices", where: [{ column: "person_id", isNull: false }] }, more: { holdSeconds: 30, dropWhen: [{ column: "state", eq: "void", reason: "void" }] } }, null),
   mail({ kind: "payment_receipt", link: "payment_id", on: "payment_receipt_on", event: "onCreate", of: { table: "payments", where: [{ column: "voided", eq: false }, { column: "person_id", isNull: false }] }, more: { holdSeconds: 30, dropWhen: [{ column: "voided", eq: true, reason: "void" }] } }, null),
   mail({ kind: "refund", link: "money_event_id", on: "refund_on", event: "onCreate", of: { table: "money_events", where: [{ column: "kind", eq: "refund" }] } }, null),
-  mail({ kind: "refund", link: "credit_id", on: "refund_on", event: "onCreate", of: { table: "credits", where: [{ column: "no_payment", eq: 1 }] } }, null),
+  // What was paid by hand goes back by hand: Adminium has no event of its own for it.
+  mail({ kind: "refund", link: "payment_id", on: "refund_on", event: "onChange", of: { table: "payments", columns: ["refunded"], changed: true, where: [{ column: "way", in: ["card", "bank_transfer", "till_receipt"] }, { column: "refunded", isNull: false }] }, more: { repeat: true } }, null),
+  // The document, whether or not money moves: it says what is open now, or what goes back.
+  mail({ kind: "credit_note", link: "credit_id", on: "invoice_sent_on", event: "onCreate", of: { table: "credits" }, more: { holdSeconds: 30 } }, null),
   // ── words ──
   ...both({ kind: "shop_writes", link: "note_id", on: "shop_writes_on", event: "onCreate", of: { table: "job_notes", where: [{ column: "to_customer", eq: true }] } }),
   mail({ kind: "collected", link: "handover_id", on: "collected_on", event: "onCreate", of: { table: "handovers", where: [{ column: "quick", eq: false }] } }, null),

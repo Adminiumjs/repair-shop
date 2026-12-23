@@ -79,6 +79,8 @@ export type Stand = "draft" | "sent" | "approved" | "declined" | "superseded" | 
 export interface Package {
   id: string;
   name: string;
+  /** Its name as the customer reads it on their estimate, slip and invoice. */
+  said: string;
   price: number | null;
   minutes: number;
   months: number;
@@ -102,8 +104,8 @@ export interface EstimateRead {
   /** Adminium has no mail server: nothing goes out, whoever it is for. */
   noServer?: boolean;
 }
-export const packagesOf = (rows: readonly Row[], locale: string): Package[] =>
-  rows.filter((p) => yes(p["active"] ?? true)).map((p) => ({ id: String(p["id"]), name: wordsIn(p["name"], locale), price: num(p["price"]), minutes: num(p["minutes"]) ?? 0, months: num(p["warranty_months"]) ?? 24, quick: yes(p["quick"]) }));
+export const packagesOf = (rows: readonly Row[], locale: string, theirs: string | null = null): Package[] =>
+  rows.filter((p) => yes(p["active"] ?? true)).map((p) => ({ id: String(p["id"]), name: wordsIn(p["name"], locale), said: wordsIn(p["name"], theirs ?? locale), price: num(p["price"]), minutes: num(p["minutes"]) ?? 0, months: num(p["warranty_months"]) ?? 24, quick: yes(p["quick"]) }));
 
 export async function readEstimates(port: StaffPort, rest: string | null, locale: string): Promise<EstimateRead | null> {
   const job = await jobFor(port, rest);
@@ -127,7 +129,7 @@ export async function readEstimates(port: StaffPort, rest: string | null, locale
     lines: groupBy([...lines].sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0) || Number(a["id"]) - Number(b["id"])), "estimate_id"),
     answers: new Map(approvals.flatMap((a) => (idOf(a["estimate_id"]) === null ? [] : [[String(a["estimate_id"]), a] as const]))),
     said: new Map(chosen.map((l) => [String(l["estimate_line_id"]), yes(l["chosen"])])),
-    packages: packagesOf(packages, locale),
+    packages: packagesOf(packages, locale, str(job["language"])),
     mails: new Map(mails.filter((m) => m["kind"] === "approve").map((m) => [String(m["estimate_id"]), m])),
   };
 }
@@ -537,7 +539,7 @@ export interface FindingsRead extends EstimateRead {
 export async function readFindings(port: StaffPort, rest: string | null, locale: string): Promise<FindingsRead | null> {
   const read = await readEstimates(port, rest, locale);
   if (read === null) return null;
-  const [findings, drop] = await Promise.all([port.rows("findings", { where: [eq("job_id", read.job["id"])] }), port.row("drop_offs", String(read.job["drop_off_id"]))]);
+  const [findings, drop] = await Promise.all([port.rows("findings", { where: [eq("job_id", read.job["id"]), eq("seen_later", false)] }), port.row("drop_offs", String(read.job["drop_off_id"]))]);
   const estimates = byId(read.estimates);
   const lines = byId([...read.lines.values()].flat());
   const on = new Map(findings.flatMap((f) => {
@@ -564,7 +566,7 @@ export function titleFrom(body: string): string {
 export function linesFor(need: Need, packages: readonly Package[], position: number, prices: boolean): NewLine[] {
   const about = { note: str(need.finding["body"]), urgency: str(need.finding["urgency"]) };
   const pack = packages.find((p) => p.id === need.packageId);
-  const work = pack?.name ?? need.work.trim();
+  const work = pack?.said ?? need.work.trim();
   const out: NewLine[] = [];
   if (need.part) out.push({ type: "part", title: need.title.trim(), ...about, ...(prices ? { price: need.price } : {}), position });
   if (pack !== undefined || work !== "" || !need.part) {

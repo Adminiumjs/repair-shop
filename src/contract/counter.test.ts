@@ -10,7 +10,7 @@ import { idOf, num } from "../data/rows.ts";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, refusalOf } from "../staff/port.ts";
 import {
-  addPhoto, doQuick, emptyItem, emptyPerson, findItems, finishIntake, findJobs, findPeople, handOver, newDraft, newProgress, newQuick, owedBy, photosOf, readHanding, readHistory, readKinds, readPast, readProposals, readTaken, readToday, receiptUsed, saveDropOff,
+  addPhoto, doQuick, emptyItem, emptyPerson, findItems, finishIntake, findJobs, findPeople, handOver, newDraft, newProgress, newQuick, owedBy, readHanding, readHistory, readKinds, readPast, readProposals, readTaken, readToday, receiptUsed, saveDropOff,
   type DraftItem, type HandPlan, type Shop as Counter, type StaffPort,
 } from "../staff/ports/counter.ts";
 import { readValues, saveValues } from "../staff/ports/fields.ts";
@@ -105,7 +105,7 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           const [day] = await readProposals(ports.counter, desk.settings);
           await finishIntake(ports.counter, taken, { readyBy: day!.at, limit: 50, fee: 25, codeRefused: false, signature: picture("image/png"), signedName: draft.person.name, termsVersion: "3", notes: [] });
           const now = (await readTaken(ports.counter, draft.id!))!;
-          expect(now.jobs.map((j) => photosOf(j).length)).toEqual([2, 0]);
+          expect(now.jobs.map((j) => now.photos.get(String(j["id"]))?.length ?? 0)).toEqual([2, 0]);
           expect(now.signed?.["signed_terms"]).toBe("3");
           expect(now.signed?.["signature"]).toEqual(expect.any(String));
           expect(now.jobs.map((j) => [j["state"], n(j["limit_amount"]), n(j["check_fee_agreed"])])).toEqual([["to_do", 50, 25], ["received", 50, 25]]);

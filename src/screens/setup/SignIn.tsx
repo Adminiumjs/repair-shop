@@ -122,12 +122,13 @@ export function TeamWishes({ port }: { port: StaffPort }) {
     <Card title={t("setup.wish.title")}>
       <p className="mut su-lead">{t("setup.wish.sub")}</p>
       <ul className="su-list su-names">
-        {read.value.map(({ row, who, name, taken }) => {
+        {read.value.map(({ row, who, mail, name, taken }) => {
           const id = String(row["id"]);
           return (
             <li key={id}>
               <span className="grow">
                 <b>{t("setup.wish.says", { who, n: name })}</b>
+                <span className="hint">{mail === null ? t("setup.wish.noMail") : t("setup.wish.mail", { a: mail })}</span>
                 {taken ? <span className="hint">{t("setup.wish.taken")}</span> : null}
               </span>
               {taken ? null : <Btn size="glove" icon="user-check" busy={saving.busy && on === `y${id}`} aria-label={`${t("setup.wish.yes")}: ${who}, ${name}`} onClick={() => press(`y${id}`, () => sayYes(port, row), t("setup.wish.done", { n: name }))}>{t("setup.wish.yes")}</Btn>}

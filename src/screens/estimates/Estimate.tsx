@@ -274,7 +274,7 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
     });
   const fromPackage = (p: Package) => {
     setPackages(false);
-    editor.put({ type: "work", title: p.name, minutes: p.minutes, warranty_months: p.months, ...(money && p.price !== null ? { price: p.price, package_id: p.id } : money ? {} : { package_id: p.id }) });
+    editor.put({ type: "work", title: p.said, minutes: p.minutes, warranty_months: p.months, ...(money && p.price !== null ? { price: p.price, package_id: p.id } : money ? {} : { package_id: p.id }) });
   };
   const add = (type: "work" | "part" | "note") => setFocus(editor.add({ type, title: "" }));
   const packs = read.packages.filter((p) => !p.quick);

@@ -5,7 +5,7 @@ import { checksByKind } from "../../kinds/checks.ts";
 import { num, yes, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import {
-  addPhoto, doQuick, draftOf, emptyItem, emptyPerson, findItems, finishIntake, handOver, linesOf, missingOf, monthsOf, needOf, newDraft, newProgress, newQuick, openOn, owedBy, personOf, photosOf, priceIn, proposals, readHanding, readHistory, readKinds, readTaken, readToday, receiptUsed, roomOf, saveDropOff, splitMake, twins, warrantyEnd, withUsual,
+  addPhoto, doQuick, draftOf, emptyItem, emptyPerson, findItems, finishIntake, handOver, linesOf, missingOf, monthsOf, needOf, newDraft, newProgress, newQuick, openOn, owedBy, personOf, priceIn, proposals, readHanding, readHistory, readKinds, readTaken, readToday, receiptUsed, roomOf, saveDropOff, splitMake, twins, warrantyEnd, withUsual,
   type Draft, type DraftItem, type HandPlan, type Kind, type Package, type Shop, type StaffPort,
 } from "../../staff/ports/counter.ts";
 import { saveValues } from "../../staff/ports/fields.ts";
@@ -36,7 +36,7 @@ async function shopOf(port: StaffPort): Promise<Shop> {
   return { kinds, settings: settings!, words };
 }
 const bikeOf = (shop: Shop): Kind => shop.kinds.find((k) => k.key === "bike")!;
-const packed = (over: Partial<Package>): Package => ({ id: "1", kindId: "1", name: "Service", price: 35, from: false, quick: false, minutes: 30, warrantyMonths: 24, parts: [], ...over });
+const packed = (over: Partial<Package>): Package => ({ id: "1", kindId: "1", names: null, name: "Service", price: 35, from: false, quick: false, minutes: 30, warrantyMonths: 24, parts: [], ...over });
 
 describe("prices, faults and what is missing", () => {
   it("reads a price the way it is typed here and there", () => {
@@ -206,6 +206,17 @@ describe("a drop-off", () => {
     expect(saved.id).toBe(id);
     expect(await port.row("drop_offs", id)).toMatchObject({ state: "arrived", new_name: null, new_phone: null });
   });
+  it("names a package as the customer reads it, and finds it again", async () => {
+    const { port } = at();
+    const shop = await shopOf(port);
+    const small = bikeOf(shop).packages.find((p) => p.name === "Small service")!;
+    const german = { ...draftFor(port, [filled(shop, { first: "package", packageId: small.id })]) };
+    german.person = { ...german.person, language: "de-DE" };
+    const saved = await saveDropOff(port, german, shop);
+    const taken = (await readTaken(port, saved.id!))!;
+    expect([...taken.lines.values()].flat()[0]!["title"]).toBe("Kleine Inspektion");
+    expect(draftOf(taken, shop.kinds).items[0]).toMatchObject({ first: "package", packageId: small.id });
+  });
   it("ends with a day, a name under it, and work that is agreed begins", async () => {
     const { port } = at();
     const shop = await shopOf(port);
@@ -219,7 +230,7 @@ describe("a drop-off", () => {
     await finishIntake(port, taken, said, sent);
     const now = (await readTaken(port, saved.id!))!;
     // A picture belongs to the item it is of.
-    expect(now.jobs.map((j) => photosOf(j).length)).toEqual([0, 1]);
+    expect(now.jobs.map((j) => now.photos.get(String(j["id"]))?.length ?? 0)).toEqual([0, 1]);
     expect(now.signed).toMatchObject({ signed_name: "Nora Neumann", signed_terms: "3" });
     expect(now.jobs.map((j) => [j["state"], num(j["limit_amount"]), num(j["check_fee_agreed"])])).toEqual([["received", 50, 25], ["to_do", 50, 25]]);
     // One note a job, though it was pressed twice.

@@ -6,7 +6,7 @@
  * them are added up. Each press that writes money has a key, so a second try after a broken line is the same press.
  */
 import { addDays, dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
-import { byId, groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
+import { byId, groupBy, idOf, num, str, yes, type Row, namesOf } from "../../data/rows.ts";
 import { newKey, type Condition, type StaffPort } from "../port.ts";
 import { cents, nowIso, openOn, RUNNING, today, type Hours, type Till } from "./counter.ts";
 
@@ -69,20 +69,13 @@ export interface Billing {
   jobs: BillJob[];
 }
 export const feeOf = (job: Row, billed: ReadonlySet<string>): number | null => (job["outcome"] === "declined" && cents(job["check_fee_agreed"]) > 0 && !billed.has(String(job["id"])) ? num(job["check_fee_agreed"]) : null);
-/** The jobs whose check fee is on an invoice that stands. One for a whole drop-off names no job: then every job of it. */
+/** The jobs whose check fee is on an invoice that stands. */
 export async function feesBilled(port: StaffPort, jobs: readonly Row[]): Promise<Set<string>> {
   const declined = jobs.filter((j) => j["outcome"] === "declined" && cents(j["check_fee_agreed"]) > 0);
   if (declined.length === 0) return new Set();
-  const sent = eq("state", "sent");
-  const [byDrop, byJob] = await Promise.all([port.rows("invoices", { where: [among("drop_off_id", ids(declined, "drop_off_id")), sent] }), port.rows("invoices", { where: [among("job_id", ids(declined)), sent] })]);
-  const all = byId([...byDrop, ...byJob]);
-  const withFee = await port.rows("invoice_lines", { where: [among("invoice_id", [...all.keys()]), eq("kind", "check_fee")] });
-  const out = new Set<string>();
-  for (const line of withFee) {
-    const invoice = all.get(String(line["invoice_id"]))!;
-    for (const job of declined) if (idOf(invoice["job_id"]) === null ? idOf(job["drop_off_id"]) === idOf(invoice["drop_off_id"]) : String(invoice["job_id"]) === String(job["id"])) out.add(String(job["id"]));
-  }
-  return out;
+  const lines = await port.rows("invoice_lines", { where: [among("fee_job_id", ids(declined))] });
+  const standing = new Set(ids(await port.rows("invoices", { where: [among("id", ids(lines, "invoice_id")), eq("state", "sent")] })));
+  return new Set(ids(lines.filter((l) => standing.has(String(l["invoice_id"]))), "fee_job_id"));
 }
 export async function readBilling(port: StaffPort, jobId: string): Promise<Billing | null> {
   const job = await port.row("jobs", jobId);
@@ -123,8 +116,10 @@ export const tickedAtFirst = ({ job, lines }: BillJob): string[] => {
 export const taxIn = (gross: number, rate: number): number => Math.round((cents(gross) * rate) / (100 + rate)) / 100;
 /** An invoice names at most so many rates, and says the VAT of each. */
 const RATES = 3;
+const ratesIn = (lines: readonly Row[]): number[] => [...new Set(lines.map((l) => num(l["tax_rate"]) ?? 0))].sort((a, b) => b - a);
+export const tooManyRates = (lines: readonly Row[]): boolean => ratesIn(lines).length > RATES;
 const ratesOf = (lines: readonly Row[]): Row => {
-  const all = [...new Set(lines.map((l) => num(l["tax_rate"]) ?? 0))].sort((a, b) => b - a).slice(0, RATES);
+  const all = ratesIn(lines).slice(0, RATES);
   return Object.fromEntries(all.map((rate, i) => [`rate_${String(i + 1)}`, rate]));
 };
 
@@ -139,7 +134,7 @@ export const moneyTill: Till & { bill(port: StaffPort, what: Billed): Promise<Ro
     const came = jobs.map((j) => str(j["received_at"])).filter((x): x is string => x !== null).sort();
     const address = [buyer.street.trim(), buyer.town.trim()].filter((x) => x !== "").join(", ");
     const rate = fees.size === 0 ? 0 : (num((await port.rows("settings", { limit: 1 }))[0]?.["tax_rate"]) ?? 0);
-    const paidFor = [...fees.values()].map((price): Row => ({ kind: "check_fee", title: feeTitle, quantity: 1, price, tax_rate: rate, with_tax: true }));
+    const paidFor = [...fees].map(([job, price]): Row => ({ kind: "check_fee", fee_job_id: job, title: feeTitle, quantity: 1, price, tax_rate: rate, with_tax: true }));
     const below: Row[] = [
       ...lines.map((l) => ({ kind: "line", job_line_id: l["id"] })),
       ...paidFor,
@@ -194,13 +189,18 @@ export const isVoid = (invoice: Row): boolean => invoice["state"] === "void";
 /** What is still open; nothing on an invoice that was taken back. */
 export const openOf = (invoice: Row): number => (isVoid(invoice) ? 0 : (num(invoice["balance"]) ?? 0));
 export const toGiveBack = (invoice: Row): number => (isVoid(invoice) ? 0 : (num(invoice["to_give_back"]) ?? 0));
+/** What a line holds of a job, so that no other invoice bills it again. */
+const TIES = ["job_line_id", "fee_job_id"] as const;
 /** Its work is still tied to an invoice that was taken back: the second half of that did not go through. */
-export const stillTied = ({ invoice, lines }: Pick<Issued, "invoice" | "lines">): boolean => isVoid(invoice) && lines.some((l) => idOf(l["job_line_id"]) !== null);
+export const stillTied = ({ invoice, lines }: Pick<Issued, "invoice" | "lines">): boolean => isVoid(invoice) && lines.some((l) => TIES.some((c) => idOf(l[c]) !== null));
 /** Takes an invoice back on which nothing was paid. It stays, marked void, and its work can be billed again. */
 export async function takeBack(port: StaffPort, id: string, reason: string): Promise<void> {
   const now = await port.row("invoices", id);
   if (now !== null && !isVoid(now)) await port.update("invoices", id, { state: "void", void_reason: reason.trim() });
-  for (const line of await port.rows("invoice_lines", { where: [eq("invoice_id", id), { column: "job_line_id", op: "not_null" }] })) await port.update("invoice_lines", String(line["id"]), { job_line_id: null });
+  for (const line of await port.rows("invoice_lines", { where: [eq("invoice_id", id)] })) {
+    const held = TIES.filter((c) => idOf(line[c]) !== null);
+    if (held.length > 0) await port.update("invoice_lines", String(line["id"]), Object.fromEntries(held.map((c) => [c, null])));
+  }
 }
 
 // ── a payment ────────────────────────────────────────────────────────────────
@@ -217,6 +217,8 @@ export interface PayPlan {
 export interface Press {
   key: string;
   tried: boolean;
+  /** A credit note's shares by VAT rate, as they were first sent. */
+  parts?: Row;
 }
 export const newPress = (): Press => ({ key: newKey(), tried: false });
 /** Noon of a day on the shop's clock; for today the moment itself. */
@@ -258,6 +260,8 @@ export interface GivenBack {
   way: HandWay;
   receipt: string;
   key: string;
+  /** The VAT rate a credit note for it is at; the whole invoice where none is named. */
+  at?: number | null;
 }
 export interface Underway {
   /** The shop takes payments through Adminium; else what goes back is written on the payment itself. */
@@ -350,8 +354,38 @@ export const leftOf = (payment: Row): number => (yes(payment["voided"]) ? 0 : (c
 export const mayTakeOff = (invoice: Row): number => (isVoid(invoice) ? 0 : Math.max(0, cents(invoice["total"]) - cents(invoice["credited"])) / 100);
 /** The most that can go back on one payment: what is left of it, and no more than was billed or paid too much. */
 export const mostBack = (invoice: Row, payment: Row): number => Math.min(cents(leftOf(payment)), cents(mayTakeOff(invoice)) + cents(toGiveBack(invoice))) / 100;
-/** Something is taken off an invoice, by a document of its own; the invoice itself is never changed. */
-export const takeOff = (port: StaffPort, invoiceId: string, amount: number, reason: string, press: Press): Promise<Row> => port.save("credits", { invoice_id: invoiceId, amount, reason: reason.trim() }, { clientKey: press.key });
+/** One of an invoice's VAT rates: what was billed at it, and what no credit note has taken off yet. */
+export interface RateLeft { no: number; rate: number; left: number }
+export function ratesLeft(invoice: Row, credits: readonly Row[]): RateLeft[] {
+  return Array.from({ length: RATES }, (_, i) => i + 1).flatMap((no) => {
+    const [rate, billed] = [num(invoice[`rate_${String(no)}`]), cents(invoice[`net_${String(no)}`]) + cents(invoice[`tax_${String(no)}`])];
+    return rate === null || billed <= 0 ? [] : [{ no, rate, left: Math.max(0, billed - credits.reduce((n, c) => n + cents(c[`part_${String(no)}`]), 0)) / 100 }];
+  });
+}
+/** How an amount is shared out: all at the rate it was billed at, or over the whole invoice by what is left at each. */
+export function partsOf(rates: readonly RateLeft[], amount: number, at: number | null): Row {
+  if (rates.length < 2) return {};
+  const [sum, all] = [cents(amount), rates.reduce((n, r) => n + cents(r.left), 0)];
+  const parts = new Map(rates.map((r) => [r.no, at === null ? Math.floor((sum * cents(r.left)) / Math.max(1, all)) : r.no === at ? sum : 0]));
+  // The cents that are left over, where there is room for them.
+  let rest = sum - [...parts.values()].reduce((n, x) => n + x, 0);
+  for (const r of rates) {
+    const more = Math.min(rest, Math.max(0, cents(r.left) - parts.get(r.no)!));
+    parts.set(r.no, parts.get(r.no)! + more);
+    rest -= more;
+  }
+  return Object.fromEntries([...parts].map(([no, x]) => [`amount_${String(no)}`, x / 100]));
+}
+/** A credit note in one save; a second try sends what the first one sent. */
+async function credit(port: StaffPort, invoiceId: string, amount: number, at: number | null, more: Row, press: Press): Promise<Row> {
+  if (press.parts === undefined) {
+    const [invoice, before] = await Promise.all([port.row("invoices", invoiceId), port.rows("credits", { where: [eq("invoice_id", invoiceId)] })]);
+    press.parts = partsOf(ratesLeft(invoice ?? {}, before), amount, at);
+  }
+  return port.save("credits", { invoice_id: invoiceId, amount, ...press.parts, ...more }, { clientKey: press.key });
+}
+/** Something is taken off an invoice, by a document of its own; the invoice itself is never changed. `at`: the rate it was billed at. */
+export const takeOff = (port: StaffPort, invoiceId: string, amount: number, reason: string, press: Press, at: number | null = null): Promise<Row> => credit(port, invoiceId, amount, at, { reason: reason.trim() }, press);
 
 /** How far money on its way back got: kept by the page, so a second try goes on after the last step that was saved. */
 export interface BackPress {
@@ -375,7 +409,7 @@ export async function giveBack(port: StaffPort, desk: PayDesk | null, what: Omit
     const now = await port.row("invoices", invoiceId);
     // Paid too much, or a credit note written by a try that was never answered: that much needs none.
     const missing = cents(amount) - cents(now === null ? 0 : toGiveBack(now));
-    press.note = missing <= 0 ? null : await port.save("credits", { invoice_id: invoiceId, amount: missing / 100, reason: reason.trim(), payment_id: payment["id"] }, { clientKey: press.credit.key });
+    press.note = missing <= 0 ? null : await credit(port, invoiceId, missing / 100, what.at ?? null, { reason: reason.trim(), payment_id: payment["id"] }, press.credit);
   }
   if (press.back.tried && payment["way"] !== "online") {
     // Money written down as given back carries no key: look whether the first try got there.
@@ -384,9 +418,11 @@ export async function giveBack(port: StaffPort, desk: PayDesk | null, what: Omit
   }
   press.back.tried = true;
   if (desk === null) {
-    await port.update("payments", String(payment["id"]), { refunded: (press.before + cents(amount)) / 100 }, undefined, { refunded: payment["refunded"] ?? null });
+    await port.update("payments", String(payment["id"]), { refunded: (press.before + cents(amount)) / 100, back_amount: amount, back_way: what.way }, undefined, { refunded: payment["refunded"] ?? null });
     return "done";
   }
+  // The customer's mail says how much and how: written first, for the refund is what sends it.
+  if (payment["way"] !== "online") await port.update("payments", String(payment["id"]), { back_amount: amount, back_way: what.way });
   return desk.back({ ...what, key: press.back.key });
 }
 
@@ -750,11 +786,6 @@ async function packsOf(port: StaffPort, lines: readonly Row[], packages: readonl
     return idOf(asked.get(String(said.get(String(l["approval_line_id"]))?.["estimate_line_id"]))?.["package_id"]);
   };
 }
-/** A name in every language it is written in. */
-const namesOf = (v: unknown): string[] => {
-  const all: unknown = typeof v === "string" && v.startsWith("{") ? JSON.parse(v) : v;
-  return typeof all === "object" && all !== null ? Object.values(all).filter((x): x is string => typeof x === "string" && x !== "") : str(all) === null ? [] : [String(all)];
-};
 export async function readFigures(port: StaffPort, shop: Row, { from, to }: Period): Promise<Figures> {
   const zone = port.zone();
   const real: Condition = { column: "state", op: "neq", value: "voided" };

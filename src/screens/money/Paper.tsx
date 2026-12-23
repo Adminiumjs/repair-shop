@@ -74,7 +74,8 @@ export function CreditPaper({ v, credit, shop, words: { t, locale } }: { v: Issu
   const mine = useFormat();
   const f = formatFor(locale, mine.zone, str(invoice["currency"]) ?? "EUR");
   const money = (x: unknown) => <Mono>{f.money(num(x) ?? 0)}</Mono>;
-  const rates = byRate(v.lines);
+  // Only the rates something is taken off at, each with its own VAT.
+  const rates = [1, 2, 3].flatMap((n) => ((num(credit[`part_${String(n)}`]) ?? 0) > 0 ? [{ rate: num(credit[`rate_${String(n)}`]) ?? 0, net: num(credit[`net_${String(n)}`]) ?? 0, tax: num(credit[`tax_${String(n)}`]) ?? 0 }] : []));
   return (
     <div className="mo-print" aria-hidden="true">
       <Head invoice={invoice} shop={shop} t={t} />
@@ -82,7 +83,7 @@ export function CreditPaper({ v, credit, shop, words: { t, locale } }: { v: Issu
       <p>{t("money.paper.creditFor", { d: f.dayYear(String(credit["created_at"])), n: String(invoice["number"]), i: f.dayYear(String(invoice["issued_on"])) })}<br />{str(credit["reason"])}</p>
       <dl className="sum">
         <dt>{t("money.net")}</dt><dd>{money(credit["net"])}</dd>
-        <dt>{rates.length === 1 ? t("money.tax", { rate: rates[0]!.rate }) : t("money.taxAll")}</dt><dd>{money(credit["tax"])}</dd>
+        {rates.map((r) => <Pair key={r.rate} k={rates.length === 1 ? t("money.tax", { rate: r.rate }) : t("money.taxOn", { rate: r.rate, x: f.money(r.net) })} v={money(r.tax)} />)}
         <dt className="all">{t("money.total")}</dt><dd className="all">{money(credit["amount"])}</dd>
       </dl>
     </div>

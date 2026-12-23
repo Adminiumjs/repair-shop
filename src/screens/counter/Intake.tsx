@@ -6,7 +6,7 @@ import { FieldInputs } from "../../components/fields.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, Mono, Pick, Say, TextArea, TextField, YesNo } from "../../components/ui.tsx";
-import { byId, str, type Row } from "../../data/rows.ts";
+import { byId, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
@@ -31,6 +31,12 @@ export default function Intake({ port, rest }: ScreenProps) {
     keepDraft(draftOf(taken, all));
     return true;
   }, [port, rest]);
+  // Finished meanwhile: what the customer signed is not written again, and the slip says it.
+  const closed = useAsync(async () => rest !== null && yes((await port.row("drop_offs", rest))?.["intake_done"]), [port, rest]);
+  const over = closed.status === "ready" && closed.value;
+  useEffect(() => {
+    if (over) goStaff("slip", rest);
+  }, [over, rest]);
   if (kinds.status === "error") return <Page title={t("counter.intake.title")}><NotRead error={kinds.error} onRetry={kinds.reload} /></Page>;
   if (there.status === "error") return <Page title={t("counter.intake.title")}><NotRead error={there.error} onRetry={there.reload} /></Page>;
   if (kinds.status === "loading" || (draft === null && there.status === "loading")) return <Page title={t("counter.intake.title")}><Loading /></Page>;

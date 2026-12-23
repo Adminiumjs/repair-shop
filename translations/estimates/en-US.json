@@ -146,7 +146,7 @@
   "estimates.notSent.sent": "A colleague has sent it with other lines. Look at it again.",
   "estimates.notSent.changed": "Somebody changed this estimate. Read it once more, then send.",
   "estimates.notSent.kept": "There is no connection. The estimate is kept as a draft.",
-  "estimates.sentTo": "Sent to {mail}.",
+  "estimates.sentTo": "On its way to {mail}.",
   "estimates.toMail": "to {mail}, by mail",
   "estimates.lacks.lines": "Write a line first.",
   "estimates.lacks.title": "A line has no name yet.",

@@ -2,6 +2,7 @@
  * What set-up read and write beyond single rows: the kinds, their packages, the hours, the settings. Functions over the one port
  * (`../port.ts`), so each works on a live shop and on the made-up one, and is tested without a screen.
  */
+import { byIban } from "../../data/banks.ts";
 import { groupBy, idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { LEAST_WARRANTY } from "../../data/warranty.ts";
 import { KIND_SEEDS, rowsOf, type KindSeed } from "../../kinds/seeds.ts";
@@ -365,6 +366,10 @@ export interface TransferTo {
 export function transferTo(shop: Row | null): TransferTo | null {
   const of = (part: string) => str(shop?.[`transfer_${part}`]);
   const [holder, iban, bic, account, bankCode] = [of("holder"), of("iban"), of("bic"), of("account"), of("bank_code")];
+  const country = str(shop?.["country"]);
+  // The account of the country the shop is in now; one of a country before stays kept, and nobody is asked to pay there.
+  if (country !== null && byIban(country)) return holder === null || iban === null ? null : { holder, iban, bic, account: null, bankCode: null };
+  if (country !== null) return holder === null || account === null || bankCode === null ? null : { holder, iban: null, bic: null, account, bankCode };
   return holder === null || (iban === null && (account === null || bankCode === null)) ? null : { holder, iban, bic, account, bankCode };
 }
 /** The official wording of the EU repair form is not confirmed in this release, so it cannot be switched on. */

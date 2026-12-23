@@ -19,6 +19,9 @@ export const JOB_LINES: Table = table(
     choice("source", "Source", LINE_SOURCES, { tones: { approved: "pos", package: "neutral", within_limit: "warn", warranty: "info", agreed: "neutral" } }),
     fk("approval_line_id", "approval_lines", "Approved line", true, { unique: true }),
     fk("package_line_id", "package_lines", "Package line", true),
+    // Asked as it is written: what was agreed by word belongs to the drop-off, and a price given then is not raised by a second line.
+    int("job_by_word", "The job takes work agreed by word", { ...opt, rules: always("job_id", "by_word") }),
+    flag("may_be_written", "May be written", { or: [{ and: [{ neq: ["source", "agreed"] }, { neq: ["source", "package"] }] }, { gt: ["job_by_word", 0] }] }),
     // Set by the rule `parts` for a part that came in with its job, in one save.
     bool("part_due", "Part to be found", false),
     choice("type", "Type", { work: "Work", part: "Part", check: "Check", note: "Note" }, { default: "work" }),

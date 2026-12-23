@@ -24,6 +24,7 @@ export const MAIL_KINDS: Kind[] = [
   kind("left_notice", "Notice, written by staff"),
   kind("invoice_sent", "Invoice"),
   kind("payment_receipt", "Payment received"),
+  kind("credit_note", "Credit note"),
   kind("refund", "Money back"),
   kind("shop_writes", "Message from the shop"),
   kind("collected", "Collected"),

@@ -88,6 +88,8 @@ export interface StaffPort {
   setCurrency(code: string): Promise<void>;
   /** Who can sign in to this Adminium, by name; null when it does not say so to this person. */
   signIns(): Promise<readonly SignIn[] | null>;
+  /** The address of each account, for whoever may see the accounts; null for everybody else. */
+  addresses(): Promise<ReadonlyMap<string, string> | null>;
   /** Pay links and money that goes back: Adminium's own payments. */
   readonly desk?: PayDesk;
   signOut(): Promise<void>;

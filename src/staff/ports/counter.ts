@@ -6,7 +6,7 @@
  */
 import { checksByKind } from "../../kinds/checks.ts";
 import { addDays, dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
-import { byId, groupBy, idOf, num, shortName, str, wordsIn, yes, type Row } from "../../data/rows.ts";
+import { byId, groupBy, idOf, num, shortName, str, wordsIn, yes, type Row, namesOf } from "../../data/rows.ts";
 import { askedFor } from "../find.ts";
 import { fieldsIn, filledIn, saveValues, type Field, type Values } from "./fields.ts";
 import { newKey, type ChildRows, type Condition, type StaffPort } from "../port.ts";
@@ -83,6 +83,8 @@ export interface Package {
   id: string;
   kindId: string;
   name: string;
+  /** The name in every language it is written in, as the shop holds it. */
+  names: unknown;
   price: number | null;
   /** The price is where it begins: the sum is typed. */
   from: boolean;
@@ -133,7 +135,7 @@ export async function readKinds(port: StaffPort, locale: string): Promise<Kind[]
       usual: all.find((q) => q.key === "usual")?.choices.map((c) => c.label) ?? [], questions: all.filter((q) => q.key !== "usual"),
       // Where items are not kept there is none to write it on.
       fields: fieldsIn(fieldsOf.get(String(k["id"])) ?? [], locale).filter((f) => f.on === "job" || yes(k["keeps_items"] ?? true)),
-      packages: (offered.get(String(k["id"])) ?? []).map((p) => ({ id: String(p["id"]), kindId: String(k["id"]), name: wordsIn(p["name"], locale), price: num(p["price"]), from: yes(p["price_from"]), quick: yes(p["quick"]), minutes: num(p["minutes"]) ?? 0, warrantyMonths: num(p["warranty_months"]) ?? 0,
+      packages: (offered.get(String(k["id"])) ?? []).map((p) => ({ id: String(p["id"]), kindId: String(k["id"]), name: wordsIn(p["name"], locale), names: p["name"], price: num(p["price"]), from: yes(p["price_from"]), quick: yes(p["quick"]), minutes: num(p["minutes"]) ?? 0, warrantyMonths: num(p["warranty_months"]) ?? 0,
         parts: (partsOf.get(String(p["id"])) ?? []).map((l) => ({ title: wordsIn(l["title"], locale), quantity: num(l["quantity"]) ?? 1, itemId: idOf(l["inventory_item_id"]) })),
       })),
     };
@@ -263,6 +265,8 @@ export interface DraftItem {
   tried?: boolean;
   /** A known item's name; a new one's is made of its kind and colour. */
   title: string | null;
+  /** What it is called in the customer's language, where a job before this one says it. */
+  titleTheirs?: string | null;
   kindId: string | null;
   colour: string | null;
   make: string;
@@ -349,13 +353,16 @@ export interface Shop {
   /** The checks a new job of a kind begins with. */
   checks?: (kindId: unknown) => Row[];
 }
+/** A package as the customer reads it on their slip and invoice; without a language of theirs, as the page says it. */
+const calledIn = (p: Package, language: string): string => (language === "" ? p.name : wordsIn(p.names, language) || p.name);
+const isCalled = (p: Package, title: unknown): boolean => p.name === title || namesOf(p.names).includes(String(title));
 /** What the job is worked at from the start: a package, a price that stands, or what a comeback does again. */
-export function linesOf(item: DraftItem, { kinds, settings }: Pick<Shop, "kinds" | "settings">): Row[] {
+export function linesOf(item: DraftItem, { kinds, settings }: Pick<Shop, "kinds" | "settings">, language = ""): Row[] {
   const withTax = settings["prices_with_tax"] === undefined ? {} : { with_tax: yes(settings["prices_with_tax"]) };
   if (item.warranty === true) return (item.again ?? []).map((title) => ({ source: "warranty", type: "work", title, price: 0, quantity: 1, ...withTax }));
   if (item.first === "package") {
     const p = kinds.flatMap((k) => k.packages).find((one) => one.id === item.packageId);
-    return p === undefined ? [] : [{ source: "package", type: "work", title: p.name, price: priceIn(item.price) ?? p.price ?? 0, quantity: 1, minutes: p.minutes, warranty_months: p.warrantyMonths, ...withTax }];
+    return p === undefined ? [] : [{ source: "package", type: "work", title: calledIn(p, language), price: priceIn(item.price) ?? p.price ?? 0, quantity: 1, minutes: p.minutes, warranty_months: p.warrantyMonths, ...withTax }];
   }
   return item.first === "fixed" ? [{ source: "agreed", type: "work", title: item.priceFor.trim() === "" ? item.fault.trim().slice(0, 200) : item.priceFor.trim(), price: priceIn(item.price) ?? 0, quantity: 1, ...withTax }] : [];
 }
@@ -366,7 +373,7 @@ function jobOf(draft: Draft, item: DraftItem, shop: Shop): Row {
   const kind = shop.kinds.find((k) => k.id === item.kindId)!;
   const minutes = item.first === "package" ? kind.packages.find((p) => p.id === item.packageId)?.minutes : undefined;
   return clean({
-    kind_id: item.kindId, item_id: item.itemId ?? undefined, customer_short: shortName(draft.person.name), fault: item.fault.trim(), public_title: shop.words.titleOf(item, kind), title_theirs: (shop.words.theirsOf ?? shop.words.titleOf)(item, kind),
+    kind_id: item.kindId, item_id: item.itemId ?? undefined, customer_short: shortName(draft.person.name), fault: item.fault.trim(), public_title: shop.words.titleOf(item, kind), title_theirs: item.titleTheirs ?? (shop.words.theirsOf ?? shop.words.titleOf)(item, kind),
     price_type: item.first === "fixed" ? "fixed" : (str(shop.settings["price_type_default"]) ?? undefined), planned_minutes: minutes, channel: draft.person.channel, language: draft.person.language === "" ? undefined : draft.person.language,
     comeback_of: item.comebackOf, warranty_case: item.warranty, not_covered_reason: item.notCovered, technician_id: item.technicianId ?? undefined, promised_at: item.readyBy,
   });
@@ -377,11 +384,11 @@ const answersOf = (item: DraftItem, kind: Kind | undefined): Row[] =>
     const answer = item.answers[q.id];
     return answer === undefined || answer.trim() === "" ? [] : [{ question_id: q.id, answer, ...(q.warnOn !== null && answer === q.warnOn ? { warned: true } : {}) }];
   });
-function belowJob(item: DraftItem, shop: Shop): ChildRows {
+function belowJob(item: DraftItem, shop: Shop, language: string): ChildRows {
   const kind = shop.kinds.find((k) => k.id === item.kindId);
   const both = kind?.questions.find((q) => q.key === "battery_key");
   const stays = both !== undefined && item.answers[both.id] === "yes" ? [{ what: shop.words.battery }, { what: shop.words.key }] : [];
-  const lists: ChildRows = { job_answers: answersOf(item, kind), accessories: stays, job_lines: linesOf(item, shop), job_parts: partsFor(item, shop), item_values: filledIn(kind?.fields ?? [], "job", item.values), job_checks: shop.checks?.(item.kindId) ?? [] };
+  const lists: ChildRows = { job_answers: answersOf(item, kind), accessories: stays, job_lines: linesOf(item, shop, language), job_parts: partsFor(item, shop), item_values: filledIn(kind?.fields ?? [], "job", item.values), job_checks: shop.checks?.(item.kindId) ?? [] };
   return Object.fromEntries(Object.entries(lists).filter(([, list]) => list.length > 0));
 }
 const withValues = (rows: Row[]) => (rows.length === 0 ? {} : { children: { item_values: rows } });
@@ -426,7 +433,7 @@ export async function saveDropOff(port: StaffPort, draft: Draft, settled: Shop, 
   const reach = d.items.find((i) => i.reach.trim() !== "")?.reach.trim();
   const said = clean({ kind_id: d.items[0]?.kindId, language: d.person.language || undefined, channel: d.person.channel, ...(reach === undefined ? {} : isMail(reach) ? { reach_email: reach } : { reach_phone: reach }) });
   if (d.id === null && d.bookingId === null) {
-    const row = await port.save("drop_offs", { source: "counter", state: "arrived", person_id: d.person.id, ...said }, { clientKey: d.key, children: { jobs: d.items.map((item) => ({ ...jobOf(d, item, shop), children: belowJob(item, shop) })) } });
+    const row = await port.save("drop_offs", { source: "counter", state: "arrived", person_id: d.person.id, ...said }, { clientKey: d.key, children: { jobs: d.items.map((item) => ({ ...jobOf(d, item, shop), children: belowJob(item, shop, d.person.language) })) } });
     const jobs = await port.rows("jobs", { where: [eq("drop_off_id", String(row["id"]))], order: "id.asc" });
     put({ id: String(row["id"]), no: str(row["number"]), at: nowIso(port), items: d.items.map((item, i) => ({ ...item, jobId: idOf(jobs[i]?.["id"]), jobNo: str(jobs[i]?.["number"]) })) });
     return d;
@@ -439,7 +446,7 @@ export async function saveDropOff(port: StaffPort, draft: Draft, settled: Shop, 
   } else await port.update("drop_offs", d.id, said);
   for (const [i, item] of d.items.entries()) {
     if (item.jobId === null) {
-      const row = await port.save("jobs", { drop_off_id: d.id, ...jobOf(d, item, shop) }, { clientKey: item.key, children: belowJob(item, shop) });
+      const row = await port.save("jobs", { drop_off_id: d.id, ...jobOf(d, item, shop) }, { clientKey: item.key, children: belowJob(item, shop, d.person.language) });
       putItem(i, { jobId: String(row["id"]), jobNo: str(row["number"]) });
     } else await bringUp(port, d, item, shop);
   }
@@ -461,14 +468,14 @@ async function bringUp(port: StaffPort, draft: Draft, item: DraftItem, shop: Sho
     else if (there["answer"] !== row["answer"]) await port.update("job_answers", String(there["id"]), { answer: row["answer"], warned: row["warned"] === true });
   }
   const mine = lines.filter((l) => l["source"] === "package" || l["source"] === "agreed" || l["source"] === "warranty");
-  const now = linesOf(item, shop);
+  const now = linesOf(item, shop, draft.person.language);
   const same = (a: Row, b: Row) => a["title"] === b["title"] && a["source"] === b["source"] && cents(a["price"]) === cents(b["price"]);
   const [added, gone] = [now.filter((line) => !mine.some((l) => same(l, line))), mine.filter((line) => !now.some((l) => same(l, line)))];
   await saveValues(port, { job_id: id }, kind?.fields ?? [], item.values);
   // The parts before the lines: a try that broke in between still sees by the lines that the package changed.
   const noted = parts.filter((p) => idOf(p["job_line_id"]) === null && p["state"] === "typed");
   const wants = partsFor(item, shop);
-  const left = gone.filter((l) => l["source"] === "package").flatMap((l) => (kind?.packages ?? []).filter((p) => p.name === l["title"]).flatMap((p) => p.parts.map((one) => one.title)));
+  const left = gone.filter((l) => l["source"] === "package").flatMap((l) => (kind?.packages ?? []).filter((p) => isCalled(p, l["title"])).flatMap((p) => p.parts.map((one) => one.title)));
   for (const p of noted) if (left.includes(String(p["title"])) && !wants.some((w) => w["title"] === p["title"])) await port.update("job_parts", String(p["id"]), { state: "given_back" });
   if (added.some((l) => l["source"] === "package")) for (const w of wants) if (!noted.some((p) => p["title"] === w["title"])) await port.save("job_parts", { job_id: id, ...w });
   for (const line of added) await port.save("job_lines", { job_id: id, ...line });
@@ -484,12 +491,30 @@ export interface Taken {
   jobs: Row[];
   items: Map<string, Row>;
   kinds: Map<string, Row>;
+  /** The pictures of each item as it came in, by the job's id, in the order they were taken. */
+  photos: Map<string, string[]>;
   marks: Map<string, Row[]>;
   stays: Map<string, Row[]>;
+  /** Damage seen after the customer signed. */
+  later: Map<string, Row[]>;
   answers: Map<string, Row[]>;
   lines: Map<string, Row[]>;
   /** What was asked, by the question's id. */
   questions: Map<string, Row>;
+}
+/** Written at the drop-off, and not taken off again before the customer signed. */
+const LISTED = eq("state", "written");
+/** How items looked as they came in: each job's pictures, in the order they were taken. */
+export async function asTaken(port: StaffPort, jobs: readonly Row[]): Promise<Map<string, string[]>> {
+  const rows = await port.rows("job_photos", { where: [among("job_id", ids(jobs)), LISTED], order: "id.asc" });
+  return new Map([...groupBy(rows, "job_id")].map(([id, list]) => [id, list.flatMap((r) => str(r["photo"]) ?? [])]));
+}
+/** Off the slip again, while it is not signed yet. */
+export const takeOffSlip = (port: StaffPort, table: "marks" | "accessories", row: Row): Promise<Row> => port.update(table, String(row["id"]), { state: "removed" });
+/** Damage nobody saw at the drop-off: an entry of its own, with the day and who saw it, and never a line of what was signed. */
+export async function seenLater(port: StaffPort, jobId: string, body: string, file: Blob | null, press: { key: string; ref?: string }): Promise<Row> {
+  if (file !== null) press.ref ??= await port.upload("findings", "photos", file, "later.jpg");
+  return port.save("findings", { job_id: jobId, body: body.trim(), seen_later: true, urgency: "notice", ...(press.ref === undefined ? {} : { photos: [press.ref] }) }, { clientKey: press.key });
 }
 export async function readTaken(port: StaffPort, id: string): Promise<Taken | null> {
   const drop = await port.row("drop_offs", id);
@@ -498,9 +523,10 @@ export async function readTaken(port: StaffPort, id: string): Promise<Taken | nu
   const of = { where: [among("job_id", ids(jobs))] };
   const person = idOf(drop["person_id"]);
   const [signed, who, items, kinds, marks, stays, answers, lines, questions] = await Promise.all([
-    port.me().can("signatures", "read") ? port.rows("signatures", { where: [eq("drop_off_id", id)], limit: 1 }) : [], person === null ? null : port.row("people", person), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("kinds"), port.rows("marks", of), port.rows("accessories", of), port.rows("job_answers", of), port.rows("job_lines", of), port.rows("kind_questions"),
+    port.me().can("signatures", "read") ? port.rows("signatures", { where: [eq("drop_off_id", id)], limit: 1 }) : [], person === null ? null : port.row("people", person), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("kinds"), port.rows("marks", { where: [...of.where, LISTED], order: "id.asc" }), port.rows("accessories", { where: [...of.where, LISTED], order: "id.asc" }), port.rows("job_answers", of), port.rows("job_lines", of), port.rows("kind_questions"),
   ]);
-  return { drop, signed: signed[0] ?? null, person: who, jobs, items: byId(items), kinds: byId(kinds), marks: groupBy(marks, "job_id"), stays: groupBy(stays, "job_id"), answers: groupBy(answers, "job_id"), lines: groupBy(lines, "job_id"), questions: byId(questions) };
+  const [photos, later] = await Promise.all([asTaken(port, jobs), port.rows("findings", { where: [...of.where, eq("seen_later", true)], order: "id.asc" })]);
+  return { photos, later: groupBy(later, "job_id"), drop, signed: signed[0] ?? null, person: who, jobs, items: byId(items), kinds: byId(kinds), marks: groupBy(marks, "job_id"), stays: groupBy(stays, "job_id"), answers: groupBy(answers, "job_id"), lines: groupBy(lines, "job_id"), questions: byId(questions) };
 }
 /** A saved drop-off as a draft again: opened on another device, or gone back to. */
 export function draftOf({ drop, person, jobs, answers, lines }: Taken, kinds: readonly Kind[]): Draft {
@@ -509,7 +535,7 @@ export function draftOf({ drop, person, jobs, answers, lines }: Taken, kinds: re
     person: { ...(person === null ? emptyPerson() : personOf(person)), channel: drop["channel"] as Channel, language: str(drop["language"]) ?? "" },
     items: jobs.map((j) => {
       const [line] = lines.get(String(j["id"])) ?? [];
-      const pack = line?.["source"] === "package" ? kinds.flatMap((k) => k.packages).find((p) => p.name === line["title"] && p.kindId === String(j["kind_id"])) : undefined;
+      const pack = line?.["source"] === "package" ? kinds.flatMap((k) => k.packages).find((p) => isCalled(p, line["title"]) && p.kindId === String(j["kind_id"])) : undefined;
       const asked = (answers.get(String(j["id"])) ?? []).map((a) => [String(a["question_id"]), str(a["answer"]) ?? ""] as const);
       return emptyItem({
         jobId: String(j["id"]), jobNo: str(j["number"]), itemId: idOf(j["item_id"]), title: str(j["public_title"]), kindId: idOf(j["kind_id"]), fault: str(j["fault"]) ?? "", answers: Object.fromEntries(asked), reach: str(drop["reach_phone"]) ?? str(drop["reach_email"]) ?? "",
@@ -528,19 +554,18 @@ export async function readRunning(port: StaffPort): Promise<{ drop: Row; jobs: R
 
 /** The most pictures of one item. */
 export const PHOTOS = 6;
-/** The pictures of an item as it came in, or those a visitor sent with their request. */
+/** Pictures a row holds, such as those a visitor sent with their request. */
 export const photosOf = (row: Row): string[] => {
   const v = row["photos"];
   const list: unknown = typeof v === "string" && v.startsWith("[") ? JSON.parse(v) : v;
   return Array.isArray(list) ? list.map((p) => (typeof p === "string" ? p : String((p as Row)["ref"] ?? ""))) : [];
 };
-/** A photo added beside those another device sent meanwhile. */
-export async function addPhoto(port: StaffPort, id: string, file: Blob, name: string): Promise<string[]> {
-  const ref = await port.upload("jobs", "photos", file, name, id);
-  const there = photosOf((await port.row("jobs", id)) ?? {});
-  const photos = there.includes(ref) ? there : [...there, ref].slice(0, PHOTOS);
-  await port.update("jobs", id, { photos });
-  return photos;
+/** A picture of the item as it comes in. The first one also shows the job on lists, and there it is a file of its own. */
+export async function addPhoto(port: StaffPort, id: string, file: Blob, name: string, key: string = newKey()): Promise<string[]> {
+  const [job] = await port.rows("jobs", { where: [eq("id", id)], limit: 1 });
+  await port.save("job_photos", { job_id: id, photo: await port.upload("job_photos", "photo", file, name) }, { clientKey: key });
+  if (job !== undefined && str(job["picture"]) === null) await port.update("jobs", id, { picture: await port.upload("jobs", "picture", file, name, id) }).catch(() => undefined);
+  return (await asTaken(port, [{ id }])).get(id) ?? [];
 }
 
 export interface Promised {
@@ -630,7 +655,9 @@ export interface Handing {
   jobs: Row[];
   lines: Map<string, Row[]>;
   stays: Map<string, Row[]>;
-  /** Damage noted at the drop-off, by the job's id. */
+  /** Pictures and damage of the drop-off, and what was seen after it, by the job's id. */
+  photos: Map<string, string[]>;
+  later: Map<string, Row[]>;
   marks: Map<string, Row[]>;
   items: Map<string, Row>;
   /** Its invoices that stand, newest first. */
@@ -664,7 +691,7 @@ export async function readHanding(port: StaffPort, id: string): Promise<Handing 
   const jobs = job["state"] === "ready" && sisters.length > 0 ? sisters : [job];
   const of = { where: [among("job_id", ids(jobs))] };
   const [marks, lines, stays, items, payments, billed, failed, mails] = await Promise.all([
-    port.rows("marks", of), port.rows("job_lines", of), port.rows("accessories", of), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("payments", { where: [among("invoice_id", ids(invoices))], order: "paid_at.desc" }),
+    port.rows("marks", { where: [...of.where, LISTED] }), port.rows("job_lines", of), port.rows("accessories", { where: [...of.where, LISTED] }), port.rows("items", { where: [among("id", ids(jobs, "item_id"))] }), port.rows("payments", { where: [among("invoice_id", ids(invoices))], order: "paid_at.desc" }),
     feesBilled(port, jobs),
     port.rows("job_checks", { where: [among("job_id", ids(jobs)), eq("unsafe", 1)], order: "id.asc" }),
     port.mails().catch(() => null),
@@ -678,7 +705,8 @@ export async function readHanding(port: StaffPort, id: string): Promise<Handing 
     const fee = feeOf(j, billed);
     if (fee !== null) fees.set(String(j["id"]), fee);
   }
-  return { job, mails, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), marks: groupBy(marks, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees, unsafe };
+  const [photos, later] = await Promise.all([asTaken(port, jobs), port.rows("findings", { where: [...of.where, eq("seen_later", true)], order: "id.asc" })]);
+  return { photos, later: groupBy(later, "job_id"), job, mails, drop, person, jobs, lines: groupBy(lines, "job_id"), stays: groupBy(stays, "job_id"), marks: groupBy(marks, "job_id"), items: byId(items), invoices, paid: payments[0] ?? null, handover: handovers[0] ?? null, fees, unsafe };
 }
 /** The work of a job that no invoice has yet. */
 export const openLines = (lines: readonly Row[] | undefined): Row[] => (lines ?? []).filter((l) => yes(l["live"] ?? 1) && !yes(l["billed"]) && l["type"] !== "note");
@@ -797,7 +825,7 @@ export async function doQuick(port: StaffPort, plan: QuickPlan, progress: QuickP
   progress.job ??= await port.save(
     "jobs",
     { quick: true, state: "ready", outcome: "repaired", kind_id: pack.kindId, public_title: plan.item, title_theirs: plan.item },
-    { clientKey: progress.keys.job, children: { job_lines: [{ source: "package", type: "work", title: pack.name, price: plan.price, quantity: 1, minutes: pack.minutes, warranty_months: pack.warrantyMonths, ...(plan.settings["prices_with_tax"] === undefined ? {} : { with_tax: yes(plan.settings["prices_with_tax"]) }) }], handovers: [{ proof: "known" }] } },
+    { clientKey: progress.keys.job, children: { job_lines: [{ source: "package", type: "work", title: calledIn(pack, plan.person?.language ?? ""), price: plan.price, quantity: 1, minutes: pack.minutes, warranty_months: pack.warrantyMonths, ...(plan.settings["prices_with_tax"] === undefined ? {} : { with_tax: yes(plan.settings["prices_with_tax"]) }) }], handovers: [{ proof: "known" }] } },
   );
   let person: Row | null = null;
   if (plan.person !== null) {

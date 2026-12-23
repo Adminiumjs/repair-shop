@@ -34,11 +34,11 @@ const pagesFor = (tables: string[]) => Object.entries(PAGE_TABLES).filter(([, ta
 /** What somebody sets up once: how the shop works. */
 const SHOP = ["settings", "staff", "closures", "opening_hours", "kinds", "kind_fields", "kind_questions", "checklists", "checklist_items", "packages", "package_lines"];
 /** What is written about an item at the counter and on the bench. */
-const WRITTEN_AT_WORK = ["item_values", "job_answers", "accessories", "marks", "job_checks", "findings", "job_notes"];
+const WRITTEN_AT_WORK = ["item_values", "job_answers", "accessories", "marks", "job_photos", "job_checks", "findings", "job_notes"];
 /** "That's me", said by somebody the team does not know yet: their own request, and never a change of one. */
 const WISH = "sign_in_wishes";
-const MY_WISH: Limit = { creatable: ["staff_id"], rows: { read: { reach: "own" }, delete: { reach: "own" } } };
-const ANY_WISH: Limit = { creatable: ["staff_id"] };
+const MY_WISH: Limit = { creatable: ["staff_id", "user_mail"], rows: { read: { reach: "own" }, delete: { reach: "own" } } };
+const ANY_WISH: Limit = { creatable: ["staff_id", "user_mail"] };
 const EVERYTHING = TABLES.map((t) => t.ref);
 /** Tables with personal columns: masked for a role that may not read them. */
 const PERSONAL = TABLES.filter((t) => t.columns.some((c) => c.rules?.["personal"] === true)).map((t) => t.ref);
@@ -74,7 +74,7 @@ const NOTED: Limit = { creatable: typed("approvals"), creatableValues: { kind: [
 const NOTED_LINES: Limit = { creatable: ["approval_id", "estimate_line_id", "chosen"] };
 /** Of a message that reached nobody only that they were called; the rest is Adminium's. */
 const CALLED: Limit = { writable: ["called"] };
-const PAID_BY_HAND: Limit = { creatable: typed("payments", ["void_reason", "voided"]), creatableValues: { way: ["card", "bank_transfer", "till_receipt"] } };
+const PAID_BY_HAND: Limit = { creatable: typed("payments", ["void_reason", "voided", "back_amount", "back_way"]), creatableValues: { way: ["card", "bank_transfer", "till_receipt"] } };
 /** From the bench only a part, and only where nobody has to be asked: within what the customer lets the shop spend, which Adminium adds up, or at the shop's own cost. */
 const PART_FROM_BENCH: Limit = {
   creatable: known("job_lines", ["job_id", "source", "type", "title", "quantity", "unit", "price", "part_state", "inventory_item_id"]),
@@ -149,7 +149,7 @@ const COUNTER_PERMISSIONS = [
   ...grant(EVERYTHING, "read"),
   ...grant(PERSONAL, "read_pii"),
   ...grant(["people", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "estimates", "estimate_lines", "job_lines", "job_parts", "left_items", "left_notices"], "create", "update"),
-  ...grant(["accessories", "marks", "estimate_lines", "job_lines"], "delete"),
+  ...grant(["estimate_lines", "job_lines"], "delete"),
   ...grant(["signatures", "approvals", "approval_lines", "handovers", "invoices", "invoice_lines", "payments"], "create"),
   ...grant([WISH], "create", "delete"),
   // Whoever no message reaches is called, and that is ticked off.
@@ -183,7 +183,7 @@ const MANAGER_PERMISSIONS = [
   ...grant(EVERYTHING, "read"),
   ...grant(PERSONAL, "read_pii"),
   ...grant([...SHOP, "people", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "estimates", "estimate_lines", "job_lines", "job_parts", "left_items", "left_notices", "invoices", "payments"], "create", "update"),
-  ...grant([...SHOP.filter((t) => t !== "settings"), "accessories", "marks", "estimate_lines", "job_lines", "times", WISH], "delete"),
+  ...grant([...SHOP.filter((t) => t !== "settings"), "estimate_lines", "job_lines", "times", WISH], "delete"),
   ...grant(["signatures", "approvals", "approval_lines", "handovers", "invoice_lines", "credits", WISH], "create"),
   // A void invoice's line lets go of its work.
   ...grant(["invoice_lines", "messages"], "update"),
@@ -199,9 +199,9 @@ const MANAGER_LIMITS: Record<string, Limit> = {
   approval_lines: NOTED_LINES,
   job_lines: LINES_BY_HAND,
   messages: CALLED,
-  payments: { ...PAID_BY_HAND, writable: ["voided", "void_reason", "refunded"] },
+  payments: { ...PAID_BY_HAND, writable: ["voided", "void_reason", "refunded", "back_amount", "back_way"] },
   invoices: { writable: ["state", "void_reason"] },
-  invoice_lines: { writable: ["job_line_id"] },
+  invoice_lines: { writable: ["job_line_id", "fee_job_id"] },
   times: { writable: ["started_at", "stopped_at", "corrected_by"] },
 };
 

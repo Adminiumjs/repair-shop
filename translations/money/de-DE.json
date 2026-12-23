@@ -491,5 +491,13 @@
   "money.paper.iban": "IBAN",
   "money.paper.bic": "BIC",
   "money.paper.account": "Kontonummer",
-  "money.paper.bankCode": "Bankleitzahl"
+  "money.paper.bankCode": "Bankleitzahl",
+  "money.off.for": "Wofür ist es?",
+  "money.off.whole": "Die ganze Rechnung",
+  "money.off.wholeSub": "Verteilt auf ihre MwSt.-Sätze",
+  "money.inv.manyRates": "Das sind mehr als drei MwSt.-Sätze.",
+  "money.inv.manyRatesSub": "Nimm Positionen heraus und berechne sie mit einer zweiten Rechnung.",
+  "money.inv.noAddress": "Die Adresse fehlt.",
+  "money.inv.noAddressSub": "Auf einer Rechnung über {x} steht in deinem Land die Adresse der Kundschaft.",
+  "money.inv.addAddress": "Adresse ergänzen"
 }

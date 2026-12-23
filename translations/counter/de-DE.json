@@ -537,6 +537,7 @@
   "counter.msg.left_notice": "Mitteilung, vom Team geschrieben",
   "counter.msg.invoice_sent": "Rechnung",
   "counter.msg.payment_receipt": "Zahlung eingegangen",
+  "counter.msg.credit_note": "Gutschrift",
   "counter.msg.refund": "Geld zurück",
   "counter.msg.shop_writes": "Nachricht der Werkstatt",
   "counter.msg.collected": "Abgeholt",
@@ -569,5 +570,8 @@
   "counter.back.covered": "Garantie bis {d}",
   "counter.back.coveredSub": "{x} ({no}). Ist es wieder derselbe Fehler?",
   "counter.promise.signs": "Mit Ihrer Unterschrift bestätigen Sie: Das haben Sie gebracht, so kam es bei uns an, und das haben wir vereinbart.",
-  "counter.hand.invoiceNoServer": "Die Rechnung wird erstellt. Es geht keine Mail hinaus, denn dein Adminium hat noch keinen Mailserver: Druck sie aus."
+  "counter.hand.invoiceNoServer": "Die Rechnung wird erstellt. Es geht keine Mail hinaus, denn dein Adminium hat noch keinen Mailserver: Druck sie aus.",
+  "counter.photos.closed": "Diese Annahme ist fertig.",
+  "counter.photos.closedSub": "Die Kundschaft hat für das unterschrieben, was hier steht. Darum bleibt es so. Schäden, die du jetzt siehst, kommen unten dazu.",
+  "counter.photos.toSlip": "Zum Beleg"
 }

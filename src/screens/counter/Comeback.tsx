@@ -50,7 +50,7 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
   const until = again.map((id) => ends.get(id) ?? null).filter((x): x is string => x !== null).sort().at(-1) ?? [...ends.values()].filter((x): x is string => x !== null).sort().at(-1) ?? null;
   const why = reason ?? (covered ? "" : until === null ? t("counter.back.noWarranty") : t("counter.back.ended", { d: f.date(until) }));
   const known = person === null ? null : personOf(person, 1);
-  const base = () => emptyItem({ itemId: item === null ? null : String(item["id"]), title: str(job["public_title"]) ?? str(item?.["public_name"]), kindId: String(job["kind_id"]), fault: fault.trim() });
+  const base = () => emptyItem({ itemId: item === null ? null : String(item["id"]), title: str(job["public_title"]) ?? str(item?.["public_name"]), titleTheirs: str(job["title_theirs"]), kindId: String(job["kind_id"]), fault: fault.trim() });
   // The draft of this press: a second try after a broken line is the same drop-off.
   const draft = useRef<ReturnType<typeof newDraft> | null>(null);
   const take = () => {

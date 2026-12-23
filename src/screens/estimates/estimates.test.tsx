@@ -196,7 +196,7 @@ describe("the editor", () => {
     expect([sent!["state"], num(sent!["total"]), sent!["price_type"], jobOf(world, "R-1038")["price_type"], jobOf(world, "R-1038")["state"]]).toEqual(["sent", 148, "fixed", "fixed", "waiting_approval"]);
     expect(document.querySelectorAll("main .es-edit")).toHaveLength(0);
     expect(main()).toContain("This was sent and stays as it is.");
-    expect(main()).toMatch(/Sent to p…@/);
+    expect(main()).toMatch(/On its way to p…@/);
   });
   it("keeps what was typed when the line breaks, and sends it as a draft no further", async () => {
     const { page, world } = await openStaff("estimate", { rest: "R-1038" });

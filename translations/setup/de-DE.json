@@ -549,5 +549,7 @@
   "setup.wish.away": "Entfernen",
   "setup.wish.done": "{n} kann jetzt Aufträge übernehmen.",
   "setup.wish.gone": "Das wurde inzwischen zurückgenommen.",
-  "setup.wish.other": "Dieser Name oder diese Person wurde inzwischen verbunden."
+  "setup.wish.other": "Dieser Name oder diese Person wurde inzwischen verbunden.",
+  "setup.wish.mail": "Anmeldung mit {a}.",
+  "setup.wish.noMail": "Die Adresse der Anmeldung ist hier nicht bekannt."
 }

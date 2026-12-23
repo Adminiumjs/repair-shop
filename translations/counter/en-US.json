@@ -537,6 +537,7 @@
   "counter.msg.left_notice": "Notice, written by staff",
   "counter.msg.invoice_sent": "Invoice",
   "counter.msg.payment_receipt": "Payment received",
+  "counter.msg.credit_note": "Credit note",
   "counter.msg.refund": "Money back",
   "counter.msg.shop_writes": "Message from the shop",
   "counter.msg.collected": "Collected",
@@ -569,5 +570,8 @@
   "counter.back.covered": "Under warranty until {d}",
   "counter.back.coveredSub": "{x} ({no}). Is it the same fault again?",
   "counter.promise.signs": "With your signature you confirm: this is what you brought, this is how it came in, and this is what we agreed.",
-  "counter.hand.invoiceNoServer": "The invoice is made. No mail goes out, because your Adminium has no mail server yet: print it."
+  "counter.hand.invoiceNoServer": "The invoice is made. No mail goes out, because your Adminium has no mail server yet: print it.",
+  "counter.photos.closed": "This drop-off is finished.",
+  "counter.photos.closedSub": "The customer signed for what stands here, so it stays as it is. Damage you see now is written below.",
+  "counter.photos.toSlip": "To the slip"
 }

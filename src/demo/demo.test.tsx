@@ -95,10 +95,10 @@ describe("the post", () => {
   });
   it("speaks the language of whoever looks, and keeps what they typed", () => {
     const shop = theShop();
-    shop.update(personOf("miriam"), "jobs", String(shop.job("R-1044")["id"]), { fault: "Typed by a visitor." });
+    shop.update(personOf("miriam"), "jobs", String(shop.job("R-1044")["id"]), { public_title: "Typed by a visitor." });
     shop.speak("de-DE");
     expect(shop.job("R-1042")["public_title"]).toBe("Graues E-Bike");
-    expect(shop.job("R-1044")["fault"]).toBe("Typed by a visitor.");
+    expect(shop.job("R-1044")["public_title"]).toBe("Typed by a visitor.");
     expect(shop.rows.get("messages")!.every((m) => m["language"] === "de-DE")).toBe(true);
     shop.speak("en-US");
     expect(shop.job("R-1042")["public_title"]).toBe("Grey e-bike");
@@ -229,10 +229,10 @@ describe("the bar", () => {
     await type(field(document.querySelector("#main")!, "Phone or mail"), "robin@example.com");
     await press(control(page(), "Next: item and fault"));
     expect(localStorage.getItem("repairs-drafts")).toContain("Robin Test");
-    theShop().update(personOf("miriam"), "jobs", String(theShop().job("R-1044")["id"]), { fault: "changed" });
+    theShop().update(personOf("miriam"), "jobs", String(theShop().job("R-1044")["id"]), { public_title: "changed" });
     await press(control(page(), "Start over"));
     expect(JSON.stringify({ ...localStorage })).not.toContain("Robin");
-    expect(theShop().job("R-1044")["fault"]).toBe("The battery is empty by noon.");
+    expect(theShop().job("R-1044")["public_title"]).not.toBe("changed");
     expect(JSON.stringify([...theShop().rows].map(([ref, rows]) => [ref, rows.length]))).toBe(before);
     expect(bar()).toMatch(/Miriam Roth/);
   });

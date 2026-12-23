@@ -7,8 +7,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { liveStaff } from "../staff/live.ts";
 import { newKey, type StaffPort } from "../staff/port.ts";
-import { finishIntake, readTaken } from "../staff/ports/counter.ts";
-import { buyerOf, moneyTill, newPress, readBilling, readIssued, takeOff } from "../staff/ports/money.ts";
+import { finishIntake, readTaken, today } from "../staff/ports/counter.ts";
+import { buyerOf, giveBack, moneyTill, newBack, newPress, readBilling, readIssued, takeOff, takePayment } from "../staff/ports/money.ts";
 import { ENGINES, ok, type Caller, type Engine } from "../testing/contract-harness.ts";
 import { DAY, MINUTE, PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing/shop.ts";
 
@@ -37,6 +37,15 @@ describe.skipIf(why !== null)(`proof${why === null ? "" : `, skipped: ${why}`}`,
         const out = await shop.estimate(jobs[0]!, [{ title: "Set the brake", price: 50 }], { price_type: "fixed" });
         ok(await shop.answer(out, [true]), 201);
         return { person, dropOff, job: jobs[0]!, line: (await lineOf(jobs[0]!))! };
+      };
+      /** One job with work at 19% and a bell at 7%, billed whole and not paid. */
+      const mixed = async () => {
+        const person = await who();
+        const line = (title: string, price: number, rate = 19) => ({ type: "work", source: "package", title, quantity: 1, price, tax_rate: rate });
+        const { jobs } = await shop.dropOff(person, [{ price_type: "list", children: { job_lines: [line("Small service", 35), line("Wash", 35), line("Flat tyre", 12), line("New chain", 35), line("Bell", 10.7, 7)] } }]);
+        const b = (await readBilling(ports.counter, String(jobs[0]!["id"])))!;
+        const bill = await moneyTill.bill(ports.counter, { jobs: [b.job], lines: b.jobs[0]!.lines.map((l) => l.line!), fees: new Map(), feeTitle: "Check fee", drop: b.drop, person: b.person, buyer: buyerOf(b.person), key: newKey() });
+        return { person, jobs, id: String(bill["id"]), invoice: await shop.row("invoices", bill["id"], as("counter")) };
       };
       const signed = async (person: Row) => {
         const { dropOff } = await shop.dropOff(person);
@@ -142,18 +151,36 @@ describe.skipIf(why !== null)(`proof${why === null ? "" : `, skipped: ${why}`}`,
         expect((await readIssued(ports.counter, String(bill["id"])))!.mail).toMatchObject({ kind: "invoice_sent", to_address: String(person["email"]) });
       }, SLOW);
 
-      it("VAT is rounded a line at a time and said for each rate, and a credit note has its share of it", async () => {
-        const { jobs, person } = await shop.dropOff();
-        const line = (title: string, price: number, rate = 19) => ({ title, quantity: 1, price, tax_rate: rate, with_tax: true });
-        // The three jobs of one drop-off in the sample, and something at the lower rate.
-        const mixed = await shop.make("invoices", { drop_off_id: jobs[0]!["drop_off_id"], person_id: person["id"], buyer_name: "Hanna Vogt", rate_1: 19, rate_2: 7 }, { invoice_lines: [line("Small service", 35), line("Small service", 35), line("Flat tyre", 12), line("Small service", 35), line("Repair manual", 10.7, 7)] }, as("counter"));
-        const row = await shop.row("invoices", mixed["id"], as("counter"));
+      it("VAT is rounded a line at a time and said for each rate, and a credit note has that of what it is for", async () => {
+        const { person, jobs, id, invoice: row } = await mixed();
         expect([row["net_1"], row["tax_1"], row["net_2"], row["tax_2"], row["net"], row["tax"], row["total"]].map(n)).toEqual([98.31, 18.69, 10, 0.7, 108.31, 19.39, 127.7]);
-        const { jobs: more, person: other } = await shop.dropOff();
-        const plain = await shop.make("invoices", { drop_off_id: more[0]!["drop_off_id"], person_id: other["id"], buyer_name: "Hanna Vogt" }, { invoice_lines: [line("Large service", 119)] }, as("counter"));
-        const note = await takeOff(ports.manager, String(plain["id"]), 11.9, "Late", newPress());
-        const credit = await shop.row("credits", note["id"]);
-        expect([credit["net"], credit["tax"], credit["amount"]].map(n)).toEqual([10, 1.9, 11.9]);
+        expect(jobs).toHaveLength(1);
+        // The bell at 7%: the note has its VAT, and no share of the rest.
+        const bell = (await readIssued(ports.manager, id))!.lines.find((l) => l["title"] === "Bell")!;
+        const note = await shop.row("credits", (await takeOff(ports.manager, id, 10.7, "The bell was broken", newPress(), n(bell["rate_no"])))["id"]);
+        expect([note["part_1"], note["part_2"], note["net"], note["tax"], note["amount"]].map(n)).toEqual([0, 10.7, 10, 0.7, 10.7]);
+        // Off the whole invoice: shared out by what is left at each rate, and that is the 19% alone now.
+        const rest = await shop.row("credits", (await takeOff(ports.manager, id, 11.9, "Late", newPress()))["id"]);
+        expect([rest["part_1"], rest["part_2"], rest["tax"]].map(n)).toEqual([11.9, 0, 1.9]);
+        const mail = await shop.until(async () => (await mails(String(person["email"]))).find((m) => String(m["subject"]).includes(String(note["number"]))), "the credit note by mail", 150_000, 2_000);
+        const text = JSON.stringify(mail);
+        // As complete as its invoice, and it says what is open now.
+        for (const part of ["123/456/78901", "Rita Review", "Lindenhof 37", String(row["number"]), "The bell was broken", "7%", "0.70", "10.70", "Still to pay"]) expect(text, part).toContain(part);
+        expect(text).not.toMatch(/money back|19%/i);
+        // Nobody writes one whose parts are not its amount, or takes more off a rate than was billed at it.
+        for (const values of [{ amount: 5 }, { amount: 5, amount_2: 4 }, { amount: 20, amount_2: 20 }]) expect((await shop.save(as("manager"), "credits", { invoice_id: id, reason: "x", ...values })).status, JSON.stringify(values)).toBeGreaterThanOrEqual(400);
+        for (const change of [{ amount: 1 }, { reason: "y" }]) expect((await shop.change(as("manager"), "credits", note["id"], change)).status).toBeGreaterThanOrEqual(400);
+      }, SLOW);
+
+      it("money given back by hand is written to the customer, how much and by which way", async () => {
+        const { person, id } = await mixed();
+        const paid = await takePayment(ports.counter, id, { way: "bank_transfer", amount: 127.7, reference: "", receipt: "", day: today(ports.counter) }, newPress());
+        if (!("payment" in paid)) throw new Error("the payment was not taken");
+        const subjects = async () => (await mails(String(person["email"]))).filter((m) => /money back/i.test(String(m["subject"])));
+        expect(await subjects()).toEqual([]);
+        expect(await giveBack(ports.manager, null, { invoiceId: id, payment: paid.payment, amount: 10.7, reason: "The bell was broken", way: "bank_transfer", receipt: "", at: 2 }, newBack())).toBe("done");
+        const [mail] = (await shop.until(async () => ((await subjects()).length > 0 ? await subjects() : undefined), "the mail about the money", 150_000, 2_000))!;
+        for (const part of ["10.70", "Bank transfer"]) expect(JSON.stringify(mail), part).toContain(part);
       }, SLOW);
     });
   });

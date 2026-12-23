@@ -391,6 +391,1689 @@
             }
           },
           {
+            "ref": "by_iban",
+            "type": "int",
+            "label": {
+              "en-US": "Paid to an IBAN",
+              "de-DE": "Zahlung an eine IBAN"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "isNull": "transfer_iban"
+                      },
+                      0,
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "isNull": "country"
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "or": [
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AD"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AL"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AX"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AZ"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BA"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BE"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BG"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BH"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BY"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "CH"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "CY"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "CZ"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "DE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "DK"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "EE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "ES"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "FI"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "FO"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "FR"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GF"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GG"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GI"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GL"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GP"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GR"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "HR"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "HU"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "IE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "IL"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "IS"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "IT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "JO"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "KW"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "KZ"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LB"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LC"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LI"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LU"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LV"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MC"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MD"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "ME"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MF"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MK"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MQ"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MR"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MU"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "NL"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "NO"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PK"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PL"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PM"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PS"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "QA"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "RE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "RO"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "RS"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SA"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "or": [
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SC"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SI"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SK"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SM"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "TL"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "TN"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "TR"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "UA"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "VA"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "VG"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "XK"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "YT"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          1,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "by_bic",
+            "type": "int",
+            "label": {
+              "en-US": "Has a BIC",
+              "de-DE": "Hat eine BIC"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "isNull": "transfer_bic"
+                      },
+                      0,
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "isNull": "country"
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "or": [
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AD"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AL"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AX"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "AZ"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BA"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BE"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BG"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BH"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "BY"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "CH"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "CY"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "CZ"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "DE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "DK"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "EE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "ES"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "FI"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "FO"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "FR"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GF"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GG"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GI"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GL"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GP"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "GR"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "HR"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "HU"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "IE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "IL"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "IS"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "IT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "JO"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "KW"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "KZ"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LB"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LC"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LI"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LU"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "LV"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MC"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MD"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "ME"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MF"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MK"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MQ"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MR"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "MU"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "NL"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "NO"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PK"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PL"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PM"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PS"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "PT"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "QA"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "RE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "RO"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "RS"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SA"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "or": [
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SC"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SE"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SI"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SK"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "SM"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "TL"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "TN"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "TR"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "or": [
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "UA"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "VA"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "VG"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "XK"
+                                            ]
+                                          },
+                                          {
+                                            "eq": [
+                                              "country",
+                                              "YT"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          1,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "numbered",
+            "type": "int",
+            "label": {
+              "en-US": "Its country goes by account numbers",
+              "de-DE": "Ihr Land nutzt Kontonummern"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "isNull": "country"
+                      },
+                      {
+                        "or": [
+                          {
+                            "or": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "AD"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "AE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "AL"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "AT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "AX"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "AZ"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "BA"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "BE"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "BG"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "BH"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "BY"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "CH"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "CY"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "CZ"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "DE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "DK"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "EE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "ES"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "FI"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "FO"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "FR"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "GE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "GF"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "GG"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "GI"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "GL"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "GP"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "GR"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "HR"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "HU"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "IE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "IL"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "IS"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "IT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "JO"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "KW"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "KZ"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "LB"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "LC"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "LI"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "LT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "LU"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "LV"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "MC"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "MD"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "ME"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "MF"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "MK"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "MQ"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "MR"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "MT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "MU"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "NL"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "NO"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "PK"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "PL"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "PM"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "PS"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "PT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "QA"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "RE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "RO"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "RS"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "SA"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "or": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "SC"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "SE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "SI"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "SK"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "SM"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "TL"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "TN"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "TR"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "UA"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "VA"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "VG"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "XK"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "YT"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "ref": "by_number",
+            "type": "int",
+            "label": {
+              "en-US": "Paid to an account number",
+              "de-DE": "Zahlung an eine Kontonummer"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "isNull": "transfer_account"
+                      },
+                      0,
+                      {
+                        "if": [
+                          {
+                            "or": [
+                              {
+                                "isNull": "country"
+                              },
+                              {
+                                "gt": [
+                                  "numbered",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          1,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "tax_rate",
             "type": "decimal",
             "scale": 2,
@@ -1099,6 +2782,19 @@
                 "on": "create",
                 "strict": true
               }
+            }
+          },
+          {
+            "ref": "user_mail",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "Signs in with",
+              "de-DE": "Meldet sich an mit"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
             }
           },
           {
@@ -4074,6 +5770,28 @@
             "nullable": true
           },
           {
+            "ref": "work_of",
+            "type": "int",
+            "label": {
+              "en-US": "Work of",
+              "de-DE": "Arbeit von"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "coalesce": [
+                  "drop_off_no",
+                  {
+                    "sub": [
+                      0,
+                      "number_seq"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "person_id",
             "type": "fk",
             "references": "people",
@@ -4299,6 +6017,46 @@
             }
           },
           {
+            "ref": "taken_in",
+            "type": "bool",
+            "label": {
+              "en-US": "Drop-off is finished",
+              "de-DE": "Annahme ist fertig"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "drop_off_id",
+                "from": "intake_done",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "taking_in",
+            "type": "int",
+            "label": {
+              "en-US": "Is being taken in",
+              "de-DE": "Wird gerade angenommen"
+            },
+            "default": 1,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "taken_in",
+                      true
+                    ]
+                  },
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          {
             "ref": "fault",
             "type": "text",
             "maxLength": 1000,
@@ -4306,7 +6064,19 @@
               "en-US": "Fault, in the customer's words",
               "de-DE": "Fehler, in den Worten des Kunden"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "changes": [
+                {
+                  "while": {
+                    "column": "taking_in",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
+            }
           },
           {
             "ref": "public_title",
@@ -4470,7 +6240,17 @@
             "rules": {
               "validation": {
                 "min": 0
-              }
+              },
+              "changes": [
+                {
+                  "while": {
+                    "column": "taking_in",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -4484,7 +6264,17 @@
             "rules": {
               "validation": {
                 "min": 0
-              }
+              },
+              "changes": [
+                {
+                  "while": {
+                    "column": "taking_in",
+                    "in": [
+                      1
+                    ]
+                  }
+                }
+              ]
             }
           },
           {
@@ -4506,12 +6296,14 @@
             }
           },
           {
-            "ref": "photos",
-            "type": "json",
+            "ref": "picture",
+            "type": "text",
+            "maxLength": 64,
             "nullable": true,
+            "semantic": "image",
             "label": {
-              "en-US": "Photos at the drop-off",
-              "de-DE": "Fotos bei der Annahme"
+              "en-US": "Picture",
+              "de-DE": "Bild"
             },
             "rules": {
               "file": {
@@ -4520,8 +6312,7 @@
                   "png",
                   "webp"
                 ],
-                "maxBytes": 10485760,
-                "maxCount": 6
+                "maxBytes": 10485760
               }
             }
           },
@@ -5242,6 +7033,59 @@
                 "from": "approvals",
                 "via": "job_id",
                 "count": true
+              }
+            }
+          },
+          {
+            "ref": "answered_count",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Estimates answered",
+              "de-DE": "Beantwortete Kostenvoranschläge"
+            },
+            "rules": {
+              "rollup": {
+                "from": "approvals",
+                "via": "job_id",
+                "count": true,
+                "where": {
+                  "column": "kind",
+                  "eq": "answered"
+                }
+              }
+            }
+          },
+          {
+            "ref": "by_word",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Work may be agreed by word",
+              "de-DE": "Arbeit darf mündlich vereinbart werden"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          "taking_in",
+                          0
+                        ]
+                      },
+                      {
+                        "lte": [
+                          "answered_count",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -6597,6 +8441,33 @@
             }
           },
           {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "written",
+              "removed"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand"
+            },
+            "default": "written",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "written": {
+                    "en-US": "Written",
+                    "de-DE": "Geschrieben"
+                  },
+                  "removed": {
+                    "en-US": "Taken off",
+                    "de-DE": "Abgezogen"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "what",
             "type": "text",
             "maxLength": 120,
@@ -6630,7 +8501,47 @@
             "nullable": true
           }
         ],
-        "keyField": "what"
+        "keyField": "what",
+        "states": {
+          "column": "state",
+          "initial": "written",
+          "moves": {
+            "written": [
+              {
+                "to": "removed",
+                "requires": {
+                  "linked": [
+                    {
+                      "via": "job_id",
+                      "where": [
+                        {
+                          "column": "taking_in",
+                          "eq": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "removed": []
+          },
+          "lock": {
+            "when": [
+              "written",
+              "removed"
+            ],
+            "except": [
+              "given_back_at"
+            ]
+          },
+          "noDelete": {
+            "when": [
+              "written",
+              "removed"
+            ]
+          }
+        }
       },
       {
         "ref": "marks",
@@ -6681,6 +8592,33 @@
                 "via": "job_id",
                 "from": "person_id",
                 "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "written",
+              "removed"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand"
+            },
+            "default": "written",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "written": {
+                    "en-US": "Written",
+                    "de-DE": "Geschrieben"
+                  },
+                  "removed": {
+                    "en-US": "Taken off",
+                    "de-DE": "Abgezogen"
+                  }
+                }
               }
             }
           },
@@ -6799,7 +8737,246 @@
             }
           }
         ],
-        "keyField": "place"
+        "keyField": "place",
+        "states": {
+          "column": "state",
+          "initial": "written",
+          "moves": {
+            "written": [
+              {
+                "to": "removed",
+                "requires": {
+                  "linked": [
+                    {
+                      "via": "job_id",
+                      "where": [
+                        {
+                          "column": "taking_in",
+                          "eq": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "removed": []
+          },
+          "create": {
+            "requires": {
+              "linked": [
+                {
+                  "via": "job_id",
+                  "where": [
+                    {
+                      "column": "taking_in",
+                      "eq": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "lock": {
+            "when": [
+              "written",
+              "removed"
+            ]
+          },
+          "noDelete": {
+            "when": [
+              "written",
+              "removed"
+            ]
+          }
+        }
+      },
+      {
+        "ref": "job_photos",
+        "label": {
+          "en-US": "Photo at the drop-off",
+          "de-DE": "Foto bei der Annahme"
+        },
+        "labelPlural": {
+          "en-US": "Photos at the drop-off",
+          "de-DE": "Fotos bei der Annahme"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt"
+            }
+          },
+          {
+            "ref": "job_id",
+            "type": "fk",
+            "references": "jobs",
+            "label": {
+              "en-US": "Job",
+              "de-DE": "Auftrag"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Customer",
+              "de-DE": "Kunde"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_id",
+                "from": "person_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Schlüssel der Aktion"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "written",
+              "removed"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand"
+            },
+            "default": "written",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "written": {
+                    "en-US": "Written",
+                    "de-DE": "Geschrieben"
+                  },
+                  "removed": {
+                    "en-US": "Taken off",
+                    "de-DE": "Abgezogen"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "photo",
+            "type": "text",
+            "maxLength": 64,
+            "semantic": "image",
+            "label": {
+              "en-US": "Photo",
+              "de-DE": "Foto"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "jpeg",
+                  "png",
+                  "webp"
+                ],
+                "maxBytes": 10485760
+              }
+            }
+          },
+          {
+            "ref": "by_name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "By",
+              "de-DE": "Von"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              },
+              "personal": false
+            }
+          }
+        ],
+        "keep": {
+          "law": "contract"
+        },
+        "states": {
+          "column": "state",
+          "initial": "written",
+          "moves": {
+            "written": [
+              {
+                "to": "removed",
+                "requires": {
+                  "linked": [
+                    {
+                      "via": "job_id",
+                      "where": [
+                        {
+                          "column": "taking_in",
+                          "eq": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "removed": []
+          },
+          "create": {
+            "requires": {
+              "linked": [
+                {
+                  "via": "job_id",
+                  "where": [
+                    {
+                      "column": "taking_in",
+                      "eq": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "lock": {
+            "when": [
+              "written",
+              "removed"
+            ]
+          },
+          "noDelete": {
+            "when": [
+              "written",
+              "removed"
+            ]
+          }
+        }
       },
       {
         "ref": "job_checks",
@@ -7293,6 +9470,15 @@
             "label": {
               "en-US": "What was found",
               "de-DE": "Was gefunden wurde"
+            }
+          },
+          {
+            "ref": "seen_later",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Damage seen after the drop-off",
+              "de-DE": "Schaden nach der Annahme gesehen"
             }
           },
           {
@@ -10604,6 +12790,65 @@
             "nullable": true
           },
           {
+            "ref": "job_by_word",
+            "type": "int",
+            "label": {
+              "en-US": "The job takes work agreed by word",
+              "de-DE": "Der Auftrag nimmt mündlich vereinbarte Arbeit"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_id",
+                "from": "by_word",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "may_be_written",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "May be written",
+              "de-DE": "Darf geschrieben werden"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "and": [
+                          {
+                            "neq": [
+                              "source",
+                              "agreed"
+                            ]
+                          },
+                          {
+                            "neq": [
+                              "source",
+                              "package"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "gt": [
+                          "job_by_word",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "part_due",
             "type": "bool",
             "default": false,
@@ -11500,11 +13745,22 @@
           "starts": [
             "approved"
           ],
+          "create": {
+            "requires": {
+              "where": [
+                {
+                  "column": "may_be_written",
+                  "eq": 1
+                }
+              ]
+            }
+          },
           "onlyLater": [
             "promised_until"
           ],
           "lock": {
             "when": [
+              "written",
               "approved",
               "dropped"
             ],
@@ -12982,6 +15238,31 @@
             }
           },
           {
+            "ref": "more_rates",
+            "type": "int",
+            "label": {
+              "en-US": "Has more than one rate",
+              "de-DE": "Hat mehrere Sätze"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "isNull": "rate_2"
+                      },
+                      0,
+                      1
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "credited",
             "type": "money",
             "default": 0,
@@ -13170,6 +15451,35 @@
                               0
                             ]
                           }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "to_return",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Goes back",
+              "de-DE": "Geht zurück"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  "to_give_back",
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          "to_give_back",
+                          0
                         ]
                       },
                       1,
@@ -13973,6 +16283,107 @@
             }
           },
           {
+            "ref": "fee_job_id",
+            "type": "fk",
+            "references": "jobs",
+            "label": {
+              "en-US": "Job of the check fee",
+              "de-DE": "Auftrag der Prüfpauschale"
+            },
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "linkable": {
+                "same": [
+                  {
+                    "column": "work_of",
+                    "as": "invoice_id.work_of"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "fee_most",
+            "type": "money",
+            "label": {
+              "en-US": "Check fee agreed",
+              "de-DE": "Prüfpauschale vereinbart"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "fee_job_id",
+                "from": "fee_due",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "line_most",
+            "type": "money",
+            "label": {
+              "en-US": "Agreed for the line",
+              "de-DE": "Für die Position vereinbart"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_line_id",
+                "from": "live_gross",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "invoice_work",
+            "type": "int",
+            "label": {
+              "en-US": "Whose work the invoice bills",
+              "de-DE": "Wessen Arbeit die Rechnung berechnet"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "work_of",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "fee_job",
+            "type": "int",
+            "label": {
+              "en-US": "Job of the fee",
+              "de-DE": "Auftrag der Pauschale"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "fee_job_id",
+                "from": "number_seq",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "line_of",
+            "type": "int",
+            "label": {
+              "en-US": "Job of the job line",
+              "de-DE": "Auftrag der Auftragsposition"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_line_id",
+                "from": "job_no",
+                "mode": "always"
+              }
+            }
+          },
+          {
             "ref": "line_job",
             "type": "int",
             "label": {
@@ -13981,10 +16392,11 @@
             },
             "nullable": true,
             "rules": {
-              "copy": {
-                "via": "job_line_id",
-                "from": "job_no",
-                "mode": "always"
+              "formula": {
+                "coalesce": [
+                  "line_of",
+                  "fee_job"
+                ]
               }
             }
           },
@@ -14001,49 +16413,6 @@
                 "via": "invoice_id",
                 "from": "job_no",
                 "mode": "always"
-              }
-            }
-          },
-          {
-            "ref": "fits",
-            "type": "int",
-            "default": 0,
-            "label": {
-              "en-US": "Belongs on the invoice",
-              "de-DE": "Gehört auf die Rechnung"
-            },
-            "rules": {
-              "formula": {
-                "if": [
-                  {
-                    "or": [
-                      {
-                        "isNull": "line_job"
-                      },
-                      {
-                        "isNull": "invoice_job"
-                      },
-                      {
-                        "and": [
-                          {
-                            "gte": [
-                              "line_job",
-                              "invoice_job"
-                            ]
-                          },
-                          {
-                            "lte": [
-                              "line_job",
-                              "invoice_job"
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  1,
-                  0
-                ]
               }
             }
           },
@@ -14174,6 +16543,184 @@
             }
           },
           {
+            "ref": "fits",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Belongs on the invoice",
+              "de-DE": "Gehört auf die Rechnung"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "isNull": "line_job"
+                          },
+                          {
+                            "isNull": "invoice_job"
+                          },
+                          {
+                            "and": [
+                              {
+                                "gte": [
+                                  "line_job",
+                                  "invoice_job"
+                                ]
+                              },
+                              {
+                                "lte": [
+                                  "line_job",
+                                  "invoice_job"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "gt": [
+                              "rate_no",
+                              0
+                            ]
+                          },
+                          {
+                            "and": [
+                              {
+                                "lte": [
+                                  {
+                                    "sub": [
+                                      {
+                                        "sub": [
+                                          0,
+                                          "gross"
+                                        ]
+                                      },
+                                      0
+                                    ]
+                                  },
+                                  0.005
+                                ]
+                              },
+                              {
+                                "lte": [
+                                  {
+                                    "sub": [
+                                      "gross",
+                                      0
+                                    ]
+                                  },
+                                  0.005
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "and": [
+                              {
+                                "eq": [
+                                  "kind",
+                                  "line"
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "isNull": "invoice_work"
+                                  },
+                                  {
+                                    "lte": [
+                                      {
+                                        "sub": [
+                                          "gross",
+                                          {
+                                            "coalesce": [
+                                              "line_most",
+                                              0
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      0.005
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "and": [
+                              {
+                                "eq": [
+                                  "kind",
+                                  "check_fee"
+                                ]
+                              },
+                              {
+                                "lte": [
+                                  {
+                                    "sub": [
+                                      "gross",
+                                      {
+                                        "coalesce": [
+                                          "fee_most",
+                                          0
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  0.005
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "and": [
+                              {
+                                "eq": [
+                                  "kind",
+                                  "note"
+                                ]
+                              },
+                              {
+                                "lte": [
+                                  {
+                                    "sub": [
+                                      "gross",
+                                      0
+                                    ]
+                                  },
+                                  0.005
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "kind",
+                              "credit"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "below",
             "type": "int",
             "label": {
@@ -14216,7 +16763,8 @@
               "written"
             ],
             "except": [
-              "job_line_id"
+              "job_line_id",
+              "fee_job_id"
             ]
           },
           "noDelete": {
@@ -14526,6 +17074,52 @@
             }
           },
           {
+            "ref": "back_amount",
+            "type": "money",
+            "label": {
+              "en-US": "Given back by hand, last",
+              "de-DE": "Zuletzt von Hand zurückgegeben"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "ref": "back_way",
+            "type": "enum",
+            "enum": [
+              "card",
+              "bank_transfer",
+              "till_receipt"
+            ],
+            "label": {
+              "en-US": "Given back by",
+              "de-DE": "Zurückgegeben per"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "card": {
+                    "en-US": "Card terminal",
+                    "de-DE": "Kartenterminal"
+                  },
+                  "bank_transfer": {
+                    "en-US": "Bank transfer",
+                    "de-DE": "Überweisung"
+                  },
+                  "till_receipt": {
+                    "en-US": "The shop's own till",
+                    "de-DE": "Eigene Kasse des Ladens"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "voided",
             "type": "bool",
             "default": false,
@@ -14708,34 +17302,893 @@
             }
           },
           {
-            "ref": "invoice_total",
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "written"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand"
+            },
+            "default": "written",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "written": {
+                    "en-US": "Written",
+                    "de-DE": "Geschrieben"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "amount_1",
             "type": "money",
             "label": {
-              "en-US": "Invoice total",
-              "de-DE": "Summe der Rechnung"
+              "en-US": "Of it at the VAT rate",
+              "de-DE": "Davon zum Steuersatz"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "ref": "rate_1",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT rate (%)",
+              "de-DE": "MwSt.-Satz (%)"
             },
             "nullable": true,
             "rules": {
               "copy": {
                 "via": "invoice_id",
-                "from": "total",
+                "from": "rate_1",
                 "mode": "always"
               }
             }
           },
           {
-            "ref": "invoice_tax",
+            "ref": "billed_net_1",
             "type": "money",
             "label": {
-              "en-US": "Invoice VAT",
-              "de-DE": "MwSt. der Rechnung"
+              "en-US": "Billed at that rate, net",
+              "de-DE": "Zu diesem Satz berechnet, netto"
             },
             "nullable": true,
             "rules": {
               "copy": {
                 "via": "invoice_id",
-                "from": "tax",
+                "from": "net_1",
                 "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "billed_tax_1",
+            "type": "money",
+            "label": {
+              "en-US": "Billed at that rate, VAT",
+              "de-DE": "Zu diesem Satz berechnet, MwSt."
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "tax_1",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "amount_2",
+            "type": "money",
+            "label": {
+              "en-US": "Of it at the second rate",
+              "de-DE": "Davon zum zweiten Satz"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "ref": "rate_2",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Second VAT rate (%)",
+              "de-DE": "Zweiter MwSt.-Satz (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "rate_2",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "billed_net_2",
+            "type": "money",
+            "label": {
+              "en-US": "Billed at the second rate, net",
+              "de-DE": "Zum zweiten Satz berechnet, netto"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "net_2",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "billed_tax_2",
+            "type": "money",
+            "label": {
+              "en-US": "Billed at the second rate, VAT",
+              "de-DE": "Zum zweiten Satz berechnet, MwSt."
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "tax_2",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "amount_3",
+            "type": "money",
+            "label": {
+              "en-US": "Of it at the third rate",
+              "de-DE": "Davon zum dritten Satz"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "ref": "rate_3",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Third VAT rate (%)",
+              "de-DE": "Dritter MwSt.-Satz (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "rate_3",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "billed_net_3",
+            "type": "money",
+            "label": {
+              "en-US": "Billed at the third rate, net",
+              "de-DE": "Zum dritten Satz berechnet, netto"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "net_3",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "billed_tax_3",
+            "type": "money",
+            "label": {
+              "en-US": "Billed at the third rate, VAT",
+              "de-DE": "Zum dritten Satz berechnet, MwSt."
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "tax_3",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "one_rate",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "The invoice has one rate",
+              "de-DE": "Die Rechnung hat einen Satz"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "lte": [
+                          {
+                            "add": [
+                              {
+                                "coalesce": [
+                                  "billed_net_2",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "billed_tax_2",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      {
+                        "lte": [
+                          {
+                            "add": [
+                              {
+                                "coalesce": [
+                                  "billed_net_3",
+                                  0
+                                ]
+                              },
+                              {
+                                "coalesce": [
+                                  "billed_tax_3",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "part_1",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "At the VAT rate",
+              "de-DE": "Zum Steuersatz"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "isNull": "amount_1"
+                      },
+                      {
+                        "gt": [
+                          "one_rate",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  "amount",
+                  {
+                    "coalesce": [
+                      "amount_1",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "part_2",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "At the second rate",
+              "de-DE": "Zum zweiten Satz"
+            },
+            "rules": {
+              "formula": {
+                "coalesce": [
+                  "amount_2",
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "part_3",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "At the third rate",
+              "de-DE": "Zum dritten Satz"
+            },
+            "rules": {
+              "formula": {
+                "coalesce": [
+                  "amount_3",
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "tax_1",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "VAT at that rate",
+              "de-DE": "MwSt. zu diesem Satz"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gte": [
+                      "part_1",
+                      {
+                        "add": [
+                          {
+                            "coalesce": [
+                              "billed_net_1",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "billed_tax_1",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "billed_tax_1",
+                      0
+                    ]
+                  },
+                  {
+                    "round": [
+                      {
+                        "div": [
+                          {
+                            "mul": [
+                              "part_1",
+                              {
+                                "coalesce": [
+                                  "rate_1",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "add": [
+                              100,
+                              {
+                                "coalesce": [
+                                  "rate_1",
+                                  0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "tax_2",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "VAT at the second rate",
+              "de-DE": "MwSt. zum zweiten Satz"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gte": [
+                      "part_2",
+                      {
+                        "add": [
+                          {
+                            "coalesce": [
+                              "billed_net_2",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "billed_tax_2",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "billed_tax_2",
+                      0
+                    ]
+                  },
+                  {
+                    "round": [
+                      {
+                        "div": [
+                          {
+                            "mul": [
+                              "part_2",
+                              {
+                                "coalesce": [
+                                  "rate_2",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "add": [
+                              100,
+                              {
+                                "coalesce": [
+                                  "rate_2",
+                                  0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "tax_3",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "VAT at the third rate",
+              "de-DE": "MwSt. zum dritten Satz"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gte": [
+                      "part_3",
+                      {
+                        "add": [
+                          {
+                            "coalesce": [
+                              "billed_net_3",
+                              0
+                            ]
+                          },
+                          {
+                            "coalesce": [
+                              "billed_tax_3",
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "billed_tax_3",
+                      0
+                    ]
+                  },
+                  {
+                    "round": [
+                      {
+                        "div": [
+                          {
+                            "mul": [
+                              "part_3",
+                              {
+                                "coalesce": [
+                                  "rate_3",
+                                  0
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "add": [
+                              100,
+                              {
+                                "coalesce": [
+                                  "rate_3",
+                                  0
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net_1",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Net at that rate",
+              "de-DE": "Netto zu diesem Satz"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  "part_1",
+                  "tax_1"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net_2",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Net at the second rate",
+              "de-DE": "Netto zum zweiten Satz"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  "part_2",
+                  "tax_2"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net_3",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Net at the third rate",
+              "de-DE": "Netto zum dritten Satz"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  "part_3",
+                  "tax_3"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "has_1",
+            "type": "int",
+            "label": {
+              "en-US": "Takes off at the VAT rate",
+              "de-DE": "Zieht zum Steuersatz ab"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          "part_1",
+                          0
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "has_2",
+            "type": "int",
+            "label": {
+              "en-US": "Takes off at the second rate",
+              "de-DE": "Zieht zum zweiten Satz ab"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          "part_2",
+                          0
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "has_3",
+            "type": "int",
+            "label": {
+              "en-US": "Takes off at the third rate",
+              "de-DE": "Zieht zum dritten Satz ab"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          "part_3",
+                          0
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "more_rates",
+            "type": "int",
+            "label": {
+              "en-US": "Has more than one rate",
+              "de-DE": "Hat mehrere Sätze"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          {
+                            "add": [
+                              {
+                                "coalesce": [
+                                  "has_1",
+                                  0
+                                ]
+                              },
+                              {
+                                "add": [
+                                  {
+                                    "coalesce": [
+                                      "has_2",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "coalesce": [
+                                      "has_3",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          1
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "fits",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Goes with the invoice",
+              "de-DE": "Passt zur Rechnung"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "lte": [
+                          {
+                            "sub": [
+                              "part_1",
+                              {
+                                "add": [
+                                  {
+                                    "coalesce": [
+                                      "billed_net_1",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "coalesce": [
+                                      "billed_tax_1",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          0.005
+                        ]
+                      },
+                      {
+                        "lte": [
+                          {
+                            "sub": [
+                              "part_2",
+                              {
+                                "add": [
+                                  {
+                                    "coalesce": [
+                                      "billed_net_2",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "coalesce": [
+                                      "billed_tax_2",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          0.005
+                        ]
+                      },
+                      {
+                        "lte": [
+                          {
+                            "sub": [
+                              "part_3",
+                              {
+                                "add": [
+                                  {
+                                    "coalesce": [
+                                      "billed_net_3",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "coalesce": [
+                                      "billed_tax_3",
+                                      0
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          0.005
+                        ]
+                      },
+                      {
+                        "lte": [
+                          {
+                            "sub": [
+                              "amount",
+                              {
+                                "add": [
+                                  {
+                                    "add": [
+                                      "part_1",
+                                      "part_2"
+                                    ]
+                                  },
+                                  "part_3"
+                                ]
+                              }
+                            ]
+                          },
+                          0.005
+                        ]
+                      },
+                      {
+                        "lte": [
+                          {
+                            "sub": [
+                              {
+                                "add": [
+                                  {
+                                    "add": [
+                                      "part_1",
+                                      "part_2"
+                                    ]
+                                  },
+                                  "part_3"
+                                ]
+                              },
+                              "amount"
+                            ]
+                          },
+                          0.005
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
               }
             }
           },
@@ -14749,24 +18202,14 @@
             },
             "rules": {
               "formula": {
-                "round": [
+                "add": [
                   {
-                    "coalesce": [
-                      {
-                        "div": [
-                          {
-                            "mul": [
-                              "amount",
-                              "invoice_tax"
-                            ]
-                          },
-                          "invoice_total"
-                        ]
-                      },
-                      0
+                    "add": [
+                      "tax_1",
+                      "tax_2"
                     ]
                   },
-                  2
+                  "tax_3"
                 ]
               }
             }
@@ -14808,26 +18251,6 @@
             "nullable": true
           },
           {
-            "ref": "no_payment",
-            "type": "int",
-            "label": {
-              "en-US": "No money goes back",
-              "de-DE": "Kein Geld geht zurück"
-            },
-            "default": 0,
-            "rules": {
-              "formula": {
-                "if": [
-                  {
-                    "isNull": "payment_id"
-                  },
-                  1,
-                  0
-                ]
-              }
-            }
-          },
-          {
             "ref": "by_name",
             "type": "text",
             "maxLength": 120,
@@ -14848,6 +18271,33 @@
         "keyField": "number",
         "keep": {
           "law": "tax"
+        },
+        "states": {
+          "column": "state",
+          "initial": "written",
+          "moves": {
+            "written": []
+          },
+          "create": {
+            "requires": {
+              "where": [
+                {
+                  "column": "fits",
+                  "eq": 1
+                }
+              ]
+            }
+          },
+          "lock": {
+            "when": [
+              "written"
+            ]
+          },
+          "noDelete": {
+            "when": [
+              "written"
+            ]
+          }
         }
       },
       {
@@ -15706,6 +19156,7 @@
               "left_notice",
               "invoice_sent",
               "payment_receipt",
+              "credit_note",
               "refund",
               "shop_writes",
               "collected",
@@ -15802,6 +19253,10 @@
                   "payment_receipt": {
                     "en-US": "Payment received",
                     "de-DE": "Zahlung erhalten"
+                  },
+                  "credit_note": {
+                    "en-US": "Credit note",
+                    "de-DE": "Gutschrift"
                   },
                   "refund": {
                     "en-US": "Money back",
@@ -17342,6 +20797,7 @@
         "table:@job_answers:read",
         "table:@accessories:read",
         "table:@marks:read",
+        "table:@job_photos:read",
         "table:@job_checks:read",
         "table:@findings:read",
         "table:@job_notes:read",
@@ -17387,6 +20843,8 @@
         "table:@accessories:update",
         "table:@marks:create",
         "table:@marks:update",
+        "table:@job_photos:create",
+        "table:@job_photos:update",
         "table:@job_checks:create",
         "table:@job_checks:update",
         "table:@findings:create",
@@ -17407,8 +20865,6 @@
         "table:@left_items:update",
         "table:@left_notices:create",
         "table:@left_notices:update",
-        "table:@accessories:delete",
-        "table:@marks:delete",
         "table:@estimate_lines:delete",
         "table:@job_lines:delete",
         "table:@signatures:create",
@@ -17438,7 +20894,8 @@
       "limits": {
         "sign_in_wishes": {
           "creatable": [
-            "staff_id"
+            "staff_id",
+            "user_mail"
           ],
           "rows": {
             "read": {
@@ -17470,7 +20927,7 @@
             "price_type",
             "limit_amount",
             "check_fee_agreed",
-            "photos",
+            "picture",
             "code_refused",
             "language",
             "channel",
@@ -17508,7 +20965,7 @@
             "price_type",
             "limit_amount",
             "check_fee_agreed",
-            "photos",
+            "picture",
             "code_refused",
             "language",
             "channel",
@@ -17873,12 +21330,14 @@
         "accessories": {
           "creatable": [
             "job_id",
+            "state",
             "what",
             "count",
             "given_back_at"
           ],
           "writable": [
             "job_id",
+            "state",
             "what",
             "count",
             "given_back_at"
@@ -17887,6 +21346,7 @@
         "marks": {
           "creatable": [
             "job_id",
+            "state",
             "place",
             "x",
             "y",
@@ -17896,11 +21356,26 @@
           ],
           "writable": [
             "job_id",
+            "state",
             "place",
             "x",
             "y",
             "what",
             "note",
+            "photo"
+          ]
+        },
+        "job_photos": {
+          "creatable": [
+            "job_id",
+            "client_key",
+            "state",
+            "photo"
+          ],
+          "writable": [
+            "job_id",
+            "client_key",
+            "state",
             "photo"
           ]
         },
@@ -17930,6 +21405,7 @@
           "creatable": [
             "job_id",
             "body",
+            "seen_later",
             "urgency",
             "photos",
             "estimate_line_id"
@@ -17937,6 +21413,7 @@
           "writable": [
             "job_id",
             "body",
+            "seen_later",
             "urgency",
             "photos",
             "estimate_line_id"
@@ -18077,7 +21554,8 @@
             "price",
             "tax_rate",
             "with_tax",
-            "part_state"
+            "part_state",
+            "fee_job_id"
           ]
         }
       }
@@ -18108,6 +21586,7 @@
         "table:@job_answers:read",
         "table:@accessories:read",
         "table:@marks:read",
+        "table:@job_photos:read",
         "table:@job_checks:read",
         "table:@findings:read",
         "table:@job_notes:read",
@@ -18212,6 +21691,7 @@
             "drop_off_id",
             "drop_off_no",
             "item_id",
+            "work_of",
             "person_id",
             "customer_short",
             "kind_id",
@@ -18221,6 +21701,8 @@
             "state",
             "quick",
             "outcome",
+            "taken_in",
+            "taking_in",
             "fault",
             "public_title",
             "title_theirs",
@@ -18231,7 +21713,7 @@
             "priority",
             "planned_minutes",
             "promised_at",
-            "photos",
+            "picture",
             "code_refused",
             "language",
             "channel",
@@ -18262,6 +21744,8 @@
             "estimates_most",
             "estimates_left",
             "answers_count",
+            "answered_count",
+            "by_word",
             "live_lines",
             "parts_missing",
             "open_checks",
@@ -18324,6 +21808,10 @@
             "phone",
             "reply_to",
             "hours_text",
+            "by_iban",
+            "by_bic",
+            "numbered",
+            "by_number",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -18369,7 +21857,8 @@
         },
         "sign_in_wishes": {
           "creatable": [
-            "staff_id"
+            "staff_id",
+            "user_mail"
           ],
           "rows": {
             "read": {
@@ -18557,6 +22046,8 @@
             "source",
             "approval_line_id",
             "package_line_id",
+            "job_by_word",
+            "may_be_written",
             "part_due",
             "type",
             "inventory_item_id",
@@ -18720,12 +22211,14 @@
         "accessories": {
           "creatable": [
             "job_id",
+            "state",
             "what",
             "count",
             "given_back_at"
           ],
           "writable": [
             "job_id",
+            "state",
             "what",
             "count",
             "given_back_at"
@@ -18734,6 +22227,7 @@
         "marks": {
           "creatable": [
             "job_id",
+            "state",
             "place",
             "x",
             "y",
@@ -18743,6 +22237,7 @@
           ],
           "writable": [
             "job_id",
+            "state",
             "place",
             "x",
             "y",
@@ -18777,6 +22272,7 @@
           "creatable": [
             "job_id",
             "body",
+            "seen_later",
             "urgency",
             "photos",
             "estimate_line_id"
@@ -18784,6 +22280,7 @@
           "writable": [
             "job_id",
             "body",
+            "seen_later",
             "urgency",
             "photos",
             "estimate_line_id"
@@ -18831,6 +22328,7 @@
         "table:@job_answers:read",
         "table:@accessories:read",
         "table:@marks:read",
+        "table:@job_photos:read",
         "table:@job_checks:read",
         "table:@findings:read",
         "table:@job_notes:read",
@@ -18938,6 +22436,10 @@
             "phone",
             "reply_to",
             "hours_text",
+            "by_iban",
+            "by_bic",
+            "numbered",
+            "by_number",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -18983,7 +22485,8 @@
         },
         "sign_in_wishes": {
           "creatable": [
-            "staff_id"
+            "staff_id",
+            "user_mail"
           ],
           "rows": {
             "read": {
@@ -19234,12 +22737,14 @@
         "accessories": {
           "creatable": [
             "job_id",
+            "state",
             "what",
             "count",
             "given_back_at"
           ],
           "writable": [
             "job_id",
+            "state",
             "what",
             "count",
             "given_back_at"
@@ -19248,6 +22753,7 @@
         "marks": {
           "creatable": [
             "job_id",
+            "state",
             "place",
             "x",
             "y",
@@ -19257,6 +22763,7 @@
           ],
           "writable": [
             "job_id",
+            "state",
             "place",
             "x",
             "y",
@@ -19291,6 +22798,7 @@
           "creatable": [
             "job_id",
             "body",
+            "seen_later",
             "urgency",
             "photos",
             "estimate_line_id"
@@ -19298,6 +22806,7 @@
           "writable": [
             "job_id",
             "body",
+            "seen_later",
             "urgency",
             "photos",
             "estimate_line_id"
@@ -19352,6 +22861,7 @@
         "table:@job_answers:read",
         "table:@accessories:read",
         "table:@marks:read",
+        "table:@job_photos:read",
         "table:@job_checks:read",
         "table:@findings:read",
         "table:@job_notes:read",
@@ -19419,6 +22929,8 @@
         "table:@accessories:update",
         "table:@marks:create",
         "table:@marks:update",
+        "table:@job_photos:create",
+        "table:@job_photos:update",
         "table:@job_checks:create",
         "table:@job_checks:update",
         "table:@findings:create",
@@ -19453,8 +22965,6 @@
         "table:@checklist_items:delete",
         "table:@packages:delete",
         "table:@package_lines:delete",
-        "table:@accessories:delete",
-        "table:@marks:delete",
         "table:@estimate_lines:delete",
         "table:@job_lines:delete",
         "table:@times:delete",
@@ -19616,7 +23126,8 @@
         },
         "sign_in_wishes": {
           "creatable": [
-            "staff_id"
+            "staff_id",
+            "user_mail"
           ]
         },
         "estimates": {
@@ -19774,7 +23285,9 @@
           "writable": [
             "voided",
             "void_reason",
-            "refunded"
+            "refunded",
+            "back_amount",
+            "back_way"
           ]
         },
         "invoices": {
@@ -19807,7 +23320,8 @@
         },
         "invoice_lines": {
           "writable": [
-            "job_line_id"
+            "job_line_id",
+            "fee_job_id"
           ],
           "creatable": [
             "invoice_id",
@@ -19821,7 +23335,8 @@
             "price",
             "tax_rate",
             "with_tax",
-            "part_state"
+            "part_state",
+            "fee_job_id"
           ]
         },
         "times": {
@@ -20206,7 +23721,7 @@
             "price_type",
             "limit_amount",
             "check_fee_agreed",
-            "photos",
+            "picture",
             "code_refused",
             "language",
             "channel",
@@ -20235,7 +23750,7 @@
             "price_type",
             "limit_amount",
             "check_fee_agreed",
-            "photos",
+            "picture",
             "code_refused",
             "language",
             "channel",
@@ -20274,12 +23789,14 @@
         "accessories": {
           "creatable": [
             "job_id",
+            "state",
             "what",
             "count",
             "given_back_at"
           ],
           "writable": [
             "job_id",
+            "state",
             "what",
             "count",
             "given_back_at"
@@ -20288,6 +23805,7 @@
         "marks": {
           "creatable": [
             "job_id",
+            "state",
             "place",
             "x",
             "y",
@@ -20297,11 +23815,26 @@
           ],
           "writable": [
             "job_id",
+            "state",
             "place",
             "x",
             "y",
             "what",
             "note",
+            "photo"
+          ]
+        },
+        "job_photos": {
+          "creatable": [
+            "job_id",
+            "client_key",
+            "state",
+            "photo"
+          ],
+          "writable": [
+            "job_id",
+            "client_key",
+            "state",
             "photo"
           ]
         },
@@ -20331,6 +23864,7 @@
           "creatable": [
             "job_id",
             "body",
+            "seen_later",
             "urgency",
             "photos",
             "estimate_line_id"
@@ -20338,6 +23872,7 @@
           "writable": [
             "job_id",
             "body",
+            "seen_later",
             "urgency",
             "photos",
             "estimate_line_id"
@@ -20446,6 +23981,10 @@
             "invoice_id",
             "client_key",
             "amount",
+            "state",
+            "amount_1",
+            "amount_2",
+            "amount_3",
             "reason",
             "payment_id"
           ]
@@ -20685,7 +24224,8 @@
         },
         "sign_in_wishes": {
           "creatable": [
-            "staff_id"
+            "staff_id",
+            "user_mail"
           ]
         },
         "staff": {
@@ -21107,6 +24647,7 @@
       "tables": [
         "findings",
         "marks",
+        "job_photos",
         "job_checks",
         "job_answers",
         "job_notes",
@@ -21118,6 +24659,7 @@
       "person": {
         "findings": "person_id",
         "marks": "person_id",
+        "job_photos": "person_id",
         "job_checks": "person_id",
         "job_answers": "person_id",
         "job_notes": "person_id",
@@ -21139,8 +24681,8 @@
     {
       "key": "photos",
       "label": {
-        "en-US": "Photos at the drop-off",
-        "de-DE": "Fotos bei der Annahme"
+        "en-US": "Pictures of jobs",
+        "de-DE": "Bilder von Aufträgen"
       },
       "tables": [
         "jobs"
@@ -21157,7 +24699,7 @@
       },
       "then": "empty",
       "empties": [
-        "photos"
+        "picture"
       ],
       "law": "contract"
     },
@@ -21741,6 +25283,7 @@
       "left_notice": "repairs-left-notice",
       "invoice_sent": "repairs-invoice-sent",
       "payment_receipt": "repairs-payment-receipt",
+      "credit_note": "repairs-credit-note",
       "refund": "repairs-refund",
       "shop_writes": "repairs-shop-writes",
       "collected": "repairs-collected",
@@ -21793,6 +25336,7 @@
       "left_notice": "service",
       "invoice_sent": "service",
       "payment_receipt": "service",
+      "credit_note": "service",
       "refund": "service",
       "shop_writes": "service",
       "collected": "service",
@@ -23122,19 +26666,33 @@
       },
       {
         "kind": "refund",
-        "link": "credit_id",
+        "link": "payment_id",
         "gate": {
           "setting": {
             "table": "settings",
             "column": "refund_on"
           }
         },
-        "onCreate": {
-          "table": "credits",
-          "where": {
-            "column": "no_payment",
-            "eq": 1
-          }
+        "onChange": {
+          "table": "payments",
+          "columns": [
+            "refunded"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "way",
+              "in": [
+                "card",
+                "bank_transfer",
+                "till_receipt"
+              ]
+            },
+            {
+              "column": "refunded",
+              "isNull": false
+            }
+          ]
         },
         "quiet": {
           "from": {
@@ -23145,7 +26703,32 @@
             "table": "settings",
             "column": "quiet_to"
           }
-        }
+        },
+        "repeat": true
+      },
+      {
+        "kind": "credit_note",
+        "link": "credit_id",
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "invoice_sent_on"
+          }
+        },
+        "onCreate": {
+          "table": "credits"
+        },
+        "quiet": {
+          "from": {
+            "table": "settings",
+            "column": "quiet_from"
+          },
+          "to": {
+            "table": "settings",
+            "column": "quiet_to"
+          }
+        },
+        "holdSeconds": 30
       },
       {
         "kind": "shop_writes",
@@ -25049,7 +28632,7 @@
                     "amount": "{{invoice.tax.money}}"
                   }
                 ],
-                "onlyWith": "invoice.rate_2"
+                "onlyWith": "invoice.more_rates"
               }
             },
             {
@@ -25098,7 +28681,7 @@
                     "amount": "{{practice.transfer_iban}}"
                   }
                 ],
-                "onlyWith": "practice.transfer_iban"
+                "onlyWith": "practice.by_iban"
               },
               "showWhen": {
                 "var": "invoice.to_pay"
@@ -25114,7 +28697,7 @@
                     "amount": "{{practice.transfer_bic}}"
                   }
                 ],
-                "onlyWith": "practice.transfer_bic"
+                "onlyWith": "practice.by_bic"
               },
               "showWhen": {
                 "var": "invoice.to_pay"
@@ -25138,7 +28721,7 @@
                     "amount": "{{practice.transfer_bank_code|}}"
                   }
                 ],
-                "onlyWith": "practice.transfer_account"
+                "onlyWith": "practice.by_number"
               },
               "showWhen": {
                 "var": "invoice.to_pay"
@@ -25339,7 +28922,7 @@
                     "amount": "{{invoice.tax.money}}"
                   }
                 ],
-                "onlyWith": "invoice.rate_2"
+                "onlyWith": "invoice.more_rates"
               }
             },
             {
@@ -25388,7 +28971,7 @@
                     "amount": "{{practice.transfer_iban}}"
                   }
                 ],
-                "onlyWith": "practice.transfer_iban"
+                "onlyWith": "practice.by_iban"
               },
               "showWhen": {
                 "var": "invoice.to_pay"
@@ -25404,7 +28987,7 @@
                     "amount": "{{practice.transfer_bic}}"
                   }
                 ],
-                "onlyWith": "practice.transfer_bic"
+                "onlyWith": "practice.by_bic"
               },
               "showWhen": {
                 "var": "invoice.to_pay"
@@ -25428,7 +29011,7 @@
                     "amount": "{{practice.transfer_bank_code|}}"
                   }
                 ],
-                "onlyWith": "practice.transfer_account"
+                "onlyWith": "practice.by_number"
               },
               "showWhen": {
                 "var": "invoice.to_pay"
@@ -25496,6 +29079,19 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "open",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Still to pay",
+                    "amount": "{{invoice.to_pay.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.to_pay"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -25539,6 +29135,410 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "open",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Noch zu zahlen",
+                    "amount": "{{invoice.to_pay.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.to_pay"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+        }
+      }
+    },
+    {
+      "key": "repairs-credit-note",
+      "name": {
+        "en-US": "Credit note",
+        "de-DE": "Gutschrift"
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Credit note {{credit.number}} on invoice {{invoice.number}}",
+          "preheader": "What we took off your invoice",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your credit note"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Hello {{recipient.name}}, we have taken an amount off invoice {{invoice.number}}. This is the credit note for it."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Credit note",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "Date",
+                    "amount": "{{credit.created_at.date}}"
+                  },
+                  {
+                    "label": "Invoice",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "Reason",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.two-col",
+              "id": "parties",
+              "data": {
+                "a": "{{practice.shop_name}}\n{{practice.street|}}\n{{practice.city|}}",
+                "b": "Invoice to\n{{invoice.buyer_name|}}\n{{invoice.buyer_address|}}\n{{invoice.buyer_tax_id|}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "tax-number",
+              "data": {
+                "paras": [
+                  "Tax number: {{invoice.tax_number}}"
+                ],
+                "onlyWith": "invoice.tax_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "vat-id",
+              "data": {
+                "paras": [
+                  "VAT number: {{invoice.vat_id}}"
+                ],
+                "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-1",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Net, VAT {{credit.rate_1.percent}}",
+                    "amount": "{{credit.net_1.money}}"
+                  },
+                  {
+                    "label": "VAT {{credit.rate_1.percent}}",
+                    "amount": "{{credit.tax_1.money}}"
+                  }
+                ],
+                "onlyWith": "credit.has_1"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-2",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Net, VAT {{credit.rate_2.percent}}",
+                    "amount": "{{credit.net_2.money}}"
+                  },
+                  {
+                    "label": "VAT {{credit.rate_2.percent}}",
+                    "amount": "{{credit.tax_2.money}}"
+                  }
+                ],
+                "onlyWith": "credit.has_2"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-3",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Net, VAT {{credit.rate_3.percent}}",
+                    "amount": "{{credit.net_3.money}}"
+                  },
+                  {
+                    "label": "VAT {{credit.rate_3.percent}}",
+                    "amount": "{{credit.tax_3.money}}"
+                  }
+                ],
+                "onlyWith": "credit.has_3"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "sums",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Net",
+                    "amount": "{{credit.net.money}}"
+                  },
+                  {
+                    "label": "VAT",
+                    "amount": "{{credit.tax.money}}"
+                  }
+                ],
+                "onlyWith": "credit.more_rates"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Total",
+                    "amount": "{{credit.amount.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "open",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Still to pay",
+                    "amount": "{{invoice.to_pay.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "return",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Back to you",
+                    "amount": "{{invoice.to_return.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.to_return"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "settled",
+              "data": {
+                "paras": [
+                  "Nothing is left to pay on this invoice."
+                ],
+                "onlyWithout": "invoice.to_pay"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
+        },
+        "de-DE": {
+          "subject": "Gutschrift {{credit.number}} zu Rechnung {{invoice.number}}",
+          "preheader": "Was wir von Ihrer Rechnung abgezogen haben",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Ihre Gutschrift"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Guten Tag {{recipient.name}}, wir haben einen Betrag von der Rechnung {{invoice.number}} abgezogen. Das ist die Gutschrift dazu."
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "facts",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Gutschrift",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "Datum",
+                    "amount": "{{credit.created_at.date}}"
+                  },
+                  {
+                    "label": "Rechnung",
+                    "amount": "{{invoice.number}}"
+                  },
+                  {
+                    "label": "Grund",
+                    "amount": "{{credit.reason}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.two-col",
+              "id": "parties",
+              "data": {
+                "a": "{{practice.shop_name}}\n{{practice.street|}}\n{{practice.city|}}",
+                "b": "Rechnung an\n{{invoice.buyer_name|}}\n{{invoice.buyer_address|}}\n{{invoice.buyer_tax_id|}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "tax-number",
+              "data": {
+                "paras": [
+                  "Steuernummer: {{invoice.tax_number}}"
+                ],
+                "onlyWith": "invoice.tax_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "vat-id",
+              "data": {
+                "paras": [
+                  "USt-IdNr.: {{invoice.vat_id}}"
+                ],
+                "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-1",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Netto, MwSt. {{credit.rate_1.percent}}",
+                    "amount": "{{credit.net_1.money}}"
+                  },
+                  {
+                    "label": "MwSt. {{credit.rate_1.percent}}",
+                    "amount": "{{credit.tax_1.money}}"
+                  }
+                ],
+                "onlyWith": "credit.has_1"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-2",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Netto, MwSt. {{credit.rate_2.percent}}",
+                    "amount": "{{credit.net_2.money}}"
+                  },
+                  {
+                    "label": "MwSt. {{credit.rate_2.percent}}",
+                    "amount": "{{credit.tax_2.money}}"
+                  }
+                ],
+                "onlyWith": "credit.has_2"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-3",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Netto, MwSt. {{credit.rate_3.percent}}",
+                    "amount": "{{credit.net_3.money}}"
+                  },
+                  {
+                    "label": "MwSt. {{credit.rate_3.percent}}",
+                    "amount": "{{credit.tax_3.money}}"
+                  }
+                ],
+                "onlyWith": "credit.has_3"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "sums",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Netto",
+                    "amount": "{{credit.net.money}}"
+                  },
+                  {
+                    "label": "MwSt.",
+                    "amount": "{{credit.tax.money}}"
+                  }
+                ],
+                "onlyWith": "credit.more_rates"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Summe",
+                    "amount": "{{credit.amount.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "open",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Noch zu zahlen",
+                    "amount": "{{invoice.to_pay.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "return",
+              "data": {
+                "lines": [
+                  {
+                    "label": "An Sie zurück",
+                    "amount": "{{invoice.to_return.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.to_return"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "settled",
+              "data": {
+                "paras": [
+                  "Auf dieser Rechnung ist nichts mehr zu zahlen."
+                ],
+                "onlyWithout": "invoice.to_pay"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -25554,13 +29554,13 @@
       "locales": {
         "en-US": {
           "subject": "Money back on invoice {{invoice.number}}",
-          "preheader": "What we give back to you",
+          "preheader": "What we have given back to you",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "You get money back"
+                "text": "Your money back"
               }
             },
             {
@@ -25568,7 +29568,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.name}}, we have noted an amount in your favour on this invoice. If you paid it online, the money goes back the same way."
+                  "Hello {{recipient.name}}, we have given money back to you on invoice {{invoice.number}}. On a card or an account it can take a few days to arrive."
                 ]
               }
             },
@@ -25586,44 +29586,32 @@
             },
             {
               "block": "email.tax-breakdown",
-              "id": "credit",
-              "data": {
-                "lines": [
-                  {
-                    "label": "Credit note",
-                    "amount": "{{credit.number}}"
-                  },
-                  {
-                    "label": "Reason",
-                    "amount": "{{credit.reason}}"
-                  },
-                  {
-                    "label": "Net",
-                    "amount": "{{credit.net.money}}"
-                  },
-                  {
-                    "label": "VAT",
-                    "amount": "{{credit.tax.money}}"
-                  },
-                  {
-                    "label": "Total",
-                    "amount": "{{credit.amount.money}}"
-                  }
-                ],
-                "onlyWith": "credit.number"
-              }
-            },
-            {
-              "block": "email.tax-breakdown",
               "id": "back",
               "data": {
                 "lines": [
                   {
-                    "label": "Goes back to you",
+                    "label": "Back to you",
                     "amount": "{{money_event.amount.money}}"
                   }
                 ],
                 "onlyWith": "money_event.amount"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "by-hand",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Back to you",
+                    "amount": "{{payment.back_amount.money}}"
+                  },
+                  {
+                    "label": "How",
+                    "amount": "{{payment.back_way.label}}"
+                  }
+                ],
+                "onlyWith": "payment.back_amount"
               }
             }
           ],
@@ -25631,13 +29619,13 @@
         },
         "de-DE": {
           "subject": "Geld zurück zu Rechnung {{invoice.number}}",
-          "preheader": "Was wir Ihnen erstatten",
+          "preheader": "Was wir Ihnen zurückgegeben haben",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "Sie bekommen Geld zurück"
+                "text": "Ihr Geld zurück"
               }
             },
             {
@@ -25645,7 +29633,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, wir haben zu dieser Rechnung einen Betrag zu Ihren Gunsten vermerkt. Haben Sie online bezahlt, kommt das Geld auf demselben Weg zurück."
+                  "Guten Tag {{recipient.name}}, wir haben Ihnen zu Rechnung {{invoice.number}} Geld zurückgegeben. Auf einer Karte oder einem Konto kann es ein paar Tage dauern, bis es ankommt."
                 ]
               }
             },
@@ -25663,44 +29651,32 @@
             },
             {
               "block": "email.tax-breakdown",
-              "id": "credit",
-              "data": {
-                "lines": [
-                  {
-                    "label": "Gutschrift",
-                    "amount": "{{credit.number}}"
-                  },
-                  {
-                    "label": "Grund",
-                    "amount": "{{credit.reason}}"
-                  },
-                  {
-                    "label": "Netto",
-                    "amount": "{{credit.net.money}}"
-                  },
-                  {
-                    "label": "MwSt.",
-                    "amount": "{{credit.tax.money}}"
-                  },
-                  {
-                    "label": "Summe",
-                    "amount": "{{credit.amount.money}}"
-                  }
-                ],
-                "onlyWith": "credit.number"
-              }
-            },
-            {
-              "block": "email.tax-breakdown",
               "id": "back",
               "data": {
                 "lines": [
                   {
-                    "label": "Geht an Sie zurück",
+                    "label": "An Sie zurück",
                     "amount": "{{money_event.amount.money}}"
                   }
                 ],
                 "onlyWith": "money_event.amount"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "by-hand",
+              "data": {
+                "lines": [
+                  {
+                    "label": "An Sie zurück",
+                    "amount": "{{payment.back_amount.money}}"
+                  },
+                  {
+                    "label": "Wie",
+                    "amount": "{{payment.back_way.label}}"
+                  }
+                ],
+                "onlyWith": "payment.back_amount"
               }
             }
           ],

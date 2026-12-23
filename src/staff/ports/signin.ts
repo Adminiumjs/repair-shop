@@ -28,7 +28,7 @@ export async function wishFor(port: StaffPort, staffId: string): Promise<void> {
   if (idOf(before?.["staff_id"]) === staffId) return;
   if (before !== null) await port.remove(WISHES, String(before["id"]));
   try {
-    await port.save(WISHES, { staff_id: staffId });
+    await port.save(WISHES, { staff_id: staffId, ...(port.me().email === "" ? {} : { user_mail: port.me().email }) });
   } catch (error) {
     // The first press got through and its answer was lost.
     if (refusalOf(error) === null || idOf((await mine(port)())?.["staff_id"]) !== staffId) throw error;
@@ -47,6 +47,8 @@ export interface Wish {
   row: Row;
   /** Whom Adminium knows them as. */
   who: string;
+  /** The address they sign in with: Adminium's own word for whoever may see the accounts, else what their page sent. */
+  mail: string | null;
   /** The name they say is theirs. */
   name: string;
   /** Tied to somebody in the meantime: there is nothing left to say yes to. */
@@ -58,10 +60,10 @@ export async function readWishes(port: StaffPort): Promise<Wish[]> {
   if (!can(WISHES, "read") || !can("staff", "update")) return [];
   const wishes = await port.rows(WISHES);
   if (wishes.length === 0) return [];
-  const team = await port.rows("staff");
+  const [team, accounts] = await Promise.all([port.rows("staff"), port.addresses().catch(() => null)]);
   return wishes.flatMap((row) => {
     const member = team.find((p) => idOf(p["id"]) === idOf(row["staff_id"]));
-    return member === undefined ? [] : [{ row, who: str(row["user_name"]) ?? "?", name: str(member["name"]) ?? "?", taken: idOf(member["user_id"]) !== null || nameTiedTo(team, idOf(row["user_id"])) !== null }];
+    return member === undefined ? [] : [{ row, who: str(row["user_name"]) ?? "?", mail: accounts?.get(String(row["user_id"])) ?? str(row["user_mail"]), name: str(member["name"]) ?? "?", taken: idOf(member["user_id"]) !== null || nameTiedTo(team, idOf(row["user_id"])) !== null }];
   });
 }
 /** Yes: the name is theirs from now on. Refused when it became somebody's since the page was read; the other wishes for it are over. */

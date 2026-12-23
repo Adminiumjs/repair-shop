@@ -16,6 +16,10 @@ const VOID = { to: "voided", roles: [MANAGER], ...where({ column: "answers_count
 const BACK = { to: "given_back", ...where({ column: "may_go", eq: 1 }) };
 const NEVER_EU = where({ column: "price_type", in: ["rough", "fixed", "list"] });
 
+/** Until the item is taken in, asked of its job as it stands. */
+const TAKING_IN = { requires: { linked: [{ via: "job_id", where: [{ column: "taking_in", eq: 1 }] }] } };
+const ON_THE_SLIP = { written: [{ to: "removed", ...TAKING_IN }], removed: [] };
+
 export const STATES: Record<string, Record<string, unknown>> = {
   drop_offs: states(
     "state",
@@ -113,14 +117,21 @@ export const STATES: Record<string, Record<string, unknown>> = {
       noDelete: { when: "numbered" },
     },
   ),
-  // The warranty of agreed work: longer at any time, never shorter. What was answered line by line costs what was answered.
+  // The warranty of agreed work: longer at any time, never shorter. A line costs what was said when it was written: another price is another line.
   job_lines: states("state", "written", { written: ["dropped"], approved: ["dropped"], dropped: [] }, {
     starts: ["approved"],
+    create: where({ column: "may_be_written", eq: 1 }),
     onlyLater: ["promised_until"],
-    lock: { when: ["approved", "dropped"], except: ["part_due", "inventory_item_id", "warranty_months", "part_state", "minutes"] },
+    lock: { when: ["written", "approved", "dropped"], except: ["part_due", "inventory_item_id", "warranty_months", "part_state", "minutes"] },
     noDelete: { when: ["approved"] },
   }),
+  // Damage, pictures and what stays here, as on the slip: written and taken off until the customer has signed, then neither. What an
+  // item came with may be handed in later; the slip shows what stood there when it was signed.
+  marks: states("state", "written", ON_THE_SLIP, { create: TAKING_IN, lock: { when: ["written", "removed"] }, noDelete: { when: ["written", "removed"] } }),
+  job_photos: states("state", "written", ON_THE_SLIP, { create: TAKING_IN, lock: { when: ["written", "removed"] }, noDelete: { when: ["written", "removed"] } }),
+  accessories: states("state", "written", ON_THE_SLIP, { lock: { when: ["written", "removed"], except: ["given_back_at"] }, noDelete: { when: ["written", "removed"] } }),
   // Closed from its first moment, whoever asks: a correction is a document of its own.
   signatures: states("state", "written", { written: [] }, { lock: { when: ["written"] }, noDelete: { when: ["written"] } }),
-  invoice_lines: states("state", "written", { written: [] }, { create: where({ column: "fits", eq: 1 }), lock: { when: ["written"], except: ["job_line_id"] }, noDelete: { when: ["written"] } }),
+  credits: states("state", "written", { written: [] }, { create: where({ column: "fits", eq: 1 }), lock: { when: ["written"] }, noDelete: { when: ["written"] } }),
+  invoice_lines: states("state", "written", { written: [] }, { create: where({ column: "fits", eq: 1 }), lock: { when: ["written"], except: ["job_line_id", "fee_job_id"] }, noDelete: { when: ["written"] } }),
 };

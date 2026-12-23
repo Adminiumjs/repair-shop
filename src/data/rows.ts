@@ -41,3 +41,8 @@ export function shortName(name: string): string {
 }
 /** The day a part is expected on: what the stock says, or what somebody of the shop wrote down. */
 export const dueOf = (part: Row): string | null => (str(part["part_due"]) ?? str(part["expected_on"]))?.slice(0, 10) ?? null;
+/** A name in every language it is written in. */
+export const namesOf = (v: unknown): string[] => {
+  const all: unknown = typeof v === "string" && v.startsWith("{") ? JSON.parse(v) : v;
+  return typeof all === "object" && all !== null ? Object.values(all).filter((x): x is string => typeof x === "string" && x !== "") : str(all) === null ? [] : [String(all)];
+};

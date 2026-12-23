@@ -491,5 +491,13 @@
   "money.paper.iban": "IBAN",
   "money.paper.bic": "BIC",
   "money.paper.account": "Account number",
-  "money.paper.bankCode": "Sort code or routing number"
+  "money.paper.bankCode": "Sort code or routing number",
+  "money.off.for": "What is it for?",
+  "money.off.whole": "The whole invoice",
+  "money.off.wholeSub": "Shared out over its VAT rates",
+  "money.inv.manyRates": "That is more than three VAT rates.",
+  "money.inv.manyRatesSub": "Take some lines off and bill them with a second invoice.",
+  "money.inv.noAddress": "The buyer's address is missing.",
+  "money.inv.noAddressSub": "In your country an invoice above {x} names the buyer's address.",
+  "money.inv.addAddress": "Add the address"
 }

@@ -153,7 +153,7 @@
   "workshop.add": "Add",
   "workshop.photoN": "Photo {n}",
   "workshop.photoBody": "Photo",
-  "workshop.noPhotos": "No photos yet.",
+  "workshop.noPhotos": "No photos from the work yet.",
   "workshop.neverScreen": "Never photograph what is on the screen.",
   "workshop.takePhoto": "Take a photo",
   "workshop.sentOf": "{a} of {b} sent.",
@@ -256,5 +256,13 @@
   "workshop.partUnseen": "Nobody has looked yet whether it is here.",
   "workshop.slow1": "One entry is still on its way.",
   "workshop.slow": "{n} entries are still on their way.",
-  "workshop.codeAs": "You look as {by}."
+  "workshop.codeAs": "You look as {by}.",
+  "workshop.later": "Seen later",
+  "workshop.later.add": "Damage seen later",
+  "workshop.later.sub": "It is written on the job with today's date and your name. The slip the customer signed stays as it is.",
+  "workshop.later.what": "What do you see, and where?",
+  "workshop.later.photo": "Take a photo",
+  "workshop.later.other": "Take another photo instead",
+  "workshop.later.has": "One photo is ready.",
+  "workshop.later.none": "Nothing was seen after the drop-off."
 }

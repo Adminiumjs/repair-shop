@@ -146,7 +146,7 @@
   "estimates.notSent.sent": "Jemand hat ihn mit anderen Zeilen gesendet. Sieh ihn dir noch einmal an.",
   "estimates.notSent.changed": "Jemand hat diesen Kostenvoranschlag geändert. Lies ihn noch einmal, dann sende.",
   "estimates.notSent.kept": "Keine Verbindung. Der Kostenvoranschlag bleibt als Entwurf.",
-  "estimates.sentTo": "Gesendet an {mail}.",
+  "estimates.sentTo": "Geht an {mail}.",
   "estimates.toMail": "an {mail}, per Mail",
   "estimates.lacks.lines": "Schreib zuerst eine Zeile.",
   "estimates.lacks.title": "Eine Zeile hat noch keinen Namen.",

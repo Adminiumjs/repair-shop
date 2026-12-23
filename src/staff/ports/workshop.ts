@@ -496,6 +496,8 @@ export interface JobRead {
   /** Photos taken at the drop-off, and the marks and accessories written down there. */
   asTaken: string[];
   marks: Row[];
+  /** Damage seen after the customer signed: entries of their own. */
+  later: Row[];
   stays: Row[];
   /** Whose it is, for whoever may know. */
   person: Row | null;
@@ -507,13 +509,15 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
   const job = await port.row("jobs", id);
   if (job === null) return null;
   const ofJob = (table: string, order?: string) => port.rows(table, { where: [{ column: "job_id", op: "eq", value: id }], ...(order === undefined ? {} : { order }) });
+  const listed = (table: string) => port.rows(table, { where: [{ column: "job_id", op: "eq", value: id }, { column: "state", op: "eq", value: "written" }], order: "id.asc" });
   const back = idOf(job["comeback_of"]);
-  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, approvalLines, parts, findings, marks, notes, times, fields, values, comebackOf, takenIn, stays, answers, questions, person] = await Promise.all([
+  const [checks, kind, team, hours, lines, estimates, estimateLines, approvals, approvalLines, parts, found, marks, notes, times, fields, values, comebackOf, takenIn, stays, answers, questions, person] = await Promise.all([
     readChecks(port, job), port.row("kinds", String(job["kind_id"])), port.rows("staff"), port.rows("opening_hours"), ofJob("job_lines"), ofJob("estimates"), ofJob("estimate_lines"), ofJob("approvals"),
-    ofJob("approval_lines"), ofJob("job_parts"), ofJob("findings"), ofJob("marks"), ofJob("job_notes", "created_at.desc"), ofJob("times", "started_at.asc"),
+    ofJob("approval_lines"), ofJob("job_parts"), ofJob("findings"), listed("marks"), ofJob("job_notes", "created_at.desc"), ofJob("times", "started_at.asc"),
     port.rows("kind_fields", { where: [{ column: "kind_id", op: "eq", value: String(job["kind_id"]) }, { column: "active", op: "eq", value: true }] }), ofJob("item_values"), back === null ? null : port.row("jobs", back), idOf(job["drop_off_id"]) === null ? null : port.row("drop_offs", String(job["drop_off_id"])),
-    ofJob("accessories", "id.asc"), ofJob("job_answers", "id.asc"), port.rows("kind_questions", { where: [{ column: "kind_id", op: "eq", value: String(job["kind_id"]) }], order: "position.asc" }), idOf(job["person_id"]) === null || !port.me().can("people", "read") ? null : port.row("people", String(job["person_id"])),
+    listed("accessories"), ofJob("job_answers", "id.asc"), port.rows("kind_questions", { where: [{ column: "kind_id", op: "eq", value: String(job["kind_id"]) }], order: "position.asc" }), idOf(job["person_id"]) === null || !port.me().can("people", "read") ? null : port.row("people", String(job["person_id"])),
   ]);
+  const [pictures, findings] = [await listed("job_photos"), found.filter((x) => !yes(x["seen_later"]))];
   const [lineOf, answerOf] = [byId(estimateLines), byId(approvals)];
   // Asked twice, the last answer to a line of the same words counts.
   const agreed = new Set(lines.map((l) => l["title"]));
@@ -526,7 +530,7 @@ export async function readJob(port: StaffPort, id: string): Promise<JobRead | nu
     });
   return {
     job, kind: kind ?? undefined, tech: team.find((p) => idOf(p["id"]) === idOf(job["technician_id"])) ?? null, team, hours, checks, lines: lines.filter((l) => num(l["live"]) === 1), estimates, estimateLines, approvals, declined, parts, fields, values, findings, notes, times, comebackOf, takenIn, person, stays, marks,
-    asTaken: refsIn(job["photos"]),
+    asTaken: pictures.flatMap((p) => str(p["photo"]) ?? []), later: found.filter((x) => yes(x["seen_later"])),
     asked: questions.flatMap((question) => { const said = str(answers.find((a) => idOf(a["question_id"]) === idOf(question["id"]))?.["answer"]); return said === null ? [] : [{ question, answer: said }]; }),
     photos: [...marks, ...checks.map((c) => c.row ?? {}), ...findings].flatMap((r) => [...refsIn(r["photo"]), ...refsIn(r["photos"])]),
   };

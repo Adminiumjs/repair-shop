@@ -549,5 +549,7 @@
   "setup.wish.away": "Take it away",
   "setup.wish.done": "{n} can now take jobs.",
   "setup.wish.gone": "They took it back in the meantime.",
-  "setup.wish.other": "This name, or this person, was tied in the meantime."
+  "setup.wish.other": "This name, or this person, was tied in the meantime.",
+  "setup.wish.mail": "They sign in with {a}.",
+  "setup.wish.noMail": "Their sign-in address is not known here."
 }

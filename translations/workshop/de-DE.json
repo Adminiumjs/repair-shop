@@ -153,7 +153,7 @@
   "workshop.add": "Neu",
   "workshop.photoN": "Foto {n}",
   "workshop.photoBody": "Foto",
-  "workshop.noPhotos": "Noch keine Fotos.",
+  "workshop.noPhotos": "Noch keine Fotos von der Arbeit.",
   "workshop.neverScreen": "Nie fotografieren, was auf dem Bildschirm steht.",
   "workshop.takePhoto": "Foto machen",
   "workshop.sentOf": "{a} von {b} gesendet.",
@@ -256,5 +256,13 @@
   "workshop.partUnseen": "Noch hat niemand nachgesehen, ob es da ist.",
   "workshop.slow1": "Eine Eingabe ist noch unterwegs.",
   "workshop.slow": "{n} Eingaben sind noch unterwegs.",
-  "workshop.codeAs": "Du siehst ihn als {by} an."
+  "workshop.codeAs": "Du siehst ihn als {by} an.",
+  "workshop.later": "Später gesehen",
+  "workshop.later.add": "Später gesehener Schaden",
+  "workshop.later.sub": "Es steht mit dem heutigen Tag und deinem Namen am Auftrag. Der Beleg, den die Kundschaft unterschrieben hat, bleibt, wie er ist.",
+  "workshop.later.what": "Was siehst du, und wo?",
+  "workshop.later.photo": "Foto machen",
+  "workshop.later.other": "Anderes Foto machen",
+  "workshop.later.has": "Ein Foto ist bereit.",
+  "workshop.later.none": "Nach der Annahme wurde nichts gesehen."
 }

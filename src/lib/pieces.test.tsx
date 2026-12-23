@@ -118,6 +118,21 @@ describe("an update while the page is open", () => {
     await again();
     expect(anew).toHaveBeenCalledTimes(2);
   });
+  it("does not go round and round when two versions answer in turn", async () => {
+    let n = 0;
+    server = async () => new Response(page(`/assets/index-${String((n += 1) % 2)}.js`));
+    for (let k = 0; k < 4; k += 1) {
+      await show(<i>nothing</i>, `at-${String(k)}`);
+      const Screen = piece(gone);
+      await show(<Screen />, `bad-${String(k)}`);
+    }
+    expect([box.textContent, anew.mock.calls.length]).toEqual(["unloaded", 1]);
+    await act(async () => void (await vi.advanceTimersByTimeAsync(600_000)));
+    await show(<i>nothing</i>, "later");
+    const Late = piece(gone);
+    await show(<Late />, "late");
+    expect(anew).toHaveBeenCalledTimes(2);
+  });
   it("carries what was typed, and gives it back once", async () => {
     let typed: string | undefined = "half a sentence";
     const back = vi.fn<(v: string) => void>();

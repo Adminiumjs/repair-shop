@@ -9,17 +9,19 @@ import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, IconBtn, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
+import { typed } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { NoTaxNumber } from "../../components/tax.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
 import { cents, priceIn } from "../../staff/ports/counter.ts";
-import { buyerOf, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTill, newPress, openOf, readBilling, readIssued, stillTied, takeBack, takeOff, taxIn, tickedAtFirst, toGiveBack, undoPayment, type BillLine, type Billing, type Buyer, type Issued, type Press } from "../../staff/ports/money.ts";
+import { buyerOf, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTill, newPress, openOf, ratesLeft, readBilling, readIssued, stillTied, takeBack, takeOff, taxIn, tickedAtFirst, toGiveBack, tooManyRates, undoPayment, type BillLine, type Billing, type Buyer, type Issued, type Press } from "../../staff/ports/money.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useTheirWords } from "../estimates/shared.tsx";
 import { CreditPaper, Paper } from "./Paper.tsx";
+import { ForWhat, roomAt, WHOLE } from "./ForWhat.tsx";
 import { byRate, Line, lineIcon, Picture, rateOf, useHeld, wayIcon, wayOf } from "./parts.tsx";
 
 export default function Invoice({ port, rest }: ScreenProps) {
@@ -41,6 +43,8 @@ function Drafted({ port, jobId }: { port: StaffPort; jobId: string }) {
 }
 
 const LONGEST = 280;
+/** Above so much, the buyer's address belongs on every invoice (euros, by the shop's country). */
+const ADDRESS_ABOVE: Record<string, number> = { DE: 250, AT: 400 };
 function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () => void }) {
   const { t, rich } = useI18n();
   const f = useFormat();
@@ -71,6 +75,7 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
   const over = picked.length === 1 ? picked.filter((j) => yes(j.job["over_fixed"])) : picked.length > 1 ? b.jobs.filter((j) => yes(j.job["over_fixed"])) : [];
   const rough = picked.filter((j) => !yes(j.job["over_fixed"]) && cents(j.job["over"]) > 0 && cents(j.job["covered"]) > 0 && (num(j.job["over_pct"]) ?? 0) > (num(shop["overrun_pct"]) ?? 10));
   const ahead = picked.length > 0 && picked.some((j) => !["ready", "collected", "left_behind"].includes(String(j.job["state"])));
+  const many = tooManyRates(counted);
   const partsOnly = ahead && real.every((l) => l["type"] === "part");
   const email = str(b.person?.["email"]);
   const mails = email !== null && yes(shop["invoice_sent_on"] ?? true);
@@ -79,6 +84,9 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
   const lacks = [
     ...(lines.length === 0 ? [t("money.inv.lackLine")] : []), ...(buyer.name.trim() === "" ? [t("money.inv.lackName")] : []), ...(buyer.business && (buyer.street.trim() === "" || buyer.town.trim() === "") ? [t("money.inv.lackAddress")] : []), ...(rough.length > 0 && why.trim() === "" ? [t("money.inv.lackWhy")] : []),
   ];
+  // Up to a sum an invoice may leave the buyer's address out.
+  const small = ADDRESS_ABOVE[str(shop["country"]) ?? ""];
+  const nameless = small !== undefined && total > small && !buyer.business && (buyer.street.trim() === "" || buyer.town.trim() === "");
   const locked = held.frozen || saving.busy;
 
   const go = () =>
@@ -127,17 +135,19 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
             <br />
             <span className="mut">{t("money.inv.final")}</span>
           </span>
-          <Btn kind="main" size="big" icon={mails ? "send" : "file-check"} className="mo-go" busy={saving.busy} disabled={lacks.length > 0 || over.length > 0} onClick={go}>{t(held.frozen ? "common.tryAgain" : mails ? "money.inv.make" : "money.inv.makeOnly")}</Btn>
+          <Btn kind="main" size="big" icon={mails ? "send" : "file-check"} className="mo-go" busy={saving.busy} disabled={lacks.length > 0 || over.length > 0 || many} onClick={go}>{t(held.frozen ? "common.tryAgain" : mails ? "money.inv.make" : "money.inv.makeOnly")}</Btn>
         </>
       }
     >
-      {held.frozen ? <Offline onRetry={go} /> : <Failed saving={saving}>{refusalOf(saving.error)?.reason === "may_be_made" ? t("money.inv.refusedOver") : refusalOf(saving.error)?.column === "job_line_id" ? t("money.inv.refusedTwice") : undefined}</Failed>}
+      {held.frozen ? <Offline onRetry={go} /> : <Failed saving={saving}>{refusalOf(saving.error)?.reason === "may_be_made" ? t("money.inv.refusedOver") : refusalOf(saving.error)?.column === "job_line_id" || refusalOf(saving.error)?.column === "fee_job_id" ? t("money.inv.refusedTwice") : undefined}</Failed>}
       <NoTaxNumber port={port} />
       {over.map(({ job }) => (
         <Say key={String(job["id"])} tone="danger" icon="circle-x" title={rich("money.inv.overJob", { no: String(job["number"]), x: f.money(num(job["over"]) ?? 0) })} act={<Btn onClick={() => goStaff("job", String(job["id"]))}>{t("money.toJob")}</Btn>}>
           {rich("money.inv.overJobSub", { who: <bdi>{first}</bdi> })}
         </Say>
       ))}
+      {nameless ? <Say tone="warn" icon="triangle-alert" title={t("money.inv.noAddress")} act={formOpen ? undefined : <Btn onClick={() => setEditing(true)}>{t("money.inv.addAddress")}</Btn>}>{rich("money.inv.noAddressSub", { x: f.money(small) })}</Say> : null}
+      {many ? <Say tone="danger" icon="circle-x" title={t("money.inv.manyRates")}>{t("money.inv.manyRatesSub")}</Say> : null}
       {rough.map(({ job }) => (
         <Say key={String(job["id"])} tone="warn" icon="triangle-alert" title={rich("money.inv.rough", { n: num(job["over_pct"]) ?? 0 })}>
           {rich("money.inv.roughSub", { a: f.money(num(job["covered"]) ?? 0), b: f.money(num(job["work_total"]) ?? 0), who: <bdi>{first}</bdi> })}
@@ -344,25 +354,28 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
 }
 
 function Ask({ port, v, ask, who, onClose }: { port: StaffPort; v: Issued; ask: Asking; who: string; onClose: () => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, locale } = useI18n();
   const f = useFormat();
   const id = String(v.invoice["id"]);
   const no = String(v.invoice["number"]);
-  const most = Math.min(openOf(v.invoice), mayTakeOff(v.invoice));
+  const rates = ratesLeft(v.invoice, v.credits);
+  const [target, setTarget] = useState(WHOLE);
+  const { at, most: room } = roomAt(v.lines, rates, target);
+  const most = Math.min(openOf(v.invoice), mayTakeOff(v.invoice), room);
   const [reason, setReason] = useState("");
   const [amount, setAmount] = useState("");
   const saving = useSaving();
-  const held = useHeld<{ amount: number; reason: string; press: Press }>(saving);
+  const held = useHeld<{ amount: number; reason: string; at: number | null; press: Press }>(saving);
   const sum = priceIn(amount);
   const wrong = ask.what === "off" && amount.trim() !== "" && (sum === null || sum <= 0 || cents(sum) > cents(most));
   const ready = reason.trim() !== "" && (ask.what !== "off" || (sum !== null && !wrong));
   const go = () =>
     void held.run(
-      () => ({ amount: sum ?? 0, reason, press: newPress() }),
+      () => ({ amount: sum ?? 0, reason, at, press: newPress() }),
       async (what) => {
         if (ask.what === "void") await takeBack(port, id, what.reason);
         else if (ask.what === "undo") await undoPayment(port, ask.payment, what.reason);
-        else await takeOff(port, id, what.amount, what.reason, what.press);
+        else await takeOff(port, id, what.amount, what.reason, what.press, what.at);
         changed();
         onClose();
       },
@@ -375,6 +388,7 @@ function Ask({ port, v, ask, who, onClose }: { port: StaffPort; v: Issued; ask: 
   return (
     <Sheet title={texts.title} onClose={onClose} foot={<div className="row mo-end"><Btn onClick={onClose}>{texts.no}</Btn><Btn kind="main" busy={saving.busy} disabled={!ready} onClick={go}>{held.frozen ? t("common.tryAgain") : texts.yes}</Btn></div>}>
       <p>{texts.sub}</p>
+      {ask.what === "off" && rates.length > 1 ? <ForWhat lines={v.lines} value={target} disabled={held.frozen} onPick={(to, gross) => { setTarget(to); setAmount(gross === null ? "" : typed(Math.min(gross, openOf(v.invoice)), locale)); }} /> : null}
       {ask.what === "off" ? <TextField mono inputMode="decimal" autoFocus label={t("money.amount")} hint={rich("money.upTo", { x: f.money(most) })} error={wrong ? rich("money.back.most", { x: f.money(most) }) : undefined} value={amount} readOnly={held.frozen} onChange={(e) => setAmount(e.target.value)} /> : null}
       <TextField label={t("money.reason")} hint={ask.what === "off" ? t("money.off.reasonHint") : undefined} maxLength={300} autoFocus={ask.what !== "off"} value={reason} readOnly={held.frozen} onChange={(e) => setReason(e.target.value)} />
       <Failed saving={saving} onRetry={go} />

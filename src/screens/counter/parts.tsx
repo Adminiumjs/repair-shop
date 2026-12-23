@@ -67,7 +67,7 @@ export function paintIn(t: T, title: unknown): string | null {
   return COLOURS.find((c) => ((word) => text.startsWith(word) || text.endsWith(` ${word}`))(t(`counter.colour.${c}`).toLowerCase())) ?? null;
 }
 export function pictureOf(port: StaffPort, job: Row, item: Row | undefined | null, drop?: Row | null): string | null {
-  return port.fileUrl(photosOf(job)[0]) ?? port.fileUrl(item?.["photo"]) ?? (drop == null ? null : port.fileUrl(photosOf(drop)[0]));
+  return port.fileUrl(str(job["picture"])) ?? port.fileUrl(item?.["photo"]) ?? (drop == null ? null : port.fileUrl(photosOf(drop)[0]));
 }
 
 // ── the way through a drop-off ──

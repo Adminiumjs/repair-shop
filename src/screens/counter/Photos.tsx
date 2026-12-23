@@ -11,10 +11,12 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
-import { addPhoto, PHOTOS, photosOf, readRunning, readTaken, type StaffPort, type Taken } from "../../staff/ports/counter.ts";
+import { addPhoto, PHOTOS, photosOf, readRunning, readTaken, takeOffSlip, type StaffPort, type Taken } from "../../staff/ports/counter.ts";
 import { goStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { Outline, spotsOf, type Spot } from "./outline.tsx";
+import { Marks } from "../workshop/AsTaken.tsx";
+import { LaterList, SeeLater } from "../workshop/Later.tsx";
+import { Outline, PLACES, spotsOf, type Spot } from "./outline.tsx";
 import { DropSteps, Failed, ItemPicture, shrink, useEvery, useLast, useSaving } from "./parts.tsx";
 
 /** What usually stays with an item, by its kind; anything else is typed. */
@@ -24,6 +26,8 @@ const STAYS: Record<string, readonly MessageKey[]> = {
   laptop: ["counter.stays.charger", "counter.stays.bag"],
   car: ["counter.stays.key", "counter.stays.papers"],
 };
+/** Every word this page offers for a place or for what stays: known ones are said in the customer's language on their slip. */
+export const OFFERED: readonly MessageKey[] = [...PLACES, ...new Set(Object.values(STAYS).flat())];
 const WHAT = ["scratch", "dent", "crack", "missing"] as const;
 export type Damage = (typeof WHAT)[number] | "other";
 export const kindIcon = (taken: Taken, job: Row): string => str(taken.kinds.get(String(job["kind_id"]))?.["icon"]) ?? "wrench";
@@ -101,7 +105,7 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
   useEvery(8_000, read.reload);
 
   const onShow = taken?.jobs[at] ?? taken?.jobs[0];
-  const photos = onShow === undefined ? [] : photosOf(onShow);
+  const photos = onShow === undefined ? [] : (taken?.photos.get(String(onShow["id"])) ?? []);
   // Signed on the tablet meanwhile: this device goes on to the slip.
   const over = taken !== null && yes(taken.drop["intake_done"]);
   const started = useRef<boolean | null>(null);
@@ -125,7 +129,7 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
     const mark = (state: Shot["state"]) => setShots((all) => all.map((s) => (s.key === next.key ? { ...s, state } : s)));
     mark("on");
     void shrink(next.file)
-      .then((file) => addPhoto(port, next.jobId, file, next.name))
+      .then((file) => addPhoto(port, next.jobId, file, next.name, next.key))
       .then(
         async (list) => {
           // The first picture of an item is how it is shown from now on.
@@ -181,12 +185,12 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
       read.reload();
     });
   };
-  const unmark = (row: Row) => void saving.run(async () => { await port.remove("marks", String(row["id"])); read.reload(); });
+  const unmark = (row: Row) => void saving.run(async () => { await takeOffSlip(port, "marks", row); read.reload(); });
   const stay = (what: string, on: boolean) =>
     void saving.run(async () => {
       const there = stays.find((s) => s["what"] === what);
       if (on && there === undefined) await port.save("accessories", { job_id: jobId, what });
-      else if (!on && there !== undefined) await port.remove("accessories", String(there["id"]));
+      else if (!on && there !== undefined) await takeOffSlip(port, "accessories", there);
       read.reload();
     });
   // A mark without a place of its own stands on its part.
@@ -252,13 +256,40 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
       </div>
     </Card>
   );
+  const items = several ? (
+    <div role="tablist" aria-label={t("counter.intake.items", { n: taken.jobs.length })} className="c-tabs">
+      {taken.jobs.map((j, i) => (
+        <button key={String(j["id"])} type="button" role="tab" aria-selected={i === at} className={i === at ? "btn t52 on" : "btn t52"} onClick={() => setAt(i)}>
+          {i < at ? <Icon name="check" /> : null}
+          <span>{str(j["public_title"])}</span>
+        </button>
+      ))}
+    </div>
+  ) : null;
+  const name = <><Mono>{str(taken.drop["number"])}</Mono> <bdi>{shortName(str(taken.person?.["name"]) ?? str(job["customer_short"]) ?? "")}</bdi></>;
+  // The drop-off is done: what stands here is what the customer signed for, and nobody changes it.
+  if (over) {
+    const later = taken.later.get(jobId) ?? [];
+    return (
+      <Page whole className="c-flow c-tablet c-pictures" title={name} sub={several ? undefined : str(job["public_title"])} act={<><span className="grow" /><Btn kind="main" size="big" onClick={() => goStaff("slip", id)}>{t("counter.photos.toSlip")}</Btn></>}>
+        <Say tone="n" icon="lock" title={t("counter.photos.closed")}>{t("counter.photos.closedSub")}</Say>
+        {items}
+        <div className="c-shots">
+          <div className="a"><Card title={t("counter.photos.title")}>{photos.length + sent.length === 0 ? <p className="mut">{t("workshop.taken.noPhotos")}</p> : strip}</Card></div>
+          <div className="b"><Card title={t("counter.damage.title")}>{marks.length === 0 ? <p className="mut">{t("counter.damage.none")}</p> : <Marks marks={marks} />}</Card></div>
+          <div className="c"><Card title={t("counter.stays.title")}><p>{stays.length === 0 ? t("counter.slip.onlyItem") : stays.map((s) => str(s["what"])).join(", ")}</p></Card></div>
+        </div>
+        <Card title={t("workshop.later")}><div className="col">{later.length === 0 ? <p className="mut">{t("workshop.later.none")}</p> : <LaterList port={port} rows={later} />}<div className="row wrap"><SeeLater key={jobId} port={port} jobId={jobId} onSaved={read.reload} /></div></div></Card>
+      </Page>
+    );
+  }
   const last = at >= taken.jobs.length - 1;
   const next = () => (last ? goStaff("promise", id) : (setAt(at + 1), window.scrollTo?.(0, 0)));
   return (
     <Page
       whole
       className="c-flow c-tablet c-pictures"
-      title={<><Mono>{str(taken.drop["number"])}</Mono> <bdi>{shortName(str(taken.person?.["name"]) ?? str(job["customer_short"]) ?? "")}</bdi></>}
+      title={name}
       sub={several ? undefined : str(job["public_title"])}
       onBack={undefined}
       actions={
@@ -279,16 +310,7 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
     >
       {read.status === "error" ? <NotRead error={read.error} onRetry={read.reload} /> : null}
       <Failed saving={saving} />
-      {several ? (
-        <div role="tablist" aria-label={t("counter.intake.items", { n: taken.jobs.length })} className="c-tabs">
-          {taken.jobs.map((j, i) => (
-            <button key={String(j["id"])} type="button" role="tab" aria-selected={i === at} className={i === at ? "btn t52 on" : "btn t52"} onClick={() => setAt(i)}>
-              {i < at ? <Icon name="check" /> : null}
-              <span>{str(j["public_title"])}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
+      {items}
       <div className="c-shots">
         <div className="a">{photoCard}</div>
         <div className="b">{damage}</div>

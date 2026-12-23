@@ -14,7 +14,7 @@ import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useTheirWords } from "../estimates/shared.tsx";
 import { DropSteps, Failed, useLast, useSaving } from "./parts.tsx";
-import type { Damage } from "./Photos.tsx";
+import { OFFERED, type Damage } from "./Photos.tsx";
 import { Qr } from "./Qr.tsx";
 
 type Size = "a5" | "roll";
@@ -162,13 +162,16 @@ function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload
 export function SlipPaper({ taken, shop, size, currency }: { taken: Taken; shop: Row; size: Size; currency: string }) {
   // In the customer's language, whatever this page speaks.
   const { t, rich, locale } = useTheirWords(taken.jobs[0] ?? null);
+  const mine = useI18n();
+  // Tapped in the shop's language, read by the customer in theirs; what somebody typed stands as it is.
+  const theirs = (word: unknown): string => { const key = OFFERED.find((k) => mine.t(k) === word); return key === undefined ? String(word) : t(key); };
   const { zone } = useFormat();
   const f = formatFor(locale, zone, currency);
   const list = (rows: readonly string[]) => new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(rows);
   const { jobs, drop, signed } = taken;
   const of = <V,>(map: Map<string, V[]>, j: Row): V[] => map.get(String(j["id"])) ?? [];
-  const marks = jobs.flatMap((j) => of(taken.marks, j).map((m) => `${t(`counter.damage.${m["what"] as Damage}`)} · ${String(m["place"])}`));
-  const stays = jobs.flatMap((j) => of(taken.stays, j).map((s) => String(s["what"])));
+  const marks = jobs.flatMap((j) => of(taken.marks, j).map((m) => `${t(`counter.damage.${m["what"] as Damage}`)} · ${theirs(m["place"])}`));
+  const stays = jobs.flatMap((j) => of(taken.stays, j).map((s) => theirs(s["what"])));
   const faults = [...new Set(jobs.map((j) => str(j["fault"])).filter((x): x is string => x !== null))];
   const [first] = jobs;
   const by = str(first?.["promised_at"]);
