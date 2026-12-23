@@ -16,7 +16,7 @@ import { CARD_MESSAGES, DEMO_CARD, DEMO_DIR, PERSONAS } from "./card.ts";
 import { letterOf } from "./letter.ts";
 import { DemoShop } from "./shop.ts";
 import { STORIES } from "./stories.ts";
-import { asCustomer, customerOf, messagesOf, personOf, progress, stage, startOver, theShop } from "./stage.ts";
+import { asCustomer, asShop, customerOf, messagesOf, personOf, progress, stage, startOver, theShop } from "./stage.ts";
 import { DEMO_WORDS, demoWord } from "./words.ts";
 
 const TODAY = "2027-06-16";
@@ -129,7 +129,7 @@ const SEEN: Record<string, { shop: RegExp[]; customer: RegExp[] }> = {
   comeback: { shop: [/Comeback of R-0987/, /Under warranty/], customer: [/We have your item/, /Red city bike/] },
   till: { shop: [/Till receipt/, /Receipt 0\d{3}/], customer: [/Payment received/, /we received your payment/] },
   left: { shop: [/R-0921/, /Leased/, /R-0934/, /Holds data/], customer: [/About your item R-0934/] },
-  quick: { shop: [/They wait, no name needed/, /Flat tyre/], customer: [/The till's receipt0309/, /R-1048/, /no mail/] },
+  quick: { shop: [/They wait, no name needed/, /Flat tyre/], customer: [/The till's receipt0309/, /R-1048/, /ItemBike/, /no mail/] },
 };
 describe("the eleven stories", () => {
   for (const story of STORIES)
@@ -357,5 +357,38 @@ describe("what the counter agrees", () => {
     expect(code.until).toBe(addDays(dayIn(code.givenAt, shop.zone), 30));
     await act(async () => { await startOver(); });
     expect((sampleCode(theShop().job("R-1039"), "en-US", theShop().now()) as { looks: unknown[] }).looks).toHaveLength(1);
+  });
+});
+
+describe("an invoice that waits for a transfer", () => {
+  const INVOICE = "R-0962";
+  const sentFor = (shop: DemoShop) => {
+    const invoice = shop.invoiceOf(shop.job(INVOICE)["id"])!;
+    const mail = shop.rows.get("messages")!.find((m) => m["kind"] === "invoice_sent" && String(m["invoice_id"]) === String(invoice["id"]))!;
+    return { invoice, said: (tag: string) => JSON.stringify(letterOf(shop, { ...mail, language: tag }, tag)) };
+  };
+  it("names what is open, by when and to which account, and nothing that is empty", () => {
+    const { invoice, said } = sentFor(theShop());
+    const words = said("en-US");
+    expect(words).toContain(`Please pay €89.00 by`);
+    expect(words).toContain(`give the number ${String(invoice["number"])}`);
+    expect(words).toMatch(/Account holder.*Speiche & Platine.*IBAN.*DE0{20}/);
+    expect(words).toMatch(/VAT 19%.*€14\.21/);
+    expect(words).not.toMatch(/Tax number|BIC|Nothing is left|"value":""|"lines":\[\]|Net, VAT "/);
+    expect(said("de-DE")).toMatch(/Bitte zahlen Sie 89,00.€ bis/);
+  });
+  it("is paid by the counter, and the mail that asked still says what it asked", async () => {
+    const shop = theShop();
+    const { invoice, said } = sentFor(shop);
+    const before = said("en-US");
+    shop.save(personOf("miriam"), "payments", { invoice_id: invoice["id"], amount: 89, way: "bank_transfer", paid_at: new Date(shop.now()).toISOString() });
+    expect(Number(shop.invoiceOf(shop.job(INVOICE)["id"])!["balance"])).toBe(0);
+    expect(said("en-US")).toBe(before);
+  });
+  it("offers the transfer on its payment", async () => {
+    await draw(<DemoRoot />);
+    await act(async () => { await asShop("miriam", "payment", String(sentFor(theShop()).invoice["id"])); });
+    await settle();
+    expect(main()).toMatch(/Bank transfer/);
   });
 });

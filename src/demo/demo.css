@@ -301,6 +301,16 @@
 .dm-letter > p {
   margin: 0 0 12px;
 }
+.dm-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px 24px;
+  margin: 0 0 12px;
+}
+.dm-sides p {
+  margin: 0;
+  white-space: pre-line;
+}
 .dm-facts,
 .dm-letter .dm-rows {
   margin: 0 0 12px;

@@ -21,6 +21,7 @@ const Site = piece(() => import("./Site.tsx"));
 function PartOf({ part }: { part: Part }) {
   if (part.is === "heading") return <h3>{part.text}</h3>;
   if (part.is === "text") return <>{part.paras.map((p, i) => <p key={i} dir="auto">{p}</p>)}</>;
+  if (part.is === "sides") return <div className="dm-sides">{part.sides.map((side, i) => <p key={i} dir="auto">{side.join("\n")}</p>)}</div>;
   if (part.is === "facts")
     return (
       <dl className="dm-facts">

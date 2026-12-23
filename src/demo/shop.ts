@@ -1,6 +1,6 @@
 /**
  * The demo's one shop: the made-up shop in memory, on the Tuesday nearest to today, with what it writes to its customers. The
- * counter, the bench, the office and the customer all look at the same rows, so what one does the next one sees.
+ * counter, the bench, the manager and the customer all look at the same rows, so what one does the next one sees.
  *
  * Its rules are the sample's, and those are the manifest's. Nothing here decides who may do what.
  *
