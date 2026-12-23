@@ -71,7 +71,7 @@ export function sampleStaff(world: World, person: SamplePerson, { addOns = ["inv
     setCurrency: async (code) => {
       currency = code;
     },
-    signIns: async () => (person.roles.length === 0 ? [{ id: person.id, name: person.name }, ...(await rows("staff")).flatMap((p) => (typeof p["user_id"] === "string" && p["user_id"] !== person.id ? [{ id: p["user_id"], name: String(p["name"]) }] : []))] : null),
+    signIns: async () => [{ id: person.id, name: person.name }, ...(await rows("staff")).flatMap((p) => (typeof p["user_id"] === "string" && p["user_id"] !== person.id ? [{ id: p["user_id"], name: String(p["name"]) }] : []))],
     desk: sampleDesk(world, person),
     signOut: async () => undefined,
   };

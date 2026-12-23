@@ -4,7 +4,7 @@
  * the same moment or somebody else's role gets is tried here.
  */
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { num, yes } from "../data/rows.ts";
 import { KIND_SEEDS } from "../kinds/seeds.ts";
@@ -303,14 +303,15 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
           await nora.port.update("jobs", job, { technician_id: ada });
           expect(String((await shop.row("jobs", job))["technician_id"])).toBe(ada);
         });
-        it("the owner ties their own name while setting up, and chooses among those who sign in; the others are not told who does", async () => {
+        it("the owner ties their own name while setting up, and they and the manager choose among those who sign in", async () => {
           const port = await portFor(shop.owner);
           await putMyself(port, "Olga Owner");
           await putMyself(port, "Olga Owner");
           const mine = (await shop.rows("staff")).filter((p) => p["name"] === "Olga Owner");
           expect(mine.map((p) => p["user_id"])).toEqual([port.me().id]);
-          expect((await port.signIns())!.map((p) => p.id)).toEqual(expect.arrayContaining([nora.id, otto.id]));
-          for (const other of [ports.manager, ports.setup, nora.port]) expect(await other.signIns()).toBeNull();
+          for (const who of [port, ports.manager, ports.setup]) expect((await who.signIns())!.map((p) => p.id)).toEqual(expect.arrayContaining([nora.id, otto.id]));
+          await saveMember(ports.manager, { name: "Ben Free", note: "", atCounter: false, limit: null, active: true, userId: otto.id }, ben);
+          expect(await tied(ben)).toBe(otto.id);
         });
       });
 
@@ -332,12 +333,15 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
           expect((await (await portFor(shop.owner)).money()).currency).toBe("EUR");
         });
         it("the page for customers is said to be on only while it answers", async () => {
+          // Where the browser stands; Node has no such thing.
+          vi.stubGlobal("location", new URL(`${shop.base}/apps/repairs/staff/`));
           const now = async (who: Caller = as("manager")) => pageOf("/apps/repairs/staff/", "/apps/repairs/staff/", shop.base, who.fetcher());
           expect(await now()).toEqual({ state: "on", url: `${shop.base}/apps/repairs/customer/` });
           ok(await shop.owner.put("/api/v1/public-api", { enabled: false }));
           expect((await now()).state).toBe("off");
           ok(await shop.owner.put("/api/v1/public-api", { enabled: true }));
           expect((await now()).state).toBe("on");
+          vi.unstubAllGlobals();
         });
         it("everybody hears whether a mail can go out at all", async () => {
           for (const port of [ports.setup, ports.manager]) expect(typeof (await port.mails())).toBe("boolean");

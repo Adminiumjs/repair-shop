@@ -21,7 +21,7 @@ import { nameTiedTo, putMyself } from "../../staff/ports/signin.ts";
 import { goStaff, staff } from "../../staff/state.ts";
 import { typed } from "../../i18n/format.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { dayName, HoursRows, KindCard, onEnter, refresh, Wrong } from "./parts.tsx";
+import { dayName, HoursRows, KindCard, onEnter, refresh, toFault, Wrong } from "./parts.tsx";
 import { bankFields, countriesIn, readAll, type Typed } from "./sections.ts";
 import { faultWords, Setting } from "./Setting.tsx";
 
@@ -185,7 +185,7 @@ function PayStep({ port, shop }: StepProps) {
   const { patch, faults } = readAll(bank, shop.settings, locale);
   const goOn = () => {
     setTried(true);
-    if (Object.keys(faults).length > 0) return;
+    if (Object.keys(faults).length > 0) return toFault();
     void saving.run(async () => {
       if (till !== was) patch["till_receipts_on"] = till;
       if (Object.keys(patch).length > 0) {

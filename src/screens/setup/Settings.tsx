@@ -18,7 +18,7 @@ import { goStaff, tell } from "../../staff/state.ts";
 import { PageSays } from "./CustomerPage.tsx";
 import { keepTyped, typedBefore } from "./kept.ts";
 import { MemberSheet } from "./Member.tsx";
-import { onEnter, refresh, useShop, Wrong } from "./parts.tsx";
+import { onEnter, refresh, toFault, useShop, Wrong } from "./parts.tsx";
 import { bankFields, isBank, ITEMS, readAll, SECTIONS, sectionOf, type Item, type Section, type SettingColumn, type Typed } from "./sections.ts";
 import { faultWords, Setting, type Draft } from "./Setting.tsx";
 import { TeamWishes, ThisIsMe } from "./SignIn.tsx";
@@ -95,7 +95,7 @@ export default function Settings({ port, rest }: ScreenProps) {
       // What is wrong may stand on a page that is not open.
       const there = SECTIONS.find((s) => (ITEMS[s] as readonly Item<SettingColumn>[]).some((i) => wrong.includes(i.column)));
       if (there !== undefined && !(ITEMS[section] as readonly Item<SettingColumn>[]).some((i) => wrong.includes(i.column))) go(there);
-      return;
+      return toFault();
     }
     void saving.run(async () => {
       await saveSettings(port, patch, shop);

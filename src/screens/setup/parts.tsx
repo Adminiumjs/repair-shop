@@ -29,6 +29,12 @@ export const onEnter = (go: () => void) => (e: KeyboardEvent<HTMLElement>): void
   e.preventDefault();
   go();
 };
+/** The first field that is wrong may stand below the bar or further down: it is brought into view, ready to be typed into. */
+export const toFault = (): void => void setTimeout(() => {
+  const field = document.querySelector<HTMLElement>('.su-form [aria-invalid="true"]');
+  field?.focus({ preventScroll: true });
+  field?.scrollIntoView?.({ block: "center" });
+}, 0);
 export function Wrong({ saving, onRetry, children }: { saving: ReturnType<typeof useSaving>; onRetry?: () => void; children?: ReactNode }) {
   const { t } = useI18n();
   if (!saving.failed) return null;

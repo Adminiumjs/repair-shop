@@ -642,6 +642,10 @@
   .rs .su-start .su-count {
     flex-basis: 100%;
   }
+  /* With a count beside it the bar would take a third of a phone: the steps above lead back too. */
+  .rs .su-start .p-foot:has([role="status"]) > .btn.q:first-child {
+    display: none;
+  }
   .rs .su-start .p-foot .su-go {
     order: 9;
   }

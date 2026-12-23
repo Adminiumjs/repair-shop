@@ -46,7 +46,7 @@ function Still({ m, shop }: { m: Missing; shop: ShopNow }) {
           {m.key === "page" ? `${t("setup.miss.page.sub")} ${t(pageWords(page.state === "on" ? "unknown" : page.state))}` : t(`setup.miss.${m.key}.sub`, { list })}
           {owners && !money.mayChange && !(m.key === "page" && page.state === "unknown") ? ` ${t("setup.byOwner")}` : ""}
         </span>
-        {m.key === "page" && page.url !== null ? <PageAddress url={page.url} /> : null}
+        {m.key === "page" && page.url !== null ? <PageAddress on={false} url={page.url} /> : null}
       </span>
       {act}
     </li>
@@ -95,7 +95,7 @@ function Overview({ port, shop }: { port: StaffPort; shop: ShopNow }) {
               ))}
             </ul>
           </Card>
-          {shop.page.state === "on" && shop.page.url !== null ? <Card title={t("setup.page.title")}><p className="mut su-lead">{t("setup.page.onSub")}</p><PageAddress url={shop.page.url} /></Card> : null}
+          {shop.page.state === "on" && shop.page.url !== null ? <Card title={t("setup.page.title")}><p className="mut su-lead">{t("setup.page.onSub")}</p><PageAddress on url={shop.page.url} /></Card> : null}
           <Card title={t("setup.points.title")}>
             <p>{t("setup.points.short")}</p>
             <Btn kind="quiet" icon="scale" onClick={() => toSettings("points")}>{t("setup.points.read")}</Btn>

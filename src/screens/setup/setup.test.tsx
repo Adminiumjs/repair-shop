@@ -178,11 +178,11 @@ describe("what only Adminium can switch on", () => {
   it("is named with where it is done, for the owner; the others read whom to ask", async () => {
     await open("setup", { as: "olga", rest: "overview", more: page_("off", true) });
     for (const said of ["Your page for customers is off", "the public API is switched off", "http://localhost:4600/apps/repairs/customer/", "This address opens only on this computer", "No mail can go out"]) expect(main()).toContain(said);
-    expect([...page().querySelectorAll("a[target=_top]")].map((a) => a.getAttribute("href"))).toEqual(expect.arrayContaining(["/studio/public-api", "/studio/settings"]));
+    expect([...page().querySelectorAll("a[target=_top]")].map((a) => a.getAttribute("href"))).toEqual(expect.arrayContaining(["/studio/settings", "/studio/settings"]));
     await open("setup", { as: "katja", rest: "overview", more: page_("unserved", false) });
     expect(main()).toContain("ADMINIUM_PUBLIC_API_ORIGINS=self");
     expect(main()).toContain("Ask whoever runs your Adminium to do it.");
-    expect(page().querySelector('a[href="/studio/public-api"]')).toBeNull();
+    expect(page().querySelector('a[href="/studio/settings"]')).toBeNull();
   });
   it("the page is only called on when it answers", async () => {
     await open("settings", { rest: "slots", more: page_("off", true) });

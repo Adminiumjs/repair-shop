@@ -7,11 +7,12 @@ import { resolveCustomerConfig } from "@adminiumjs/public-client/config";
 import { SHOP_TEXTS, type CustomerPage, type PageState, type ShopText, type Terms } from "./port.ts";
 
 const beside = (path: string): string => path.replace(/\/staff(\/|$)/, "/customer/");
-/** The page's own way in, or `closed` when Adminium has none to give. */
+/** The page's own way in; `closed` when Adminium says that it has none to give, and null when nothing was to be learnt. */
 async function clientOf(base: string, pathname: string, fetchImpl: typeof fetch = (input, init) => globalThis.fetch(input, init)) {
   if (!base.endsWith("staff/")) return null;
   const config = await resolveCustomerConfig({ baked: { baseUrl: undefined, publishableKey: undefined }, hosted: true, base: beside(base), pathname: beside(pathname), fetch: fetchImpl }).catch(() => null);
-  if (config === null || config === "closed") return "closed";
+  // No answer at all is no word from Adminium that it is closed.
+  if (config === null || config === "closed") return config;
   const { createPublicClient } = await import("@adminiumjs/public-client");
   return createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, fetch: fetchImpl });
 }
