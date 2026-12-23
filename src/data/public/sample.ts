@@ -1,6 +1,6 @@
 /**
  * The customers' page on the made-up shop: the same answers a real Adminium gives a stranger, worked out from the shop in
- * memory. `?look=poster`, `?page=off|full|closed|hours|many` and `?wear=/skins/harbour/`
+ * memory. `?look=poster`, `?page=off|full|closed|hours|many` and `?wear=/_skin/harbour/`
  * show it in another look or on another day.
  */
 import { dayIn, addDays } from "../../i18n/format.ts";
@@ -38,7 +38,7 @@ export function samplePublic(world: World, ask: URLSearchParams = new URLSearchP
   };
   return {
     source: "sample",
-    frame: joinSite([]),
+    frame: joinSite(typeof location === "undefined" ? [] : [location.origin]),
     now: () => world.now(),
     zone: () => world.zone,
     currency: () => "EUR",

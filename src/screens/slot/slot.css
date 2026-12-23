@@ -86,6 +86,7 @@
 }
 .rs .sl-lang select {
   appearance: none;
+  field-sizing: content;
   width: auto;
   min-height: 44px;
   padding-inline: 12px 34px;
@@ -153,7 +154,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+/* A word too long to stand beside its icon goes below it. */
 .rs .sl-kinds .btn {
+  flex-wrap: wrap;
+  gap: 2px 8px;
   padding-inline: 10px;
   overflow-wrap: anywhere;
 }
@@ -372,6 +376,9 @@
 }
 
 @media (max-width: 359px) {
+  .rs .sl-kinds .btn {
+    padding-inline: 6px;
+  }
   .rs .sl-days {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -2,7 +2,7 @@
 import { PublicApiError, type PublicClient, type PublicConfig, type PublicLegalKind, type PublicRefConfig } from "@adminiumjs/public-client";
 
 import { addDays, dayIn } from "../../i18n/format.ts";
-import { idOf, num, str, yes, type Row } from "../rows.ts";
+import { idOf, num, str, yes, wordsIn, type Row } from "../rows.ts";
 import { joinSite } from "./frame.ts";
 import { AskError, LEGAL_KINDS, lookOf, type Ask, type Day, type Hours, type Kind, type Legal, type LegalKind, type Offer, type PublicPort, type Question, type Shop, type Trouble } from "./port.ts";
 import { momentOf, spanOf, type Closure } from "./week.ts";
@@ -65,7 +65,8 @@ const inOrder = (a: Row, b: Row) => (num(a["position"]) ?? 0) - (num(b["position
 export function offerOf(kinds: readonly Row[], questions: readonly Row[], hours: readonly Row[]): Offer {
   const asked = [...questions].sort(inOrder);
   return {
-    kinds: [...kinds].sort(inOrder).map((k): Kind => ({ id: idOf(k["id"])!, key: str(k["key"]) ?? "", name: k["name"], icon: str(k["icon"]) ?? "", questions: asked.filter((q) => idOf(q["kind_id"]) === idOf(k["id"])).map(questionOf) })),
+    kinds: [...kinds].sort(inOrder).map((k): Kind => ({ id: idOf(k["id"])!, key: str(k["key"]) ?? "", // "What is it?" is answered with the item, not with the trade; a kind without that word goes by its own name.
+      name: wordsIn(k["item_word"], "en-US") === "" ? k["name"] : k["item_word"], icon: str(k["icon"]) ?? "", questions: asked.filter((q) => idOf(q["kind_id"]) === idOf(k["id"])).map(questionOf) })),
     hours: hoursOf(hours),
   };
 }

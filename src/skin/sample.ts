@@ -1,4 +1,4 @@
-/** The example skin on the made-up shop, handed to the page as Adminium would hand it: `?wear=/skins/harbour/`. For looking at it. */
+/** The example skin on the made-up shop, handed to the page as Adminium would hand it: `?wear=/_skin/harbour/`. For looking at it. */
 import { SKIN } from "./kit.tsx";
 
 export async function wearSample(base: string): Promise<void> {

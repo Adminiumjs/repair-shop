@@ -246,9 +246,6 @@
   border-color: var(--border);
   box-shadow: var(--shadow);
 }
-.rs .sl[data-look="poster"] .btn.on {
-  background: var(--surface-3);
-}
 .rs .sl[data-look="poster"] .btn:is([disabled], [aria-disabled="true"]) {
   background: var(--off-bg);
   border-color: var(--off-border);
@@ -260,9 +257,6 @@
 .rs .sl[data-look="editorial"] :is(h1, h2, .sl-sign) {
   font-weight: 500;
   letter-spacing: -.01em;
-}
-.rs .sl[data-look="editorial"] .btn.on {
-  background: var(--surface-3);
 }
 .rs[lang|="ar"] .sl[data-look] :is(h1, h2) {
   letter-spacing: 0;

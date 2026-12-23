@@ -37,7 +37,7 @@ export function ShopCard({ shop, offer }: { shop: Shop; offer: Offer }) {
       <address>
         {where === "" ? null : <span><bdi>{where}</bdi></span>}
         {shop.phone === null ? null : <span><Phone number={shop.phone} /></span>}
-        {hours === "" ? null : <span className="mut"><Timed line={hours} /></span>}
+        {hours === "" ? null : <span className="mut" dir="auto"><Timed line={hours} /></span>}
       </address>
     </Card>
   );
