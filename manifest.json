@@ -3064,7 +3064,8 @@
                 ]
               },
               "personal": true
-            }
+            },
+            "nullable": true
           },
           {
             "ref": "kind_id",

@@ -118,11 +118,15 @@ describe.skipIf(why !== null)(`proof${why === null ? "" : `, skipped: ${why}`}`,
       it("whoever asks to be forgotten takes their signature with them, and is told what stays", async () => {
         const person = await who();
         const taken = await signed(person);
-        const said = ok(await shop.owner.post<Row>("/api/v1/privacy/erase", { address: String(person["email"]), confirm: String(person["email"]) }));
+        const address = String(person["email"]);
+        // What stays, and why, is said before anybody confirms: the job with its photos, for the contract.
+        const before = ok(await shop.owner.post<{ data: { stays: Row[] } }>("/api/v1/privacy/erase/preview", { address }));
+        expect(before.data.stays.filter((s) => /repairs_jobs$/.test(String(s["table"]))).map((s) => [s["reason"], s["count"]])).toEqual([["contract", 1]]);
+        const said = ok(await shop.owner.post<{ data: { left: Row[] } }>("/api/v1/privacy/erase", { address, confirm: address }));
         const left = await shop.row("signatures", taken.signed!["id"]);
         expect([left["signed_name"], left["signature"]]).toEqual([null, null]);
-        // The job stays with its photos, for the contract, and says so; it no longer says whose it is.
-        expect(JSON.stringify(said)).toMatch(/repairs_jobs|"jobs"|Jobs/);
+        // Nothing else of theirs is left behind, and the job no longer says whose it is.
+        expect(said.data.left).toEqual([]);
         expect((await shop.row("jobs", taken.jobs[0]!["id"]))["customer_short"]).toBeNull();
       }, SLOW);
 

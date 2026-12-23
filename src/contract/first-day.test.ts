@@ -126,8 +126,7 @@ describe.skipIf(why !== null)(`the first day${why === null ? "" : `, skipped: ${
         const out = await read();
         const estimate = askedOf(out)!;
         await noteAnswer(ports.counter, { estimate, chosen: new Map(linesOf(out, estimate).map((l) => [String(l["id"]), true])), how: "phone", name: "Lena First", staffId: null, message: "", signature: null } as Parameters<typeof noteAnswer>[1], newKey());
-        const job = await shop.until(async () => (n((await shop.row("jobs", at.job))["approved_total"]) > 0 ? shop.row("jobs", at.job) : undefined), "what was agreed", 150_000, 2_000);
-        expect(n(job!["approved_total"])).toBe(49);
+        await shop.until(async () => (n((await shop.row("jobs", at.job))["approved_total"]) === 49 ? true : undefined), "the sum that was agreed, both lines of it", 150_000, 2_000);
       }, SLOW);
 
       it("the bench does the work and says it is ready", async () => {
