@@ -194,6 +194,11 @@
       "quick": true
     },
     {
+      "key": "brake_pads",
+      "name": { "en-US": "Brake pads", "de-DE": "Bremsbeläge", "fr-FR": "Plaquettes de frein", "da-DK": "Bremseklodser", "cs-CZ": "Brzdové destičky", "ar-EG": "بطانات الفرامل", "zh-CN": "刹车片", "zh-TW": "煞車片" },
+      "minutes": 30
+    },
+    {
       "key": "small",
       "name": { "en-US": "Small service", "de-DE": "Kleine Inspektion", "fr-FR": "Petite révision", "da-DK": "Lille eftersyn", "cs-CZ": "Malý servis", "ar-EG": "صيانة صغيرة", "zh-CN": "小保养", "zh-TW": "小保養" },
       "minutes": 40

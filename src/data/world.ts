@@ -157,6 +157,8 @@ export class World {
     this.locked(ref, row);
     if (this.ownOnly(who, ref) && !this.isOwn(who, ref, row)) refuse(404, "NOT_FOUND", "There is no such row.", { table: ref, id });
     if (states?.noDelete?.when.includes(String(row[states.column])) === true) refuse(409, "STATE_ROW_KEPT", "This row stays.", {});
+    // As Adminium has it: what another row stands on goes only when that is confirmed, and no page does.
+    if (TABLES.some((t) => t.columns.some((c) => c.references === ref && this.rows.get(t.ref)?.some((r) => String(r[c.ref]) === id)))) refuse(409, "CONFLICT", "Other rows need this one.", { table: ref, id });
     this.rows.set(ref, this.rows.get(ref)!.filter((r) => r !== row));
     this.settle();
   }

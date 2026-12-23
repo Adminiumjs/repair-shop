@@ -11,13 +11,13 @@ const EXPECTED: Record<string, { item: string[]; job: string[]; questions: strin
     questions: ["What is wrong?", "E-bike?", "Battery and key here?", "Changed to go faster?"],
     before: ["Frame and fork", "Brakes on arrival", "Lights on arrival"], after: ["Bolts to torque", "Gears", "Lights", "Brake test", "Test ride", "Battery fitted and locked"],
     safety: ["Frame and fork", "Brakes on arrival", "Bolts to torque", "Brake test", "Test ride"],
-    packages: ["Flat tyre", "Small service", "City bike service", "Large service", "E-bike service"], quick: ["Flat tyre"], flags: {},
+    packages: ["Flat tyre", "Brake pads", "Small service", "City bike service", "Large service", "E-bike service"], quick: ["Flat tyre"], flags: {},
   },
   phone: {
     item: ["IMEI or serial number", "Storage", "Colour"], job: ["SIM taken out", "Case taken off", "Glass on arrival"],
     questions: ["What is wrong?", "Repair mode on?", "Backup made?", "Water?", "May we test functions?"],
     before: ["Screen", "Touch", "Cameras", "Charging", "Buttons", "Sound"], after: ["Screen", "Touch", "Cameras", "Charging", "Buttons", "Sound", "Seals"], safety: [],
-    packages: ["Screen protector", "Battery", "Display", "Water check"], quick: ["Screen protector"], flags: { clock_on: false, code_possible: true, asks_reach: true },
+    packages: ["Screen protector", "Battery", "Display", "Charge port", "Water check"], quick: ["Screen protector"], flags: { clock_on: false, code_possible: true, asks_reach: true },
   },
   appliance: {
     item: ["Model number", "Serial number", "Bought on", "Maker's warranty until"], job: ["Purchase receipt here", "Claim number"], questions: ["Under the maker's warranty?", "Safe to plug in?"],

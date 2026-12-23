@@ -6,6 +6,8 @@ const { shop, staff } = stories;
 const COLOURS = ["#0b5c63", "#8f4f00", "#1f55b5", "#0b6e4f", "#7a3b8f", "#b3261e", "#3f5053"];
 /** The other three kinds are switched on in set-up. */
 const IN_USE = new Set(["bike", "phone"]);
+/** Packages no job of the sample has. */
+const ALSO: Record<string, number> = { brake_pads: 39, charge_port: 69 };
 
 export function shopRows(s: Sample): void {
   s.add("settings", {
@@ -28,7 +30,7 @@ export function shopRows(s: Sample): void {
       for (const c of items) s.add("checklist_items", { ...(c as Made), checklist_id: list }, `check:${seed.key}:${twice(c["key"]) ? "before:" : ""}${String(c["key"])}`);
     }
     for (const p of packages) {
-      const price = IN_USE.has(seed.key) ? euros(packageOf(String(p["key"])).price) : null;
+      const price = IN_USE.has(seed.key) ? (ALSO[String(p["key"])] ?? euros(packageOf(String(p["key"])).price)) : null;
       s.add("packages", { ...(p as Made), kind_id: at, price }, `package:${seed.key}:${String(p["key"])}`);
     }
   }

@@ -188,6 +188,11 @@
       "price_from": true
     },
     {
+      "key": "charge_port",
+      "name": { "en-US": "Charge port", "de-DE": "Ladebuchse", "fr-FR": "Prise de charge", "da-DK": "Ladestik", "cs-CZ": "Nabíjecí konektor", "ar-EG": "منفذ الشحن", "zh-CN": "充电接口", "zh-TW": "充電接口" },
+      "minutes": 45
+    },
+    {
       "key": "water",
       "name": { "en-US": "Water check", "de-DE": "Wasserschaden-Prüfung", "fr-FR": "Contrôle après contact avec l’eau", "da-DK": "Tjek for vandskade", "cs-CZ": "Kontrola po zatečení", "ar-EG": "فحص أضرار الماء", "zh-CN": "进水检查", "zh-TW": "進水檢查" },
       "minutes": 30

@@ -138,19 +138,17 @@ describe.skipIf(why !== null)(`money${why === null ? "" : `, skipped: ${why}`}`,
           const letGo = ok(await shop.change(as("manager"), "invoice_lines", held!["id"], { job_line_id: null })) as { data: Row; undoToken?: unknown };
           expect([letGo.data["job_line_id"], letGo.data["title"], n(letGo.data["gross"]), letGo.undoToken ?? null]).toEqual([null, "Large service", 89, null]);
         }, 480_000);
-        it("the same doors stand open for the lines of a job, so it is the invoice that closes them", async () => {
-          const { jobs } = await shop.dropOff(null, [{ children: { job_lines: [line("Chain", 42), line("Grips", 24)] } }]);
-          const id = jobs[0]!["id"];
-          const lines = async () => (await shop.rows("job_lines")).filter((r) => String(r["job_id"]) === String(id));
-          const ids = (await lines()).map((r) => r["id"]);
-          const table = `/api/v1/data/${shop.connection()}/${encodeURIComponent(shop.ids()["job_lines"]!)}`;
-          const more = { job_id: id, source: "agreed", title: "More", quantity: 1, price: 5 };
-          ok(await shop.owner.post(`${table}/bulk`, { action: "update", ids, values: { quantity: 9 } }));
-          expect(ok(await shop.owner.post<{ results: { ok: boolean }[] }>(`${table}/one-by-one`, { creates: [more, more] })).results.map((r) => r.ok)).toEqual([true, true]);
-          expect((await shop.owner.bringIn(shop.connection(), shop.ids()["job_lines"]!, `job_id,source,title,quantity,price\n${String(id)},agreed,Brought in,1,5\n`)).inserted).toBe(1);
-          expect((await shop.owner.bringIn(shop.connection(), shop.ids()["job_lines"]!, `id,price\n${String(ids[0])},1\n`, { mode: "upsert", matchColumn: "id" })).updated).toBe(1);
+        it("the same doors stand open elsewhere, so it is the invoice that closes them", async () => {
+          const table = `/api/v1/data/${shop.connection()}/${encodeURIComponent(shop.ids()["closures"]!)}`;
+          const day = (reason: string) => ({ reason, from_on: "2027-08-02", to_on: "2027-08-03" });
+          const mine = async () => (await shop.rows("closures")).filter((r) => String(r["from_on"]).startsWith("2027-08-")).sort((a, b) => Number(a["id"]) - Number(b["id"]));
+          expect(ok(await shop.owner.post<{ results: { ok: boolean }[] }>(`${table}/one-by-one`, { creates: [day("One"), day("Two")] })).results.map((r) => r.ok)).toEqual([true, true]);
+          const ids = (await mine()).map((r) => r["id"]);
+          ok(await shop.owner.post(`${table}/bulk`, { action: "update", ids, values: { active: false } }));
+          expect((await shop.owner.bringIn(shop.connection(), shop.ids()["closures"]!, "reason,from_on,to_on\nBrought in,2027-08-04,2027-08-05\n")).inserted).toBe(1);
+          expect((await shop.owner.bringIn(shop.connection(), shop.ids()["closures"]!, `id,reason\n${String(ids[0])},Changed\n`, { mode: "upsert", matchColumn: "id" })).updated).toBe(1);
           ok(await shop.owner.post(`${table}/bulk`, { action: "delete", ids: [ids[1]] }));
-          expect((await lines()).map((r) => [r["title"], n(r["quantity"]), n(r["price"])]).sort()).toEqual([["Brought in", 1, 5], ["Chain", 9, 1], ["More", 1, 5], ["More", 1, 5]]);
+          expect((await mine()).map((r) => [r["reason"], r["active"] === true || r["active"] === 1])).toEqual([["Changed", false], ["Brought in", true]]);
         }, 120_000);
         it("goes out with its lines or not at all", async () => {
           const numbers = async () => (await shop.rows("invoices")).length;
