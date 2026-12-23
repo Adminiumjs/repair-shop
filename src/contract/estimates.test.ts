@@ -181,7 +181,8 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
           await noteAsked(ports.counter, { ...asks, words: "Is it still safe?" }, newKey());
           expect(await waits()).toMatchObject({ stand: "open", asks: "question", approval: { words: "Is it still safe?" } });
           await writeTo(ports.counter, id, "Yes, for a week or two.", (await waits()).approval);
-          expect([(await waits()).asks, n((await shop.row("jobs", id))["questions_open"])]).toEqual([null, 0]);
+          // The reply settles the question; the call is still wanted, until they answer or somebody notes the talk.
+          expect([(await waits()).asks, n((await shop.row("jobs", id))["questions_open"])]).toEqual(["call", 0]);
           expect((await mine("estimates", id)).map((e) => e["state"])).toEqual(["sent"]);
           await noteAnswer(ports.counter, said(shown, [true, true, true]), newKey());
         });
