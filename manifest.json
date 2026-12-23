@@ -3521,8 +3521,8 @@
               "da-DK": "Til og med",
               "cs-CZ": "Do",
               "ar-EG": "حتى",
-              "zh-CN": "截止",
-              "zh-TW": "截止"
+              "zh-CN": "至",
+              "zh-TW": "至"
             },
             "rules": {
               "notBefore": {
@@ -6176,8 +6176,8 @@
               "da-DK": "Kom ind via",
               "cs-CZ": "Přijato přes",
               "ar-EG": "وصل عبر",
-              "zh-CN": "接收途径",
-              "zh-TW": "收件途徑"
+              "zh-CN": "送修途径",
+              "zh-TW": "送修途徑"
             },
             "default": "counter",
             "rules": {
@@ -10797,7 +10797,7 @@
               "fr-FR": "Prix total",
               "da-DK": "Samlet pris",
               "cs-CZ": "Celková cena",
-              "ar-EG": "التكلفة الإجمالية",
+              "ar-EG": "السعر الإجمالي",
               "zh-CN": "总价",
               "zh-TW": "總價"
             },
@@ -17188,7 +17188,7 @@
               "fr-FR": "Par",
               "da-DK": "Via",
               "cs-CZ": "Přes",
-              "ar-EG": "عبر",
+              "ar-EG": "الوسيلة",
               "zh-CN": "途径",
               "zh-TW": "途徑"
             },
@@ -17986,7 +17986,7 @@
               "fr-FR": "Par",
               "da-DK": "Via",
               "cs-CZ": "Přes",
-              "ar-EG": "عبر",
+              "ar-EG": "الوسيلة",
               "zh-CN": "途径",
               "zh-TW": "途徑"
             },
@@ -22558,8 +22558,8 @@
                     "da-DK": "Fratrukket",
                     "cs-CZ": "Odečteno",
                     "ar-EG": "المخصوم",
-                    "zh-CN": "减免",
-                    "zh-TW": "減免"
+                    "zh-CN": "扣减",
+                    "zh-TW": "扣減"
                   },
                   "note": {
                     "en-US": "Note",
@@ -27387,8 +27387,8 @@
               "da-DK": "Til",
               "cs-CZ": "Komu",
               "ar-EG": "إلى",
-              "zh-CN": "至",
-              "zh-TW": "至"
+              "zh-CN": "收件人",
+              "zh-TW": "收件人"
             },
             "nullable": true
           },
