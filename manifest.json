@@ -345,6 +345,71 @@
             }
           },
           {
+            "ref": "transfer_holder",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Account holder",
+              "de-DE": "Kontoinhaber"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "transfer_iban",
+            "type": "text",
+            "maxLength": 34,
+            "label": {
+              "en-US": "IBAN",
+              "de-DE": "IBAN"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "transfer_bic",
+            "type": "text",
+            "maxLength": 11,
+            "label": {
+              "en-US": "BIC",
+              "de-DE": "BIC"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "transfer_account",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Account number",
+              "de-DE": "Kontonummer"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "transfer_bank_code",
+            "type": "text",
+            "maxLength": 12,
+            "label": {
+              "en-US": "Sort code or routing number",
+              "de-DE": "Bankleitzahl"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
             "ref": "tax_rate",
             "type": "decimal",
             "scale": 2,
@@ -980,6 +1045,86 @@
           }
         ],
         "keyField": "name"
+      },
+      {
+        "ref": "sign_in_wishes",
+        "label": {
+          "en-US": "Sign-in request",
+          "de-DE": "Anfrage zur Anmeldung"
+        },
+        "labelPlural": {
+          "en-US": "Sign-in requests",
+          "de-DE": "Anfragen zur Anmeldung"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt"
+            }
+          },
+          {
+            "ref": "user_id",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Who",
+              "de-DE": "Wer"
+            },
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "staff": true,
+              "stamp": {
+                "set": "user-id",
+                "on": "create",
+                "strict": true
+              }
+            }
+          },
+          {
+            "ref": "user_name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Signed in as",
+              "de-DE": "Angemeldet als"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "stamp": {
+                "set": "user-name",
+                "on": "create",
+                "strict": true
+              }
+            }
+          },
+          {
+            "ref": "staff_id",
+            "type": "fk",
+            "references": "staff",
+            "label": {
+              "en-US": "Says they are",
+              "de-DE": "Sagt, wer es ist"
+            }
+          }
+        ],
+        "belongs": [
+          {
+            "column": "user_id",
+            "identity": true
+          }
+        ]
       },
       {
         "ref": "closures",
@@ -16194,6 +16339,7 @@
         "app:@:staff",
         "table:@settings:read",
         "table:@staff:read",
+        "table:@sign_in_wishes:read",
         "table:@closures:read",
         "table:@opening_hours:read",
         "table:@kinds:read",
@@ -16285,6 +16431,8 @@
         "table:@invoices:create",
         "table:@invoice_lines:create",
         "table:@payments:create",
+        "table:@sign_in_wishes:create",
+        "table:@sign_in_wishes:delete",
         "texts:@:read",
         "texts:@:reply",
         "page:@rep-drop-offs:view",
@@ -16300,6 +16448,19 @@
         "page:@rep-left:view"
       ],
       "limits": {
+        "sign_in_wishes": {
+          "creatable": [
+            "staff_id"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
+        },
         "jobs": {
           "writable": [
             "client_key",
@@ -16964,6 +17125,9 @@
         "table:@job_notes:update",
         "table:@item_values:create",
         "table:@item_values:update",
+        "table:@sign_in_wishes:read",
+        "table:@sign_in_wishes:create",
+        "table:@sign_in_wishes:delete",
         "table:@times:create",
         "table:@times:update",
         "table:@job_parts:create",
@@ -17190,6 +17354,19 @@
             "collected_on",
             "link_again_on"
           ]
+        },
+        "sign_in_wishes": {
+          "creatable": [
+            "staff_id"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
         },
         "staff": {
           "readable": [
@@ -17666,6 +17843,9 @@
         "table:@job_notes:update",
         "table:@item_values:create",
         "table:@item_values:update",
+        "table:@sign_in_wishes:read",
+        "table:@sign_in_wishes:create",
+        "table:@sign_in_wishes:delete",
         "table:@times:create",
         "table:@times:update",
         "table:@job_parts:create",
@@ -17787,6 +17967,19 @@
             "collected_on",
             "link_again_on"
           ]
+        },
+        "sign_in_wishes": {
+          "creatable": [
+            "staff_id"
+          ],
+          "rows": {
+            "read": {
+              "reach": "own"
+            },
+            "delete": {
+              "reach": "own"
+            }
+          }
         },
         "staff": {
           "readable": [
@@ -18127,6 +18320,7 @@
         "payments:@:refund",
         "table:@settings:read",
         "table:@staff:read",
+        "table:@sign_in_wishes:read",
         "table:@closures:read",
         "table:@opening_hours:read",
         "table:@kinds:read",
@@ -18249,11 +18443,13 @@
         "table:@estimate_lines:delete",
         "table:@job_lines:delete",
         "table:@times:delete",
+        "table:@sign_in_wishes:delete",
         "table:@approvals:create",
         "table:@approval_lines:create",
         "table:@handovers:create",
         "table:@invoice_lines:create",
         "table:@credits:create",
+        "table:@sign_in_wishes:create",
         "table:@invoice_lines:update",
         "texts:@:read",
         "texts:@:reply",
@@ -18277,6 +18473,133 @@
         "page:@rep-settings:view"
       ],
       "limits": {
+        "settings": {
+          "writable": [
+            "only",
+            "shop_name",
+            "street",
+            "city",
+            "country",
+            "phone",
+            "reply_to",
+            "hours_text",
+            "tax_number",
+            "vat_id",
+            "transfer_holder",
+            "transfer_iban",
+            "transfer_bic",
+            "transfer_account",
+            "transfer_bank_code",
+            "tax_rate",
+            "prices_with_tax",
+            "price_type_default",
+            "overrun_pct",
+            "check_fee",
+            "limit_offered",
+            "answer_reminder_hours",
+            "invoice_prefix",
+            "invoice_first_number",
+            "invoice_due_days",
+            "till_receipts_on",
+            "collect_after_days_1",
+            "collect_after_days_2",
+            "collect_after_days_3",
+            "storage_fee_text",
+            "left_steps",
+            "slots_online",
+            "slots_a_day",
+            "weeks_ahead",
+            "page_look",
+            "quiet_from",
+            "quiet_to",
+            "clock_on",
+            "split_by_technician",
+            "slot_requested_on",
+            "slot_booked_on",
+            "slot_declined_on",
+            "slot_reminder_on",
+            "received_on",
+            "approve_on",
+            "approve_reminder_on",
+            "waiting_on",
+            "day_moved_on",
+            "ready_on",
+            "left_1_on",
+            "left_2_on",
+            "left_3_on",
+            "invoice_sent_on",
+            "payment_receipt_on",
+            "refund_on",
+            "shop_writes_on",
+            "collected_on",
+            "link_again_on"
+          ],
+          "creatable": [
+            "only",
+            "shop_name",
+            "street",
+            "city",
+            "country",
+            "phone",
+            "reply_to",
+            "hours_text",
+            "tax_number",
+            "vat_id",
+            "transfer_holder",
+            "transfer_iban",
+            "transfer_bic",
+            "transfer_account",
+            "transfer_bank_code",
+            "tax_rate",
+            "prices_with_tax",
+            "price_type_default",
+            "overrun_pct",
+            "check_fee",
+            "limit_offered",
+            "answer_reminder_hours",
+            "invoice_prefix",
+            "invoice_first_number",
+            "invoice_due_days",
+            "till_receipts_on",
+            "collect_after_days_1",
+            "collect_after_days_2",
+            "collect_after_days_3",
+            "storage_fee_text",
+            "left_steps",
+            "slots_online",
+            "slots_a_day",
+            "weeks_ahead",
+            "page_look",
+            "quiet_from",
+            "quiet_to",
+            "clock_on",
+            "split_by_technician",
+            "slot_requested_on",
+            "slot_booked_on",
+            "slot_declined_on",
+            "slot_reminder_on",
+            "received_on",
+            "approve_on",
+            "approve_reminder_on",
+            "waiting_on",
+            "day_moved_on",
+            "ready_on",
+            "left_1_on",
+            "left_2_on",
+            "left_3_on",
+            "invoice_sent_on",
+            "payment_receipt_on",
+            "refund_on",
+            "shop_writes_on",
+            "collected_on",
+            "link_again_on"
+          ]
+        },
+        "sign_in_wishes": {
+          "creatable": [
+            "staff_id"
+          ]
+        },
         "estimates": {
           "writable": [
             "client_key",
@@ -18477,120 +18800,6 @@
             "started_at",
             "stopped_at",
             "corrected_by"
-          ]
-        },
-        "settings": {
-          "creatable": [
-            "only",
-            "shop_name",
-            "street",
-            "city",
-            "country",
-            "phone",
-            "reply_to",
-            "hours_text",
-            "tax_number",
-            "vat_id",
-            "tax_rate",
-            "prices_with_tax",
-            "price_type_default",
-            "overrun_pct",
-            "check_fee",
-            "limit_offered",
-            "answer_reminder_hours",
-            "eu_form_on",
-            "invoice_prefix",
-            "invoice_first_number",
-            "invoice_due_days",
-            "till_receipts_on",
-            "collect_after_days_1",
-            "collect_after_days_2",
-            "collect_after_days_3",
-            "storage_fee_text",
-            "left_steps",
-            "slots_online",
-            "slots_a_day",
-            "weeks_ahead",
-            "page_look",
-            "quiet_from",
-            "quiet_to",
-            "clock_on",
-            "split_by_technician",
-            "slot_requested_on",
-            "slot_booked_on",
-            "slot_declined_on",
-            "slot_reminder_on",
-            "received_on",
-            "approve_on",
-            "approve_reminder_on",
-            "waiting_on",
-            "day_moved_on",
-            "ready_on",
-            "left_1_on",
-            "left_2_on",
-            "left_3_on",
-            "invoice_sent_on",
-            "payment_receipt_on",
-            "refund_on",
-            "shop_writes_on",
-            "collected_on",
-            "link_again_on"
-          ],
-          "writable": [
-            "only",
-            "shop_name",
-            "street",
-            "city",
-            "country",
-            "phone",
-            "reply_to",
-            "hours_text",
-            "tax_number",
-            "vat_id",
-            "tax_rate",
-            "prices_with_tax",
-            "price_type_default",
-            "overrun_pct",
-            "check_fee",
-            "limit_offered",
-            "answer_reminder_hours",
-            "eu_form_on",
-            "invoice_prefix",
-            "invoice_first_number",
-            "invoice_due_days",
-            "till_receipts_on",
-            "collect_after_days_1",
-            "collect_after_days_2",
-            "collect_after_days_3",
-            "storage_fee_text",
-            "left_steps",
-            "slots_online",
-            "slots_a_day",
-            "weeks_ahead",
-            "page_look",
-            "quiet_from",
-            "quiet_to",
-            "clock_on",
-            "split_by_technician",
-            "slot_requested_on",
-            "slot_booked_on",
-            "slot_declined_on",
-            "slot_reminder_on",
-            "received_on",
-            "approve_on",
-            "approve_reminder_on",
-            "waiting_on",
-            "day_moved_on",
-            "ready_on",
-            "left_1_on",
-            "left_2_on",
-            "left_3_on",
-            "invoice_sent_on",
-            "payment_receipt_on",
-            "refund_on",
-            "shop_writes_on",
-            "collected_on",
-            "link_again_on"
           ]
         },
         "staff": {
@@ -19298,6 +19507,9 @@
         "table:@checklist_items:delete",
         "table:@packages:delete",
         "table:@package_lines:delete",
+        "table:@sign_in_wishes:read",
+        "table:@sign_in_wishes:create",
+        "table:@sign_in_wishes:delete",
         "page:@rep-kinds:view",
         "page:@rep-packages:view",
         "page:@rep-team:view",
@@ -19307,7 +19519,7 @@
       ],
       "limits": {
         "settings": {
-          "creatable": [
+          "writable": [
             "only",
             "shop_name",
             "street",
@@ -19318,6 +19530,11 @@
             "hours_text",
             "tax_number",
             "vat_id",
+            "transfer_holder",
+            "transfer_iban",
+            "transfer_bic",
+            "transfer_account",
+            "transfer_bank_code",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -19325,7 +19542,6 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
-            "eu_form_on",
             "invoice_prefix",
             "invoice_first_number",
             "invoice_due_days",
@@ -19363,7 +19579,7 @@
             "collected_on",
             "link_again_on"
           ],
-          "writable": [
+          "creatable": [
             "only",
             "shop_name",
             "street",
@@ -19374,6 +19590,11 @@
             "hours_text",
             "tax_number",
             "vat_id",
+            "transfer_holder",
+            "transfer_iban",
+            "transfer_bic",
+            "transfer_account",
+            "transfer_bank_code",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -19381,7 +19602,6 @@
             "check_fee",
             "limit_offered",
             "answer_reminder_hours",
-            "eu_form_on",
             "invoice_prefix",
             "invoice_first_number",
             "invoice_due_days",
@@ -19418,6 +19638,11 @@
             "shop_writes_on",
             "collected_on",
             "link_again_on"
+          ]
+        },
+        "sign_in_wishes": {
+          "creatable": [
+            "staff_id"
           ]
         },
         "staff": {

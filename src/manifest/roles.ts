@@ -35,6 +35,10 @@ const pagesFor = (tables: string[]) => Object.entries(PAGE_TABLES).filter(([, ta
 const SHOP = ["settings", "staff", "closures", "opening_hours", "kinds", "kind_fields", "kind_questions", "checklists", "checklist_items", "packages", "package_lines"];
 /** What is written about an item at the counter and on the bench. */
 const WRITTEN_AT_WORK = ["item_values", "job_answers", "accessories", "marks", "job_checks", "findings", "job_notes"];
+/** "That's me", said by somebody the team does not know yet: their own request, and never a change of one. */
+const WISH = "sign_in_wishes";
+const MY_WISH: Limit = { creatable: ["staff_id"], rows: { read: { reach: "own" }, delete: { reach: "own" } } };
+const ANY_WISH: Limit = { creatable: ["staff_id"] };
 const EVERYTHING = TABLES.map((t) => t.ref);
 /** Tables with personal columns: masked for a role that may not read them. */
 const PERSONAL = TABLES.filter((t) => t.columns.some((c) => c.rules?.["personal"] === true)).map((t) => t.ref);
@@ -58,6 +62,9 @@ const typed = (table: string, but: string[] = []) =>
   columnsOf(table)
     .filter((c) => c.role === undefined && !kept(table).includes(c.ref) && !workedOut(c) && !(ANSWERED[table] ?? []).includes(c.ref) && !known(table, but).includes(c.ref))
     .map((c) => c.ref);
+
+/** The words of the EU form are not confirmed yet, so no role of the shop offers it. */
+const SETTINGS_TYPED: Limit = { writable: typed("settings", ["eu_form_on"]), creatable: typed("settings", ["eu_form_on"]) };
 
 const HAND_SOURCES = ["package", "within_limit", "warranty", "agreed"];
 /** Approved work is Adminium's to write: by hand only the other sources, each marked as such. */
@@ -100,6 +107,7 @@ const BENCH_PERMISSIONS = [
   ...grant(["items", "item_values"], "read_pii"),
   ...grant(["jobs"], "update"),
   ...grant(["accessories", "marks", "job_checks", "findings", "job_notes", "item_values"], "create", "update"),
+  ...grant([WISH], "read", "create", "delete"),
   ...grant(["times"], "create", "update"),
   ...grant(["job_parts"], "create", "update"),
   ...grant(["job_lines"], "create"),
@@ -117,7 +125,8 @@ const benchLimits = (prices: boolean): Record<string, Limit> => {
     jobs: { ...BENCH_JOB, ...hide("jobs", JOB_MONEY) },
     packages: hide("packages", ["price", "price_from"]),
     package_lines: hide("package_lines", ["price"]),
-    settings: { readable: allBut("settings", ["check_fee", "invoice_prefix", "invoice_first_number", "tax_number", "vat_id"]) },
+    settings: { readable: allBut("settings", ["check_fee", "invoice_prefix", "invoice_first_number", "tax_number", "vat_id", "transfer_holder", "transfer_iban", "transfer_bic", "transfer_account", "transfer_bank_code"]) },
+    [WISH]: MY_WISH,
     staff: { readable: allBut("staff", ["phone_answer_limit"]) },
     estimates: { ...hide("estimates", ESTIMATE_MONEY), creatable: [...estimate, "state"], ...DRAFT, writable: estimate },
     estimate_lines: { ...hide("estimate_lines", LINE_MONEY), creatable: line, writable: line, rows: { delete: { reach: "own" } } },
@@ -140,11 +149,13 @@ const COUNTER_PERMISSIONS = [
   ...grant(["people", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "estimates", "estimate_lines", "job_lines", "job_parts", "left_items", "left_notices"], "create", "update"),
   ...grant(["accessories", "marks", "estimate_lines", "job_lines"], "delete"),
   ...grant(["approvals", "approval_lines", "handovers", "invoices", "invoice_lines", "payments"], "create"),
+  ...grant([WISH], "create", "delete"),
   "texts:@:read",
   "texts:@:reply",
   ...pagesFor(EVERYTHING.filter((t) => !SHOP.includes(t) && t !== "credits")),
 ];
 const COUNTER_LIMITS: Record<string, Limit> = {
+  [WISH]: MY_WISH,
   jobs: { writable: typed("jobs", ["drop_off_id", "quick", "void_reason"]), writableValues: { state: ["checking", "waiting_approval", "waiting_parts", "to_do", "in_work", "ready"] } },
   estimates: { writable: ESTIMATE_TYPED, writableValues: ESTIMATE_MOVES },
   approvals: NOTED,
@@ -167,8 +178,8 @@ const MANAGER_PERMISSIONS = [
   ...grant(EVERYTHING, "read"),
   ...grant(PERSONAL, "read_pii"),
   ...grant([...SHOP, "people", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "estimates", "estimate_lines", "job_lines", "job_parts", "left_items", "left_notices", "invoices", "payments"], "create", "update"),
-  ...grant([...SHOP.filter((t) => t !== "settings"), "accessories", "marks", "estimate_lines", "job_lines", "times"], "delete"),
-  ...grant(["approvals", "approval_lines", "handovers", "invoice_lines", "credits"], "create"),
+  ...grant([...SHOP.filter((t) => t !== "settings"), "accessories", "marks", "estimate_lines", "job_lines", "times", WISH], "delete"),
+  ...grant(["approvals", "approval_lines", "handovers", "invoice_lines", "credits", WISH], "create"),
   // A void invoice's line lets go of its work.
   ...grant(["invoice_lines"], "update"),
   "texts:@:read",
@@ -176,6 +187,8 @@ const MANAGER_PERMISSIONS = [
   ...pagesFor(EVERYTHING),
 ];
 const MANAGER_LIMITS: Record<string, Limit> = {
+  settings: SETTINGS_TYPED,
+  [WISH]: ANY_WISH,
   estimates: { writable: ESTIMATE_TYPED, writableValues: ESTIMATE_MOVES },
   approvals: NOTED,
   approval_lines: NOTED_LINES,
@@ -191,7 +204,7 @@ const WRITTEN: { key: string; name: string; names: Record<string, string>; secon
   { key: TECHNICIAN, name: "Technician", names: { "de-DE": "Werkstatt" }, permissions: BENCH_PERMISSIONS, limits: secrets(benchLimits(false)) },
   { key: TECHNICIAN_PRICES, name: "Technician with prices", names: { "de-DE": "Werkstatt mit Preisen" }, permissions: BENCH_PERMISSIONS, limits: secrets(benchLimits(true)) },
   { key: MANAGER, name: "Shop manager", names: { "de-DE": "Leitung" }, secondFactor: true, permissions: MANAGER_PERMISSIONS, limits: MANAGER_LIMITS },
-  { key: SET_UP, name: "Set-up", names: { "de-DE": "Einrichtung" }, permissions: ["app:@:staff", "legal:@:edit", ...grant(SHOP, "read", "create", "update"), ...grant(SHOP.filter((t) => t !== "settings"), "delete"), ...pagesFor(SHOP)] },
+  { key: SET_UP, name: "Set-up", names: { "de-DE": "Einrichtung" }, permissions: ["app:@:staff", "legal:@:edit", ...grant(SHOP, "read", "create", "update"), ...grant(SHOP.filter((t) => t !== "settings"), "delete"), ...grant([WISH], "read", "create", "delete"), ...pagesFor(SHOP)], limits: { settings: SETTINGS_TYPED, [WISH]: ANY_WISH } },
   // Beside another role. What it opens comes with sealed values; until then it opens the staff screens and no more.
   { key: CODES, name: "May show codes", names: { "de-DE": "Darf Codes zeigen" }, secondFactor: true, permissions: ["app:@:staff", ...grant(["sealed_codes"], "read")] },
 ];
