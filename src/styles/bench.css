@@ -715,7 +715,7 @@ body {
   padding: 7px 0;
 }
 .rs .facts dl > div + div {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--border);
 }
 .rs .facts dd {
   font-weight: 600;
