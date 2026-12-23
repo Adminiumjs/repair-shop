@@ -1,7 +1,7 @@
 /**
  * What this app needs that no released Adminium can run yet, each with the exact place where it goes in. A word Adminium does
  * not know stays out of `manifest.json` until the release that carries it, so nothing here pretends to be kept.
- * What a posting hears back from Inventory comes with Adminium 0.4.14; a value kept encrypted has no release named yet.
+ * What a posting hears back from Inventory comes with the release after this app's floor; a value kept encrypted has none named yet.
  */
 export interface Pending {
   id: string;

@@ -51,7 +51,6 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
       const card = (p: Page, at = 0): Card => p.asks.cards.filter((c) => c.state === "open")[at]!;
 
       beforeAll(async () => {
-        ok(await shop.owner.put("/api/v1/settings/email", { publicOrigin: HOME }));
         await shop.set("settings", shop.at.settings["id"], { online_limit: 200, terms_url: `${HOME}/terms` });
         for (const who of ["counter", "bench", "manager"] as const) {
           const load = async () => parseStaffConfig(ok(await as(who).get("/apps/repairs/staff/surface-config.json")));
@@ -59,8 +58,32 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         }
       }, 120_000);
 
+      it("a shop with no address on the internet still writes: received, and ready, with the way by phone and no link", async () => {
+        ok(await shop.owner.put("/api/v1/settings/email", { publicOrigin: null }));
+        const { dropOff, person, jobs } = await shop.dropOff();
+        const id = jobs[0]!["id"];
+        expect(await ports.counter.status.open()).toBe(false);
+        expect(refusalOf(await ports.counter.status.link(String(dropOff["id"])).catch((e: unknown) => e))?.status).toBe(409);
+        const sent = (kind: string) => shop.until(async () => (await shop.rows("messages")).find((m) => m["kind"] === kind && String(m["person_id"]) === String(person["id"]) && m["state"] === "sent"), `the mail "${kind}"`, 150_000, 2_000);
+        await shop.set("drop_offs", dropOff["id"], { intake_done: true }, as("counter"));
+        await sent("received");
+        await shop.set("jobs", id, { state: "in_work" }, as("bench"));
+        await shop.set("jobs", id, { state: "ready", outcome: "repaired" }, as("bench"));
+        await sent("ready");
+        const mails = ((await (await fetch(`${shop.server().sink}/messages`)).json()) as Row[]).filter((m) => JSON.stringify(m["to"]).includes(String(person["email"])));
+        expect(mails).toHaveLength(2);
+        for (const mail of mails) {
+          expect(JSON.stringify(mail)).toContain("0341 0000 42");
+          expect(JSON.stringify(mail)).not.toMatch(/x\/status|status_link|\{\{/);
+        }
+        ok(await shop.owner.put("/api/v1/settings/email", { publicOrigin: HOME }));
+      }, 400_000);
+
       it("is there once Adminium has an address on the internet, and its link is the counter's and the manager's to hand over", async () => {
         const { dropOff } = await shop.dropOff();
+        // A page asks once: opened anew, it knows.
+        const load = async () => parseStaffConfig(ok(await as("counter").get("/apps/repairs/staff/surface-config.json")));
+        ports.counter = liveStaff((await load())!, async () => (await load())?.csrfToken ?? null, as("counter").fetcher());
         expect(await ports.counter.status.open()).toBe(true);
         const token = await linkTo(dropOff["id"]);
         // The same link again: one a drop-off.
