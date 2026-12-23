@@ -85,7 +85,6 @@
               "t": "link",
               "to": "drop-off",
               "cls": "brand",
-              "label": "{t.home}",
               "text": "{brand.name}"
             },
             {

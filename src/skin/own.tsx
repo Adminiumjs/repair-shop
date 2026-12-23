@@ -13,11 +13,11 @@ export function signOf(name: string): string {
   return third !== undefined && /^(&|\+)$/.test(second!) ? `${letter(first)}${second!}${letter(third)}` : `${letter(first)}${letter(second)}`;
 }
 
-function Header({ brand, t }: SlotProps["header"]) {
+function Header({ brand }: SlotProps["header"]) {
   return (
     <div className="sl-bar">
       {brand.name === "" ? <span className="grow" /> : (
-        <Go href={slotHref()} onGo={goSlot} className="sl-brand grow" aria-label={t.home}>
+        <Go href={slotHref()} onGo={goSlot} className="sl-brand grow">
           <span className="sl-sign" aria-hidden="true" dir="ltr">{signOf(brand.name)}</span>
           <bdi>{brand.name}</bdi>
         </Go>
