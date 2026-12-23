@@ -139,7 +139,7 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
         });
         it("gives no line a warranty under 24 months, by whoever and by any door", async () => {
           // While it is taken in: later a line comes from an estimate.
-          const id = (await packed()).items[0]!.jobId!;
+          const id = (await shop.dropOff()).jobs[0]!["id"];
           const line = { source: "agreed", type: "work", title: "Bell", price: 5, quantity: 1 };
           for (const who of [shop.owner, as("counter"), as("manager")]) {
             expect((await shop.save(who, "job_lines", { job_id: id, ...line, warranty_months: 12 })).status).toBe(422);
