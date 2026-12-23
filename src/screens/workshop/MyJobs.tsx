@@ -5,9 +5,10 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { hrefOf } from "../../app/address.ts";
 import { StateChip, Tag } from "../../components/job.tsx";
 import { Loading, NotRead, Refused } from "../../components/States.tsx";
-import { Btn, Card, Chip, Empty, Go, Icon, Rows, Say } from "../../components/ui.tsx";
+import { Btn, Card, Chip, Go, Icon, Rows, Say } from "../../components/ui.tsx";
 import { idOf, num, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
+import { ThisIsMe } from "../setup/SignIn.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { forgotten, isLate, measures, readMine, stateOf, stopClock, takeJob, workedMinutes } from "../../staff/ports/workshop.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
@@ -36,6 +37,7 @@ export default function MyJobs({ port }: ScreenProps) {
   const page = (body: ReactNode) => (
     <Page title={t("workshop.myjobs.title")} className="ws-narrow" act={foot}>
       <KeptBar port={port} />
+      <ThisIsMe port={port} />
       {body}
       {scanning ? <ScanSheet port={port} onClose={() => setScanning(false)} /> : null}
     </Page>
@@ -175,7 +177,6 @@ export default function MyJobs({ port }: ScreenProps) {
           </Rows>
         </Card>
       ) : null}
-      {staffId === null ? <Empty>{t("workshop.notInTeam")}</Empty> : null}
     </>,
   );
 }

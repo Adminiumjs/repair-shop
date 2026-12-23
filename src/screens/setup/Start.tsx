@@ -1,24 +1,31 @@
 /**
- * The first set-up, four short steps from an empty app to the first item: what is repaired, the name and the hours, how
- * customers pay, one price. Each step saves what it holds, and each can be left for later.
+ * The first set-up, five short steps from an empty app to the first item: the country and its money, what is repaired, the
+ * name and the hours, how customers pay, one price. Each step saves what it holds. All but the first can be left for later:
+ * a price without a currency says nothing.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useSaving } from "../../components/saving.tsx";
-import { Btn, classes, Go, Icon, Initials, Say, TextField, Tick } from "../../components/ui.tsx";
+import { Btn, classes, Go, Icon, Initials, Say, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { hrefOf } from "../../app/address.ts";
+import { countryOf, currenciesIn, currencyIn } from "../../data/countries.ts";
 import { num, str, wordsIn, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
+import { browserLanguages } from "../../i18n/locale.ts";
 import { KIND_SEEDS } from "../../kinds/seeds.ts";
 import { logoOf } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
 import { priceIn } from "../../staff/ports/counter.ts";
-import { chooseKinds, faultOf, hoursInWords, hoursOf, nameOf, paysOnline, saveHours, saveSettings, type ShopNow, type StaffPort } from "../../staff/ports/setup.ts";
+import { chooseKinds, faultOf, hoursInWords, hoursOf, nameOf, paysOnline, saveHours, saveSettings, setCurrency, type ShopNow, type StaffPort } from "../../staff/ports/setup.ts";
+import { nameTiedTo, putMyself } from "../../staff/ports/signin.ts";
 import { goStaff, staff } from "../../staff/state.ts";
 import { typed } from "../../i18n/format.ts";
+import { useAsync } from "../../state/useAsync.ts";
 import { dayName, HoursRows, KindCard, onEnter, refresh, Wrong } from "./parts.tsx";
+import { bankFields, countriesIn, readAll, type Typed } from "./sections.ts";
+import { faultWords, Setting } from "./Setting.tsx";
 
-export const STEPS = ["kinds", "name", "pay", "price"] as const;
+export const STEPS = ["country", "kinds", "name", "pay", "price"] as const;
 export type StepKey = (typeof STEPS)[number];
 export const isStep = (rest: string | null): rest is StepKey => (STEPS as readonly (string | null)[]).includes(rest);
 
@@ -73,6 +80,39 @@ function Step({ port, step, shop, title, sub, wide = false, saving, left, go, on
   );
 }
 
+function CountryStep({ port, shop }: StepProps) {
+  const { t, locale } = useI18n();
+  const saving = useSaving();
+  const { money } = shop;
+  const was = str(shop.settings?.["country"]);
+  const [country, setCountry] = useState(() => was ?? countryOf([port.zone(), Intl.DateTimeFormat().resolvedOptions().timeZone], browserLanguages()) ?? "");
+  const [picked, setPicked] = useState<string | null>(null);
+  const currency = picked ?? money.currency ?? currencyIn(country) ?? "";
+  const [countries, currencies] = useMemo(() => [countriesIn(locale), currenciesIn(locale)], [locale]);
+  // Prices, estimates and invoices that are there were meant in the money they were typed in.
+  const billed = useAsync(async () => money.mayChange && money.currency !== null && (await port.rows("invoices", { limit: 1 })).length > 0, [port, money.currency]);
+  const fixed = billed.status !== "ready" || billed.value;
+  const goOn = () => void saving.run(async () => {
+    if (money.mayChange && currency !== money.currency) await setCurrency(port, currency);
+    if (country !== "" && country !== was) await saveSettings(port, { country });
+    await refresh(port);
+    goStaff("setup", "kinds");
+  });
+  return (
+    <Step port={port} shop={shop} step="country" title={t("setup.country.title")} saving={saving} go={t("setup.start.go")} onGo={goOn} later={false} blocked={money.mayChange && currency === ""}>
+      <SelectField label={t("setup.set.country")} value={country} onChange={(e) => setCountry(e.target.value)} options={[{ value: "", label: t("setup.set.choose") }, ...countries]} />
+      {!money.mayChange ? (
+        money.currency === null ? <Say tone="warn" icon="circle-alert" title={t("setup.miss.currency")}>{t("setup.miss.currency.sub")} {t("setup.byOwner")}</Say> : <Say tone="n" icon="wallet" title={t("setup.country.is", { c: nameOfMoney(currencies, money.currency) })}>{t("setup.country.byOwner")}</Say>
+      ) : fixed && money.currency !== null ? (
+        <Say tone="n" icon="wallet" title={t("setup.country.is", { c: nameOfMoney(currencies, money.currency) })}>{billed.status === "ready" ? t("setup.country.fixed") : null}</Say>
+      ) : (
+        <SelectField label={t("setup.country.currency")} hint={t("setup.country.currencySub")} value={currency} onChange={(e) => setPicked(e.target.value)} options={[...(currency === "" ? [{ value: "", label: t("setup.set.choose") }] : []), ...currencies, ...(currency === "" || currencies.some((c) => c.value === currency) ? [] : [{ value: currency, label: currency }])]} />
+      )}
+    </Step>
+  );
+}
+const nameOfMoney = (list: readonly { value: string; label: string }[], code: string): string => list.find((c) => c.value === code)?.label ?? code;
+
 function KindsStep({ port, shop }: StepProps) {
   const { t } = useI18n();
   const saving = useSaving();
@@ -100,6 +140,11 @@ function NameStep({ port, shop }: StepProps) {
   const [name, setName] = useState(nameOf(shop.settings) ?? "");
   const [phone, setPhone] = useState(str(shop.settings?.["phone"]) ?? "");
   const [hours, setHours] = useState(() => hoursOf(shop.hours));
+  const me = port.me();
+  const known = me.id === null || nameTiedTo(shop.team, me.id) !== null;
+  // Whoever only sets the shop up does not stand on its jobs, unless they say so.
+  const [mine, setMine] = useState(me.role !== "set-up");
+  const [own, setOwn] = useState(me.name);
   const bad = hours.some((d) => faultOf(d) !== null);
   const goOn = () => void saving.run(async () => {
     const patch = {
@@ -109,6 +154,7 @@ function NameStep({ port, shop }: StepProps) {
     };
     if (Object.keys(patch).length > 0) await saveSettings(port, patch);
     await saveHours(port, hours);
+    if (!known && mine) await putMyself(port, own);
     await refresh(port);
     goStaff("setup", "pay");
   });
@@ -116,6 +162,12 @@ function NameStep({ port, shop }: StepProps) {
     <Step port={port} shop={shop} step="name" title={t("setup.step.name")} saving={saving} go={t("setup.start.go")} onGo={goOn} blocked={bad}>
       <TextField label={t("setup.start.name")} value={name} maxLength={120} autoComplete="organization" onChange={(e) => setName(e.target.value)} />
       <TextField label={t("setup.start.phone")} value={phone} type="tel" maxLength={40} autoComplete="tel" onChange={(e) => setPhone(e.target.value)} />
+      {known ? null : (
+        <div className="col su-self">
+          <Tick on={mine} onChange={setMine} label={t("setup.start.self")} sub={t("setup.start.selfSub")} />
+          {mine ? <TextField label={t("setup.who.own")} value={own} maxLength={120} autoComplete="name" onChange={(e) => setOwn(e.target.value)} /> : null}
+        </div>
+      )}
       <h2>{t("setup.start.open")}</h2>
       <HoursRows hours={hours} onChange={setHours} short />
     </Step>
@@ -123,23 +175,36 @@ function NameStep({ port, shop }: StepProps) {
 }
 
 function PayStep({ port, shop }: StepProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const saving = useSaving();
   const was = yes(shop.settings?.["till_receipts_on"] ?? true);
   const [till, setTill] = useState(was);
   const online = paysOnline(port);
-  const goOn = () => void saving.run(async () => {
-    if (till !== was) {
-      await saveSettings(port, { till_receipts_on: till });
-      await refresh(port);
-    }
-    goStaff("setup", "price");
-  });
+  const [bank, setBank] = useState<Typed>({});
+  const [tried, setTried] = useState(false);
+  const { patch, faults } = readAll(bank, shop.settings, locale);
+  const goOn = () => {
+    setTried(true);
+    if (Object.keys(faults).length > 0) return;
+    void saving.run(async () => {
+      if (till !== was) patch["till_receipts_on"] = till;
+      if (Object.keys(patch).length > 0) {
+        await saveSettings(port, patch);
+        await refresh(port);
+      }
+      goStaff("setup", "price");
+    });
+  };
   return (
     <Step port={port} shop={shop} step="pay" title={t("setup.pay.title")} saving={saving} go={t("setup.start.go")} onGo={goOn}>
       <ul className="su-pay">
         <li className="card"><Tick on={till} onChange={setTill} label={<b>{t("setup.pay.till")}</b>} sub={t("setup.pay.tillSub")} /></li>
-        <li className="card row"><Icon name="landmark" size={26} className="su-glyph" /><span><b>{t("setup.pay.transfer")}</b><span className="hint">{t("setup.pay.transferSub")}</span></span></li>
+        <li className="card">
+          <div className="row"><Icon name="landmark" size={26} className="su-glyph" /><span><b>{t("setup.pay.transfer")}</b><span className="hint">{t("setup.pay.transferSub")}</span></span></div>
+          <div className="su-form su-gap">
+            {bankFields(shop.settings).map((i) => <Setting key={i.column} i={i} draft={{ shop: shop.settings, typed: bank, faults: tried ? faultWords(faults) : {}, put: (column, said) => setBank((b) => ({ ...b, [column]: said })) }} />)}
+          </div>
+        </li>
         <li className="card row"><Icon name={online ? "circle-check" : "send"} size={26} className="su-glyph" /><span><b>{t("setup.pay.online")}</b><span className="hint">{t(online ? "setup.pay.onlineOn" : "setup.pay.onlineSub")}</span></span></li>
       </ul>
     </Step>
@@ -192,7 +257,7 @@ function PriceStep({ port, shop }: StepProps) {
   );
 }
 
-const SHOWN = { kinds: KindsStep, name: NameStep, pay: PayStep, price: PriceStep };
+const SHOWN = { country: CountryStep, kinds: KindsStep, name: NameStep, pay: PayStep, price: PriceStep };
 export function Start({ step, ...props }: StepProps & { step: StepKey }) {
   const Shown = SHOWN[step];
   return <Shown {...props} />;

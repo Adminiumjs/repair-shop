@@ -33,7 +33,10 @@ export function StaffApp() {
   return (
     <FormatProvider zone={port.zone()} currency={port.currency()}>
       <Frame me={me}>
-        {allowed ? (
+        {me.secondFactorNeeded ? (
+          // Adminium answers nothing until it is set up: the frame says so and leads there, and no page complains beside it.
+          <Page title={t("app.name")}>{null}</Page>
+        ) : allowed ? (
           <Suspense fallback={<Loading />}>
             <Screen key={ONE_FORM.includes(view) ? view : `${view}/${rest ?? ""}`} port={port} rest={rest} />
           </Suspense>

@@ -11,10 +11,9 @@ import { useI18n } from "../../i18n/index.tsx";
 import { weekdayText } from "../../i18n/format.ts";
 import { LANGUAGES, NATIVE, type Language } from "../../i18n/locale.ts";
 import type { KindSeed } from "../../kinds/seeds.ts";
-import { enter } from "../../staff/enter.ts";
 import { refusalOf } from "../../staff/port.ts";
-import { countOf, DAYS, faultOf, type Day, type DayHours, type StaffPort, type Texts } from "../../staff/ports/setup.ts";
-import { changed, staff, useStaff } from "../../staff/state.ts";
+import { countOf, DAYS, faultOf, type Day, type DayHours, type Texts } from "../../staff/ports/setup.ts";
+import { useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 
 /** A read that is asked again after every save, and stays on the page while it is. */
@@ -22,6 +21,7 @@ export function useShop<T>(read: () => Promise<T>) {
   const version = useStaff((s) => s.version);
   return useKept(useAsync(read, [version]));
 }
+export { refresh } from "../../staff/enter.ts";
 /** Enter in a field is the press of the page's own button, as in any form. */
 export const onEnter = (go: () => void) => (e: KeyboardEvent<HTMLElement>): void => {
   const el = e.target;
@@ -29,14 +29,6 @@ export const onEnter = (go: () => void) => (e: KeyboardEvent<HTMLElement>): void
   e.preventDefault();
   go();
 };
-/** The shop's name, its settings and its team stand in the frame too: read again once they were changed. */
-export async function refresh(port: StaffPort): Promise<void> {
-  const { person } = staff.get();
-  // What was saved is saved, whether or not the frame can be read again now.
-  await enter(port).catch(() => undefined);
-  if (person !== null && staff.get().team.some((p) => String(p["id"]) === person)) staff.set({ person });
-  changed();
-}
 export function Wrong({ saving, onRetry, children }: { saving: ReturnType<typeof useSaving>; onRetry?: () => void; children?: ReactNode }) {
   const { t } = useI18n();
   if (!saving.failed) return null;

@@ -23,7 +23,7 @@ export interface Who {
   /** The app's roles by their keys (`counter`); none for whoever owns the whole Adminium. */
   roles: readonly string[];
 }
-type Limit = { rows?: { delete?: { reach: string } }; readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
+type Limit = { rows?: { read?: { reach: string }; delete?: { reach: string } }; readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
 type Where = { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gte?: number; lte?: number; gt?: number };
 interface Move { to: string; roles?: string[]; undo?: true; requires?: { where: Where[] } }
 interface States { onlyLater?: (string | { column: string; in: string[] })[]; effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; changeIn?: string[]; lock?: boolean; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
@@ -103,7 +103,8 @@ export class World {
   read(who: Who, ref: string): Row[] {
     this.need(who, ref, "read");
     const kept = this.limited(who, ref, "read", "readable");
-    const list = this.rows.get(ref) ?? [];
+    const all = this.rows.get(ref) ?? [];
+    const list = this.ownOnly(who, ref, "read") ? all.filter((row) => this.isOwn(who, ref, row)) : all;
     return list.map((row) => (kept === null ? { ...row } : Object.fromEntries(Object.entries(row).filter(([k]) => k === "id" || kept.has(k)))));
   }
 
@@ -165,7 +166,7 @@ export class World {
     const states = table(ref).states as unknown as States | undefined;
     const row = this.one(ref, id);
     this.locked(ref, row);
-    if (this.ownOnly(who, ref) && !this.isOwn(who, ref, row)) refuse(404, "NOT_FOUND", "There is no such row.", { table: ref, id });
+    if (this.ownOnly(who, ref, "delete") && !this.isOwn(who, ref, row)) refuse(404, "NOT_FOUND", "There is no such row.", { table: ref, id });
     if (states?.noDelete?.when.includes(String(row[states.column])) === true) refuse(409, "STATE_ROW_KEPT", "This row stays.", {});
     // As Adminium has it: what another row stands on goes only when that is confirmed, and no page does.
     if (TABLES.some((t) => t.columns.some((c) => c.references === ref && this.rows.get(t.ref)?.some((r) => String(r[c.ref]) === id)))) refuse(409, "CONFLICT", "Other rows need this one.", { table: ref, id });
@@ -173,10 +174,10 @@ export class World {
     this.settle();
   }
 
-  /** Whether every role this person deletes with reaches their own rows only. */
-  private ownOnly(who: Who, ref: string): boolean {
-    const held = ROLES.filter((r) => who.roles.includes(r.key) && r.permissions.includes(`table:@${ref}:delete`));
-    return held.length > 0 && held.every((r) => (r.limits as Record<string, Limit> | undefined)?.[ref]?.rows?.delete?.reach === "own");
+  /** Whether every role this person reads or deletes with reaches their own rows only. */
+  private ownOnly(who: Who, ref: string, action: "read" | "delete"): boolean {
+    const held = ROLES.filter((r) => who.roles.includes(r.key) && r.permissions.includes(`table:@${ref}:${action}`));
+    return held.length > 0 && held.every((r) => (r.limits as Record<string, Limit> | undefined)?.[ref]?.rows?.[action]?.reach === "own");
   }
   /** Whose a row is: who a column of it names, or whoever the row it hangs off belongs to. */
   private isOwn(who: Who, ref: string, row: Row): boolean {

@@ -346,6 +346,14 @@ export async function saveSettings(port: StaffPort, patch: Row, shown?: Row | nu
   const seen = shown === undefined || shown === null ? undefined : Object.fromEntries(Object.keys(patch).map((k) => [k, shown[k] ?? null]));
   return port.update("settings", String(row["id"]), patch, undefined, seen);
 }
+/** Billed once, the money stays: asked again at the press, for an invoice somebody made in the meantime. */
+export class Billed extends Error {}
+export async function setCurrency(port: StaffPort, code: string): Promise<void> {
+  const { currency } = await port.money();
+  if (currency === code) return;
+  if (currency !== null && (await port.rows("invoices", { limit: 1 })).length > 0) throw new Billed();
+  await port.setCurrency(code);
+}
 export interface TransferTo {
   holder: string;
   iban: string | null;

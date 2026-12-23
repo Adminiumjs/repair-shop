@@ -80,6 +80,8 @@ export async function sayYes(port: StaffPort, wish: Row): Promise<void> {
 export class WishGone extends Error {}
 export const sayNo = (port: StaffPort, wish: Row): Promise<void> => gone(port, wish["id"]);
 
+/** Whoever says yes to the others ties their own sign-in themselves. Refused when the name became somebody's meanwhile. */
+export const tieMe = async (port: StaffPort, staffId: string): Promise<void> => void (await port.update("staff", staffId, { user_id: port.me().id }, undefined, { user_id: null }));
 /** Whoever sets the shop up and works there: their own name, tied to the sign-in they use. Pressed twice it is one name. */
 export async function putMyself(port: StaffPort, name: string): Promise<void> {
   const { id } = port.me();
@@ -88,7 +90,7 @@ export async function putMyself(port: StaffPort, name: string): Promise<void> {
   const team = await port.rows("staff");
   if (nameTiedTo(team, id) !== null) return;
   const same = freeNames(team).find((p) => str(p["name"])?.toLowerCase() === typed.toLowerCase());
-  if (same !== undefined) return void (await port.update("staff", String(same["id"]), { user_id: id }, undefined, { user_id: null }));
+  if (same !== undefined) return tieMe(port, String(same["id"]));
   try {
     await port.save("staff", { name: typed, user_id: id, active: true, at_counter: true });
   } catch (error) {

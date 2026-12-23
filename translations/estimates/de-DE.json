@@ -233,6 +233,7 @@
   "estimates.findings.priceHint": "Leer lassen, wenn die Annahme den Preis eintragen soll.",
   "estimates.findings.noWork": "Keine Mehrarbeit",
   "estimates.findings.otherWork": "Andere Arbeit",
+  "estimates.findings.noWords": "Schreib, was die andere Arbeit ist, oder wähl „Keine Mehrarbeit“.",
   "estimates.findings.whichWork": "Welche Arbeit?",
   "estimates.findings.fromPackages": "aus den Paketen",
   "estimates.findings.fromPackage": "aus den Paketen, {sum}",
