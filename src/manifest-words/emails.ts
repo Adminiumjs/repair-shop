@@ -123,12 +123,14 @@ export const LAYOUTS: Record<string, Layout> = {
   link_again: JOB,
 };
 
-export const fill = (text: string, marks: Marks): string => text.replace(/\{[A-Z]+\}/g, (mark) => marks[mark] ?? COMMON[mark] ?? mark);
+/** In a sentence that runs from right to left a phone number keeps its own direction, or its groups are read backwards. */
+const RIGHT_TO_LEFT: Marks = { "{PHONE}": `\u2066${COMMON["{PHONE}"]!}\u2069` };
+export const fill = (text: string, marks: Marks, tag: Tag): string => text.replace(/\{[A-Z]+\}/g, (mark) => marks[mark] ?? (tag.startsWith("ar") ? RIGHT_TO_LEFT[mark] : undefined) ?? COMMON[mark] ?? mark);
 
 function letter(kind: string, tag: Tag) {
   const w = MAIL_WORDS[tag];
   const layout = LAYOUTS[kind]!;
-  const say = (part: string) => fill(w[`${kind}.${part}`]!, layout.marks);
+  const say = (part: string) => fill(w[`${kind}.${part}`]!, layout.marks, tag);
   // A language still to be written says a label in English.
   const label = (key: string) => (w[`label.${key}`] ?? MAIL_WORDS["en-US"][`label.${key}`])!;
   const blocks: Block[] = [
@@ -136,14 +138,14 @@ function letter(kind: string, tag: Tag) {
     { block: "email.text", id: "body", data: { paras: [say("body")] } },
   ];
   if (layout.body !== undefined) blocks.push({ block: "email.text", id: "words", data: { paras: [layout.body] } });
-  if (layout.facts !== undefined) blocks.push({ block: "email.tax-breakdown", id: "facts", data: { lines: layout.facts.map(([key, value]) => ({ label: label(key), amount: fill(value, layout.marks) })) } });
+  if (layout.facts !== undefined) blocks.push({ block: "email.tax-breakdown", id: "facts", data: { lines: layout.facts.map(([key, value]) => ({ label: label(key), amount: fill(value, layout.marks, tag) })) } });
   if (layout.rows !== undefined) {
     const { link, table, via, orderBy = "id", ...row } = layout.rows;
     blocks.push({ block: "email.rows", id: "rows", data: { from: { link, table, via, orderBy, limit: 30 }, row } });
   }
   if (LEADS.includes(kind)) {
     // An estimate is answered on the page; where there is no way to it, by a call.
-    if (kind.startsWith("approve")) for (const [key, when] of [["online", "onlyWith"], ["call", "onlyWithout"]] as const) if (w[`page.${key}`] !== undefined) blocks.push(text(key, fill(w[`page.${key}`]!, layout.marks), { [when]: LINK }));
+    if (kind.startsWith("approve")) for (const [key, when] of [["online", "onlyWith"], ["call", "onlyWithout"]] as const) if (w[`page.${key}`] !== undefined) blocks.push(text(key, fill(w[`page.${key}`]!, layout.marks, tag), { [when]: LINK }));
     blocks.push({ block: "email.button", id: "page", data: { label: label(kind.startsWith("approve") ? "answer" : "page"), url: `{{${LINK}}}` }, showWhen: { var: LINK } });
   }
   if (layout.more !== undefined) blocks.push(...layout.more({ label, say }));

@@ -261,7 +261,7 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
       title={<bdi>{draft.person.name}</bdi>}
       sub={
         <>
-          {draft.person.id === null || draft.person.jobs === 0 ? t("counter.intake.newCustomer") : t(draft.person.jobs === 1 ? "counter.intake.job1Before" : "counter.intake.jobsBefore", { n: draft.person.jobs })}
+          {draft.person.id === null || draft.person.jobs === 0 ? t("counter.intake.newCustomer") : t("counter.intake.jobsBefore", { n: draft.person.jobs })}
           {many ? ` · ${t("counter.intake.items", { n: draft.items.length })}` : ""}
         </>
       }
@@ -280,7 +280,7 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
           <Btn size="big" icon="plus" onClick={() => (missing.length > 0 ? setTried(true) : setMore(true))}>{t("counter.intake.add")}</Btn>
           <span className="grow" />
           {tried && firstMissing !== undefined ? (
-            <span className="err" role="alert"><Icon name="circle-alert" />{t(missing.length === 1 ? "counter.intake.oneMissing" : "counter.intake.someMissing", { x: t(`counter.missing.${firstMissing}`), n: missing.length })}</span>
+            <span className="err" role="alert"><Icon name="circle-alert" />{t("counter.intake.missing", { x: t(`counter.missing.${firstMissing}`), n: missing.length })}</span>
           ) : null}
           <Btn kind="main" size="big" busy={saving.busy} onClick={save}>{t("counter.intake.next")}</Btn>
         </>

@@ -34,7 +34,7 @@ export default function Ready({ port }: ScreenProps) {
   const day = today(port);
   const late = ready.filter((r) => r.left !== null).length;
   return (
-    <Page className="mo-page" title={title} sub={ready.length === 0 ? undefined : t(ready.length === 1 ? "money.ready.count1" : "money.ready.count", { n: ready.length })} actions={late === 0 ? undefined : <Btn icon="archive" className="mo-late" onClick={() => goStaff("notcollected")}>{t("money.ready.late", { n: late })}</Btn>}>
+    <Page className="mo-page" title={title} sub={ready.length === 0 ? undefined : t("money.ready.count", { n: ready.length })} actions={late === 0 ? undefined : <Btn icon="archive" className="mo-late" onClick={() => goStaff("notcollected")}>{t("money.ready.late", { n: late })}</Btn>}>
       {ready.length === 0 ? <Card><Empty>{t("money.ready.none")}</Empty></Card> : (
         <ul className="mo-shelf">
           {ready.map((r) => {
@@ -46,7 +46,7 @@ export default function Ready({ port }: ScreenProps) {
                 <div className="mo-what">
                   {r.jobs.map((j) => <div key={String(j["id"])} className="row wrap"><Tag no={String(j["number"])} /><b>{str(j["public_title"])}</b></div>)}
                   <span className="sub"><bdi>{str(r.person?.["name"]) ?? str(first["customer_short"]) ?? ""}</bdi>, {rich("money.since", { d: <>{f.day(r.since)}</> })}{waits > 0 ? <>, {f.count(waits, "day")}</> : null}</span>
-                  {r.others > 0 ? <Chip tone="warn" icon="clock">{t(r.others === 1 ? "money.ready.others1" : "money.ready.others", { n: r.others })}</Chip> : null}
+                  {r.others > 0 ? <Chip tone="warn" icon="clock">{t("money.ready.others", { n: r.others })}</Chip> : null}
                 </div>
                 <div className="mo-owed">
                   {r.toBill > 0 ? <><span className="sm sub">{t("money.ready.toBill")}</span><Mono>{f.money(r.toBill)}</Mono></> : null}

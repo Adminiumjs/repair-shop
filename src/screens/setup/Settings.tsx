@@ -118,7 +118,7 @@ export default function Settings({ port, rest }: ScreenProps) {
   const items = (ITEMS[section] as readonly Item<SettingColumn>[]).filter((i) => !isBank(i.column) || bank.includes(i.column));
   const act = n === 0 && !saving.failed ? undefined : (
     <>
-      <span role="status"><b>{n === 1 ? t("setup.set.one") : t("setup.set.many", { n })}</b>{tried && wrong.length > 0 ? <span className="err"><Icon name="circle-alert" /><span>{t("setup.set.look")}</span></span> : null}</span>
+      <span role="status"><b>{t("setup.set.many", { n })}</b>{tried && wrong.length > 0 ? <span className="err"><Icon name="circle-alert" /><span>{t("setup.set.look")}</span></span> : null}</span>
       <span className="grow" />
       <Btn size="big" kind="quiet" onClick={() => { setTyped({}); setTried(false); saving.clear(); }}>{t("setup.set.leave")}</Btn>
       <Btn size="big" kind="main" className="su-go" busy={saving.busy} disabled={n === 0} onClick={save}>{t("setup.set.save")}</Btn>

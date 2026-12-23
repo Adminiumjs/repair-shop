@@ -6,8 +6,10 @@
   "money.leftitem.title": "Not collected",
   "money.load.title": "Load and slots",
   "money.figures.title": "Figures",
-  "money.more1": "and 1 more item",
-  "money.more": "and {n} more items",
+  "money.more": {
+    "one": "and {n} more item",
+    "other": "and {n} more items"
+  },
   "money.checkFee": "Check fee",
   "money.still": "Still open",
   "money.amount": "Amount",
@@ -217,12 +219,16 @@
   "money.paper.quantity": "Quantity",
   "money.paper.credit": "Credit note {n}: {x}",
   "money.paper.due": "Please pay by {d}, with the number {n}.",
-  "money.ready.count1": "1 pickup",
-  "money.ready.count": "{n} pickups",
+  "money.ready.count": {
+    "one": "{n} pickup",
+    "other": "{n} pickups"
+  },
   "money.ready.late": "Not collected: {n}",
   "money.ready.none": "Nothing is waiting to be fetched.",
-  "money.ready.others1": "1 more item of this drop-off is not ready",
-  "money.ready.others": "{n} more items of this drop-off are not ready",
+  "money.ready.others": {
+    "one": "{n} more item of this drop-off is not ready",
+    "other": "{n} more items of this drop-off are not ready"
+  },
   "money.ready.toBill": "to bill",
   "money.ready.nothing": "nothing to pay",
   "money.ready.unpaid": "Still to be paid",
@@ -235,7 +241,10 @@
   "money.find.label": "Number or name of the buyer",
   "money.find.none": "No invoice with that.",
   "money.left.longest": "longest first",
-  "money.left.days": "days",
+  "money.left.days": {
+    "one": "{n} day",
+    "other": "{n} days"
+  },
   "money.left.open": "Open",
   "money.left.openNo": "Open {n}",
   "money.left.remind": "Remind",
@@ -245,8 +254,10 @@
   "money.left.reminded": "The reminder to {who} is on its way.",
   "money.left.owed": "owed",
   "money.left.nothing": "nothing owed",
-  "money.left.sent1": "1 sent, on {d}",
-  "money.left.sent": "{n} sent, the last on {d}",
+  "money.left.sent": {
+    "one": "{n} sent, on {d}",
+    "other": "{n} sent, the last on {d}"
+  },
   "money.left.noneSent": "No reminder yet",
   "money.left.next": "next: {d}",
   "money.left.noMore": "No more go by themselves.",
@@ -259,7 +270,10 @@
   "money.left.offSub": "Nobody is told that an item is waiting, unless you press Remind.",
   "money.left.switchOn": "Switch on in Set-up",
   "money.left.none": "Everything has found its way home.",
-  "money.left.noneSub": "An item comes here {n} days after it is ready.",
+  "money.left.noneSub": {
+    "one": "An item comes here {n} day after it is ready.",
+    "other": "An item comes here {n} days after it is ready."
+  },
   "money.left.fresh": "Ready, not yet late",
   "money.left.freshNone": "Nothing else is ready.",
   "money.left.leased": "Leased",
@@ -302,8 +316,10 @@
   "money.step.done": "done",
   "money.step.remind": "Remind",
   "money.step.remindSub": "by mail or on the phone",
-  "money.step.once": "once, on {d}",
-  "money.step.times": "{n} times, the last on {d}",
+  "money.step.times": {
+    "one": "once, on {d}",
+    "other": "{n} times, the last on {d}"
+  },
   "money.step.deadline": "Set a deadline",
   "money.step.deadlineSub": "by letter, three weeks",
   "money.step.deadlineIs": "it ends on {d}",
@@ -365,24 +381,44 @@
   "money.load.day": "Day",
   "money.load.slots": "Slots",
   "money.load.of": "{a} of {b}",
-  "money.load.slotsOf": "{a} of {b} slots",
-  "money.load.hours": "{a} of {b} hours",
-  "money.load.only": "{a} hours",
+  "money.load.slotsOf": {
+    "one": "{a} of {n} slot",
+    "other": "{a} of {n} slots"
+  },
+  "money.load.hours": {
+    "one": "{a} of {n} hour",
+    "other": "{a} of {n} hours"
+  },
+  "money.load.only": {
+    "one": "{n} hour",
+    "other": "{n} hours"
+  },
   "money.load.overFull": "over full",
-  "money.load.over": "{d}, {k}: {a} of {b} hours.",
+  "money.load.over": {
+    "one": "{d}, {k}: {a} of {n} hour.",
+    "other": "{d}, {k}: {a} of {n} hours."
+  },
   "money.load.overSub": "You can still confirm. Something will move to the next day.",
-  "money.load.late1": "1 job is late",
-  "money.load.late": "{n} jobs are late",
+  "money.load.late": {
+    "one": "{n} job is late",
+    "other": "{n} jobs are late"
+  },
   "money.load.closed": "closed",
   "money.load.closedFor": "Closed: {x}.",
-  "money.load.need1": "1 booked customer needs another day.",
-  "money.load.need": "{n} booked customers need another day.",
-  "money.load.promised1": "1 job is promised for this day.",
-  "money.load.promised": "{n} jobs are promised for this day.",
+  "money.load.need": {
+    "one": "{n} booked customer needs another day.",
+    "other": "{n} booked customers need another day."
+  },
+  "money.load.promised": {
+    "one": "{n} job is promised for this day.",
+    "other": "{n} jobs are promised for this day."
+  },
   "money.load.how": "Planned hours of the jobs promised for a day, out of what you did in your busiest of the last four weeks.",
   "money.load.unknown": "Too little was finished yet to say how much fits: {k}.",
-  "money.load.undated1": "1 job has no promised day and is not counted.",
-  "money.load.undated": "{n} jobs have no promised day and are not counted.",
+  "money.load.undated": {
+    "one": "{n} job has no promised day and is not counted.",
+    "other": "{n} jobs have no promised day and are not counted."
+  },
   "money.load.asked": "Asked for a slot",
   "money.load.none": "No requests. New ones come from your website.",
   "money.load.stranded": "Booked on a closed day",
@@ -425,10 +461,18 @@
   "money.fig.nothingYet": "Nothing in this period yet.",
   "money.fig.goBack": "Go to {p}",
   "money.fig.soFar": "So far, until {d}. Underneath stands the whole period before.",
-  "money.fig.early1": "Too early for some figures: 1 job got ready.",
-  "money.fig.early": "Too early for some figures: {n} jobs got ready.",
-  "money.fig.earlySub": "Days, lateness and waiting times need at least {n}.",
-  "money.fig.few": "needs {n} jobs",
+  "money.fig.early": {
+    "one": "Too early for some figures: {n} job got ready.",
+    "other": "Too early for some figures: {n} jobs got ready."
+  },
+  "money.fig.earlySub": {
+    "one": "Days, lateness and waiting times need at least {n} job.",
+    "other": "Days, lateness and waiting times need at least {n} jobs."
+  },
+  "money.fig.few": {
+    "one": "needs {n} job",
+    "other": "needs {n} jobs"
+  },
   "money.fig.noMeasure": "{m}: too few jobs to compare",
   "money.fig.wasNone": "{m}: no figure",
   "money.fig.inOut": "In and out",
@@ -438,7 +482,10 @@
   "money.fig.untilReady": "Days until ready",
   "money.fig.middle": "the middle job, from drop-off to ready",
   "money.fig.late": "Late",
-  "money.fig.ofJobs": "of {n} jobs",
+  "money.fig.ofJobs": {
+    "one": "of {n} job",
+    "other": "of {n} jobs"
+  },
   "money.fig.of": "{a} of {b}",
   "money.fig.lateSub": "ready after the day that was promised",
   "money.fig.approved": "Estimates approved, by value",
@@ -448,9 +495,11 @@
   "money.fig.time.parts": "Parts",
   "money.fig.time.bench": "Bench",
   "money.fig.timeSub": "days a finished job waited or was worked on, on average",
-  "money.fig.right": "right: {m}",
-  "money.fig.day1": "{n} day",
-  "money.fig.days": "{n} days",
+  "money.fig.right": "second number: {m}",
+  "money.fig.days": {
+    "one": "{n} day",
+    "other": "{n} days"
+  },
   "money.fig.comebacks": "Comebacks",
   "money.fig.comebacksSub": "came back within the warranty",
   "money.fig.billed": "Billed and paid",
@@ -468,7 +517,10 @@
   "money.fig.daysHead": "Days",
   "money.fig.billedHead": "Billed",
   "money.fig.rest": "Fees and credit notes",
-  "money.fig.dash": "– means fewer than {n} finished jobs of this kind.",
+  "money.fig.dash": {
+    "one": "– means fewer than {n} finished job of this kind.",
+    "other": "– means fewer than {n} finished jobs of this kind."
+  },
   "money.fig.byPackage": "By package",
   "money.fig.package": "Package",
   "money.fig.jobs": "Jobs",

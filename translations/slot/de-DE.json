@@ -43,7 +43,10 @@
   "slot.send": "Diesen Tag anfragen",
   "slot.sending": "Einen Moment …",
   "slot.use": "Wir nutzen das nur, um Ihnen zu antworten.",
-  "slot.kept": "Wird nichts daraus, löschen wir es nach {days} Tagen.",
+  "slot.kept": {
+    "one": "Wird nichts daraus, löschen wir es nach {n} Tag.",
+    "other": "Wird nichts daraus, löschen wir es nach {n} Tagen."
+  },
   "slot.look": "Oben fehlt noch etwas.",
   "slot.many": "Zu viele Versuche.",
   "slot.manyIn": "Versuchen Sie es in {time} wieder.",

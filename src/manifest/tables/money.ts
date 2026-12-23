@@ -109,7 +109,7 @@ export const INVOICE_LINES: Table = table(
     int("position", "Position", { default: 0 }),
     // Named as the line is written, or never: afterwards the invoice has lines and work not billed has none.
     fk("job_line_id", "job_lines", "Job line", true, { unique: true, rules: { linkable: { same: [{ column: "billed", as: "invoice_id.lines_count" }, { column: "work_of", as: "invoice_id.work_of" }] } } }),
-    choice("kind", "Kind", { line: "Line", check_fee: "Check fee", credit: "Taken off", note: "Note" }, { default: "line" }),
+    choice("kind", "Kind", { line: "Line", check_fee: "Check fee", credit: "Deducted", note: "Note" }, { default: "line" }),
     text("title", 300, "Text", { ...opt, rules: copied("job_line_id", "title") }),
     { ...quantity, ...opt, default: undefined as never, rules: { ...quantity.rules, ...copied("job_line_id", "quantity") } },
     text("unit", 20, "Unit", { ...opt, rules: copied("job_line_id", "unit") }),
@@ -255,7 +255,7 @@ export const MONEY_EVENTS: Table = table(
     money("amount", "Amount"),
     at("at", "When the money moved"),
     text("currency", 3, "Currency", opt),
-    choice("source", "By", { staff: "Staff", member: "The customer", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
+    choice("source", "Done by", { staff: "Staff", member: "The customer", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
   ],
   { keep: KEPT_FOR_TAX },
 );

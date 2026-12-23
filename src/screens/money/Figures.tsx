@@ -62,7 +62,7 @@ function Counts({ here, last, owed, now, lastName, until }: { here: Counted; las
   /** What it was before, underneath; a period with too few jobs is no measure for another. */
   const was = (v: ReactNode | null) => <span className="mut mo-was">{weak ? t("money.fig.noMeasure", { m: lastName }) : v === null ? t("money.fig.wasNone", { m: lastName }) : <>{lastName}: {v}</>}</span>;
   const tooFew = <span className="mo-few">{t("money.fig.few", { n: ENOUGH })}</span>;
-  const days = (n: number) => t(one.format(n) === "1" ? "money.fig.day1" : "money.fig.days", { n: one.format(n) });
+  const days = (n: number) => t("money.fig.days", { n: Math.round(n * 10) / 10 });
   const tile = (title: string, value: ReactNode, sub: ReactNode, foot: ReactNode) => (
     <section className="card pad mo-tile"><h2>{title}</h2>{value}{sub === null ? null : <span className="sm mut">{sub}</span>}{foot}</section>
   );
@@ -72,7 +72,7 @@ function Counts({ here, last, owed, now, lastName, until }: { here: Counted; las
   return (
     <>
       {now ? <Say tone="n" icon="calendar-days">{t("money.fig.soFar", { d: f.day(until) })}</Say> : null}
-      {few ? <Say tone="info" icon="info" title={t(here.finished === 1 ? "money.fig.early1" : "money.fig.early", { n: here.finished })}>{t("money.fig.earlySub", { n: ENOUGH })}</Say> : null}
+      {few ? <Say tone="info" icon="info" title={t("money.fig.early", { n: here.finished })}>{t("money.fig.earlySub", { n: ENOUGH })}</Say> : null}
       <div className="mo-tiles">
         {tile(t("money.fig.inOut"), <span className="mo-fig"><b>{here.cameIn}</b> {t("money.fig.in")} <b>{here.wentOut}</b> {t("money.fig.out")}</span>, t("money.fig.inOutSub"), was(`${String(last.cameIn)} / ${String(last.wentOut)}`))}
         {tile(t("money.fig.untilReady"), here.days === null ? tooFew : <span className="mo-fig"><b>{one.format(here.days)}</b></span>, t("money.fig.middle"), was(last.days === null ? null : one.format(last.days)))}

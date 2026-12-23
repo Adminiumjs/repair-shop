@@ -4,7 +4,7 @@ import { defineConfig, type UserConfig } from "vite";
 import type { InlineConfig } from "vitest/node";
 
 import { CARD_MESSAGES, DEMO_CARD } from "./src/demo/card.ts";
-import { MESSAGES } from "./src/i18n/messages.ts";
+import { SURFACE_MESSAGES } from "./src/i18n/messages.ts";
 import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "./src/surface-nav.ts";
 
 /*
@@ -13,7 +13,7 @@ import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "./src/surface-nav.ts";
  * index from the same list the pages route by. A build for the website's demo address gets `demo.json`, what its card offers.
  */
 const config: UserConfig & { test: InlineConfig } = {
-  plugins: [react(), adminiumApp({ emit: { surface: { appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: MESSAGES }, demo: { ...DEMO_CARD, messages: CARD_MESSAGES } } })],
+  plugins: [react(), adminiumApp({ emit: { surface: { appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: SURFACE_MESSAGES }, demo: { ...DEMO_CARD, messages: CARD_MESSAGES } } })],
   test: { testTimeout: 30_000 },
   build: {
     rollupOptions: {

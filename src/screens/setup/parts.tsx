@@ -66,9 +66,9 @@ export function KindCard({ seed, on, onPick }: { seed: KindSeed; on: boolean; on
       </span>
       <b>{(seed.name as Record<string, string>)[locale] ?? seed.name["en-US"]}</b>
       <span className="mut">
-        {t("setup.start.asked", { q: asked })}
+        {t("setup.count.asked", { n: asked })}
         <br />
-        {t("setup.start.packages", { p: packages })}
+        {t("setup.count.packages", { n: packages })}
         {note === null ? null : <><br />{note}</>}
       </span>
     </button>

@@ -15,8 +15,8 @@
   "estimates.answer.callBack": "They want a call back",
   "estimates.answer.agree": "You agree that {who} said yes to {sum}.",
   "estimates.answer.agreeNo": "You agree that {who} said no to everything.",
-  "estimates.answer.receipt": "{who} gets a receipt now.",
-  "estimates.answer.printed": "The receipt is printed now.",
+  "estimates.answer.receipt": "{who} gets a confirmation now.",
+  "estimates.answer.printed": "The confirmation is printed now.",
   "estimates.answer.save": "Write down the answer",
   "estimates.answer.savePrint": "Write it down and print",
   "estimates.answer.saveNote": "Save the note",
@@ -50,7 +50,10 @@
   "estimates.answer.backSub": "The estimate stays open. It stands first on Waiting.",
   "estimates.answer.backAfterAll": "Take an answer after all",
   "estimates.answer.backDone": "It is written down. The estimate stays open.",
-  "estimates.answer.allLines": "Yes or no is missing on {n} lines.",
+  "estimates.answer.allLines": {
+    "one": "Yes or no is missing on {n} line.",
+    "other": "Yes or no is missing on {n} lines."
+  },
   "estimates.answer.oneOpen": "Yes or no is missing: {line}.",
   "estimates.answer.lacks.who": "Choose who you are.",
   "estimates.answer.lacks.how": "Choose how they said it.",
@@ -100,9 +103,14 @@
   "estimates.toJob": "Back to the job",
   "estimates.toWaiting": "Go to Waiting",
   "estimates.vatIn": "includes {sum} VAT",
-  "estimates.times": "{n} times",
-  "estimates.piece": "1 piece",
-  "estimates.pieces": "{n} pieces",
+  "estimates.times": {
+    "one": "{n} time",
+    "other": "{n} times"
+  },
+  "estimates.pieces": {
+    "one": "{n} piece",
+    "other": "{n} pieces"
+  },
   "estimates.ranOutYesterday": "Ran out yesterday.",
   "estimates.ranOutOn": "Ran out on {day}.",
   "estimates.estimate.title": "Estimate",
@@ -152,8 +160,10 @@
   "estimates.lacks.title": "A line has no name yet.",
   "estimates.lacks.number": "A number here is not possible.",
   "estimates.lacks.minus": "Take a deduction off the price of its line, not as a line of its own.",
-  "estimates.lacks.price": "One line has no price yet.",
-  "estimates.lacks.prices": "{n} lines have no price yet.",
+  "estimates.lacks.prices": {
+    "one": "One line has no price yet.",
+    "other": "{n} lines have no price yet."
+  },
   "estimates.lacks.free": "This costs nothing. Tick that it is under warranty.",
   "estimates.lacks.max": "The highest price is below the total.",
   "estimates.replaces": "Version {a} replaces version {b}.",
@@ -192,8 +202,10 @@
   "estimates.details": "Details",
   "estimates.detailsOf": "Details: {line}",
   "estimates.removeLine": "Remove the line: {line}",
-  "estimates.photo": "{n} photo for the customer",
-  "estimates.photos": "{n} photos for the customer",
+  "estimates.photos": {
+    "one": "{n} photo for the customer",
+    "other": "{n} photos for the customer"
+  },
   "estimates.addPhoto": "Add a photo",
   "estimates.removePhoto": "Remove the photo",
   "estimates.note": "Note for the customer",
@@ -246,15 +258,20 @@
   "estimates.findings.onDraft": "It is on the draft.",
   "estimates.findings.openPrices": "Lines without a price are priced at the counter.",
   "estimates.findings.noPhotos": "The lines are saved. A photo did not come along; add it on the estimate.",
-  "estimates.findings.noteDone": "The estimate is written, lines: {n}. Please add the prices and send it.",
+  "estimates.findings.noteDone": {
+    "one": "The estimate is written, with {n} line. Please add the prices and send it.",
+    "other": "The estimate is written, with {n} lines. Please add the prices and send it."
+  },
   "estimates.waiting.title": "Waiting",
   "estimates.waiting.answers": "For an answer",
   "estimates.waiting.parts": "For parts",
   "estimates.waiting.drafts": "To price and send",
   "estimates.waiting.draftsSub": "drafts",
   "estimates.waiting.draftReady": "every line has a price",
-  "estimates.waiting.draftOne": "{n} line without a price",
-  "estimates.waiting.draftMany": "{n} lines without a price",
+  "estimates.waiting.draft": {
+    "one": "{n} line without a price",
+    "other": "{n} lines without a price"
+  },
   "estimates.waiting.open": "Open",
   "estimates.waiting.oldest": "oldest first",
   "estimates.waiting.job": "Job",
@@ -332,8 +349,10 @@
   "estimates.place.fitted": "Fitted",
   "estimates.place.back": "Given back",
   "estimates.place.expected": "Expected {day}",
-  "estimates.place.late1": "Expected {day}, {n} day late",
-  "estimates.place.late": "Expected {day}, {n} days late",
+  "estimates.place.late": {
+    "one": "Expected {day}, {n} day late",
+    "other": "Expected {day}, {n} days late"
+  },
   "estimates.euform.title": "EU repair form",
   "estimates.euform.none": "No estimate of this job uses the EU form. Choose it on the draft.",
   "estimates.euform.off": "The EU form is switched off in Settings.",

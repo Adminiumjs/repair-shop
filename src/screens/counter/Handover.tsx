@@ -62,7 +62,7 @@ export default function Handover({ port, rest }: ScreenProps) {
         title={t("counter.hand.notReady", { no, state: t(`job.state.${h.job["state"] as JobState}`) })}
         sub={
           <>
-            {promised === null ? null : rich("counter.hand.promised", { t: <b>{f.when(promised)}</b> })} {checks > 0 ? t(checks === 1 ? "counter.hand.check1" : "counter.hand.checks", { n: checks }) : null}
+            {promised === null ? null : rich("counter.hand.promised", { t: <b>{f.when(promised)}</b> })} {checks > 0 ? t("counter.hand.checks", { n: checks }) : null}
           </>
         }
         act={<Btn kind="main" size="big" onClick={() => goStaff("job", String(h.job["id"]))}>{t("counter.openJob")}</Btn>}
@@ -337,7 +337,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
     <Page
       className="c-hand"
       title={many ? t("counter.hand.titleMany", { no: str(h.drop?.["number"]) ?? "" }) : t("counter.handover.title")}
-      sub={many ? t("counter.hand.ticked", { a: jobs.length, b: h.jobs.length }) : undefined}
+      sub={many ? t("counter.hand.ticked", { a: jobs.length, n: h.jobs.length }) : undefined}
       act={
         <>
           <span className={classes("grow c-readback", lacks.length > 0 && "mut")} aria-live="polite">

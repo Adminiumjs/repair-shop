@@ -160,7 +160,7 @@ export default function MyJobs({ port }: ScreenProps) {
       {none ? (
         <Card>
           <h3>{t("workshop.allDone")}</h3>
-          <p className="mut" style={{ marginTop: 12 }}>{free.length === 0 ? t("workshop.noneFree") : t(free.length === 1 ? "workshop.oneFree" : "workshop.nFree", { n: free.length })}</p>
+          <p className="mut" style={{ marginTop: 12 }}>{free.length === 0 ? t("workshop.noneFree") : t("workshop.nFree", { n: free.length })}</p>
         </Card>
       ) : null}
       {next.length > 0 ? (

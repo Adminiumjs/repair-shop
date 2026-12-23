@@ -15,7 +15,10 @@
   "workshop.since": "since {when}",
   "workshop.noPromise": "no day promised",
   "workshop.promised": "promised {day}",
-  "workshop.daysHere": "{n} days here",
+  "workshop.daysHere": {
+    "one": "{n} day here",
+    "other": "{n} days here"
+  },
   "workshop.nobodyYet": "Nobody yet",
   "workshop.somebody": "Somebody",
   "workshop.noJob": "There is no such job.",
@@ -25,14 +28,20 @@
   "workshop.why.noEstimate": "No estimate is waiting",
   "workshop.why.noWork": "Nothing is agreed yet",
   "workshop.why.noneMissing": "No part is missing",
-  "workshop.why.missing1": "One part is still missing",
-  "workshop.why.missing": "{n} parts are still missing",
-  "workshop.why.checks1": "One check is still open",
-  "workshop.why.checks": "{n} checks are still open",
+  "workshop.why.missing": {
+    "one": "One part is still missing",
+    "other": "{n} parts are still missing"
+  },
+  "workshop.why.checks": {
+    "one": "One check is still open",
+    "other": "{n} checks are still open"
+  },
   "workshop.why.first": "It goes to To do first",
   "workshop.why.isReady": "It is ready; the counter can take it back",
-  "workshop.kept1": "One press waits on this device and is sent when you are connected again.",
-  "workshop.kept": "{n} presses wait on this device and are sent when you are connected again.",
+  "workshop.kept": {
+    "one": "One press waits on this device and is sent when you are connected again.",
+    "other": "{n} presses wait on this device and are sent when you are connected again."
+  },
   "workshop.noConnection": "No connection. Press again when it is back.",
   "workshop.notSentYet": "Not sent yet",
   "workshop.late.check": "A check from before could not be saved.",
@@ -75,14 +84,18 @@
   "workshop.worksOnIt": "{name} works on it since {since}",
   "workshop.allDone": "All done.",
   "workshop.noneFree": "No job is free to take.",
-  "workshop.oneFree": "One job is free to take.",
-  "workshop.nFree": "{n} jobs are free to take.",
+  "workshop.nFree": {
+    "one": "One job is free to take.",
+    "other": "{n} jobs are free to take."
+  },
   "workshop.partHere": "{part} is here.",
   "workshop.allHere": "Every part is here.",
   "workshop.canGoOn": "{no} can go on: {title}.",
   "workshop.notInTeam": "You are not in this shop's team yet. Whoever runs the shop adds you under Settings.",
-  "workshop.openJob": "open job",
-  "workshop.openJobs": "open jobs",
+  "workshop.openJobs": {
+    "one": "{n} open job",
+    "other": "{n} open jobs"
+  },
   "workshop.bench": "Bench",
   "workshop.person": "Person",
   "workshop.all": "All",
@@ -103,7 +116,10 @@
   "workshop.movedYes": "{no} moved to {state}: the customer said yes.",
   "workshop.nothing": "Nothing here.",
   "workshop.noParts": "Nothing waits for parts.",
-  "workshop.more": "{n} more",
+  "workshop.more": {
+    "one": "{n} more",
+    "other": "{n} more"
+  },
   "workshop.moreBtn": "More",
   "workshop.startWork": "Start work",
   "workshop.startCheck": "Start the check",
@@ -165,14 +181,20 @@
   "workshop.ok": "OK",
   "workshop.notOk": "Not OK",
   "workshop.na": "Does not apply",
-  "workshop.naShort": "Not tested",
-  "workshop.okCount1": "1 is OK",
-  "workshop.okCount": "{n} are OK",
+  "workshop.naShort": "Does not apply",
+  "workshop.okCount": {
+    "one": "{n} is OK",
+    "other": "{n} are OK"
+  },
   "workshop.allOk": "All {n} are OK",
-  "workshop.notOkCount1": "1 is not OK",
-  "workshop.notOkCount": "{n} are not OK",
-  "workshop.naCount1": "1 does not apply",
-  "workshop.naCount": "{n} do not apply",
+  "workshop.notOkCount": {
+    "one": "{n} is not OK",
+    "other": "{n} are not OK"
+  },
+  "workshop.naCount": {
+    "one": "{n} does not apply",
+    "other": "{n} do not apply"
+  },
   "workshop.show": "Show",
   "workshop.hide": "Hide",
   "workshop.noChecks": "This kind of item has no checks.",
@@ -184,7 +206,10 @@
   "workshop.beforeAfter": "Before and after",
   "workshop.before": "Before",
   "workshop.after": "After",
-  "workshop.afterWork": "After the work: {n} checks",
+  "workshop.afterWork": {
+    "one": "After the work: {n} check",
+    "other": "After the work: {n} checks"
+  },
   "workshop.noFullTest": "No code given: full test not possible.",
   "workshop.noFullTestSub": "What you cannot test is marked “Does not apply”.",
   "workshop.notes": "Notes",
@@ -194,8 +219,10 @@
   "workshop.findings": "Findings",
   "workshop.money": "Money",
   "workshop.agreed": "Agreed",
-  "workshop.withExtra": "With all {n} extra lines: {sum}",
-  "workshop.withExtra1": "With the extra line: {sum}",
+  "workshop.withExtra": {
+    "one": "With the extra line: {sum}",
+    "other": "With all {n} extra lines: {sum}"
+  },
   "workshop.askedSum": "Asked, no answer yet: {sum}",
   "workshop.past": "What happened",
   "workshop.past.takenIn": "Taken in",
@@ -204,15 +231,31 @@
   "workshop.past.ready": "Ready",
   "workshop.past.sent": "Estimate {n} sent",
   "workshop.past.sentAgain": "Estimate {n} sent, it replaces {old}",
-  "workshop.past.extra1": "Extra work asked: one thing",
-  "workshop.past.extra": "Extra work asked: {n} things",
-  "workshop.past.finding1": "One finding by {by}",
-  "workshop.past.findings": "{n} findings by {by}",
+  "workshop.past.extra": {
+    "one": "Extra work asked: one thing",
+    "other": "Extra work asked: {n} things"
+  },
+  "workshop.past.findings": {
+    "one": "One finding by {by}",
+    "other": "{n} findings by {by}"
+  },
   "workshop.past.findingsN": "Findings: {n}",
-  "workshop.past.answered.link": "Answered by link: {a} of {b} lines yes",
-  "workshop.past.answered.phone": "Answered by phone: {a} of {b} lines yes",
-  "workshop.past.answered.message": "Answered by message: {a} of {b} lines yes",
-  "workshop.past.answered.counter": "Answered at the counter: {a} of {b} lines yes",
+  "workshop.past.answered.link": {
+    "one": "Answered by link: yes to {a} of {n} line",
+    "other": "Answered by link: yes to {a} of {n} lines"
+  },
+  "workshop.past.answered.phone": {
+    "one": "Answered by phone: yes to {a} of {n} line",
+    "other": "Answered by phone: yes to {a} of {n} lines"
+  },
+  "workshop.past.answered.message": {
+    "one": "Answered by message: yes to {a} of {n} line",
+    "other": "Answered by message: yes to {a} of {n} lines"
+  },
+  "workshop.past.answered.counter": {
+    "one": "Answered at the counter: yes to {a} of {n} line",
+    "other": "Answered at the counter: yes to {a} of {n} lines"
+  },
   "workshop.past.copied": "The link was copied by {by}, {at}",
   "workshop.past.asked": "The customer asked a question",
   "workshop.past.callMe": "The customer asks for a call",
@@ -221,7 +264,10 @@
   "workshop.codeGiven": "Given {given}. Deleted {until} at the latest.",
   "workshop.showCode": "Show the code",
   "workshop.everyLook": "Every look is written down with your name.",
-  "workshop.showFor": "Show for {n} seconds",
+  "workshop.showFor": {
+    "one": "Show for {n} second",
+    "other": "Show for {n} seconds"
+  },
   "workshop.hideCode": "Hide",
   "workshop.hiddenAt": "Hidden again at {time}",
   "workshop.secondsLeft": "{n} s left",
@@ -254,8 +300,10 @@
   "workshop.answerIn": "The answer is in",
   "workshop.answerInSub": "The job goes on by itself in a moment.",
   "workshop.partUnseen": "Nobody has looked yet whether it is here.",
-  "workshop.slow1": "One entry is still on its way.",
-  "workshop.slow": "{n} entries are still on their way.",
+  "workshop.slow": {
+    "one": "One entry is still on its way.",
+    "other": "{n} entries are still on their way."
+  },
   "workshop.codeAs": "You look as {by}.",
   "workshop.later": "Seen later",
   "workshop.later.add": "Damage seen later",

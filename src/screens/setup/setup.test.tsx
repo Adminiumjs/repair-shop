@@ -396,7 +396,7 @@ describe("the price list", () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
     await settle();
     expect(main()).toContain("One price changed: Large service, €95.00.");
-    expect(main()).toMatch(/Jobs already agreed keep €89\.00\. There are \d+\.|A job already agreed keeps €89\.00\./);
+    expect(main()).toMatch(/\d+ jobs already agreed keep €89\.00\.|One job already agreed keeps €89\.00\./);
     await twice(control(page(), "Save the price"));
     expect(num(large(world)["price"])).toBe(95);
     expect(JSON.stringify([all(world, "estimate_lines"), all(world, "job_lines")])).toBe(lines);

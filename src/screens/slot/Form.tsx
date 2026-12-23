@@ -351,7 +351,7 @@ export function Form({ port, shop, offer, legal, onOff }: { port: PublicPort; sh
             </Btn>
             {tried && !busy && Object.keys(wrong).length > 0 ? <Problem>{t("slot.look")}</Problem> : null}
             <p className="sm mut">
-              {t("slot.use")} {t("slot.kept", { days: KEPT_DAYS })}{" "}
+              {t("slot.use")} {t("slot.kept", { n: KEPT_DAYS })}{" "}
               {privacy === null ? null : frame !== null ? <a {...frame.linkProps(`/${legalPath("privacy")}`)}>{privacy}</a> : <Go href={legalHref("privacy")} onGo={() => goLegal("privacy")}>{privacy}</Go>}
             </p>
           </Card>

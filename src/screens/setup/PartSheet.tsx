@@ -115,7 +115,7 @@ export function PartSheet({ port, editing, language, onClose }: { port: StaffPor
       {usual === true ? <p className="hint">{t("setup.part.quickSub")}</p> : null}
       {kept === null ? null : (
         <Say tone="warn" icon="lock" title={t("setup.part.cannotGo", { n: name })} act={<Btn icon="eye-off" onClick={hide}>{t("setup.part.hide")}</Btn>}>
-          {kept.used === null ? t("setup.part.used") : kept.used === 1 ? t("setup.part.used1") : t("setup.part.usedBy", { n: kept.used })} {t("setup.part.canHide")}
+          {kept.used === null ? t("setup.part.used") : t("setup.part.usedBy", { n: kept.used })} {t("setup.part.canHide")}
         </Say>
       )}
       <Wrong saving={saving} onRetry={save}>{full ? t("setup.kind.full") : undefined}</Wrong>

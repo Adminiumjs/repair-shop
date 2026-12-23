@@ -20,18 +20,36 @@
   "setup.start.title": "Set up your shop",
   "setup.start.what": "What do you repair?",
   "setup.start.whatSub": "Choose one or more. You can change everything later.",
-  "setup.start.asked": "{q} questions and checks",
-  "setup.start.packages": "{p} packages",
+  "setup.count.asked": {
+    "one": "{n} question or check",
+    "other": "{n} questions and checks"
+  },
+  "setup.count.questions": {
+    "one": "{n} question",
+    "other": "{n} questions"
+  },
+  "setup.count.checks": {
+    "one": "{n} check",
+    "other": "{n} checks"
+  },
+  "setup.count.packages": {
+    "one": "{n} package",
+    "other": "{n} packages"
+  },
   "setup.start.notKept": "items are not kept",
   "setup.start.noCatalogue": "no parts catalogue",
   "setup.start.none": "Nothing chosen yet",
-  "setup.start.one": "One kind chosen",
-  "setup.start.many": "{n} kinds chosen",
+  "setup.start.many": {
+    "one": "One kind chosen",
+    "other": "{n} kinds chosen"
+  },
   "setup.start.go": "Go on",
   "setup.start.later": "Later",
   "setup.start.welcome": "Welcome back.",
-  "setup.start.stillOne": "Your kind is still chosen.",
-  "setup.start.still": "Your {n} kinds are still chosen.",
+  "setup.start.still": {
+    "one": "Your kind is still chosen.",
+    "other": "Your {n} kinds are still chosen."
+  },
   "setup.start.name": "Name of the shop",
   "setup.start.phone": "Phone for customers",
   "setup.start.open": "When are you open?",
@@ -45,14 +63,19 @@
   "setup.pay.onlineOn": "A payment provider is connected.",
   "setup.price.title": "One price to begin with",
   "setup.price.sub": "What does this cost at your shop? The others can wait.",
-  "setup.price.minutes": "{n} minutes",
+  "setup.price.minutes": {
+    "one": "{n} minute",
+    "other": "{n} minutes"
+  },
   "setup.price.vat": "Your VAT rate, in %",
   "setup.price.vatSub": "Leave it empty if you do not know it now. Until it is typed, no VAT is worked out.",
   "setup.price.first": "Take in the first item",
   "setup.price.save": "Save the price",
   "setup.price.noKind": "A price belongs to a kind of item. Choose first what you repair.",
-  "setup.over.open": "{n} things are still missing",
-  "setup.over.open1": "One thing is still missing",
+  "setup.over.open": {
+    "one": "One thing is still missing",
+    "other": "{n} things are still missing"
+  },
   "setup.over.done": "Everything is set up",
   "setup.over.all": "Everything is set up.",
   "setup.over.doneSub": "You can change any of it whenever you like.",
@@ -64,8 +87,10 @@
   "setup.over.laterSub": "Take it up whenever it suits you.",
   "setup.over.take": "Take in an item",
   "setup.over.change": "Change something",
-  "setup.over.kind1": "One kind in use",
-  "setup.over.kinds": "{n} kinds in use",
+  "setup.over.kinds": {
+    "one": "One kind in use",
+    "other": "{n} kinds in use"
+  },
   "setup.over.hours": "The week, and the days you are closed",
   "setup.over.settings": "Shop, VAT, invoices, messages, team",
   "setup.miss.kinds": "What you repair",
@@ -80,7 +105,10 @@
   "setup.miss.vat": "Your VAT rate is 0 %",
   "setup.miss.vat.sub": "That is right only if your shop charges no VAT. Set it before the first price goes to a customer.",
   "setup.miss.vat.do": "Look at it",
-  "setup.miss.prices": "{n} of {m} packages have no price",
+  "setup.miss.prices": {
+    "one": "{a} of {n} package has no price",
+    "other": "{a} of {n} packages have no price"
+  },
   "setup.miss.prices.sub": "Until then somebody has to type the price each time.",
   "setup.miss.prices.do": "Type them",
   "setup.miss.hours": "Your opening hours",
@@ -103,7 +131,6 @@
   "setup.kinds.sub": "what you repair",
   "setup.kinds.inUse": "In use",
   "setup.kinds.none": "No kind is in use, so nothing can be taken in.",
-  "setup.kinds.count": "{q} questions, {c} checks, {p} packages",
   "setup.kinds.out": "Take out",
   "setup.kinds.outOf": "Take out of use: {n}",
   "setup.kinds.isOut": "{n}: not offered any more. Jobs and everything you changed stay.",
@@ -198,8 +225,10 @@
   "setup.part.gone": "{n}: taken out.",
   "setup.part.hidden": "{n}: hidden. Old jobs keep it.",
   "setup.part.cannotGo": "“{n}” cannot go.",
-  "setup.part.usedBy": "{n} jobs or items use it.",
-  "setup.part.used1": "One job or item uses it.",
+  "setup.part.usedBy": {
+    "one": "One job or item uses it.",
+    "other": "{n} jobs or items use it."
+  },
   "setup.part.used": "Jobs or items use it.",
   "setup.part.canHide": "You can hide it: old jobs keep it, new ones do not ask.",
   "setup.pack.sub": "your price list",
@@ -227,9 +256,14 @@
   "setup.pack.badNumber": "Type a whole number.",
   "setup.pack.one": "One price changed: {n}, {x}.",
   "setup.pack.oneAway": "One price taken away: {n}.",
-  "setup.pack.changes": "{n} changes not saved",
-  "setup.pack.keep": "Jobs already agreed keep {x}. There are {n}.",
-  "setup.pack.keep1": "A job already agreed keeps {x}. There is {n}.",
+  "setup.pack.changes": {
+    "one": "{n} change not saved",
+    "other": "{n} changes not saved"
+  },
+  "setup.pack.keep": {
+    "one": "One job already agreed keeps {x}.",
+    "other": "{n} jobs already agreed keep {x}."
+  },
   "setup.pack.keepAll": "Jobs already agreed keep their prices.",
   "setup.pack.save": "Save the price",
   "setup.pack.saveAll": "Save the prices",
@@ -293,8 +327,10 @@
   "setup.group.repair": "About the repair",
   "setup.group.money": "About money, and what you write",
   "setup.group.slots": "About drop-off slots",
-  "setup.set.one": "One change not saved",
-  "setup.set.many": "{n} changes not saved",
+  "setup.set.many": {
+    "one": "One change not saved",
+    "other": "{n} changes not saved"
+  },
   "setup.set.look": "Something is not right yet. It is marked in red.",
   "setup.set.leave": "Leave it as it was",
   "setup.set.save": "Save the settings",
@@ -326,7 +362,7 @@
   "setup.set.price_type_default.sub": "What a new job begins with. Jobs already taken in keep theirs.",
   "setup.set.overrun_pct": "Warn when a rough estimate is passed by more than, in %",
   "setup.set.overrun_pct.sub": "A warning for you, also on jobs already here. What was agreed does not change.",
-  "setup.set.check_fee": "Fee for an estimate",
+  "setup.set.check_fee": "Check fee",
   "setup.set.check_fee.sub": "Offered from the next drop-off on, and owed only when it was agreed there. Jobs already taken in keep what they agreed. Empty: no fee.",
   "setup.set.limit_offered": "Offer “go ahead up to” an amount",
   "setup.set.limit_offered.sub": "From the next drop-off on. A limit already given still counts.",

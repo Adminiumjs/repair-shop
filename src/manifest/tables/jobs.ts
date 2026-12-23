@@ -15,7 +15,7 @@ export const DROP_OFFS: Table = table(
     clientKey,
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1001, sample: true } } }),
     text("number", 16, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "D-", pad: 4 } } }),
-    choice("source", "Came by", { counter: "Counter", phone: "Phone", online: "Slot page" }, { default: "counter" }),
+    choice("source", "Came in through", { counter: "Counter", phone: "Phone", online: "Slot page" }, { default: "counter" }),
     choice("state", "State", DROP_OFF_STATES, { default: "requested", tones: { requested: "warn", booked: "info", arrived: "accent", closed: "neutral", declined: "neutral", cancelled: "neutral", no_show: "danger" } }),
     text("reason", 300, "Reason", opt),
     fk("person_id", "people", "Customer", true),
@@ -238,7 +238,7 @@ export const JOBS: Table = table(
     sum("work_total", "Work so far", "job_lines", "job_id", "live_gross"),
     // The agreed fee is owed by whoever declined, and is part of the sum they are told.
     worked("fee_due", "Check fee owed", { if: [eq("outcome", "declined"), zero("check_fee_agreed"), 0] }),
-    worked("price_total", "Comes to", { add: [zero("work_total"), "fee_due"] }),
+    worked("price_total", "Total price", { add: [zero("work_total"), "fee_due"] }),
     // On the customer's page once the item is ready, and only where there is something to pay.
     money("price_shown", "To pay, once it is ready", { ...opt, rules: { formula: { div: ["price_total", { if: [{ and: [{ gt: ["price_total", 0] }, among("state", "ready", "collected", "left_behind")] }, 1, 0] }] } } }),
     sum("to_bill", "Not billed yet", "job_lines", "job_id", "open_gross"),
@@ -265,7 +265,7 @@ export const ITEM_VALUES: Table = table(
 );
 export const JOB_ANSWERS: Table = table("job_answers", "Answer at drop-off", "Answers at drop-off", aboutJob(fk("question_id", "kind_questions", "Question"), text("answer", 500, "Answer", opt), bool("warned", "Warned", false)), { unique: [["job_id", "question_id"]] });
 /** On the slip, or taken off it again before the customer signed (`states.ts`). */
-const LISTED = choice("state", "State", { written: "Written", removed: "Taken off" }, { default: "written" });
+const LISTED = choice("state", "State", { written: "Written", removed: "Removed" }, { default: "written" });
 export const ACCESSORIES: Table = table("accessories", "Accessory", "Accessories", aboutJob(LISTED, text("what", 120, "What"), int("count", "How many", { default: 1, rules: { validation: { min: 1, max: 999 } } }), at("given_back_at", "Given back", opt)), { keyField: "what" });
 export const MARKS: Table = table("marks", "Mark on the item", "Marks on the item", aboutJob(LISTED, text("place", 120, "Where"), ...(["x", "y"] as const).map((way) => decimal(way, way === "x" ? "From the left (%)" : "From the top (%)", 1, { ...opt, rules: { validation: { min: 0, max: 100 } } })), choice("what", "What", { scratch: "Scratch", dent: "Dent", crack: "Crack", missing: "Missing", other: "Other" }, { default: "scratch" }), text("note", 300, "Note", opt), photo("photo", "Photo")), { keyField: "place" });
 
@@ -334,7 +334,7 @@ export const SEALED_CODES: Table = table(
     fk("job_id", "jobs", "Job", false, { unique: true }),
     personVia("job_id"),
     choice("code_kind", "Kind", { pin: "PIN", pattern: "Pattern", password: "Password" }, { default: "pin" }),
-    choice("reason", "Why it is needed", { function_test: "Test of functions", data_transfer: "Moving data", board_repair: "Board repair", other: "Other" }, { default: "function_test" }),
+    choice("reason", "Why it is needed", { function_test: "Test of functions", data_transfer: "Data transfer", board_repair: "Board repair", other: "Other" }, { default: "function_test" }),
     text("reason_note", 200, "Why, in words", { ...opt, rules: { requiredWhen: { column: "reason", in: ["other"] } } }),
     text("given_by", 120, "Taken by", { ...opt, rules: { ...stampWho, personal: false } }),
     at("given_at", "Taken on", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),

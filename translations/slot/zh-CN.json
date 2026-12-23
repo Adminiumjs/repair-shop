@@ -43,7 +43,7 @@
   "slot.send": "申请这一天",
   "slot.sending": "请稍候…",
   "slot.use": "这些信息只用来回复您。",
-  "slot.kept": "如果最后没有送修，{days} 天后我们会删除。",
+  "slot.kept": "如果最后没有送修，{n} 天后我们会删除。",
   "slot.look": "上面还有内容没填。",
   "slot.many": "尝试次数过多。",
   "slot.manyIn": "请在 {time}后再试。",

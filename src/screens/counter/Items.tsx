@@ -48,7 +48,7 @@ function All({ port }: { port: StaffPort }) {
                       <b className="who">{str(item["public_name"])}</b>
                       <span className="mut">{[[str(item["make"]), str(item["model"])].filter((x) => x !== null).join(" "), person === null ? null : str(person["name"])].filter((x) => x !== null && x !== "").join(" · ")}</span>
                     </span>
-                    <span className="mut">{t(num(item["jobs_count"]) === 1 ? "counter.job1" : "counter.jobs", { n: num(item["jobs_count"]) ?? 0 })}</span>
+                    <span className="mut">{t("counter.jobs", { n: num(item["jobs_count"]) ?? 0 })}</span>
                     <Icon name="chevron-right" size={20} />
                   </button>
                 </li>
@@ -154,7 +154,7 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
         <div className="col">
           {first ? <Card><p className="big"><b>{t("counter.history.first")}</b> <span className="mut">{t("counter.history.firstSub")}</span></p></Card> : null}
           {jobs.length > MANY ? table : cards}
-          {before > 0 ? <Card><div className="row"><Icon name="users-round" size={22} /><span><b>{t(before === 1 ? "counter.history.before1" : "counter.history.before", { n: before })}</b><br /><span className="mut">{t("counter.history.beforeSub", { d: f.date(String(since)) })}</span></span></div></Card> : null}
+          {before > 0 ? <Card><div className="row"><Icon name="users-round" size={22} /><span><b>{t("counter.history.before", { n: before })}</b><br /><span className="mut">{t("counter.history.beforeSub", { d: f.date(String(since)) })}</span></span></div></Card> : null}
         </div>
         <div className="col">
           <Card>

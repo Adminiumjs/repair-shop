@@ -125,8 +125,8 @@ function KindsStep({ port, shop }: StepProps) {
     goStaff("setup", "name");
   });
   return (
-    <Step port={port} shop={shop} step="kinds" wide title={t("setup.start.what")} sub={t("setup.start.whatSub")} saving={saving} go={t("setup.start.go")} onGo={goOn} blocked={n === 0} left={<span className="su-count" role="status">{n === 0 ? t("setup.start.none") : n === 1 ? t("setup.start.one") : t("setup.start.many", { n })}</span>}>
-      {inUse.length > 0 ? <Say tone="info" icon="info" title={t("setup.start.welcome")}>{inUse.length === 1 ? t("setup.start.stillOne") : t("setup.start.still", { n: inUse.length })}</Say> : null}
+    <Step port={port} shop={shop} step="kinds" wide title={t("setup.start.what")} sub={t("setup.start.whatSub")} saving={saving} go={t("setup.start.go")} onGo={goOn} blocked={n === 0} left={<span className="su-count" role="status">{n === 0 ? t("setup.start.none") : t("setup.start.many", { n })}</span>}>
+      {inUse.length > 0 ? <Say tone="info" icon="info" title={t("setup.start.welcome")}>{t("setup.start.still", { n: inUse.length })}</Say> : null}
       <div className="su-kinds" role="group" aria-label={t("setup.start.what")}>
         {KIND_SEEDS.map((s) => <KindCard key={s.key} seed={s} on={chosen.includes(s.key)} onPick={() => setChosen(chosen.includes(s.key) ? chosen.filter((k) => k !== s.key) : [...chosen, s.key])} />)}
       </div>

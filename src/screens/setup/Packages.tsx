@@ -151,7 +151,7 @@ function List({ port, kinds, parts, shop, rest }: { port: StaffPort; kinds: read
     <>
       <span role="status">
         <b>{only1 !== null ? (num(only1.patch["price"]) === null ? t("setup.pack.oneAway", { n: name(only1.row) }) : t("setup.pack.one", { n: name(only1.row), x: f.money(num(only1.patch["price"])!) })) : t("setup.pack.changes", { n: changes.length + bad.length })}</b>
-        {priced.length === 0 ? null : <span className="hint">{only1 !== null && num(only1.row["price"]) !== null && agreed !== null && agreed > 0 ? t(agreed === 1 ? "setup.pack.keep1" : "setup.pack.keep", { x: f.money(num(only1.row["price"])!), n: agreed }) : t("setup.pack.keepAll")}</span>}
+        {priced.length === 0 ? null : <span className="hint">{only1 !== null && num(only1.row["price"]) !== null && agreed !== null && agreed > 0 ? t("setup.pack.keep", { x: f.money(num(only1.row["price"])!), n: agreed }) : t("setup.pack.keepAll")}</span>}
       </span>
       <span className="grow" />
       <Btn size="big" kind="quiet" onClick={() => { setSaid({}); setTried(false); saving.clear(); }}>{t("setup.set.leave")}</Btn>
