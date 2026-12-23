@@ -171,7 +171,8 @@ export async function takeOut(port: StaffPort, part: Part, id: string): Promise<
     await port.remove(part, id);
   } catch (error) {
     const r = refusalOf(error);
-    if (r?.code === "FK_VIOLATION") return { gone: false, used: null };
+    // Rows stand on it: Adminium would take them along if it were told to, and is not.
+    if (r?.status === 409) return { gone: false, used: null };
     // Gone already: the first try's answer was lost, or somebody else took it out.
     if (r?.status !== 404) throw error;
   }

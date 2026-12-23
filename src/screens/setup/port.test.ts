@@ -116,7 +116,7 @@ describe("the parts of a kind", () => {
     expect(await takeOut(portOn(world, "katja"), "kind_questions", String(answered))).toEqual({ gone: false, used: n });
     // Whoever only sets the shop up sees no jobs: Adminium itself refuses, and no number is made up.
     const port = portOn(world);
-    const refusing = { ...port, remove: async () => { throw Object.assign(new Error("in use"), { status: 409, code: "FK_VIOLATION" }); } };
+    const refusing = { ...port, remove: async () => { throw Object.assign(new Error("in use"), { status: 409, code: "CONFLICT" }); } };
     expect(await takeOut(refusing, "kind_questions", String(answered))).toEqual({ gone: false, used: null });
   });
   it("one nobody used goes, also when it is gone already", async () => {

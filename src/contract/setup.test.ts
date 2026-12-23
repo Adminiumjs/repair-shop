@@ -128,12 +128,14 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
           const pack = bikes.packages.find((p) => p["key"] === "small")!;
           expect([await agreedWith(ports.manager, pack), await agreedWith(ports.setup, pack)]).toEqual([1, null]);
           await savePrices(ports.manager, [{ id: String(pack["id"]), was: pack, patch: { price: 45 } }], () => undefined);
-          await ports.setup.update("kinds", bikes.id, { step_check: !yes(bikes.row["step_check"]) });
+          await ports.setup.update("kinds", bikes.id, { has_approval_step: false });
           await saveSettings(ports.setup, { tax_rate: 7 });
+          // The job is worked on after that, too.
+          await shop.set("jobs", job["id"], { planned_minutes: 45 }, as("bench"));
           const now = await shop.row("jobs", job["id"]);
           expect(await lines()).toEqual(before);
-          expect(Object.keys(was).filter((c) => /^step_/.test(c)).map((c) => [c, yes(now[c])])).toEqual(Object.keys(was).filter((c) => /^step_/.test(c)).map((c) => [c, yes(was[c])]));
-          await ports.setup.update("kinds", bikes.id, { step_check: yes(bikes.row["step_check"]) });
+          expect([yes(was["has_approval_step"]), yes(now["has_approval_step"])]).toEqual([true, true]);
+          await ports.setup.update("kinds", bikes.id, { has_approval_step: true });
           await saveSettings(ports.setup, { tax_rate: 19 });
         });
       });
@@ -211,13 +213,13 @@ describe.skipIf(why !== null)(`set-up${why === null ? "" : `, skipped: ${why}`}`
           const day = String((await ports.setup.rows("opening_hours"))[0]!["id"]);
           for (const who of ["counter", "bench", "priced"] as const) {
             const port = ports[who];
-            const tries: [string, Promise<unknown>][] = [
-              ["price", port.update("packages", pack, { price: 1 })], ["new package", port.save("packages", { key: ownKey(), kind_id: bikes.id, name: { "en-US": "Mine" } })], ["kind", port.update("kinds", bikes.id, { active: false })],
-              ["question", port.save("kind_questions", { key: ownKey(), kind_id: bikes.id, text: { "en-US": "Mine?" }, answer: "yes_no" })], ["question gone", port.remove("kind_questions", String(bikes.questions[0]!["id"]))],
-              ["check", port.update("checklist_items", String(bikes.lists[0]!.items[0]!["id"]), { safety: false })], ["settings", port.update("settings", settings, { tax_rate: 0 })], ["hours", port.update("opening_hours", day, { open: false })],
-              ["closed", port.save("closures", { from_on: "2027-08-02", to_on: "2027-08-13" })], ["team", port.save("staff", { name: "Me", active: true })],
+            const tries: [string, () => Promise<unknown>][] = [
+              ["price", () => port.update("packages", pack, { price: 1 })], ["new package", () => port.save("packages", { key: ownKey(), kind_id: bikes.id, name: { "en-US": "Mine" } })], ["kind", () => port.update("kinds", bikes.id, { active: false })],
+              ["question", () => port.save("kind_questions", { key: ownKey(), kind_id: bikes.id, text: { "en-US": "Mine?" }, answer: "yes_no" })], ["question gone", () => port.remove("kind_questions", String(bikes.questions[0]!["id"]))],
+              ["check", () => port.update("checklist_items", String(bikes.lists[0]!.items[0]!["id"]), { safety: false })], ["settings", () => port.update("settings", settings, { tax_rate: 0 })], ["hours", () => port.update("opening_hours", day, { open: false })],
+              ["closed", () => port.save("closures", { from_on: "2027-08-02", to_on: "2027-08-13" })], ["team", () => port.save("staff", { name: "Me", active: true })],
             ];
-            for (const [what, work] of tries) expect(await status(work), `${who}: ${what}`).toBe(403);
+            for (const [what, work] of tries) expect(await status(work()), `${who}: ${what}`).toBe(403);
           }
           expect([n((await readSettings(ports.setup))!["tax_rate"]), (await kind("bike")).active]).toEqual([19, true]);
         });
