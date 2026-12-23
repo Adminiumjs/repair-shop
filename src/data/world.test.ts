@@ -93,9 +93,9 @@ describe("the shop in memory", () => {
   it("takes a quick job with its handover in one save, and works the warranty out from its work", () => {
     const w = sampleWorld();
     const kind = w.rows.get("kinds")![0]!["id"];
-    const made = w.save(counter, "jobs", { quick: true, state: "ready", outcome: "repaired", kind_id: kind, public_title: "Bike" }, { job_lines: [{ type: "work", title: "Flat tyre", quantity: 1, price: 12, source: "agreed", warranty_months: 12 }], handovers: [{ proof: "known" }] });
+    const made = w.save(counter, "jobs", { quick: true, state: "ready", outcome: "repaired", kind_id: kind, public_title: "Bike" }, { job_lines: [{ type: "work", title: "Flat tyre", quantity: 1, price: 12, source: "agreed", warranty_months: 24 }], handovers: [{ proof: "known" }] });
     expect(made["state"]).toBe("collected");
-    expect(w.rows.get("handovers")!.at(-1)!["warranty_until"]).toBe("2028-03-09");
+    expect(w.rows.get("handovers")!.at(-1)!["warranty_until"]).toBe("2029-03-09");
   });
   it("has every part of the work already: a first save makes none", () => {
     const w = sampleWorld();

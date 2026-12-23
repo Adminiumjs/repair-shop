@@ -11,15 +11,15 @@
   {"id":"katja","name":"Katja Vogel","role":"manager","ini":"KV"}
 ],
 "packages": [
-  {"id":"flat","kind":"bike","name":["Flat tyre","Reifenpanne"],"price":1200,"quick":true,"months":12},
-  {"id":"small","kind":"bike","name":["Small service","Kleine Inspektion"],"price":3500,"min":40,"months":12},
+  {"id":"flat","kind":"bike","name":["Flat tyre","Reifenpanne"],"price":1200,"quick":true,"months":24},
+  {"id":"small","kind":"bike","name":["Small service","Kleine Inspektion"],"price":3500,"min":40,"months":24},
   {"id":"city","kind":"bike","name":["City bike service","Stadtrad-Inspektion"],"price":4900,"min":50,"months":24},
   {"id":"large","kind":"bike","name":["Large service","Große Inspektion"],"price":8900,"min":90,"months":24},
   {"id":"ebike","kind":"bike","name":["E-bike service","E-Bike-Inspektion"],"price":11900,"min":110,"months":24},
-  {"id":"protector","kind":"phone","name":["Screen protector","Schutzfolie"],"price":1500,"quick":true,"months":0},
+  {"id":"protector","kind":"phone","name":["Screen protector","Schutzfolie"],"price":1500,"quick":true,"months":24},
   {"id":"battery","kind":"phone","name":["Battery","Akku"],"price":5900,"min":30,"months":24},
   {"id":"display","kind":"phone","name":["Display","Display"],"price":12900,"from":true,"min":45,"months":24},
-  {"id":"water","kind":"phone","name":["Water check","Wasserschaden-Prüfung"],"price":2500,"min":30,"months":0}
+  {"id":"water","kind":"phone","name":["Water check","Wasserschaden-Prüfung"],"price":2500,"min":30,"months":24}
 ],
 "open": [
   {"no":"R-1044","kind":"phone","who":"Nora Albrecht","state":"received","tech":null,"received":"2027-03-09 09:48","promised":"2027-03-10 12:00","dropOff":"D-0417","lines":[{"type":"work","title":["Battery","Akku"],"gross":5900,"package":"battery"}],"fault":["The battery is empty by noon.","Der Akku ist mittags leer."],"onlyPhone":true,"repairMode":true,"reach":"0341 0000 77","title":["Black phone","Schwarzes Telefon"],"look":"phone|black"},

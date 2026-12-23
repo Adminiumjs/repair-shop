@@ -148,7 +148,7 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           expect(n((await shop.row("jobs", id))["warranty_months"])).toBe(36);
         });
         it("keeps the warranty that was agreed: before and after the item is handed over it may grow, and shrinks for nobody", async () => {
-          const { draft, id } = await ready();
+          const { id } = await ready();
           const line = async () => (await mine("job_lines", "job_id", id))[0]!;
           const less = async (months: number) => {
             for (const who of [shop.owner, as("counter"), as("manager")]) {
@@ -158,7 +158,7 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           };
           await shop.set("job_lines", (await line())["id"], { warranty_months: 30 }, as("counter"));
           await less(24);
-          const h = (await readHanding(ports.counter, draft.id!))!;
+          const h = (await readHanding(ports.counter, id))!;
           await handOver(ports.counter, h, plan(h.jobs), newProgress());
           expect((await shop.row("jobs", id))["state"]).toBe("collected");
           await less(24);

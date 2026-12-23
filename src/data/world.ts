@@ -413,6 +413,8 @@ export class World {
       const when = c.rules?.["requiredWhen"] as { column: string; in: unknown[] } | undefined;
       if (when !== undefined && empty(row[c.ref]) && when.in.some((v) => v === row[when.column] || (typeof v === "boolean" && v === yes(row[when.column])))) invalid(c.ref, "required");
       if (c.nullable !== true && c.role === undefined && empty(row[c.ref]) && c.rules?.["formula"] === undefined && c.rules?.["rollup"] === undefined) invalid(c.ref, "required");
+      const may = c.rules?.["validation"] as { min?: number; max?: number } | undefined;
+      if (may !== undefined && !empty(row[c.ref]) && (Number(row[c.ref]) < (may.min ?? -Infinity) || Number(row[c.ref]) > (may.max ?? Infinity))) invalid(c.ref, "out-of-range");
       if (c.unique === true && !empty(row[c.ref]) && this.rows.get(t.ref)!.some((r) => r !== row && r[c.ref] === row[c.ref])) invalid(c.ref, "taken");
     }
     // Several columns that name one row between them; a row that leaves one of them empty names none.
