@@ -448,7 +448,7 @@
   "money.fig.time.parts": "القطع",
   "money.fig.time.bench": "طاولة العمل",
   "money.fig.timeSub": "متوسط أيام انتظار الإصلاح المنتهي أو العمل عليه",
-  "money.fig.right": "العمود الثاني: {m}",
+  "money.fig.right": "الرقم الثاني: {m}",
   "money.fig.day1": "الأيام: {n}",
   "money.fig.days": "الأيام: {n}",
   "money.fig.comebacks": "إعادات الإصلاح",
