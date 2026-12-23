@@ -15,6 +15,7 @@ import { refusalOf } from "../../staff/port.ts";
 import { cents, handOver, monthsOf, newProgress, openLines, owedBy, readHanding, receiptUsed, today, warrantyEnd, type HandPlan, type HandProgress, type Handing, type StaffPort, type Unsafe, type Way } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import { useTheirWords } from "../estimates/shared.tsx";
 import { Failed, ItemPicture, paintIn, scanned, SignaturePad, useSaving, type Written } from "./parts.tsx";
 
 const WAYS = [["till_receipt", "receipt"], ["card", "credit-card"], ["bank_transfer", "landmark"], ["not", "minus"]] as const satisfies readonly (readonly [Way, IconName])[];
@@ -140,6 +141,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
   const progress = useRef<HandProgress>(newProgress());
   const saving = useSaving();
 
+  const theirs = useTheirWords(h.job);
   const jobs = h.jobs.filter((j) => ticked.includes(String(j["id"])));
   const lines = jobs.flatMap((j) => openLines(h.lines.get(String(j["id"]))).map((line) => ({ line, job: j })));
   const fees = jobs.flatMap((j) => (h.fees.has(String(j["id"])) ? [h.fees.get(String(j["id"]))!] : []));
@@ -178,7 +180,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
       }
       const plan: HandPlan = {
         jobs, way: nothing ? null : way, receipt, reason: way === "bank_transfer" ? t("counter.hand.byTransfer") : reason, staffId: who, isCustomer: !other, collectedBy: name, proof, oldParts: old ?? "none",
-        signature: signing && written ? ((await pad.current?.picture()) ?? null) : null, feeTitle: t("counter.hand.checkFee"), back: loose.map((a) => String(a["id"])), told: new Map(jobs.map((j) => [String(j["id"]), toldOf(j)])),
+        signature: signing && written ? ((await pad.current?.picture()) ?? null) : null, feeTitle: theirs.t("money.checkFee"), back: loose.map((a) => String(a["id"])), told: new Map(jobs.map((j) => [String(j["id"]), toldOf(j)])),
       };
       let made: Row[];
       try {

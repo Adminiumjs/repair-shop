@@ -26,7 +26,7 @@ export interface Who {
 type Limit = { rows?: { read?: { reach: string }; delete?: { reach: string } }; readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
 type Where = { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gte?: number; lte?: number; gt?: number };
 interface Move { to: string; roles?: string[]; undo?: true; requires?: { where: Where[] } }
-interface States { onlyLater?: (string | { column: string; in: string[] })[]; effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; changeIn?: string[]; lock?: boolean; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
+interface States { onlyLater?: (string | { column: string; in: string[] })[]; effects?: { on: { to: string }; via: string; set: Row }[]; column: string; initial: string; moves: Record<string, (string | Move)[]>; starts?: string[]; create?: { requires: { where: Where[] } }; children?: Record<string, { via: string; createIn?: string[]; changeIn?: string[]; lock?: boolean; lockLinked?: Record<string, string[]>; moveOnCreate?: string }>; lock?: { when: string[]; except?: string[] }; noDelete?: { when: string[] } }
 
 const table = (ref: string): Table => {
   const found = TABLES.find((t) => t.ref === ref);
@@ -193,6 +193,18 @@ export class World {
       const state = String(this.one(parent.ref, String(row[rule.via]))[states.column]);
       if (stands && rule.changeIn?.includes(state) === false) refuse(409, "RECORD_LOCKED", `A ${ref} row changes only while its ${parent.ref} row is ${rule.changeIn.join(" or ")}.`, { column: rule.via });
       if (rule.lock === true && states.lock?.when.includes(state) === true) refuse(409, "RECORD_LOCKED", `A ${ref} row stays as it is while its ${parent.ref} row is ${state}.`, { column: rule.via });
+    }
+  }
+  /** What a row names keeps the columns it was named for: work that is billed costs what the invoice says. */
+  private heldByLink(ref: string, before: Row, patch: Row): void {
+    for (const parent of TABLES) {
+      for (const [child, rule] of Object.entries((parent.states as unknown as States | undefined)?.children ?? {})) {
+        for (const [link, columns] of Object.entries(rule.lockLinked ?? {})) {
+          if (table(child).columns.find((c) => c.ref === link)?.references !== ref) continue;
+          const column = columns.find((c) => c in patch && patch[c] !== before[c]);
+          if (column !== undefined && this.rows.get(child)!.some((r) => String(r[link] ?? "") === String(before["id"]))) refuse(409, "RECORD_LOCKED", `A ${child} row names this one, so its ${column} stays.`, { column });
+        }
+      }
     }
   }
   /** What a total may use up, such as the limit a customer gave, is never overdrawn by a save; one that was before may stay. */
@@ -424,6 +436,7 @@ export class World {
   /** Whether this person may take this step at all, and the step; null when the state stays. */
   private move(who: Who, ref: string, states: States, before: Row, patch: Row, from?: Row): Move | null {
     const now = String(before[states.column]);
+    this.heldByLink(ref, before, patch);
     if (states.lock?.when.includes(now) === true) for (const column of Object.keys(patch)) if (column !== states.column && !(states.lock.except ?? []).includes(column)) refuse(409, "RECORD_LOCKED", `A ${ref} row is no longer changed once it is ${now}.`, { column });
     const to = patch[states.column];
     if (to === undefined || to === now) return null;

@@ -100,5 +100,6 @@
   "tax.none": "Auf der Rechnung fehlt die Steuernummer",
   "tax.type": "Eintragen",
   "tax.noneYou": "Auf eine Rechnung gehört Ihre Steuernummer oder Ihre USt-IdNr. In den Einstellungen steht noch keine von beiden.",
-  "tax.noneThey": "Auf eine Rechnung gehört die Steuernummer oder die USt-IdNr. der Werkstatt. In den Einstellungen steht noch keine von beiden: Sagen Sie es der Werkstattleitung."
+  "tax.noneThey": "Auf eine Rechnung gehört die Steuernummer oder die USt-IdNr. der Werkstatt. In den Einstellungen steht noch keine von beiden: Sagen Sie es der Werkstattleitung.",
+  "money.taxOn": "MwSt. {rate} % auf {x}"
 }

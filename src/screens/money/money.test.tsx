@@ -74,7 +74,7 @@ describe("the invoice's page", () => {
     expect(main()).toContain("€64.00");
     expect(main()).toContain("It gets its number now and cannot be changed.");
     const before = all(world, "invoices").length;
-    await twice(control(document, "Make and send the invoice"));
+    await twice(control(document, "Make the invoice and mail it"));
     expect(all(world, "invoices")).toHaveLength(before + 1);
     expect(at()).toEqual(["invoice", String(all(world, "invoices").at(-1)!["id"])]);
     expect(main()).toContain("SP-2027-0213");
@@ -86,7 +86,7 @@ describe("the invoice's page", () => {
     const world = await open("invoice", { rest: "job-75" });
     const before = all(world, "invoices").length;
     const up = down("invoices", true);
-    await press(control(document, "Make and send the invoice"));
+    await press(control(document, "Make the invoice and mail it"));
     expect(at()).toEqual(["invoice", "job-75"]);
     up();
     // The page reads itself again meanwhile, and the held press outlives it.
@@ -102,9 +102,9 @@ describe("the invoice's page", () => {
     await type(field(document, "Street"), "");
     expect(main()).toContain("Still missing: the buyer's name, the company's address");
     await type(field(document, "Company"), "Example GmbH");
-    expect((control(document, "Make and send the invoice") as HTMLButtonElement).disabled).toBe(true);
+    expect((control(document, "Make the invoice and mail it") as HTMLButtonElement).disabled).toBe(true);
     await type(field(document, "Street"), "Lindenhof 37");
-    expect((control(document, "Make and send the invoice") as HTMLButtonElement).disabled).toBe(false);
+    expect((control(document, "Make the invoice and mail it") as HTMLButtonElement).disabled).toBe(false);
   });
   it("without a tax number it warns whoever makes it, and is made all the same", async () => {
     const none = (w: World) => void Object.assign(all(w, "settings")[0]!, { tax_number: null, vat_id: null });

@@ -1,6 +1,6 @@
 /** Every message to a customer, each a row staff can read. */
 import { MAIL_KINDS, TEXT_KINDS } from "../message-kinds.ts";
-import { at, choice, clientKey, createdAt, fk, id, longText, opt, personal, stampWho, table, text, type Table } from "../columns.ts";
+import { at, bool, choice, clientKey, createdAt, fk, id, longText, opt, personal, stampNow, stampWho, table, text, type Table } from "../columns.ts";
 
 export const MESSAGES: Table = table("messages", "Message", "Messages", [
   id,
@@ -31,5 +31,9 @@ export const MESSAGES: Table = table("messages", "Message", "Messages", [
   text("repeat_key", 64, "Repeat key", opt),
   text("was", 1000, "Before the change", opt),
   text("text_reason", 40, "Why a text didn't go", opt),
+  // No address, so somebody has to call: it stays on the counter's list until this is ticked.
+  bool("called", "The customer was called", false),
+  at("called_at", "Called on", { ...opt, rules: stampNow("called", [true]) }),
+  text("called_by", 120, "Called by", { ...opt, rules: { personal: false, stamp: { set: "user-name", on: { column: "called", values: [true] } } } }),
   text("created_by", 120, "Queued by", { ...opt, rules: stampWho }),
 ]);

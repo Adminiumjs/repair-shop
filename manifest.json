@@ -127,15 +127,6 @@
         }
       },
       {
-        "key": "invoices",
-        "range": "^1.0.56",
-        "checked": true,
-        "reason": {
-          "en-US": "Invoices as PDF",
-          "de-DE": "Rechnungen als PDF"
-        }
-      },
-      {
         "key": "payments-stripe",
         "range": "^1.0.56",
         "checked": false,
@@ -181,16 +172,6 @@
         },
         "requires": [
           "inventory"
-        ]
-      },
-      {
-        "id": "invoice-pdf",
-        "label": {
-          "en-US": "Invoices as PDF",
-          "de-DE": "Rechnungen als PDF"
-        },
-        "requires": [
-          "invoices"
         ]
       }
     ]
@@ -542,6 +523,17 @@
             },
             "nullable": true,
             "default": "RE-"
+          },
+          {
+            "ref": "credit_prefix",
+            "type": "text",
+            "maxLength": 12,
+            "label": {
+              "en-US": "Credit note prefix",
+              "de-DE": "Vorsatz der Gutschriften"
+            },
+            "nullable": true,
+            "default": "CN-"
           },
           {
             "ref": "invoice_first_number",
@@ -3094,6 +3086,7 @@
             },
             "nullable": true,
             "rules": {
+              "personal": true,
               "validation": {
                 "maxLength": 160
               }
@@ -3109,6 +3102,7 @@
             },
             "nullable": true,
             "rules": {
+              "personal": true,
               "validation": {
                 "maxLength": 1000
               }
@@ -3123,6 +3117,7 @@
               "de-DE": "Fotos"
             },
             "rules": {
+              "personal": true,
               "file": {
                 "accept": [
                   "jpeg",
@@ -3224,65 +3219,6 @@
             "nullable": true,
             "rules": {
               "legalVersion": true
-            }
-          },
-          {
-            "ref": "signature",
-            "type": "text",
-            "maxLength": 64,
-            "nullable": true,
-            "label": {
-              "en-US": "Signature",
-              "de-DE": "Unterschrift"
-            },
-            "rules": {
-              "file": {
-                "accept": [
-                  "png"
-                ],
-                "maxBytes": 524288
-              }
-            }
-          },
-          {
-            "ref": "signed_name",
-            "type": "text",
-            "maxLength": 160,
-            "label": {
-              "en-US": "Signed by",
-              "de-DE": "Unterschrieben von"
-            },
-            "nullable": true,
-            "rules": {
-              "personal": true
-            }
-          },
-          {
-            "ref": "signed_terms",
-            "type": "text",
-            "maxLength": 40,
-            "label": {
-              "en-US": "Terms signed for (version)",
-              "de-DE": "Unterschriebene Bedingungen (Fassung)"
-            },
-            "nullable": true
-          },
-          {
-            "ref": "signed_at",
-            "type": "timestamptz",
-            "label": {
-              "en-US": "Signed",
-              "de-DE": "Unterschrieben"
-            },
-            "nullable": true,
-            "rules": {
-              "stamp": {
-                "set": "now",
-                "on": {
-                  "column": "signed_name",
-                  "filled": true
-                }
-              }
             }
           },
           {
@@ -3844,6 +3780,188 @@
         }
       },
       {
+        "ref": "signatures",
+        "label": {
+          "en-US": "Signature at the drop-off",
+          "de-DE": "Unterschrift bei der Abgabe"
+        },
+        "labelPlural": {
+          "en-US": "Signatures at the drop-off",
+          "de-DE": "Unterschriften bei der Abgabe"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Angelegt"
+            }
+          },
+          {
+            "ref": "client_key",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "unique": true,
+            "label": {
+              "en-US": "Action key",
+              "de-DE": "Schlüssel der Aktion"
+            },
+            "rules": {
+              "retryKey": true
+            }
+          },
+          {
+            "ref": "drop_off_id",
+            "type": "fk",
+            "references": "drop_offs",
+            "label": {
+              "en-US": "Drop-off",
+              "de-DE": "Annahme"
+            },
+            "unique": true
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Customer",
+              "de-DE": "Kunde"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "drop_off_id",
+                "from": "person_id",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "written"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand"
+            },
+            "default": "written",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "written": {
+                    "en-US": "Written",
+                    "de-DE": "Geschrieben"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "signature",
+            "type": "text",
+            "maxLength": 64,
+            "nullable": true,
+            "label": {
+              "en-US": "Signature",
+              "de-DE": "Unterschrift"
+            },
+            "rules": {
+              "file": {
+                "accept": [
+                  "png"
+                ],
+                "maxBytes": 524288
+              },
+              "personal": true
+            }
+          },
+          {
+            "ref": "signed_name",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Signed by",
+              "de-DE": "Unterschrieben von"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "signed_terms",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Terms signed for (version)",
+              "de-DE": "Unterschriebene Bedingungen (Fassung)"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "signed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Signed",
+              "de-DE": "Unterschrieben"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": "create"
+              }
+            }
+          },
+          {
+            "ref": "by_name",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "By",
+              "de-DE": "Von"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "user-name",
+                "on": "create"
+              },
+              "personal": false
+            }
+          }
+        ],
+        "states": {
+          "column": "state",
+          "initial": "written",
+          "moves": {
+            "written": []
+          },
+          "lock": {
+            "when": [
+              "written"
+            ]
+          },
+          "noDelete": {
+            "when": [
+              "written"
+            ]
+          }
+        }
+      },
+      {
         "ref": "jobs",
         "label": {
           "en-US": "Job",
@@ -3927,6 +4045,22 @@
               "de-DE": "Annahme"
             },
             "nullable": true
+          },
+          {
+            "ref": "drop_off_no",
+            "type": "int",
+            "label": {
+              "en-US": "Running number of the drop-off",
+              "de-DE": "Laufende Nummer der Abgabe"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "drop_off_id",
+                "from": "number_seq",
+                "mode": "always"
+              }
+            }
           },
           {
             "ref": "item_id",
@@ -4614,6 +4748,43 @@
             }
           },
           {
+            "ref": "day_first_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "First promised on",
+              "de-DE": "Zuerst zugesagt am"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "promised_at",
+                  "filled": true
+                }
+              }
+            }
+          },
+          {
+            "ref": "day_set_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Promised day set on",
+              "de-DE": "Zugesagter Tag eingetragen am"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "columns": [
+                    "promised_at"
+                  ]
+                }
+              }
+            }
+          },
+          {
             "ref": "tells_day",
             "type": "int",
             "default": 0,
@@ -4625,41 +4796,56 @@
               "formula": {
                 "if": [
                   {
-                    "or": [
+                    "and": [
                       {
-                        "eq": [
-                          "state",
-                          "received"
+                        "or": [
+                          {
+                            "eq": [
+                              "state",
+                              "received"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "checking"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "waiting_approval"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "waiting_parts"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "to_do"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "state",
+                              "in_work"
+                            ]
+                          }
                         ]
                       },
                       {
-                        "eq": [
-                          "state",
-                          "checking"
-                        ]
-                      },
-                      {
-                        "eq": [
-                          "state",
-                          "waiting_approval"
-                        ]
-                      },
-                      {
-                        "eq": [
-                          "state",
-                          "waiting_parts"
-                        ]
-                      },
-                      {
-                        "eq": [
-                          "state",
-                          "to_do"
-                        ]
-                      },
-                      {
-                        "eq": [
-                          "state",
-                          "in_work"
+                        "gt": [
+                          {
+                            "hoursBetween": [
+                              "day_first_at",
+                              "day_set_at"
+                            ]
+                          },
+                          0
                         ]
                       }
                     ]
@@ -5562,6 +5748,56 @@
             }
           },
           {
+            "ref": "fee_due",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Check fee owed",
+              "de-DE": "Offene Prüfgebühr"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "outcome",
+                      "declined"
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "check_fee_agreed",
+                      0
+                    ]
+                  },
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "price_total",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Comes to",
+              "de-DE": "Kostet zusammen"
+            },
+            "rules": {
+              "formula": {
+                "add": [
+                  {
+                    "coalesce": [
+                      "work_total",
+                      0
+                    ]
+                  },
+                  "fee_due"
+                ]
+              }
+            }
+          },
+          {
             "ref": "to_bill",
             "type": "money",
             "default": 0,
@@ -5825,6 +6061,9 @@
           }
         ],
         "keyField": "number",
+        "keep": {
+          "law": "contract"
+        },
         "states": {
           "column": "state",
           "initial": "received",
@@ -6108,8 +6347,7 @@
               "channel",
               "link_again_at",
               "technician_id",
-              "customer_short",
-              "warranty_case"
+              "customer_short"
             ]
           },
           "noDelete": {
@@ -10567,7 +10805,9 @@
             "ref": "state",
             "type": "enum",
             "enum": [
-              "written"
+              "written",
+              "approved",
+              "dropped"
             ],
             "label": {
               "en-US": "State",
@@ -10580,6 +10820,14 @@
                   "written": {
                     "en-US": "Written",
                     "de-DE": "Geschrieben"
+                  },
+                  "approved": {
+                    "en-US": "Approved",
+                    "de-DE": "Freigegeben"
+                  },
+                  "dropped": {
+                    "en-US": "Not needed after all",
+                    "de-DE": "Doch nicht nötig"
                   }
                 }
               }
@@ -10867,10 +11115,21 @@
             "ref": "dropped_at",
             "type": "timestamptz",
             "label": {
-              "en-US": "Not needed after all",
-              "de-DE": "Doch nicht nötig"
+              "en-US": "Not needed since",
+              "de-DE": "Nicht mehr gebraucht seit"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "dropped"
+                  ]
+                }
+              }
+            }
           },
           {
             "ref": "part_off",
@@ -10918,6 +11177,60 @@
                   },
                   1,
                   0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "drop_off_no",
+            "type": "int",
+            "label": {
+              "en-US": "Running number of the drop-off",
+              "de-DE": "Laufende Nummer der Abgabe"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_id",
+                "from": "drop_off_no",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "job_no",
+            "type": "int",
+            "label": {
+              "en-US": "Running number of the job",
+              "de-DE": "Laufende Nummer des Auftrags"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_id",
+                "from": "number_seq",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "work_of",
+            "type": "int",
+            "label": {
+              "en-US": "Work of",
+              "de-DE": "Arbeit von"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "coalesce": [
+                  "drop_off_no",
+                  {
+                    "sub": [
+                      0,
+                      "job_no"
+                    ]
+                  }
                 ]
               }
             }
@@ -11165,11 +11478,38 @@
           "column": "state",
           "initial": "written",
           "moves": {
-            "written": []
+            "written": [
+              "dropped"
+            ],
+            "approved": [
+              "dropped"
+            ],
+            "dropped": []
           },
+          "starts": [
+            "approved"
+          ],
           "onlyLater": [
             "promised_until"
-          ]
+          ],
+          "lock": {
+            "when": [
+              "approved",
+              "dropped"
+            ],
+            "except": [
+              "part_due",
+              "inventory_item_id",
+              "warranty_months",
+              "part_state",
+              "minutes"
+            ]
+          },
+          "noDelete": {
+            "when": [
+              "approved"
+            ]
+          }
         }
       },
       {
@@ -11550,11 +11890,11 @@
           {
             "ref": "here",
             "type": "bool",
-            "default": true,
             "label": {
               "en-US": "Is here",
               "de-DE": "Ist da"
-            }
+            },
+            "nullable": true
           },
           {
             "ref": "arrived_at",
@@ -12009,7 +12349,13 @@
               "en-US": "Drop-off",
               "de-DE": "Annahme"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_id",
+                "from": "drop_off_id"
+              }
+            }
           },
           {
             "ref": "job_id",
@@ -12020,6 +12366,60 @@
               "de-DE": "Auftrag"
             },
             "nullable": true
+          },
+          {
+            "ref": "drop_off_no",
+            "type": "int",
+            "label": {
+              "en-US": "Running number of the drop-off",
+              "de-DE": "Laufende Nummer der Abgabe"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "drop_off_id",
+                "from": "number_seq",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "job_no",
+            "type": "int",
+            "label": {
+              "en-US": "Running number of the job",
+              "de-DE": "Laufende Nummer des Auftrags"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_id",
+                "from": "number_seq",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "work_of",
+            "type": "int",
+            "label": {
+              "en-US": "Work of",
+              "de-DE": "Arbeit von"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "coalesce": [
+                  "drop_off_no",
+                  {
+                    "sub": [
+                      0,
+                      "job_no"
+                    ]
+                  }
+                ]
+              }
+            }
           },
           {
             "ref": "person_id",
@@ -12142,7 +12542,7 @@
             },
             "nullable": true,
             "rules": {
-              "personal": true
+              "personal": false
             }
           },
           {
@@ -12155,7 +12555,7 @@
             },
             "nullable": true,
             "rules": {
-              "personal": true
+              "personal": false
             }
           },
           {
@@ -12400,6 +12800,177 @@
             }
           },
           {
+            "ref": "rate_1",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "VAT rate (%)",
+              "de-DE": "MwSt.-Satz (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0
+              },
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "tax_rate"
+                }
+              }
+            }
+          },
+          {
+            "ref": "net_1",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Net at that rate",
+              "de-DE": "Netto zu diesem Satz"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "net",
+                "where": {
+                  "column": "rate_no",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "tax_1",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "VAT at that rate",
+              "de-DE": "MwSt. zu diesem Satz"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "tax",
+                "where": {
+                  "column": "rate_no",
+                  "eq": 1
+                }
+              }
+            }
+          },
+          {
+            "ref": "rate_2",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Second VAT rate (%)",
+              "de-DE": "Zweiter MwSt.-Satz (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "ref": "net_2",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Net at the second rate",
+              "de-DE": "Netto zum zweiten Satz"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "net",
+                "where": {
+                  "column": "rate_no",
+                  "eq": 2
+                }
+              }
+            }
+          },
+          {
+            "ref": "tax_2",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "VAT at the second rate",
+              "de-DE": "MwSt. zum zweiten Satz"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "tax",
+                "where": {
+                  "column": "rate_no",
+                  "eq": 2
+                }
+              }
+            }
+          },
+          {
+            "ref": "rate_3",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Third VAT rate (%)",
+              "de-DE": "Dritter MwSt.-Satz (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "ref": "net_3",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Net at the third rate",
+              "de-DE": "Netto zum dritten Satz"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "net",
+                "where": {
+                  "column": "rate_no",
+                  "eq": 3
+                }
+              }
+            }
+          },
+          {
+            "ref": "tax_3",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "VAT at the third rate",
+              "de-DE": "MwSt. zum dritten Satz"
+            },
+            "rules": {
+              "rollup": {
+                "from": "invoice_lines",
+                "via": "invoice_id",
+                "sum": "tax",
+                "where": {
+                  "column": "rate_no",
+                  "eq": 3
+                }
+              }
+            }
+          },
+          {
             "ref": "credited",
             "type": "money",
             "default": 0,
@@ -12553,6 +13124,45 @@
                           }
                         ]
                       }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "to_pay",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Please pay",
+              "de-DE": "Bitte zahlen"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  "balance",
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "eq": [
+                              "state",
+                              "sent"
+                            ]
+                          },
+                          {
+                            "gt": [
+                              "balance",
+                              0
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
                     ]
                   }
                 ]
@@ -12820,7 +13430,17 @@
               "via": "invoice_id",
               "changeIn": [
                 "void"
-              ]
+              ],
+              "lockLinked": {
+                "job_line_id": [
+                  "title",
+                  "quantity",
+                  "price",
+                  "tax_rate",
+                  "with_tax",
+                  "state"
+                ]
+              }
             },
             "payments": {
               "via": "invoice_id",
@@ -12965,6 +13585,10 @@
                   {
                     "column": "billed",
                     "as": "invoice_id.lines_count"
+                  },
+                  {
+                    "column": "work_of",
+                    "as": "invoice_id.work_of"
                   }
                 ]
               }
@@ -13338,6 +13962,207 @@
             }
           },
           {
+            "ref": "line_job",
+            "type": "int",
+            "label": {
+              "en-US": "Job of the line",
+              "de-DE": "Auftrag der Position"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "job_line_id",
+                "from": "job_no",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "invoice_job",
+            "type": "int",
+            "label": {
+              "en-US": "Job of the invoice",
+              "de-DE": "Auftrag der Rechnung"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "job_no",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "fits",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Belongs on the invoice",
+              "de-DE": "Gehört auf die Rechnung"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "isNull": "line_job"
+                      },
+                      {
+                        "isNull": "invoice_job"
+                      },
+                      {
+                        "and": [
+                          {
+                            "gte": [
+                              "line_job",
+                              "invoice_job"
+                            ]
+                          },
+                          {
+                            "lte": [
+                              "line_job",
+                              "invoice_job"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "rate_1",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Invoice's VAT rate (%)",
+              "de-DE": "MwSt.-Satz der Rechnung (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "rate_1",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "rate_2",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Invoice's second VAT rate (%)",
+              "de-DE": "Zweiter MwSt.-Satz der Rechnung (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "rate_2",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "rate_3",
+            "type": "decimal",
+            "scale": 2,
+            "label": {
+              "en-US": "Invoice's third VAT rate (%)",
+              "de-DE": "Dritter MwSt.-Satz der Rechnung (%)"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "rate_3",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "rate_no",
+            "type": "int",
+            "label": {
+              "en-US": "Which VAT rate",
+              "de-DE": "Welcher MwSt.-Satz"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gte": [
+                          "tax_rate",
+                          "rate_1"
+                        ]
+                      },
+                      {
+                        "lte": [
+                          "tax_rate",
+                          "rate_1"
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "if": [
+                      {
+                        "and": [
+                          {
+                            "gte": [
+                              "tax_rate",
+                              "rate_2"
+                            ]
+                          },
+                          {
+                            "lte": [
+                              "tax_rate",
+                              "rate_2"
+                            ]
+                          }
+                        ]
+                      },
+                      2,
+                      {
+                        "if": [
+                          {
+                            "and": [
+                              {
+                                "gte": [
+                                  "tax_rate",
+                                  "rate_3"
+                                ]
+                              },
+                              {
+                                "lte": [
+                                  "tax_rate",
+                                  "rate_3"
+                                ]
+                              }
+                            ]
+                          },
+                          3,
+                          0
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "below",
             "type": "int",
             "label": {
@@ -13364,6 +14189,16 @@
           "initial": "written",
           "moves": {
             "written": []
+          },
+          "create": {
+            "requires": {
+              "where": [
+                {
+                  "column": "fits",
+                  "eq": 1
+                }
+              ]
+            }
           },
           "lock": {
             "when": [
@@ -13840,7 +14675,10 @@
               "personal": false,
               "format": {
                 "from": "number_seq",
-                "prefix": "CN-",
+                "prefixSetting": {
+                  "table": "settings",
+                  "column": "credit_prefix"
+                },
                 "pad": 4
               }
             }
@@ -13855,6 +14693,87 @@
             "rules": {
               "validation": {
                 "min": 0
+              }
+            }
+          },
+          {
+            "ref": "invoice_total",
+            "type": "money",
+            "label": {
+              "en-US": "Invoice total",
+              "de-DE": "Summe der Rechnung"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "total",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "invoice_tax",
+            "type": "money",
+            "label": {
+              "en-US": "Invoice VAT",
+              "de-DE": "MwSt. der Rechnung"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "invoice_id",
+                "from": "tax",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "tax",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "VAT",
+              "de-DE": "MwSt."
+            },
+            "rules": {
+              "formula": {
+                "round": [
+                  {
+                    "coalesce": [
+                      {
+                        "div": [
+                          {
+                            "mul": [
+                              "amount",
+                              "invoice_tax"
+                            ]
+                          },
+                          "invoice_total"
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  2
+                ]
+              }
+            }
+          },
+          {
+            "ref": "net",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Net",
+              "de-DE": "Netto"
+            },
+            "rules": {
+              "formula": {
+                "sub": [
+                  "amount",
+                  "tax"
+                ]
               }
             }
           },
@@ -15225,6 +16144,57 @@
             "nullable": true
           },
           {
+            "ref": "called",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "The customer was called",
+              "de-DE": "Der Kunde wurde angerufen"
+            }
+          },
+          {
+            "ref": "called_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Called on",
+              "de-DE": "Angerufen am"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "called",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "called_by",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Called by",
+              "de-DE": "Angerufen von"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "stamp": {
+                "set": "user-name",
+                "on": {
+                  "column": "called",
+                  "values": [
+                    true
+                  ]
+                }
+              }
+            }
+          },
+          {
             "ref": "created_by",
             "type": "text",
             "maxLength": 120,
@@ -16319,6 +17289,9 @@
                 {
                   "column": "invoice_first_number",
                   "control": "number"
+                },
+                {
+                  "column": "credit_prefix"
                 }
               ]
             }
@@ -16352,6 +17325,7 @@
         "table:@people:read",
         "table:@items:read",
         "table:@drop_offs:read",
+        "table:@signatures:read",
         "table:@jobs:read",
         "table:@item_values:read",
         "table:@job_answers:read",
@@ -16380,6 +17354,7 @@
         "table:@people:read_pii",
         "table:@items:read_pii",
         "table:@drop_offs:read_pii",
+        "table:@signatures:read_pii",
         "table:@item_values:read_pii",
         "table:@handovers:read_pii",
         "table:@approvals:read_pii",
@@ -16425,6 +17400,7 @@
         "table:@marks:delete",
         "table:@estimate_lines:delete",
         "table:@job_lines:delete",
+        "table:@signatures:create",
         "table:@approvals:create",
         "table:@approval_lines:create",
         "table:@handovers:create",
@@ -16433,6 +17409,7 @@
         "table:@payments:create",
         "table:@sign_in_wishes:create",
         "table:@sign_in_wishes:delete",
+        "table:@messages:update",
         "texts:@:read",
         "texts:@:reply",
         "page:@rep-drop-offs:view",
@@ -16620,9 +17597,9 @@
             "tax_rate",
             "with_tax",
             "warranty_months",
+            "state",
             "part_state",
-            "minutes",
-            "dropped_at"
+            "minutes"
           ],
           "creatableValues": {
             "source": [
@@ -16630,6 +17607,9 @@
               "within_limit",
               "warranty",
               "agreed"
+            ],
+            "state": [
+              "written"
             ]
           },
           "writable": [
@@ -16641,10 +17621,15 @@
             "price",
             "tax_rate",
             "warranty_months",
+            "state",
             "part_state",
-            "minutes",
-            "dropped_at"
-          ]
+            "minutes"
+          ],
+          "writableValues": {
+            "state": [
+              "dropped"
+            ]
+          }
         },
         "payments": {
           "creatable": [
@@ -16665,6 +17650,11 @@
               "till_receipt"
             ]
           }
+        },
+        "messages": {
+          "writable": [
+            "called"
+          ]
         },
         "times": {
           "writable": [
@@ -16799,9 +17789,6 @@
             "relation",
             "owner_name",
             "terms_version",
-            "signature",
-            "signed_name",
-            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
@@ -16826,13 +17813,20 @@
             "relation",
             "owner_name",
             "terms_version",
-            "signature",
-            "signed_name",
-            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
             "language"
+          ]
+        },
+        "signatures": {
+          "creatable": [
+            "client_key",
+            "drop_off_id",
+            "state",
+            "signature",
+            "signed_name",
+            "signed_terms"
           ]
         },
         "item_values": {
@@ -17051,6 +18045,9 @@
             "vat_id",
             "currency",
             "channel",
+            "rate_1",
+            "rate_2",
+            "rate_3",
             "void_reason"
           ]
         },
@@ -17160,8 +18157,6 @@
             "photos",
             "relation",
             "terms_version",
-            "signed_terms",
-            "signed_at",
             "slip_printed_at",
             "intake_done",
             "intake_done_at",
@@ -17202,6 +18197,7 @@
             "number_seq",
             "number",
             "drop_off_id",
+            "drop_off_no",
             "item_id",
             "person_id",
             "customer_short",
@@ -17230,6 +18226,8 @@
             "drop_off_state",
             "start_ok",
             "ended",
+            "day_first_at",
+            "day_set_at",
             "tells_day",
             "received_at",
             "checked_at",
@@ -17560,7 +18558,10 @@
             "minutes",
             "dropped_at",
             "part_off",
-            "live"
+            "live",
+            "drop_off_no",
+            "job_no",
+            "work_of"
           ],
           "creatable": [
             "job_id",
@@ -17878,8 +18879,6 @@
             "photos",
             "relation",
             "terms_version",
-            "signed_terms",
-            "signed_at",
             "slip_printed_at",
             "intake_done",
             "intake_done_at",
@@ -18333,6 +19332,7 @@
         "table:@people:read",
         "table:@items:read",
         "table:@drop_offs:read",
+        "table:@signatures:read",
         "table:@jobs:read",
         "table:@item_values:read",
         "table:@job_answers:read",
@@ -18361,6 +19361,7 @@
         "table:@people:read_pii",
         "table:@items:read_pii",
         "table:@drop_offs:read_pii",
+        "table:@signatures:read_pii",
         "table:@item_values:read_pii",
         "table:@handovers:read_pii",
         "table:@approvals:read_pii",
@@ -18444,6 +19445,7 @@
         "table:@job_lines:delete",
         "table:@times:delete",
         "table:@sign_in_wishes:delete",
+        "table:@signatures:create",
         "table:@approvals:create",
         "table:@approval_lines:create",
         "table:@handovers:create",
@@ -18451,6 +19453,7 @@
         "table:@credits:create",
         "table:@sign_in_wishes:create",
         "table:@invoice_lines:update",
+        "table:@messages:update",
         "texts:@:read",
         "texts:@:reply",
         "page:@rep-drop-offs:view",
@@ -18498,6 +19501,7 @@
             "limit_offered",
             "answer_reminder_hours",
             "invoice_prefix",
+            "credit_prefix",
             "invoice_first_number",
             "invoice_due_days",
             "till_receipts_on",
@@ -18558,6 +19562,7 @@
             "limit_offered",
             "answer_reminder_hours",
             "invoice_prefix",
+            "credit_prefix",
             "invoice_first_number",
             "invoice_due_days",
             "till_receipts_on",
@@ -18694,9 +19699,9 @@
             "tax_rate",
             "with_tax",
             "warranty_months",
+            "state",
             "part_state",
-            "minutes",
-            "dropped_at"
+            "minutes"
           ],
           "creatableValues": {
             "source": [
@@ -18704,6 +19709,9 @@
               "within_limit",
               "warranty",
               "agreed"
+            ],
+            "state": [
+              "written"
             ]
           },
           "writable": [
@@ -18715,9 +19723,19 @@
             "price",
             "tax_rate",
             "warranty_months",
+            "state",
             "part_state",
-            "minutes",
-            "dropped_at"
+            "minutes"
+          ],
+          "writableValues": {
+            "state": [
+              "dropped"
+            ]
+          }
+        },
+        "messages": {
+          "writable": [
+            "called"
           ]
         },
         "payments": {
@@ -18767,6 +19785,9 @@
             "vat_id",
             "currency",
             "channel",
+            "rate_1",
+            "rate_2",
+            "rate_3",
             "void_reason"
           ]
         },
@@ -19108,9 +20129,6 @@
             "relation",
             "owner_name",
             "terms_version",
-            "signature",
-            "signed_name",
-            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
@@ -19135,13 +20153,20 @@
             "relation",
             "owner_name",
             "terms_version",
-            "signature",
-            "signed_name",
-            "signed_terms",
             "slip_printed_at",
             "intake_done",
             "channel",
             "language"
+          ]
+        },
+        "signatures": {
+          "creatable": [
+            "client_key",
+            "drop_off_id",
+            "state",
+            "signature",
+            "signed_name",
+            "signed_terms"
           ]
         },
         "jobs": {
@@ -19543,6 +20568,7 @@
             "limit_offered",
             "answer_reminder_hours",
             "invoice_prefix",
+            "credit_prefix",
             "invoice_first_number",
             "invoice_due_days",
             "till_receipts_on",
@@ -19603,6 +20629,7 @@
             "limit_offered",
             "answer_reminder_hours",
             "invoice_prefix",
+            "credit_prefix",
             "invoice_first_number",
             "invoice_due_days",
             "till_receipts_on",
@@ -19896,7 +20923,8 @@
           "table": "jobs",
           "column": "customer_short",
           "holds": "name",
-          "via": "person_id"
+          "via": "person_id",
+          "evenIfKept": true
         },
         {
           "table": "drop_offs",
@@ -19929,7 +20957,7 @@
           "via": "person_id"
         },
         {
-          "table": "drop_offs",
+          "table": "signatures",
           "column": "signed_name",
           "holds": "name",
           "via": "person_id"
@@ -20114,7 +21142,8 @@
       "then": "empty",
       "empties": [
         "photos"
-      ]
+      ],
+      "law": "contract"
     },
     {
       "key": "drop-offs",
@@ -20145,7 +21174,31 @@
         "photos",
         "reach_phone",
         "reach_email",
-        "owner_name",
+        "owner_name"
+      ]
+    },
+    {
+      "key": "signatures",
+      "label": {
+        "en-US": "Signatures at the drop-off",
+        "de-DE": "Unterschriften bei der Abgabe"
+      },
+      "tables": [
+        "signatures"
+      ],
+      "person": {
+        "signatures": "person_id"
+      },
+      "keep": {
+        "n": 60,
+        "unit": "days",
+        "from": [
+          "drop_off_id",
+          "keep_from"
+        ]
+      },
+      "then": "empty",
+      "empties": [
         "signature",
         "signed_name"
       ]
@@ -20467,6 +21520,9 @@
         "source": {
           "from": "line_source"
         },
+        "state": {
+          "from": "line_source"
+        },
         "type": {
           "from": "estimate_line_id.type"
         },
@@ -20573,253 +21629,6 @@
         },
         "qty": {
           "from": "quantity"
-        }
-      }
-    }
-  ],
-  "documents": [
-    {
-      "kind": "invoice",
-      "addOn": "invoices",
-      "table": "invoices",
-      "name": {
-        "en-US": "Invoice",
-        "de-DE": "Rechnung"
-      },
-      "feature": "invoice-pdf",
-      "mapping": {
-        "number": {
-          "column": "number"
-        },
-        "currency": {
-          "column": "currency"
-        },
-        "tax": {
-          "column": "tax"
-        },
-        "total": {
-          "column": "total"
-        },
-        "paid": {
-          "column": "paid"
-        },
-        "refunded": {
-          "column": "refunded"
-        },
-        "credited": {
-          "column": "credited"
-        },
-        "balance": {
-          "column": "balance"
-        },
-        "issuedAt": {
-          "column": "issued_on"
-        },
-        "dueAt": {
-          "column": "due_on"
-        },
-        "customerName": {
-          "column": "buyer_name"
-        },
-        "customerLines": {
-          "column": "buyer_address"
-        },
-        "customerEmail": {
-          "column": "buyer_email"
-        },
-        "customerTaxNumber": {
-          "column": "buyer_tax_id"
-        },
-        "subtotal": {
-          "column": "net"
-        },
-        "serviceFrom": {
-          "column": "service_from"
-        },
-        "serviceTo": {
-          "column": "service_to"
-        },
-        "status": {
-          "column": "state"
-        },
-        "voidedOn": {
-          "column": "voided_at"
-        },
-        "items": {
-          "collection": {
-            "table": "invoice_lines",
-            "via": "invoice_id",
-            "orderBy": "position",
-            "columns": {
-              "desc": "title",
-              "qty": "quantity",
-              "rate": "net_price",
-              "amount": "net",
-              "taxRate": "tax_rate",
-              "tax": "tax"
-            }
-          }
-        },
-        "payments": {
-          "collection": {
-            "table": "payments",
-            "via": "invoice_id",
-            "orderBy": "id",
-            "unless": "voided",
-            "columns": {
-              "number": "number",
-              "paidOn": "paid_at",
-              "method": "way",
-              "amount": "amount"
-            }
-          }
-        },
-        "credits": {
-          "collection": {
-            "table": "credits",
-            "via": "invoice_id",
-            "orderBy": "id",
-            "columns": {
-              "number": "number",
-              "issuedOn": "created_at",
-              "amount": "amount",
-              "reason": "reason"
-            }
-          }
-        }
-      }
-    },
-    {
-      "kind": "receipt",
-      "addOn": "invoices",
-      "table": "payments",
-      "name": {
-        "en-US": "Receipt",
-        "de-DE": "Beleg"
-      },
-      "feature": "invoice-pdf",
-      "mapping": {
-        "number": {
-          "column": "number"
-        },
-        "currency": {
-          "column": "currency"
-        },
-        "amount": {
-          "column": "amount"
-        },
-        "voided": {
-          "column": "voided"
-        },
-        "reference": {
-          "column": "reference"
-        },
-        "issuedAt": {
-          "column": "paid_at"
-        },
-        "paidWith": {
-          "column": "way"
-        },
-        "customerName": {
-          "via": "invoice_id",
-          "column": "buyer_name"
-        },
-        "invoiceNumber": {
-          "via": "invoice_id",
-          "column": "number"
-        },
-        "invoiceTotal": {
-          "via": "invoice_id",
-          "column": "total"
-        }
-      }
-    },
-    {
-      "kind": "credit-note",
-      "addOn": "invoices",
-      "table": "credits",
-      "name": {
-        "en-US": "Credit note",
-        "de-DE": "Gutschrift"
-      },
-      "feature": "invoice-pdf",
-      "mapping": {
-        "number": {
-          "column": "number"
-        },
-        "amount": {
-          "column": "amount"
-        },
-        "reason": {
-          "column": "reason"
-        },
-        "issuedAt": {
-          "column": "created_at"
-        },
-        "customerName": {
-          "via": "invoice_id",
-          "column": "buyer_name"
-        },
-        "customerLines": {
-          "via": "invoice_id",
-          "column": "buyer_address"
-        },
-        "currency": {
-          "via": "invoice_id",
-          "column": "currency"
-        }
-      }
-    },
-    {
-      "kind": "quote",
-      "addOn": "invoices",
-      "table": "estimates",
-      "name": {
-        "en-US": "Estimate",
-        "de-DE": "Kostenvoranschlag"
-      },
-      "feature": "invoice-pdf",
-      "mapping": {
-        "tax": {
-          "column": "tax"
-        },
-        "total": {
-          "column": "total"
-        },
-        "number": {
-          "via": "job_id",
-          "column": "number"
-        },
-        "issuedAt": {
-          "column": "sent_at"
-        },
-        "validUntil": {
-          "column": "valid_until"
-        },
-        "customerName": {
-          "via": "person_id",
-          "column": "name"
-        },
-        "subtotal": {
-          "column": "net"
-        },
-        "scope": {
-          "column": "intro"
-        },
-        "items": {
-          "collection": {
-            "table": "estimate_lines",
-            "via": "estimate_id",
-            "orderBy": "position",
-            "columns": {
-              "desc": "title",
-              "qty": "quantity",
-              "rate": "net_price",
-              "amount": "net",
-              "taxRate": "tax_rate",
-              "tax": "tax"
-            }
-          }
         }
       }
     }
@@ -22202,7 +23011,11 @@
           }
         },
         "onCreate": {
-          "table": "invoices"
+          "table": "invoices",
+          "where": {
+            "column": "person_id",
+            "isNull": false
+          }
         },
         "quiet": {
           "from": {
@@ -22234,10 +23047,16 @@
         },
         "onCreate": {
           "table": "payments",
-          "where": {
-            "column": "voided",
-            "eq": false
-          }
+          "where": [
+            {
+              "column": "voided",
+              "eq": false
+            },
+            {
+              "column": "person_id",
+              "isNull": false
+            }
+          ]
         },
         "quiet": {
           "from": {
@@ -23595,7 +24414,7 @@
                   },
                   {
                     "label": "Total",
-                    "amount": "{{job.work_total.money}}"
+                    "amount": "{{job.price_total.money}}"
                   },
                   {
                     "label": "Opening hours",
@@ -23646,7 +24465,7 @@
                   },
                   {
                     "label": "Summe",
-                    "amount": "{{job.work_total.money}}"
+                    "amount": "{{job.price_total.money}}"
                   },
                   {
                     "label": "Öffnungszeiten",
@@ -24063,14 +24882,241 @@
                     "amount": "{{invoice.number}}"
                   },
                   {
-                    "label": "Total",
-                    "amount": "{{invoice.total.money}}"
+                    "label": "Date",
+                    "amount": "{{invoice.issued_on}}"
                   },
                   {
-                    "label": "Due",
-                    "amount": "{{invoice.due_on}}"
+                    "label": "Work done",
+                    "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.two-col",
+              "id": "parties",
+              "data": {
+                "a": "{{practice.shop_name}}\n{{practice.street|}}\n{{practice.city|}}",
+                "b": "Invoice to\n{{invoice.buyer_name|}}\n{{invoice.buyer_address|}}\n{{invoice.buyer_tax_id|}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "tax-number",
+              "data": {
+                "paras": [
+                  "Tax number: {{invoice.tax_number}}"
+                ],
+                "onlyWith": "invoice.tax_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "vat-id",
+              "data": {
+                "paras": [
+                  "VAT number: {{invoice.vat_id}}"
+                ],
+                "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "invoice",
+                  "table": "invoice_lines",
+                  "via": "invoice_id",
+                  "orderBy": "position",
+                  "limit": 50,
+                  "where": {
+                    "column": "kind",
+                    "in": [
+                      "line",
+                      "check_fee",
+                      "credit"
+                    ]
+                  }
+                },
+                "row": {
+                  "title": "{{row.title|}}",
+                  "meta": "{{row.quantity.number}} × {{row.price.money}} · VAT {{row.tax_rate.percent}} · Net {{row.net.money}}",
+                  "amount": "{{row.gross.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "notes",
+              "data": {
+                "from": {
+                  "link": "invoice",
+                  "table": "invoice_lines",
+                  "via": "invoice_id",
+                  "orderBy": "position",
+                  "limit": 10,
+                  "where": {
+                    "column": "kind",
+                    "in": [
+                      "note"
+                    ]
+                  }
+                },
+                "row": {
+                  "title": "{{row.title|}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-1",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Net, VAT {{invoice.rate_1.percent}}",
+                    "amount": "{{invoice.net_1.money}}"
+                  },
+                  {
+                    "label": "VAT {{invoice.rate_1.percent}}",
+                    "amount": "{{invoice.tax_1.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.rate_1"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-2",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Net, VAT {{invoice.rate_2.percent}}",
+                    "amount": "{{invoice.net_2.money}}"
+                  },
+                  {
+                    "label": "VAT {{invoice.rate_2.percent}}",
+                    "amount": "{{invoice.tax_2.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.rate_2"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-3",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Net, VAT {{invoice.rate_3.percent}}",
+                    "amount": "{{invoice.net_3.money}}"
+                  },
+                  {
+                    "label": "VAT {{invoice.rate_3.percent}}",
+                    "amount": "{{invoice.tax_3.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.rate_3"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "sums",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Net",
+                    "amount": "{{invoice.net.money}}"
+                  },
+                  {
+                    "label": "VAT",
+                    "amount": "{{invoice.tax.money}}"
+                  },
+                  {
+                    "label": "Total",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "settled",
+              "data": {
+                "paras": [
+                  "Nothing is left to pay. Thank you."
+                ],
+                "onlyWithout": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "please",
+              "data": {
+                "paras": [
+                  "Please pay {{invoice.to_pay.money}} by {{invoice.due_on}} and give the number {{invoice.number}}."
+                ],
+                "onlyWith": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Account holder",
+                    "amount": "{{practice.transfer_holder|}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  }
+                ],
+                "onlyWith": "practice.transfer_iban"
+              },
+              "showWhen": {
+                "var": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bic",
+              "data": {
+                "lines": [
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  }
+                ],
+                "onlyWith": "practice.transfer_bic"
+              },
+              "showWhen": {
+                "var": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "account",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Account holder",
+                    "amount": "{{practice.transfer_holder|}}"
+                  },
+                  {
+                    "label": "Account number",
+                    "amount": "{{practice.transfer_account}}"
+                  },
+                  {
+                    "label": "Bank code",
+                    "amount": "{{practice.transfer_bank_code|}}"
+                  }
+                ],
+                "onlyWith": "practice.transfer_account"
+              },
+              "showWhen": {
+                "var": "invoice.to_pay"
               }
             },
             {
@@ -24117,14 +25163,241 @@
                     "amount": "{{invoice.number}}"
                   },
                   {
-                    "label": "Summe",
-                    "amount": "{{invoice.total.money}}"
+                    "label": "Datum",
+                    "amount": "{{invoice.issued_on}}"
                   },
                   {
-                    "label": "Fällig",
-                    "amount": "{{invoice.due_on}}"
+                    "label": "Leistung",
+                    "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.two-col",
+              "id": "parties",
+              "data": {
+                "a": "{{practice.shop_name}}\n{{practice.street|}}\n{{practice.city|}}",
+                "b": "Rechnung an\n{{invoice.buyer_name|}}\n{{invoice.buyer_address|}}\n{{invoice.buyer_tax_id|}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "tax-number",
+              "data": {
+                "paras": [
+                  "Steuernummer: {{invoice.tax_number}}"
+                ],
+                "onlyWith": "invoice.tax_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "vat-id",
+              "data": {
+                "paras": [
+                  "USt-IdNr.: {{invoice.vat_id}}"
+                ],
+                "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "lines",
+              "data": {
+                "from": {
+                  "link": "invoice",
+                  "table": "invoice_lines",
+                  "via": "invoice_id",
+                  "orderBy": "position",
+                  "limit": 50,
+                  "where": {
+                    "column": "kind",
+                    "in": [
+                      "line",
+                      "check_fee",
+                      "credit"
+                    ]
+                  }
+                },
+                "row": {
+                  "title": "{{row.title|}}",
+                  "meta": "{{row.quantity.number}} × {{row.price.money}} · MwSt. {{row.tax_rate.percent}} · Netto {{row.net.money}}",
+                  "amount": "{{row.gross.money}}"
+                }
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "notes",
+              "data": {
+                "from": {
+                  "link": "invoice",
+                  "table": "invoice_lines",
+                  "via": "invoice_id",
+                  "orderBy": "position",
+                  "limit": 10,
+                  "where": {
+                    "column": "kind",
+                    "in": [
+                      "note"
+                    ]
+                  }
+                },
+                "row": {
+                  "title": "{{row.title|}}"
+                }
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-1",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Netto, MwSt. {{invoice.rate_1.percent}}",
+                    "amount": "{{invoice.net_1.money}}"
+                  },
+                  {
+                    "label": "MwSt. {{invoice.rate_1.percent}}",
+                    "amount": "{{invoice.tax_1.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.rate_1"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-2",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Netto, MwSt. {{invoice.rate_2.percent}}",
+                    "amount": "{{invoice.net_2.money}}"
+                  },
+                  {
+                    "label": "MwSt. {{invoice.rate_2.percent}}",
+                    "amount": "{{invoice.tax_2.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.rate_2"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "rate-3",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Netto, MwSt. {{invoice.rate_3.percent}}",
+                    "amount": "{{invoice.net_3.money}}"
+                  },
+                  {
+                    "label": "MwSt. {{invoice.rate_3.percent}}",
+                    "amount": "{{invoice.tax_3.money}}"
+                  }
+                ],
+                "onlyWith": "invoice.rate_3"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "sums",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Netto",
+                    "amount": "{{invoice.net.money}}"
+                  },
+                  {
+                    "label": "MwSt.",
+                    "amount": "{{invoice.tax.money}}"
+                  },
+                  {
+                    "label": "Summe",
+                    "amount": "{{invoice.total.money}}"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "settled",
+              "data": {
+                "paras": [
+                  "Es ist nichts mehr zu zahlen. Vielen Dank."
+                ],
+                "onlyWithout": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "please",
+              "data": {
+                "paras": [
+                  "Bitte zahlen Sie {{invoice.to_pay.money}} bis {{invoice.due_on}} und nennen Sie die Nummer {{invoice.number}}."
+                ],
+                "onlyWith": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "iban",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Kontoinhaber",
+                    "amount": "{{practice.transfer_holder|}}"
+                  },
+                  {
+                    "label": "IBAN",
+                    "amount": "{{practice.transfer_iban}}"
+                  }
+                ],
+                "onlyWith": "practice.transfer_iban"
+              },
+              "showWhen": {
+                "var": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "bic",
+              "data": {
+                "lines": [
+                  {
+                    "label": "BIC",
+                    "amount": "{{practice.transfer_bic}}"
+                  }
+                ],
+                "onlyWith": "practice.transfer_bic"
+              },
+              "showWhen": {
+                "var": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "account",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Kontoinhaber",
+                    "amount": "{{practice.transfer_holder|}}"
+                  },
+                  {
+                    "label": "Kontonummer",
+                    "amount": "{{practice.transfer_account}}"
+                  },
+                  {
+                    "label": "Bankleitzahl",
+                    "amount": "{{practice.transfer_bank_code|}}"
+                  }
+                ],
+                "onlyWith": "practice.transfer_account"
+              },
+              "showWhen": {
+                "var": "invoice.to_pay"
               }
             },
             {
@@ -24276,6 +25549,48 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "credit",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Credit note",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "Reason",
+                    "amount": "{{credit.reason}}"
+                  },
+                  {
+                    "label": "Net",
+                    "amount": "{{credit.net.money}}"
+                  },
+                  {
+                    "label": "VAT",
+                    "amount": "{{credit.tax.money}}"
+                  },
+                  {
+                    "label": "Total",
+                    "amount": "{{credit.amount.money}}"
+                  }
+                ],
+                "onlyWith": "credit.number"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "back",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Goes back to you",
+                    "amount": "{{money_event.amount.money}}"
+                  }
+                ],
+                "onlyWith": "money_event.amount"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -24310,6 +25625,48 @@
                     "amount": "{{invoice.number}}"
                   }
                 ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "credit",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Gutschrift",
+                    "amount": "{{credit.number}}"
+                  },
+                  {
+                    "label": "Grund",
+                    "amount": "{{credit.reason}}"
+                  },
+                  {
+                    "label": "Netto",
+                    "amount": "{{credit.net.money}}"
+                  },
+                  {
+                    "label": "MwSt.",
+                    "amount": "{{credit.tax.money}}"
+                  },
+                  {
+                    "label": "Summe",
+                    "amount": "{{credit.amount.money}}"
+                  }
+                ],
+                "onlyWith": "credit.number"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "back",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Geht an Sie zurück",
+                    "amount": "{{money_event.amount.money}}"
+                  }
+                ],
+                "onlyWith": "money_event.amount"
               }
             }
           ],
@@ -25327,17 +26684,15 @@
             "id": "a",
             "kind": "action",
             "title": {
-              "en-US": "Tell the counter and the bench",
-              "de-DE": "Theke und Werkstatt sagen"
+              "en-US": "Tell the counter",
+              "de-DE": "Der Theke sagen"
             },
             "action": {
               "kind": "notification",
               "to": {
                 "roles": [
                   "counter",
-                  "manager",
-                  "technician",
-                  "technician-prices"
+                  "manager"
                 ]
               },
               "title": {
@@ -25347,6 +26702,70 @@
               "body": {
                 "en-US": "{{job_id.number}}: {{record.lines_yes}} approved, {{record.lines_no}} declined",
                 "de-DE": "{{job_id.number}}: {{record.lines_yes}} freigegeben, {{record.lines_no}} abgelehnt"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "tell-go",
+      "name": {
+        "en-US": "An approved job is told to its technician",
+        "de-DE": "Ein freigegebener Auftrag wird der Werkstatt gemeldet"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "updated",
+        "table": "jobs",
+        "changedColumn": "go",
+        "when": [
+          {
+            "left": {
+              "field": "go"
+            },
+            "op": "is",
+            "right": 1
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "An approved job is told to its technician",
+              "de-DE": "Ein freigegebener Auftrag wird der Werkstatt gemeldet"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Tell the technician",
+              "de-DE": "Der Werkstatt melden"
+            },
+            "action": {
+              "kind": "notification",
+              "to": {
+                "column": "technician_id.user_id",
+                "else": {
+                  "roles": [
+                    "technician",
+                    "technician-prices"
+                  ]
+                }
+              },
+              "title": {
+                "en-US": "An estimate was answered",
+                "de-DE": "Ein Kostenvoranschlag wurde beantwortet"
+              },
+              "body": {
+                "en-US": "{{record.number}}",
+                "de-DE": "{{record.number}}"
               }
             }
           }
@@ -25579,18 +26998,19 @@
             "id": "a",
             "kind": "action",
             "title": {
-              "en-US": "Tell the bench",
-              "de-DE": "Der Werkstatt sagen"
+              "en-US": "Tell the technician",
+              "de-DE": "Der Werkstatt melden"
             },
             "action": {
               "kind": "notification",
               "to": {
-                "roles": [
-                  "counter",
-                  "manager",
-                  "technician",
-                  "technician-prices"
-                ]
+                "column": "technician_id.user_id",
+                "else": {
+                  "roles": [
+                    "technician",
+                    "technician-prices"
+                  ]
+                }
               },
               "title": {
                 "en-US": "All parts are here",

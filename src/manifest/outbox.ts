@@ -85,9 +85,9 @@ export const PRODUCERS: Producer[] = [
   ...both(remindedAt(2)),
   ...both(remindedAt(3)),
   mail({ kind: "left_notice", link: "left_notice_id", event: "onCreate", of: { table: "left_notices", where: [{ column: "way", eq: "mail" }] } }, null),
-  // ── money ──
-  mail({ kind: "invoice_sent", link: "invoice_id", on: "invoice_sent_on", event: "onCreate", of: { table: "invoices" }, more: { holdSeconds: 30, dropWhen: [{ column: "state", eq: "void", reason: "void" }] } }, null),
-  mail({ kind: "payment_receipt", link: "payment_id", on: "payment_receipt_on", event: "onCreate", of: { table: "payments", where: [{ column: "voided", eq: false }] }, more: { holdSeconds: 30, dropWhen: [{ column: "voided", eq: true, reason: "void" }] } }, null),
+  // ── money ── a quick job of nobody on file has no one to tell
+  mail({ kind: "invoice_sent", link: "invoice_id", on: "invoice_sent_on", event: "onCreate", of: { table: "invoices", where: [{ column: "person_id", isNull: false }] }, more: { holdSeconds: 30, dropWhen: [{ column: "state", eq: "void", reason: "void" }] } }, null),
+  mail({ kind: "payment_receipt", link: "payment_id", on: "payment_receipt_on", event: "onCreate", of: { table: "payments", where: [{ column: "voided", eq: false }, { column: "person_id", isNull: false }] }, more: { holdSeconds: 30, dropWhen: [{ column: "voided", eq: true, reason: "void" }] } }, null),
   mail({ kind: "refund", link: "money_event_id", on: "refund_on", event: "onCreate", of: { table: "money_events", where: [{ column: "kind", eq: "refund" }] } }, null),
   mail({ kind: "refund", link: "credit_id", on: "refund_on", event: "onCreate", of: { table: "credits", where: [{ column: "no_payment", eq: 1 }] } }, null),
   // ── words ──

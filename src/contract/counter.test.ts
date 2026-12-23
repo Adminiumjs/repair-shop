@@ -106,8 +106,8 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           await finishIntake(ports.counter, taken, { readyBy: day!.at, limit: 50, fee: 25, codeRefused: false, signature: picture("image/png"), signedName: draft.person.name, termsVersion: "3", notes: [] });
           const now = (await readTaken(ports.counter, draft.id!))!;
           expect(now.jobs.map((j) => photosOf(j).length)).toEqual([2, 0]);
-          expect(now.drop["signed_terms"]).toBe("3");
-          expect(now.drop["signature"]).toEqual(expect.any(String));
+          expect(now.signed?.["signed_terms"]).toBe("3");
+          expect(now.signed?.["signature"]).toEqual(expect.any(String));
           expect(now.jobs.map((j) => [j["state"], n(j["limit_amount"]), n(j["check_fee_agreed"])])).toEqual([["to_do", 50, 25], ["received", 50, 25]]);
           expect(Date.parse(String(now.jobs[0]!["promised_at"]))).toBe(Date.parse(day!.at));
         });

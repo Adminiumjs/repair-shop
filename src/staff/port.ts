@@ -8,7 +8,7 @@
 import type { TableAction } from "@adminiumjs/app-kit/staff";
 
 import type { Row } from "../data/rows.ts";
-import type { DrawPaper, PayDesk } from "./ports/money.ts";
+import type { PayDesk } from "./ports/money.ts";
 
 export type { Row, TableAction };
 /** `owner` holds the whole Adminium and none of the app's roles. */
@@ -90,8 +90,6 @@ export interface StaffPort {
   signIns(): Promise<readonly SignIn[] | null>;
   /** Pay links and money that goes back: Adminium's own payments. */
   readonly desk?: PayDesk;
-  /** A paper drawn by Invoices & Receipts: where it opens. */
-  readonly paper?: DrawPaper;
   signOut(): Promise<void>;
 }
 export const SHOP_TEXTS = ["terms", "privacy", "legal_notice"] as const;

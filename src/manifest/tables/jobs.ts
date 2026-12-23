@@ -1,6 +1,6 @@
 /** The drop-off, the job, and everything written about it at the counter and on the bench. */
 import {
-  among, at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, heard, id, int, longText, money, opt, personal, personalFlag, personVia, photo, photos, setting, signature, staffUser, stampNow, stampWho,
+  among, at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, heard, id, int, KEPT_FOR_CONTRACT, longText, money, opt, personal, personalFlag, personVia, photo, photos, setting, signature, staffUser, stampNow, stampWho,
   sum, table, text, worked, zero, type Table,
 } from "../columns.ts";
 import { aboutJob, always, by, CHANNELS, clientKey, DROP_OFF_STATES, ENDED, JOB_CHANNEL, JOB_STATES, JOB_TONES, PRICE_TYPES, RELATIONS, URGENCY, URGENCY_TONES } from "./shared.ts";
@@ -30,19 +30,14 @@ export const DROP_OFFS: Table = table(
     // A request from the page without a phone number: then it needs a mail address, or nobody could answer it.
     personalFlag("needs_mail", "Only a mail address reaches them", { and: [{ eq: ["source", "online"] }, { eq: ["state", "requested"] }, { isNull: "new_phone" }] }),
     fk("kind_id", "kinds", "Kind", true),
-    text("item_words", 160, "Item, in the customer's words", { ...opt, rules: { validation: { maxLength: 160 } } }),
-    text("fault_words", 1000, "Fault, in the customer's words", { ...opt, rules: { validation: { maxLength: 1000 } } }),
-    { ...photos("photos", "Photos", 4), rules: { file: { accept: ["jpeg", "png"], maxBytes: 10_485_760, maxCount: 4, upload: { kinds: ["jpg", "png"], maxBytes: 10_485_760, maxCount: 4 } } } },
+    text("item_words", 160, "Item, in the customer's words", { ...opt, rules: { ...personal, validation: { maxLength: 160 } } }),
+    text("fault_words", 1000, "Fault, in the customer's words", { ...opt, rules: { ...personal, validation: { maxLength: 1000 } } }),
+    { ...photos("photos", "Photos", 4), rules: { ...personal, file: { accept: ["jpeg", "png"], maxBytes: 10_485_760, maxCount: 4, upload: { kinds: ["jpg", "png"], maxBytes: 10_485_760, maxCount: 4 } } } },
     text("reach_phone", 40, "Reach them meanwhile by phone", { ...opt, rules: personal }),
     text("reach_email", 254, "Reach them meanwhile by e-mail", { ...opt, semantic: "email", rules: personal }),
     choice("relation", "Whose item is it", RELATIONS, { default: "own" }),
     text("owner_name", 160, "Owner, when it is somebody else's", { ...opt, rules: personal }),
     text("terms_version", 40, "Terms shown", { ...opt, rules: { legalVersion: true } }),
-    signature(),
-    text("signed_name", 160, "Signed by", { ...opt, rules: personal }),
-    // What the customer read as they signed: `terms_version` is what stood when the drop-off was made, or was booked.
-    text("signed_terms", 40, "Terms signed for (version)", opt),
-    at("signed_at", "Signed", { ...opt, rules: { stamp: { set: "now", on: { column: "signed_name", filled: true } } } }),
     at("slip_printed_at", "Slip printed", opt),
     bool("intake_done", "Intake finished", false),
     at("intake_done_at", "Intake finished on", { ...opt, rules: stampNow("intake_done", [true]) }),
@@ -83,6 +78,27 @@ export const DROP_OFFS: Table = table(
   },
 );
 
+/** What was signed at the drop-off. Proof, so it is closed from its first moment (`states.ts`): only a keeping period or an erasure empties it. */
+export const SIGNATURES: Table = table(
+  "signatures",
+  "Signature at the drop-off",
+  "Signatures at the drop-off",
+  [
+    id,
+    createdAt,
+    clientKey,
+    fk("drop_off_id", "drop_offs", "Drop-off", false, { unique: true }),
+    personVia("drop_off_id"),
+    choice("state", "State", { written: "Written" }, { default: "written" }),
+    { ...signature(), rules: { ...signature().rules, ...personal } },
+    text("signed_name", 160, "Signed by", { ...opt, rules: personal }),
+    // What the customer read as they signed: the drop-off's own version is what stood when it was made, or was booked.
+    text("signed_terms", 40, "Terms signed for (version)", opt),
+    at("signed_at", "Signed", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),
+    by,
+  ],
+);
+
 /** The state and the condition together, so it never matters which of the two came first. */
 const GO = { and: [eq("state", "waiting_approval"), { lte: ["open_estimates", 0] }, { gte: ["live_lines", 1] }] };
 const PARK = { and: [eq("state", "to_do"), { gte: ["parts_missing", 1] }, eq("has_parts_step", true)] };
@@ -103,6 +119,7 @@ export const JOBS: Table = table(
     text("number", 16, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefix: "R-", pad: 4 } } }),
     // Empty only on a quick job.
     fk("drop_off_id", "drop_offs", "Drop-off", true),
+    int("drop_off_no", "Running number of the drop-off", { ...opt, rules: always("drop_off_id", "number_seq") }),
     fk("item_id", "items", "Item", true),
     { ...fk("person_id", "people", "Customer", true), rules: always("drop_off_id", "person_id") },
     // "Lena K.": all a technician ever sees of a customer. The counter writes it; listed in `people.ts`, so an erasure empties it.
@@ -138,7 +155,10 @@ export const JOBS: Table = table(
     choice("drop_off_state", "State of the drop-off", DROP_OFF_STATES, { ...opt, rules: always("drop_off_id", "state") }),
     flag("start_ok", "May be made", { or: [{ and: [eq("state", "received"), eq("drop_off_state", "arrived")] }, { and: [eq("state", "ready"), eq("quick", true)] }] }),
     flag("ended", "Is over", among("state", ...ENDED)),
-    flag("tells_day", "A new day is told", among("state", "received", "checking", "waiting_approval", "waiting_parts", "to_do", "in_work")),
+    // The first day is a promise and no change. Set in one save the two are the same moment; a later day moves the second alone.
+    at("day_first_at", "First promised on", { ...opt, rules: { stamp: { set: "now", on: { column: "promised_at", filled: true } } } }),
+    at("day_set_at", "Promised day set on", { ...opt, rules: { stamp: { set: "now", on: { columns: ["promised_at"] } } } }),
+    flag("tells_day", "A new day is told", { and: [among("state", "received", "checking", "waiting_approval", "waiting_parts", "to_do", "in_work"), { gt: [{ hoursBetween: ["day_first_at", "day_set_at"] }, 0] }] }),
     // When each step was reached: the customer's page shows a day beside every one.
     at("received_at", "Received", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),
     at("checked_at", "Checked", { ...opt, rules: stampNow("state", ["checking"]) }),
@@ -186,6 +206,9 @@ export const JOBS: Table = table(
     sum("limit_total", "Done within the limit", "job_lines", "job_id", "limit_gross", { cap: true, balance: { column: "limit_gross", of: "limit_amount" } }),
     money("limit_gross", "Left of the limit", { default: 0 }),
     sum("work_total", "Work so far", "job_lines", "job_id", "live_gross"),
+    // The agreed fee is owed by whoever declined, and is part of the sum they are told.
+    worked("fee_due", "Check fee owed", { if: [eq("outcome", "declined"), zero("check_fee_agreed"), 0] }),
+    worked("price_total", "Comes to", { add: [zero("work_total"), "fee_due"] }),
     sum("to_bill", "Not billed yet", "job_lines", "job_id", "open_gross"),
     count("billed_lines", "Lines billed", "job_lines", "job_id", { where: { column: "billed", eq: 1 } }),
     worked("covered", "Covered by an answer or the limit", { add: [zero("approved_total"), { min: [zero("limit_total"), zero("limit_amount")] }] }),
@@ -197,7 +220,8 @@ export const JOBS: Table = table(
     int("warranty_months", "Longest warranty (months)", { ...opt, rules: { rollup: { from: "job_lines", via: "job_id", latest: { of: "warranty_months", by: "warranty_months" }, where: { column: "warranted", eq: 1 } } } }),
     count("photos_count", "Findings", "findings", "job_id"),
   ],
-  { keyField: "number" },
+  // What was agreed, for what, and how the item came in: an erasure leaves it and says so, and takes the name from it.
+  { keyField: "number", keep: KEPT_FOR_CONTRACT },
 );
 
 export const ITEM_VALUES: Table = table(
@@ -316,4 +340,4 @@ export const HANDOVERS: Table = table(
   { keep: { law: "contract" } },
 );
 
-export const JOB_TABLES: Table[] = [DROP_OFFS, JOBS, ITEM_VALUES, JOB_ANSWERS, ACCESSORIES, MARKS, JOB_CHECKS, FINDINGS, JOB_NOTES, TIMES, SEALED_CODES, HANDOVERS];
+export const JOB_TABLES: Table[] = [DROP_OFFS, SIGNATURES, JOBS, ITEM_VALUES, JOB_ANSWERS, ACCESSORIES, MARKS, JOB_CHECKS, FINDINGS, JOB_NOTES, TIMES, SEALED_CODES, HANDOVERS];

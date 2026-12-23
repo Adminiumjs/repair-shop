@@ -17,6 +17,7 @@ export const ISSUES = [
     values: {
       job_id: from("job_id"),
       source: from("line_source"),
+      state: from("line_source"),
       type: from("estimate_line_id.type"),
       title: from("estimate_line_id.title"),
       quantity: from("estimate_line_id.quantity"),

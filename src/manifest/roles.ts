@@ -53,7 +53,7 @@ const ANSWERED: Record<string, string[]> = {
   job_parts: ["part_state", "part_got", "part_due", "hold_until", "let_go"],
   approvals: ["link_copied_at", "link_copied_by", "sent_to", "button_words", "legal_version"],
   payments: ["provider", "approval_code", "last4", "refunded"],
-  job_lines: ["approval_line_id", "part_due", "state"],
+  job_lines: ["approval_line_id", "part_due"],
   sealed_codes: ["wiped_at"],
 };
 /** What Adminium keeps beside a total: how much is left. */
@@ -68,10 +68,12 @@ const SETTINGS_TYPED: Limit = { writable: typed("settings", ["eu_form_on"]), cre
 
 const HAND_SOURCES = ["package", "within_limit", "warranty", "agreed"];
 /** Approved work is Adminium's to write: by hand only the other sources, each marked as such. */
-const LINES_BY_HAND: Limit = { creatable: typed("job_lines"), creatableValues: { source: HAND_SOURCES }, writable: typed("job_lines", ["job_id", "source", "package_line_id", "with_tax"]) };
+const LINES_BY_HAND: Limit = { creatable: typed("job_lines"), creatableValues: { source: HAND_SOURCES, state: ["written"] }, writable: typed("job_lines", ["job_id", "source", "package_line_id", "with_tax"]), writableValues: { state: ["dropped"] } };
 /** What a person said is noted once: an answer, a question, or that they want to be called. Never as by link: that is the customer's own. */
 const NOTED: Limit = { creatable: typed("approvals"), creatableValues: { kind: ["answered", "question", "call_me"], channel: ["counter", "phone", "message"] } };
 const NOTED_LINES: Limit = { creatable: ["approval_id", "estimate_line_id", "chosen"] };
+/** Of a message that reached nobody only that they were called; the rest is Adminium's. */
+const CALLED: Limit = { writable: ["called"] };
 const PAID_BY_HAND: Limit = { creatable: typed("payments", ["void_reason", "voided"]), creatableValues: { way: ["card", "bank_transfer", "till_receipt"] } };
 /** From the bench only a part, and only where nobody has to be asked: within what the customer lets the shop spend, which Adminium adds up, or at the shop's own cost. */
 const PART_FROM_BENCH: Limit = {
@@ -84,14 +86,14 @@ const ESTIMATE_TYPED = [...typed("estimates", ["job_id"]), "valid_until"];
 const ESTIMATE_MOVES = { state: ["draft", "sent", "taken_back"] };
 
 // ── money a technician without prices never sees ─────────────────────────────
-const JOB_MONEY = ["price_type", "limit_amount", "limit_gross", "check_fee_agreed", "check_fee_agreed_at", "approved_total", "limit_total", "work_total", "to_bill", "covered", "over", "over_pct", "over_fixed"];
+const JOB_MONEY = ["price_type", "limit_amount", "limit_gross", "check_fee_agreed", "check_fee_agreed_at", "approved_total", "limit_total", "work_total", "fee_due", "price_total", "to_bill", "covered", "over", "over_pct", "over_fixed"];
 const LINE_MONEY = ["price", "tax_rate", "with_tax", "amount", "net", "tax", "gross", "net_price"];
 const JOB_LINE_MONEY = [...LINE_MONEY, "approved_gross", "live_gross", "agreed_gross", "limit_gross", "open_gross", "billed"];
 const ESTIMATE_MONEY = ["price_type", "max_price", "loan_cost", "check_fee", "with_tax", "net", "tax", "total"];
 const APPROVAL_MONEY = ["approved_net", "approved_tax", "approved_total"];
 const HANDOVER_MONEY = ["owed_job", "owed_drop_off", "open_amount", "unpaid", "unpaid_reason"];
 const DROP_OFF_MONEY = ["billed", "credited", "paid", "refunded", "balance", "to_give_back"];
-const DROP_OFF_CONTACT = ["person_id", "new_name", "new_email", "new_phone", "needs_mail", "reach_phone", "reach_email", "owner_name", "signed_name", "signature"];
+const DROP_OFF_CONTACT = ["person_id", "new_name", "new_email", "new_phone", "needs_mail", "reach_phone", "reach_email", "owner_name"];
 /** What a technician changes of a job. How it ended goes with Ready; void and left behind are the manager's. */
 const BENCH_JOB: Limit = {
   writable: ["state", "technician_id", "planned_minutes", "outcome"],
@@ -125,7 +127,7 @@ const benchLimits = (prices: boolean): Record<string, Limit> => {
     jobs: { ...BENCH_JOB, ...hide("jobs", JOB_MONEY) },
     packages: hide("packages", ["price", "price_from"]),
     package_lines: hide("package_lines", ["price"]),
-    settings: { readable: allBut("settings", ["check_fee", "invoice_prefix", "invoice_first_number", "tax_number", "vat_id", "transfer_holder", "transfer_iban", "transfer_bic", "transfer_account", "transfer_bank_code"]) },
+    settings: { readable: allBut("settings", ["check_fee", "invoice_prefix", "credit_prefix", "invoice_first_number", "tax_number", "vat_id", "transfer_holder", "transfer_iban", "transfer_bic", "transfer_account", "transfer_bank_code"]) },
     [WISH]: MY_WISH,
     staff: { readable: allBut("staff", ["phone_answer_limit"]) },
     estimates: { ...hide("estimates", ESTIMATE_MONEY), creatable: [...estimate, "state"], ...DRAFT, writable: estimate },
@@ -148,8 +150,10 @@ const COUNTER_PERMISSIONS = [
   ...grant(PERSONAL, "read_pii"),
   ...grant(["people", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "estimates", "estimate_lines", "job_lines", "job_parts", "left_items", "left_notices"], "create", "update"),
   ...grant(["accessories", "marks", "estimate_lines", "job_lines"], "delete"),
-  ...grant(["approvals", "approval_lines", "handovers", "invoices", "invoice_lines", "payments"], "create"),
+  ...grant(["signatures", "approvals", "approval_lines", "handovers", "invoices", "invoice_lines", "payments"], "create"),
   ...grant([WISH], "create", "delete"),
+  // Whoever no message reaches is called, and that is ticked off.
+  ...grant(["messages"], "update"),
   "texts:@:read",
   "texts:@:reply",
   ...pagesFor(EVERYTHING.filter((t) => !SHOP.includes(t) && t !== "credits")),
@@ -162,6 +166,7 @@ const COUNTER_LIMITS: Record<string, Limit> = {
   approval_lines: NOTED_LINES,
   job_lines: LINES_BY_HAND,
   payments: PAID_BY_HAND,
+  messages: CALLED,
   times: { writable: ["stopped_at"] },
   // A reminder is the counter's; how it ends is the manager's.
   left_items: { creatable: ["job_id", "shelf", "value", "owner_is", "has_data"], writable: ["shelf", "value", "owner_is", "has_data", "disputed"] },
@@ -179,9 +184,9 @@ const MANAGER_PERMISSIONS = [
   ...grant(PERSONAL, "read_pii"),
   ...grant([...SHOP, "people", "items", "drop_offs", "jobs", ...WRITTEN_AT_WORK, "times", "estimates", "estimate_lines", "job_lines", "job_parts", "left_items", "left_notices", "invoices", "payments"], "create", "update"),
   ...grant([...SHOP.filter((t) => t !== "settings"), "accessories", "marks", "estimate_lines", "job_lines", "times", WISH], "delete"),
-  ...grant(["approvals", "approval_lines", "handovers", "invoice_lines", "credits", WISH], "create"),
+  ...grant(["signatures", "approvals", "approval_lines", "handovers", "invoice_lines", "credits", WISH], "create"),
   // A void invoice's line lets go of its work.
-  ...grant(["invoice_lines"], "update"),
+  ...grant(["invoice_lines", "messages"], "update"),
   "texts:@:read",
   "texts:@:reply",
   ...pagesFor(EVERYTHING),
@@ -193,6 +198,7 @@ const MANAGER_LIMITS: Record<string, Limit> = {
   approvals: NOTED,
   approval_lines: NOTED_LINES,
   job_lines: LINES_BY_HAND,
+  messages: CALLED,
   payments: { ...PAID_BY_HAND, writable: ["voided", "void_reason", "refunded"] },
   invoices: { writable: ["state", "void_reason"] },
   invoice_lines: { writable: ["job_line_id"] },

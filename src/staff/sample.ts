@@ -35,7 +35,7 @@ function heldNow(person: SamplePerson): SamplePerson {
   const roles = person.roles.filter((key) => !ROLES.some((r) => r.key === key && r.secondFactor === true));
   return { ...person, roles: roles.length > 0 ? roles : ["none"] };
 }
-export function sampleStaff(world: World, someone: SamplePerson, { addOns = ["invoices"] as readonly string[] } = {}): StaffPort {
+export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[] } = {}): StaffPort {
   const files = new Map<string, string>();
   let currency = "EUR";
   const person = heldNow(someone);
