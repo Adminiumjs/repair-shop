@@ -1,7 +1,8 @@
 /** What a customer reads: the item, the lines with their price and picture, and the sum. In their own language, on paper too. */
-import { Chip, Icon, type IconName, type Tone } from "../../components/ui.tsx";
+import { Chip, Icon, type IconName, Pieces, type Tone } from "../../components/ui.tsx";
 import { num, str, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
+import { inTheirs } from "../../i18n/index.tsx";
 import type { StaffPort } from "../../staff/port.ts";
 import { type EstimateRead, type Sum } from "../../staff/ports/estimates.ts";
 import { itemOf, partWord, Picture, useTheirWords } from "./shared.tsx";
@@ -24,12 +25,12 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
   // Nothing to say about a line: its title stands beside its price.
   const bare = (l: Row): boolean => (str(l["urgency"]) === null || paper === true) && l["type"] !== "part" && (num(l["quantity"]) ?? 1) === 1;
   return (
-    <div className={paper ? "es-paper" : "es-xp"} lang={locale} dir={locale.startsWith("ar") ? "rtl" : "ltr"}>
-      <p className="shop"><b>{str(read.shop["shop_name"])}</b>{paper ? <span> {[read.shop["street"], read.shop["city"], read.shop["phone"]].map(str).filter((x) => x !== null).join(" · ")}</span> : null}</p>
+    <div className={paper ? "es-paper" : "es-xp"} {...inTheirs(locale)}>
+      <p className="shop"><b>{str(read.shop["shop_name"])}</b>{paper ? <span> <Pieces rows={[read.shop["street"], read.shop["city"], read.shop["phone"]].map(str)} /></span> : null}</p>
       <div className="in">
         <p><bdi className="no">{str(read.job["number"])}</bdi></p>
         <h3>{paper ? t("estimates.paper.estimate", { item: theirTitle(read.job) ?? "" }) : (theirTitle(read.job) ?? itemOf(read.job))}</h3>
-        <p>{str(estimate?.["intro"]) ?? t("estimates.preview.intro")}</p>
+        <p dir="auto">{str(estimate?.["intro"]) ?? t("estimates.preview.intro")}</p>
         <ol>
           {lines.map((l, i) => (
             <li key={str(l["id"]) ?? String(i)}>
@@ -38,12 +39,12 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
                 {l["type"] === "part" ? <span className="mut">{partWord(t, l["part_state"])}</span> : null}
                 {(num(l["quantity"]) ?? 1) === 1 ? null : <span className="mut">{t("estimates.pieces", { n: num(l["quantity"]) ?? 1 })}</span>}
                 {bare(l) ? <b className="grow">{str(l["title"])}</b> : <span className="grow" />}
-                {l["type"] === "note" || sum === null || num(l["price"]) === null ? null : <bdi dir="ltr" className="m">{f.money(grossOf(l))}</bdi>}
+                {l["type"] === "note" || sum === null || num(l["price"]) === null ? null : <bdi className="m">{f.money(grossOf(l))}</bdi>}
               </div>
               <div className="mid">
                 <div>
                   {bare(l) ? null : <b>{str(l["title"])}</b>}
-                  {str(l["note"]) !== null ? <p className="mut">{str(l["note"])}</p> : null}
+                  {str(l["note"]) !== null ? <p className="mut" dir="auto">{str(l["note"])}</p> : null}
                 </div>
                 {str(l["photos"]) !== null || (Array.isArray(l["photos"]) && l["photos"].length > 0) ? <Picture port={port} photos={l["photos"]} type={String(l["type"])} label="" /> : null}
               </div>
@@ -53,7 +54,7 @@ export function Preview({ port, read, estimate, lines, sum, grossOf, paper = fal
         </ol>
         {sum === null ? null : (
           <div className="sums">
-            <p><b>{t("estimates.preview.all")}</b><bdi dir="ltr" className="m">{f.money(sum.total)}</bdi></p>
+            <p><b>{t("estimates.preview.all")}</b><bdi className="m">{f.money(sum.total)}</bdi></p>
             <p className="mut">{t("estimates.vatIn", { sum: f.money(sum.tax) })}</p>
           </div>
         )}

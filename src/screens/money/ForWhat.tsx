@@ -15,7 +15,7 @@ export function roomAt(lines: readonly Row[], rates: readonly RateLeft[], target
   return { at, most: at === null ? Infinity : Math.min(num(line!["gross"]) ?? 0, rates.find((r) => r.no === at)?.left ?? 0) };
 }
 export function ForWhat({ lines, value, disabled, onPick }: { lines: readonly Row[]; value: string; disabled: boolean; onPick: (target: string, gross: number | null) => void }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   return (
     <fieldset disabled={disabled}>
@@ -24,7 +24,7 @@ export function ForWhat({ lines, value, disabled, onPick }: { lines: readonly Ro
         label={t("money.off.for")}
         list={[
           { value: WHOLE, label: t("money.off.whole"), sub: t("money.off.wholeSub"), icon: "receipt" },
-          ...billed(lines).map((l) => ({ value: String(l["id"]), label: str(l["title"]) ?? "", sub: `${f.money(num(l["gross"]) ?? 0)}, ${t("money.tax", { rate: num(l["tax_rate"]) ?? 0 })}`, icon: lineIcon(str(l["part_state"]) === null ? "work" : "part") })),
+          ...billed(lines).map((l) => ({ value: String(l["id"]), label: str(l["title"]) ?? "", sub: `${f.money(num(l["gross"]) ?? 0)}${comma}${t("money.tax", { rate: num(l["tax_rate"]) ?? 0 })}`, icon: lineIcon(str(l["part_state"]) === null ? "work" : "part") })),
         ]}
         value={value}
         onPick={(to) => onPick(to, to === WHOLE ? null : (num(lines.find((l) => String(l["id"]) === to)?.["gross"]) ?? null))}

@@ -237,7 +237,7 @@ export default function Board({ port }: ScreenProps) {
         <span className="hd h3" style={{ display: "block", marginBottom: 4 }}>{titleOf(card.row)}</span>
         <span className="ws-line">
           <span>
-            {customerOf(card.row)}
+            <bdi>{customerOf(card.row)}</bdi>
             <br />
             {days > LONG_HERE ? t("workshop.daysHere", { n: days }) : card.since !== null ? rich("workshop.since", { when: <Since at={card.since} now={now} /> }) : <Promised at={card.row["promised_at"]} now={now} time={false} />}
           </span>

@@ -14,13 +14,14 @@ import { Failed, shrink, useSaving } from "../counter/parts.tsx";
 import { PhotoButton, Strip } from "./parts.tsx";
 
 export function LaterList({ port, rows }: { port: StaffPort; rows: readonly Row[] }) {
+  const { comma, colon } = useI18n();
   const f = useFormat();
   if (rows.length === 0) return null;
   return (
     <ul className="col">
       {rows.map((x) => (
         <li key={String(x["id"])} className="col tight_">
-          <span><b>{f.day(String(x["created_at"]))}{str(x["by_name"]) === null ? null : <>, <bdi>{str(x["by_name"])}</bdi></>}</b>: {str(x["body"])}</span>
+          <span><b>{f.day(String(x["created_at"]))}{str(x["by_name"]) === null ? null : <>{comma}<bdi>{str(x["by_name"])}</bdi></>}</b>{colon}<bdi>{str(x["body"])}</bdi></span>
           <Strip urls={refsIn(x["photos"]).map((p) => port.fileUrl(p)).filter((u) => u !== null)} mine={[]} />
         </li>
       ))}

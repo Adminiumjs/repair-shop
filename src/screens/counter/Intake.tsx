@@ -45,7 +45,7 @@ export default function Intake({ port, rest }: ScreenProps) {
 }
 
 function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft; kinds: Kind[] }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, list } = useI18n();
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
   const saving = useSaving();
@@ -216,7 +216,7 @@ function Form({ port, draft, kinds }: { port: ScreenProps["port"]; draft: Draft;
         {t("counter.intake.fault")} <span className="mut">{t("counter.intake.faultSub")}</span>
       </label>
       {warranty.status !== "ready" || warranty.value === null ? null : (
-        <Say tone="info" icon="rotate-ccw" title={t("counter.back.covered", { d: f.date(warranty.value.until) })} act={<Btn onClick={() => cameBack(String(warranty.value!.job["id"]))}>{t("counter.back.itCame")}</Btn>}>{t("counter.back.coveredSub", { x: warranty.value.work.join(", "), no: String(warranty.value.job["number"]) })}</Say>
+        <Say tone="info" icon="rotate-ccw" title={t("counter.back.covered", { d: f.date(warranty.value.until) })} act={<Btn onClick={() => cameBack(String(warranty.value!.job["id"]))}>{t("counter.back.itCame")}</Btn>}>{t("counter.back.coveredSub", { x: list(warranty.value.work), no: String(warranty.value.job["number"]) })}</Say>
       )}
       <textarea id="c-fault" className="c-fault" rows={4} value={item.fault} aria-invalid={lack("fault") ? true : undefined} aria-describedby={lack("fault") ? "c-fe" : undefined} onChange={(e) => setItem({ fault: e.target.value })} />
       {lack("fault") ? <span id="c-fe" className="err"><Icon name="circle-alert" />{t("counter.intake.noFault")}</span> : null}

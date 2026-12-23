@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { sampleWorld } from "../../data/sample/index.ts";
 import type { World } from "../../data/world.ts";
-import { staff } from "../../staff/state.ts";
+import { goStaff, staff } from "../../staff/state.ts";
 import { clean, control, field, has, openStaff, press, settle, textOf, type } from "../../testing/render.tsx";
 import { clearDrafts } from "./drafts.ts";
 
@@ -46,6 +46,43 @@ describe("today", () => {
     await act(async () => scan.form?.requestSubmit());
     await settle();
     expect(at()).toBe("handover");
+  });
+});
+
+describe("the tablet in the customer's hand", () => {
+  it("another language is theirs from then on: the item, its package and the slip are called anew, a name somebody gave is kept", async () => {
+    const ofDrop = (world: World) => all(world, "jobs").filter((j) => String(j["drop_off_id"]) === rest);
+    let rest = "";
+    const { page, world } = await openStaff("today", {
+      prepare: (w) => {
+        const drop = all(w, "drop_offs").find((d) => d["number"] === "D-0418")!;
+        drop["intake_done"] = false;
+        rest = String(drop["id"]);
+        const [first, second] = ofDrop(w);
+        first!["public_title"] = "Red bike";
+        second!["public_title"] = "Robin";
+        for (const j of ofDrop(w)) j["state"] = "received";
+      },
+    });
+    await act(async () => goStaff("promise", rest));
+    await settle();
+    await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
+    await type(page.querySelector(".c-lang select"), "fr-FR");
+    await act(async () => { await new Promise((r) => setTimeout(r, 600)); });
+    await settle();
+    const [first, second] = ofDrop(world);
+    expect([first, second].map((j) => [j!["language"], j!["title_theirs"]])).toEqual([["fr-FR", "Vélo rouge"], ["fr-FR", "Robin"]]);
+    const drop = all(world, "drop_offs").find((d) => String(d["id"]) === rest)!;
+    expect([drop["language"], all(world, "people").find((p) => String(p["id"]) === String(drop["person_id"]))!["language"]]).toEqual(["fr-FR", "fr-FR"]);
+    expect(textOf(page.querySelector("main"))).toContain("Vélo rouge");
+    const line = all(world, "job_lines").find((l) => String(l["job_id"]) === String(first!["id"]) && l["source"] === "package")!;
+    expect(line["title"]).toBe("Petite révision");
+    await act(async () => goStaff("slip", rest));
+    await settle();
+    await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
+    const slip = page.querySelector(".c-paper")!;
+    expect([slip.getAttribute("lang"), slip.getAttribute("dir")]).toEqual(["fr-FR", "ltr"]);
+    expect(textOf(slip)).toContain("Vélo rouge");
   });
 });
 

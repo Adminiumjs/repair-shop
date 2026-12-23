@@ -71,7 +71,7 @@ const NO_CENTS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFr
 export function moneyText(locale: string, currency: string, amount: number): string {
   const tag = english(locale) ? "en-GB" : latin(locale);
   try {
-    return new Intl.NumberFormat(tag, { style: "currency", currency, ...NO_CENTS }).format(amount);
+    return new Intl.NumberFormat(tag, { style: "currency", currency, ...NO_CENTS }).format(amount).replace("-", "−");
   } catch {
     return `${amount.toFixed(2)} ${currency}`;
   }

@@ -7,10 +7,10 @@ import { useState, type ReactNode } from "react";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Failed, useLast, useSaving } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
-import { Btn, Card, Empty, Say, TextArea, TextField, YesNo } from "../../components/ui.tsx";
+import { Pieces, Btn, Card, Empty, Say, TextArea, TextField, YesNo } from "../../components/ui.tsx";
 import { num, str, yes, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { inTheirs, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -46,7 +46,7 @@ export default function EuForm({ port, rest }: ScreenProps) {
 }
 
 function Form({ port, read, estimate, trouble }: { port: StaffPort; read: EstimateRead; estimate: Row; trouble: ReactNode }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, list } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const { job, shop } = read;
@@ -105,7 +105,7 @@ function Form({ port, read, estimate, trouble }: { port: StaffPort; read: Estima
       <div className="es-cols eu">
         <Card title={t("estimates.euform.shop")}>
           <dl className="es-facts">
-            {([["name", str(shop["shop_name"])], ["address", address], ["contact", contact], ["item", itemOf(job)], ["fault", str(job["fault"])], ["work", lines.map((l) => str(l["title"])).join(", ")]] as const).map(([k, v]) => <div key={k}><dt>{t(`estimates.euform.${k}`)}</dt><dd>{v === null || v === "" ? "–" : v}</dd></div>)}
+            {([["name", str(shop["shop_name"])], ["address", address], ["contact", contact], ["item", itemOf(job)], ["fault", str(job["fault"])], ["work", list(lines.map((l) => str(l["title"]) ?? ""))]] as const).map(([k, v]) => <div key={k}><dt>{t(`estimates.euform.${k}`)}</dt><dd>{v === null || v === "" ? "–" : v}</dd></div>)}
             <div><dt>{t("estimates.euform.price")}</dt><dd>{f.money(total)}</dd></div>
             <div><dt>{t("estimates.euform.until")}</dt><dd>{rich("estimates.euform.untilBinds", { day: <span className="d">{f.date(until)}</span> })}</dd></div>
           </dl>
@@ -124,34 +124,34 @@ function Form({ port, read, estimate, trouble }: { port: StaffPort; read: Estima
           </fieldset>
         </Card>
       </div>
-      <Paper port={port} read={read} values={values} total={total} until={until} facts={{ address, contact, work: lines.map((l) => str(l["title"])).join(", ") }} />
+      <Paper port={port} read={read} values={values} total={total} until={until} facts={{ address, contact, work: lines.map((l) => str(l["title"]) ?? "") }} />
     </Page>
   );
 }
 
 /** The form on paper, in the customer's language, its points in the order of the form. */
-function Paper({ port, read, values, total, until, facts }: { port: StaffPort; read: EstimateRead; values: Row; total: number; until: string; facts: { address: string; contact: string; work: string } }) {
-  const { t, locale } = useTheirWords(read.job);
+function Paper({ port, read, values, total, until, facts }: { port: StaffPort; read: EstimateRead; values: Row; total: number; until: string; facts: { address: string; contact: string; work: readonly string[] } }) {
+  const { t, locale, list, comma } = useTheirWords(read.job);
   const f = formatFor(locale, port.zone(), port.currency());
   const { job, shop } = read;
-  const rows: [string, string][] = [
+  const rows: [string, ReactNode][] = [
     [t("estimates.euform.name"), str(shop["shop_name"]) ?? "–"],
-    [`${t("estimates.euform.address")}, ${t("estimates.euform.contact")}`, `${facts.address} · ${facts.contact}`],
+    [`${t("estimates.euform.address")}${comma}${t("estimates.euform.contact")}`, <Pieces rows={[facts.address, str(shop["phone"]), str(shop["reply_to"])]} />],
     [t("estimates.euform.item"), theirTitle(job) ?? itemOf(job)],
-    [`${t("estimates.euform.fault")}, ${t("estimates.euform.work")}`, [str(job["fault"])?.replace(/[.\s]+$/, ""), facts.work].filter((x) => x != null && x !== "").join(". ")],
-    [`${t("estimates.euform.price")}, ${t("estimates.euform.max")}`, `${f.money(total)}, ${t("estimates.euform.atMost", { sum: f.money(num(values["max_price"]) ?? total) })}`],
+    [`${t("estimates.euform.fault")}${comma}${t("estimates.euform.work")}`, [str(job["fault"])?.replace(/[.\s]+$/, ""), list(facts.work)].filter((x) => x != null && x !== "").join(". ")],
+    [`${t("estimates.euform.price")}${comma}${t("estimates.euform.max")}`, `${f.money(total)}${comma}${t("estimates.euform.atMost", { sum: f.money(num(values["max_price"]) ?? total) })}`],
     [t("estimates.euform.days"), num(values["days"]) === null ? "–" : f.count(num(values["days"])!, "day")],
-    [t("estimates.euform.loan"), yes(values["loan_item"]) ? `${t("common.yes")}, ${f.money(num(values["loan_cost"]) ?? 0)}` : t("common.no")],
+    [t("estimates.euform.loan"), yes(values["loan_item"]) ? `${t("common.yes")}${comma}${f.money(num(values["loan_cost"]) ?? 0)}` : t("common.no")],
     [t("estimates.euform.where"), facts.address],
     [t("estimates.euform.extras"), str(values["extras_text"]) ?? "–"],
     [t("estimates.euform.until"), t("estimates.euform.untilBinds", { day: f.date(until) })],
     [t("estimates.euform.info"), str(values["info_text"]) ?? "–"],
   ];
   return (
-    <div className="es-print" aria-hidden="true" lang={locale}>
+    <div className="es-print" aria-hidden="true" {...inTheirs(locale)}>
       <h2>{t("estimates.euform.paperTitle")}</h2>
       <p>{str(job["number"])}</p>
-      <ol className="es-form">{rows.map(([k, v]) => <li key={k}><b>{k}</b><span>{v}</span></li>)}</ol>
+      <ol className="es-form">{rows.map(([k, v]) => <li key={k}><b>{k}</b><span dir="auto">{v}</span></li>)}</ol>
     </div>
   );
 }

@@ -74,14 +74,14 @@ export default function Handover({ port, rest }: ScreenProps) {
 
 /** A page with one thing to say, and the field for the next label. */
 function Middle({ port, job, title, sub, act }: { port: StaffPort; job?: Row; title: ReactNode; sub: ReactNode; act?: ReactNode }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const [text, setText] = useState("");
   return (
     <Page className="c-middle" title={title}>
       {job === undefined ? null : (
         <div className="row wrap c-which">
           <Tag no={String(job["number"])} big />
-          <span>{str(job["public_title"])}{str(job["customer_short"]) === null ? null : <>, <bdi>{str(job["customer_short"])}</bdi></>}</span>
+          <span>{str(job["public_title"])}{str(job["customer_short"]) === null ? null : <>{comma}<bdi>{str(job["customer_short"])}</bdi></>}</span>
           <StateChip state={job["state"] as JobState} />
         </div>
       )}
@@ -95,7 +95,7 @@ function Middle({ port, job, title, sub, act }: { port: StaffPort; job?: Row; ti
 }
 /** It is done, in letters read from a step away, and the next label can be scanned at once. */
 function Over({ port, done }: { port: StaffPort; done: Done }) {
-  const { t, rich } = useI18n();
+  const { t, rich, list } = useI18n();
   const f = useFormat();
   const [text, setText] = useState("");
   const box = useRef<HTMLDivElement>(null);
@@ -104,7 +104,7 @@ function Over({ port, done }: { port: StaffPort; done: Done }) {
     <Page className="c-middle c-over" title={rich("counter.hand.done", { t: f.time(done.at) })}>
       <div className="row wrap c-which">
         {done.jobs.map((j) => <Tag key={String(j["id"])} no={String(j["number"])} big />)}
-        <span>{done.jobs.map((j) => str(j["public_title"])).join(", ")}</span>
+        <span>{list(done.jobs.map((j) => str(j["public_title"]) ?? ""))}</span>
       </div>
       <p className="c-say">
         {done.until === null ? null : rich("counter.hand.warranty", { d: <b>{f.date(done.until)}</b> })}{" "}
@@ -120,7 +120,7 @@ function Over({ port, done }: { port: StaffPort; done: Done }) {
 }
 
 function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: Map<string, Row>; onDone: (done: Done) => void }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, list } = useI18n();
   const f = useFormat();
   const { team, person, shop } = useStaff((s) => s);
   const many = h.jobs.length > 1;
@@ -293,7 +293,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
       </ul>
       <div className="c-total">
         <span className="grow mut sm">{tax > 0 ? rich("counter.vatIn", { v: f.money(tax) }) : null}</span>
-        <span className="c-sum"><bdi dir="ltr">{f.money(paid ? (num(h.invoices[0]!["total"]) ?? 0) : total)}</bdi></span>
+        <span className="c-sum"><bdi>{f.money(paid ? (num(h.invoices[0]!["total"]) ?? 0) : total)}</bdi></span>
       </div>
     </>
   );
@@ -302,7 +302,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
       <h2>{t(nothing ? "counter.hand.money" : "counter.hand.how")}</h2>
       {nothing && !paid ? (
         <div className="col">
-          <span className="c-sum"><bdi dir="ltr">{f.money(0)}</bdi></span>
+          <span className="c-sum"><bdi>{f.money(0)}</bdi></span>
           <p>{t(declined ? "counter.hand.noFee" : "counter.hand.nothing")}</p>
         </div>
       ) : (
@@ -341,11 +341,11 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
       act={
         <>
           <span className={classes("grow c-readback", lacks.length > 0 && "mut")} aria-live="polite">
-            {lacks.length > 0 ? t("counter.hand.open", { x: lacks.join(", ") }) : (
+            {lacks.length > 0 ? t("counter.hand.open", { x: list(lacks) }) : (
               <>
                 <b><bdi>{other ? name : buyer}</bdi></b>
                 <br />
-                {[jobs.length > 1 ? t("counter.intake.items", { n: jobs.length }) : [str(jobs[0]?.["public_title"]), ...loose.map((a) => str(a["what"]))].filter((x) => x !== null).join(", "), nothing ? null : f.money(total), wayWords].filter((x) => x !== null && x !== "").join(" · ")}
+                {[jobs.length > 1 ? t("counter.intake.items", { n: jobs.length }) : list([str(jobs[0]?.["public_title"]), ...loose.map((a) => str(a["what"]))].filter((x): x is string => x !== null)), nothing ? null : f.money(total), wayWords].filter((x) => x !== null && x !== "").join(" · ")}
               </>
             )}
           </span>

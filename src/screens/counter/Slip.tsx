@@ -6,7 +6,7 @@ import { Btn, Card, Choose, Empty, Mono, Say, Segments, TextField } from "../../
 import { num, str, theirTitle, yes, type Row } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
 import { CopyPageLink } from "../../components/PageLink.tsx";
-import { useI18n } from "../../i18n/index.tsx";
+import { inTheirs, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
@@ -118,7 +118,7 @@ function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload
           <Segments<Size>
             label={t("counter.slip.size")}
             value={size}
-            list={[{ value: "a5", label: "A5" }, { value: "roll", label: "80 mm" }]}
+            list={[{ value: "a5", label: "A5" }, { value: "roll", label: "\u206680 mm\u2069" }]}
             onPick={(next) => {
               setSize(next);
               try {
@@ -163,13 +163,12 @@ function Papers({ port, taken, reload }: { port: StaffPort; taken: Taken; reload
 /** What goes home with the customer. Black on white in either look: it is paper. */
 export function SlipPaper({ taken, shop, size, currency }: { taken: Taken; shop: Row; size: Size; currency: string }) {
   // In the customer's language, whatever this page speaks.
-  const { t, rich, locale } = useTheirWords(taken.jobs[0] ?? null);
+  const { t, rich, locale, list, comma, colon } = useTheirWords(taken.jobs[0] ?? null);
   const mine = useI18n();
   // Tapped in the shop's language, read by the customer in theirs; what somebody typed stands as it is.
   const theirs = (word: unknown): string => { const key = OFFERED.find((k) => mine.t(k) === word); return key === undefined ? String(word) : t(key); };
   const { zone } = useFormat();
   const f = formatFor(locale, zone, currency);
-  const list = (rows: readonly string[]) => new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(rows);
   const { jobs, drop, signed } = taken;
   const of = <V,>(map: Map<string, V[]>, j: Row): V[] => map.get(String(j["id"])) ?? [];
   const marks = jobs.flatMap((j) => of(taken.marks, j).map((m) => `${t(`counter.damage.${m["what"] as Damage}`)} · ${theirs(m["place"])}`));
@@ -182,20 +181,20 @@ export function SlipPaper({ taken, shop, size, currency }: { taken: Taken; shop:
   const lines = jobs.flatMap((j) => of(taken.lines, j));
   const number = str(drop["number"]) ?? "";
   return (
-    <article className={size === "a5" ? "c-paper a5" : "c-paper roll"}>
+    <article className={size === "a5" ? "c-paper a5" : "c-paper roll"} {...inTheirs(locale)}>
       <header>
         <div>
           <b className="shop">{str(shop["shop_name"])}</b>
           <div>{[str(shop["street"]), str(shop["city"])].filter((x) => x !== null).join(", ")}</div>
-          <div className="m">{str(shop["phone"])}</div>
+          <div><Mono>{str(shop["phone"])}</Mono></div>
           <div className="no">{number}</div>
-          <div>{rich("counter.slip.taken", { d: `${f.day(String(drop["created_at"]))}, ${f.time(String(drop["created_at"]))}` })}</div>
+          <div>{rich("counter.slip.taken", { d: `${f.day(String(drop["created_at"]))}${comma}${f.time(String(drop["created_at"]))}` })}</div>
         </div>
         <Qr text={number} size={size === "a5" ? 132 : 150} />
       </header>
       <h2>{t("counter.slip.items")}</h2>
-      {jobs.map((j) => <div key={String(j["id"])}><span className="m">{str(j["number"])}</span> {theirTitle(j)}</div>)}
-      {faults.map((x) => <div key={x}>{t("counter.slip.told")}: <q>{x}</q></div>)}
+      {jobs.map((j) => <div key={String(j["id"])}><Mono>{str(j["number"])}</Mono> {theirTitle(j)}</div>)}
+      {faults.map((x) => <div key={x}>{t("counter.slip.told")}{colon}<q dir="auto">{x}</q></div>)}
       <h2>{t("counter.slip.damage")}</h2>
       <div>{marks.length === 0 ? t("counter.slip.none") : list(marks)}</div>
       <h2>{t("counter.slip.stays")}</h2>
@@ -204,7 +203,7 @@ export function SlipPaper({ taken, shop, size, currency }: { taken: Taken; shop:
       {by === null ? null : <div>{rich("counter.slip.ready", { d: <b>{f.when(by)}</b> })}</div>}
       {limit === null ? null : <div>{rich("counter.slip.limit", { s: <b>{f.money(limit)}</b> })}</div>}
       {fee === null ? null : <div>{rich("counter.slip.fee", { s: <b>{f.money(fee)}</b> })}</div>}
-      {lines.map((l) => <div key={String(l["id"])}>{str(l["title"])}: <b>{f.money(num(l["gross"]) ?? num(l["price"]) ?? 0)}</b></div>)}
+      {lines.map((l) => <div key={String(l["id"])}>{str(l["title"])}{colon}<b>{f.money(num(l["gross"]) ?? num(l["price"]) ?? 0)}</b></div>)}
       {jobs.some((j) => yes(j["code_refused"])) ? <div>{t("counter.slip.noCode")}</div> : null}
       {str(signed?.["signed_terms"]) === null ? null : <div>{t("counter.slip.terms", { v: str(signed!["signed_terms"])! })}</div>}
       <p className="end">{t("counter.slip.bring")}</p>

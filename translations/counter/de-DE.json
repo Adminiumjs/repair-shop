@@ -331,7 +331,7 @@
   "counter.slip.afterAll": "Doch drucken",
   "counter.slip.byMail": "Nur per E-Mail oder SMS",
   "counter.slip.mailOnly": "Nur per E-Mail",
-  "counter.slip.without": "Ohne Drucken abschließen",
+  "counter.slip.without": "Ohne Druck fertig",
   "counter.slip.print": "Beides drucken",
   "counter.slip.printMany": {
     "one": "Schein und {n} Etikett drucken",
@@ -514,7 +514,7 @@
   "counter.history.title": "Verlauf",
   "counter.history.saidNo": "abgelehnt: {x}",
   "counter.history.later": "Später erledigt mit {n}.",
-  "counter.history.open": "Offen",
+  "counter.history.open": "Öffnen",
   "counter.history.waits": "Etwas Weiteres wartet auf eine Antwort.",
   "counter.history.job": "Auftrag",
   "counter.history.collected": "Abgeholt",

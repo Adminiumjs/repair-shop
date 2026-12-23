@@ -19,7 +19,7 @@ import { daysSince } from "../counter/parts.tsx";
 import { Picture } from "./parts.tsx";
 
 export default function Ready({ port }: ScreenProps) {
-  const { t, rich } = useI18n();
+  const { t, rich, comma } = useI18n();
   const f = useFormat();
   const version = useStaff((s) => s.version);
   const read = useKept(useAsync(async () => {
@@ -45,7 +45,7 @@ export default function Ready({ port }: ScreenProps) {
                 <Picture port={port} job={first} item={r.items.get(String(first["item_id"]))} kind={kinds.get(String(first["kind_id"]))} w={88} h={66} />
                 <div className="mo-what">
                   {r.jobs.map((j) => <div key={String(j["id"])} className="row wrap"><Tag no={String(j["number"])} /><b>{str(j["public_title"])}</b></div>)}
-                  <span className="sub"><bdi>{str(r.person?.["name"]) ?? str(first["customer_short"]) ?? ""}</bdi>, {rich("money.since", { d: <>{f.day(r.since)}</> })}{waits > 0 ? <>, {f.count(waits, "day")}</> : null}</span>
+                  <span className="sub"><bdi>{str(r.person?.["name"]) ?? str(first["customer_short"]) ?? ""}</bdi>{comma}{rich("money.since", { d: <>{f.day(r.since)}</> })}{waits > 0 ? <>{comma}{f.count(waits, "day")}</> : null}</span>
                   {r.others > 0 ? <Chip tone="warn" icon="clock">{t("money.ready.others", { n: r.others })}</Chip> : null}
                 </div>
                 <div className="mo-owed">

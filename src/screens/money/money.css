@@ -777,9 +777,34 @@
   .rs .mo-bar {
     grid-template-columns: 20px minmax(30px, 1fr) auto;
   }
+  /* The day on a line of its own, over its bars. */
   .rs .mo-load tr {
-    grid-template-columns: 72px minmax(0, 1fr) 52px;
+    grid-template-columns: minmax(0, 1fr) 52px;
     gap: 0 8px;
+  }
+  .rs .mo-load :is(th, td) {
+    grid-column: 1;
+  }
+  .rs .mo-load th:first-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .rs .mo-load th:first-child .mo-under {
+    display: inline;
+    margin-inline-start: 8px;
+  }
+  .rs .mo-load .end {
+    grid-column: 2;
+    grid-row: 2 / span max(1, var(--kinds, 1));
+  }
+  .rs .mo-load td[colspan] {
+    grid-column: 1 / -1;
+  }
+  .rs .mo-load thead th:first-child {
+    grid-column: 1;
+  }
+  .rs .mo-load thead .end {
+    grid-row: 1;
   }
   .rs .mo-bar {
     gap: 8px;

@@ -23,7 +23,7 @@ export const taxIn = (gross: number, rate: number): number => Math.round((gross 
 type Ready = "hour" | "afternoon" | "tomorrow";
 
 export default function QuickJob({ port }: ScreenProps) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, colon } = useI18n();
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
   const kinds = useAsync(() => readKinds(port, locale), [port, locale]);
@@ -108,7 +108,7 @@ export default function QuickJob({ port }: ScreenProps) {
       sub={t("counter.quick.sub")}
       act={
         <>
-          {sum !== null && last === null ? <span className="row wrap"><span className="c-sum"><bdi dir="ltr">{f.money(sum)}</bdi></span>{rate > 0 ? <span className="mut">{rich("counter.vatIn", { v: f.money(taxIn(sum, rate)) })}</span> : null}</span> : null}
+          {sum !== null && last === null ? <span className="row wrap"><span className="c-sum"><bdi>{f.money(sum)}</bdi></span>{rate > 0 ? <span className="mut">{rich("counter.vatIn", { v: f.money(taxIn(sum, rate)) })}</span> : null}</span> : null}
           <span className="grow" />
           {stays ? <Btn kind="main" size="big" onClick={staying}>{t("counter.quick.who")}</Btn> : <Btn kind="main" size="big" icon={half ? "rotate-ccw" : "check"} className="c-done" busy={saving.busy} disabled={last !== null || pack === null || way === null} onClick={done}>{half ? t("common.tryAgain") : t("counter.promise.done")}</Btn>}
         </>
@@ -171,7 +171,7 @@ export default function QuickJob({ port }: ScreenProps) {
             <div>{[str(shop["street"]), str(shop["city"])].filter((x) => x !== null).join(", ")}</div>
             <div className="no">{str(last.job["number"])}</div>
             <div>{f.when(new Date(port.now()).toISOString())}</div>
-            <div>{str(last.job["public_title"])}: <b>{f.money(last.sum)}</b></div>
+            <div>{str(last.job["public_title"])}{colon}<b>{f.money(last.sum)}</b></div>
             <p className="end">{t("counter.quick.keepSlip")}</p>
           </article>
         </div>

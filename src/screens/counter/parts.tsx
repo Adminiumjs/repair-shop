@@ -8,10 +8,10 @@ import { StepBar } from "../../components/job.tsx";
 import { Icon, type IconName } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { translator, useI18n, type T } from "../../i18n/index.tsx";
-import { matchLanguage } from "../../i18n/locale.ts";
+import { matchLanguage, type Language } from "../../i18n/locale.ts";
 import { leadsTo } from "../../staff/find.ts";
 import { mayOpen } from "../../staff/nav.ts";
-import { photosOf, readKinds, type DraftItem, type Kind, type SaveWords } from "../../staff/ports/counter.ts";
+import { emptyItem, photosOf, readKinds, type DraftItem, type Kind, type SaveWords } from "../../staff/ports/counter.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { goStaff, staff, tell } from "../../staff/state.ts";
 
@@ -45,6 +45,20 @@ export async function saveWordsFor(port: StaffPort, t: T, locale: string, langua
   const said = translator(theirs);
   // A name somebody typed is a name; only one put together here is put together again.
   return { ...words, theirsOf: (item, kind) => (item.title !== null && item.title !== titleOf(t, locale, { ...item, title: null }, kind) ? item.title : titleOf(said, theirs, { ...item, title: null }, kinds.find((k) => k.id === kind.id))) };
+}
+/** What a job's item is called in another language than the shop's: put together there again, unless somebody named it. */
+export async function retitled(port: StaffPort, shop: Language, theirs: Language): Promise<{ kinds: Kind[]; titled: (job: Row, item: Row | undefined, answers: readonly Row[]) => string | null }> {
+  const load = await import("../../i18n/load.ts");
+  await Promise.all([load.loadWords(shop), load.loadWords(theirs)]);
+  const [kinds, there] = await Promise.all([readKinds(port, shop), readKinds(port, theirs)]);
+  const [here, said] = [translator(shop), translator(theirs)];
+  const titled = (job: Row, item: Row | undefined, answers: readonly Row[]): string | null => {
+    const own = str(job["public_title"]);
+    const drawn = emptyItem({ kindId: str(job["kind_id"]), colour: str(item?.["colour"]) ?? paintIn(here, own), answers: Object.fromEntries(answers.map((a) => [String(a["question_id"]), str(a["answer"]) ?? ""])) });
+    const by = (all: readonly Kind[]) => all.find((k) => k.id === drawn.kindId);
+    return own === titleOf(here, shop, drawn, by(kinds)) ? titleOf(said, theirs, drawn, by(there)) : own;
+  };
+  return { kinds, titled };
 }
 export const saveWords = (t: T, locale: string): SaveWords => ({ titleOf: (item, kind) => titleOf(t, locale, item, kind), battery: t("counter.stays.battery"), key: t("counter.stays.key") });
 

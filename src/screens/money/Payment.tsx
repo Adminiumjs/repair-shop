@@ -8,7 +8,7 @@ import { Loading, NotRead, Offline, wordsFor } from "../../components/States.tsx
 import { Btn, Card, Choose, Empty, Mono, Say, TextField, type IconName } from "../../components/ui.tsx";
 import { byId, num, str, yes, type Row } from "../../data/rows.ts";
 import { typed } from "../../i18n/format.ts";
-import { useI18n, type T } from "../../i18n/index.tsx";
+import { listText, useI18n, type T } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
@@ -65,7 +65,7 @@ function About({ port, v, label, sum, children }: { port: StaffPort; v: Issued; 
   return (
     <section className="card pad mo-about">
       {job === undefined ? <b><bdi>{who}</bdi></b> : <Which port={port} job={job} item={v.items.get(String(job["item_id"]))} kind={v.kinds.get(String(job["kind_id"]))} who={who} more={v.jobs.length - 1} />}
-      <div className="mo-sum"><span className="mut">{label}</span><b><bdi dir="ltr">{f.money(sum)}</bdi></b></div>
+      <div className="mo-sum"><span className="mut">{label}</span><b><bdi>{f.money(sum)}</bdi></b></div>
       {children}
     </section>
   );
@@ -74,7 +74,7 @@ function About({ port, v, label, sum, children }: { port: StaffPort; v: Issued; 
 // ── a payment arrived ──
 type Pick = HandWay | "link";
 function Take({ port, v, desk, now, onBack }: View) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, comma } = useI18n();
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
   const { invoice } = v;
@@ -125,8 +125,8 @@ function Take({ port, v, desk, now, onBack }: View) {
   const about = (
     <About port={port} v={v} label={t("money.still")} sum={open}>
       <ul>{v.lines.filter((l) => l["kind"] !== "note").map((l) => <Line key={String(l["id"])} icon={lineIcon(str(l["part_state"]) === null ? "work" : "part")} title={str(l["title"])} amount={<Mono>{f.money(num(l["gross"]) ?? 0)}</Mono>} />)}
-        {cents(invoice["credited"]) > 0 ? <Line icon="minus" title={t("money.out.credited")} amount={<Mono>{`−${f.money(num(invoice["credited"]) ?? 0)}`}</Mono>} /> : null}
-        {v.payments.filter((p) => !yes(p["voided"])).map((p) => <Line key={`p${String(p["id"])}`} icon={wayIcon(wayOf(p))} title={`${t("money.pay.got")}, ${f.day(String(p["paid_at"]))}`} amount={<Mono>{`−${f.money(leftOf(p))}`}</Mono>} />)}
+        {cents(invoice["credited"]) > 0 ? <Line icon="minus" title={t("money.out.credited")} amount={<Mono>{f.money(-(num(invoice["credited"]) ?? 0))}</Mono>} /> : null}
+        {v.payments.filter((p) => !yes(p["voided"])).map((p) => <Line key={`p${String(p["id"])}`} icon={wayIcon(wayOf(p))} title={`${t("money.pay.got")}${comma}${f.day(String(p["paid_at"]))}`} amount={<Mono>{f.money(-leftOf(p))}</Mono>} />)}
       </ul>
     </About>
   );
@@ -152,7 +152,7 @@ function Take({ port, v, desk, now, onBack }: View) {
       act={
         way === "link" ? undefined : (
           <>
-            <span className="grow mo-foot" aria-live="polite">{lacks.length > 0 ? <span className="mut">{t("money.lacks", { x: lacks.join(", ") })}</span> : rich(`money.pay.as.${way}`, { x: f.money(sum ?? 0), d: <>{f.day(day)}</> })}</span>
+            <span className="grow mo-foot" aria-live="polite">{lacks.length > 0 ? <span className="mut">{t("money.lacks", { x: listText(locale, lacks) })}</span> : rich(`money.pay.as.${way}`, { x: f.money(sum ?? 0), d: <>{f.day(day)}</> })}</span>
             <Btn kind="main" size="big" className="mo-go" busy={saving.busy} disabled={lacks.length > 0 || (more > 0 && !held.frozen)} onClick={go}>{t(held.frozen ? "common.tryAgain" : "money.pay.save")}</Btn>
           </>
         )
@@ -250,7 +250,7 @@ function LinkPart({ port, v, desk, now }: Omit<View, "onBack">) {
 
 // ── money goes back ──
 function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: string | null }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, comma, list } = useI18n();
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
   const { invoice } = v;
@@ -301,7 +301,7 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
   const asked = (now?.back ?? []).filter((b) => b.state === "asked");
   const failed = (now?.back ?? []).find((b) => b.state === "failed") ?? null;
   const sub = rich("money.pay.sub", { n: no });
-  const about = <About port={port} v={v} label={payment === null ? t("money.out.paidSum") : `${t(`money.back.was.${wayOf(payment)}`)}, ${f.day(String(payment["paid_at"]))}`} sum={payment === null ? (num(invoice["paid"]) ?? 0) : (num(payment["amount"]) ?? 0)} />;
+  const about = <About port={port} v={v} label={payment === null ? t("money.out.paidSum") : `${t(`money.back.was.${wayOf(payment)}`)}${comma}${f.day(String(payment["paid_at"]))}`} sum={payment === null ? (num(invoice["paid"]) ?? 0) : (num(payment["amount"]) ?? 0)} />;
   const past = (
     <Timeline
       moments={[
@@ -340,7 +340,7 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
       onBack={onBack}
       act={
         <>
-          <span className="grow mo-foot" aria-live="polite">{lacks.length > 0 ? <span className="mut">{t("money.lacks", { x: lacks.join(", ") })}</span> : rich("money.back.readback", { x: f.money(sum ?? 0), who: <bdi>{who}</bdi>, n: no })}</span>
+          <span className="grow mo-foot" aria-live="polite">{lacks.length > 0 ? <span className="mut">{t("money.lacks", { x: list(lacks) })}</span> : rich("money.back.readback", { x: f.money(sum ?? 0), who: <bdi>{who}</bdi>, n: no })}</span>
           <Btn kind="main" size="big" className="mo-go" busy={saving.busy} disabled={lacks.length > 0} onClick={go}>{held.frozen ? t("common.tryAgain") : online ? (sum === null || sum <= 0 ? t("money.back.title") : rich("money.back.give", { x: f.money(sum) })) : t("money.back.write")}</Btn>
         </>
       }
@@ -352,7 +352,7 @@ function Back({ port, v, desk, now, onBack, paymentId }: View & { paymentId: str
         {about}
         <Card title={t("money.back.much")}>
           <fieldset disabled={held.frozen} className="col mo-form">
-            {could.length > 1 ? <Choose stack label={t("money.back.which")} list={could.map((p) => ({ value: String(p["id"]), label: `${t(`money.way.${wayOf(p)}`)}, ${f.day(String(p["paid_at"]))}`, sub: f.money(num(p["amount"]) ?? 0), icon: wayIcon(wayOf(p)) }))} value={String(payment["id"])} onPick={(p) => { setChosen(p); setAmount(null); setWay(null); }} /> : null}
+            {could.length > 1 ? <Choose stack label={t("money.back.which")} list={could.map((p) => ({ value: String(p["id"]), label: `${t(`money.way.${wayOf(p)}`)}${comma}${f.day(String(p["paid_at"]))}`, sub: f.money(num(p["amount"]) ?? 0), icon: wayIcon(wayOf(p)) }))} value={String(payment["id"])} onPick={(p) => { setChosen(p); setAmount(null); setWay(null); }} /> : null}
             <div className="mo-amount"><TextField mono inputMode="decimal" autoFocus autoComplete="off" label={t("money.amount")} value={text} hint={rich("money.upTo", { x: f.money(most) })} error={tooMuch ? rich("money.back.most", { x: f.money(Math.min(most, room + waiting)) }) : text.trim() !== "" && sum === null ? t("money.pay.notSum") : undefined} onChange={(e) => setAmount(e.target.value)} /></div>
             {rates.length > 1 && cents(most) > cents(waiting) ? <ForWhat lines={v.lines} value={target} disabled={held.frozen} onPick={(to, gross) => { setTarget(to); if (gross !== null) setAmount(typed(Math.min(gross + waiting, most), locale)); }} /> : null}
             <TextField label={t("money.reason")} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />

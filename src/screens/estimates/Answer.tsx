@@ -9,7 +9,7 @@ import { Failed, useEvery, useLast, useSaving } from "../../components/saving.ts
 import { SignaturePad, type Written } from "../../components/SignaturePad.tsx";
 import { Faces, Money, UrgencyChip } from "../../components/job.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
-import { Btn, Card, Chip, Choose, Empty, Icon, Pick, Say, TextArea, TextField } from "../../components/ui.tsx";
+import { Pieces, Btn, Card, Chip, Choose, Empty, Icon, Pick, Say, TextArea, TextField } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
@@ -91,7 +91,7 @@ const Head = ({ port, read, estimate, children, act }: { port: StaffPort; read: 
 };
 
 function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: StaffPort; read: EstimateRead; trouble: ReactNode; estimate: Row; onSee: () => void; onNew: () => void; onDone: (print: boolean) => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, list } = useI18n();
   const f = useFormat();
   const team = useStaff((s) => s.team);
   const signedIn = useMemo(() => str(team.find((p) => p["user_id"] === port.me().id)?.["id"]), [team, port]);
@@ -176,7 +176,7 @@ function Take({ port, read, trouble, estimate, onSee, onNew, onDone }: { port: S
     void saving.run(async () => {
       await addNote(port, read.job["id"], t("estimates.answer.handNote", {
         to: boss === null ? t("estimates.answer.colleague") : mention(boss), who: name === "" ? customer : name, n: String(estimate["version"]), sum: f.money(sum.total),
-        yes: wanted.map((l) => str(l["title"])).join(", "), no: asked.filter((l) => chosen.get(String(l["id"])) === false).map((l) => str(l["title"])).join(", ") || t("estimates.answer.nothingElse"),
+        yes: list(wanted.map((l) => str(l["title"]) ?? "")), no: list(asked.filter((l) => chosen.get(String(l["id"])) === false).map((l) => str(l["title"]) ?? "")) || t("estimates.answer.nothingElse"),
       }));
       tell(boss === null ? t("estimates.answer.handDone") : t("estimates.answer.handDoneTo", { who: firstOf(String(boss["name"])) }));
       changed();
@@ -391,12 +391,12 @@ function Given({ port, read, trouble, estimate, print, onPrinted }: { port: Staf
       </div>
       <div className="es-print" aria-hidden="true">
         <h2>{t("estimates.paper.title", { no: String(job["number"]) })}</h2>
-        <p>{[str(read.shop["shop_name"]), str(read.shop["street"]), str(read.shop["city"]), str(read.shop["phone"])].filter((x) => x !== null).join(" · ")}</p>
+        <p><Pieces rows={[str(read.shop["shop_name"]), str(read.shop["street"]), str(read.shop["city"]), str(read.shop["phone"])]} /></p>
         <p><b>{itemOf(job)}</b> · {rich("estimates.answer.sub", { n: num(estimate["version"]) ?? 1, at: f.when(String(estimate["sent_at"])) })}</p>
         {list(true)}
         {sums}
         <dl className="es-facts">{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        <p>{t("estimates.paper.wrong", { phone: str(read.shop["phone"]) ?? "" })}</p>
+        <p>{rich("estimates.paper.wrong", { phone: <bdi>{str(read.shop["phone"]) ?? ""}</bdi> })}</p>
       </div>
     </Head>
   );

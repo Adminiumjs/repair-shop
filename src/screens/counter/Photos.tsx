@@ -88,7 +88,7 @@ const showAs = async (port: StaffPort, itemId: string, file: Blob, name: string)
   await port.update("items", itemId, { photo: await port.upload("items", "photo", await shrink(file), name, itemId) });
 };
 function Pictures({ port, id }: { port: StaffPort; id: string }) {
-  const { t, rich } = useI18n();
+  const { t, rich, list } = useI18n();
   const f = useFormat();
   const read = useAsync(() => readTaken(port, id), [port, id]);
   const taken = useLast(read.status === "ready" ? read.value : null);
@@ -277,7 +277,7 @@ function Pictures({ port, id }: { port: StaffPort; id: string }) {
         <div className="c-shots">
           <div className="a"><Card title={t("counter.photos.title")}>{photos.length + sent.length === 0 ? <p className="mut">{t("workshop.taken.noPhotos")}</p> : strip}</Card></div>
           <div className="b"><Card title={t("counter.damage.title")}>{marks.length === 0 ? <p className="mut">{t("counter.damage.none")}</p> : <Marks marks={marks} />}</Card></div>
-          <div className="c"><Card title={t("counter.stays.title")}><p>{stays.length === 0 ? t("counter.slip.onlyItem") : stays.map((s) => str(s["what"])).join(", ")}</p></Card></div>
+          <div className="c"><Card title={t("counter.stays.title")}><p>{stays.length === 0 ? t("counter.slip.onlyItem") : list(stays.map((s) => str(s["what"]) ?? ""))}</p></Card></div>
         </div>
         <Card title={t("workshop.later")}><div className="col">{later.length === 0 ? <p className="mut">{t("workshop.later.none")}</p> : <LaterList port={port} rows={later} />}<div className="row wrap"><SeeLater key={jobId} port={port} jobId={jobId} onSaved={read.reload} /></div></div></Card>
       </Page>

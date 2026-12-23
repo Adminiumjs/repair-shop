@@ -73,7 +73,7 @@ function One({ port, id }: { port: StaffPort; id: string }) {
   return <Past port={port} h={read.value} icon={str(kinds.status === "ready" ? kinds.value.get(String(read.value.item["kind_id"]))?.["icon"] : null)} />;
 }
 function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | null }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, list } = useI18n();
   const f = useFormat();
   const { item, person, jobs, before } = h;
   const counter = port.me().can("people", "read");
@@ -139,7 +139,7 @@ function Past({ port, h, icon }: { port: StaffPort; h: History; icon: string | n
           cells: [
             <button key="n" type="button" className="c-link" onClick={() => goStaff("job", String(job["id"]))}><Tag no={String(job["number"])} /></button>,
             over(job) ? (collected === null ? "–" : f.date(collected)) : <StateChip key="s" state={job["state"] as JobState} />,
-            lines.map((l) => str(l["title"])).join(", "),
+            list(lines.map((l) => str(l["title"]) ?? "")),
             cameBack(job),
             declined[0] === undefined ? "" : <UrgencyChip key="u" urgency={(str(declined[0]["urgency"]) ?? "notice") as "safety" | "soon" | "notice"} />,
           ],

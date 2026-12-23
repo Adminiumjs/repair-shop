@@ -19,7 +19,7 @@ import { useAct, useAgain, useNow, useRead } from "./use.ts";
 const [NEXT, FREE] = [3, 2];
 
 export default function MyJobs({ port }: ScreenProps) {
-  const { t, rich } = useI18n();
+  const { t, rich, comma } = useI18n();
   const shop = useStaff((s) => s.shop);
   const { value, error, reload } = useRead(() => readMine(port), [port]);
   const { list: waiting } = useKept();
@@ -89,7 +89,7 @@ export default function MyJobs({ port }: ScreenProps) {
         {others.length > 0 ? (
           <span className="ws-late" style={{ color: "var(--warn)" }}>
             <Icon name="timer" size={17} />
-            <span>{rich("workshop.worksOnIt", { name: <>{others.map((o) => firstName(team.find((p) => idOf(p["user_id"]) === idOf(o["user_id"])))).filter((n) => n !== "").join(", ") || t("workshop.somebody")}</>, since: <Since at={String(others[0]!["started_at"])} now={now} /> })}</span>
+            <span>{rich("workshop.worksOnIt", { name: <>{others.map((o) => firstName(team.find((p) => idOf(p["user_id"]) === idOf(o["user_id"])))).filter((n) => n !== "").join(comma) || t("workshop.somebody")}</>, since: <Since at={String(others[0]!["started_at"])} now={now} /> })}</span>
           </span>
         ) : isLate(job, now) ? (
           <span className="ws-late">
@@ -140,7 +140,7 @@ export default function MyJobs({ port }: ScreenProps) {
             <Go className="ws-link" href={hrefOf("job", String(inHand["id"]))} onGo={() => open(inHand)}>{titleOf(inHand)}</Go>
           </h2>
           <p style={{ fontSize: 16 }}>
-            {customerOf(inHand)} · {isLate(inHand, now) ? <span className="ws-late"><Promised at={inHand["promised_at"]} now={now} late /></span> : <Promised at={inHand["promised_at"]} now={now} />}
+            <bdi>{customerOf(inHand)}</bdi> · {isLate(inHand, now) ? <span className="ws-late"><Promised at={inHand["promised_at"]} now={now} late /></span> : <Promised at={inHand["promised_at"]} now={now} />}
           </p>
           {on !== null ? (
             <>

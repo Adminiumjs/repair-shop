@@ -2,7 +2,7 @@
  * One kind of item: its words, its steps, what is asked at the drop-off, the fields of the item and the checks, with the
  * drop-off beside it as it will look. What was ever answered stays: a question in use is hidden, never thrown away.
  */
-import { useState, useSyncExternalStore, type DragEvent, type KeyboardEvent } from "react";
+import { useState, type DragEvent, type KeyboardEvent } from "react";
 
 import { iconOf } from "../../components/icons.ts";
 import { useSaving } from "../../components/saving.tsx";
@@ -14,6 +14,7 @@ import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
 import { choicesOf, lastPlace, moved, putInOrder, putTexts, savePart, setActive, textsOf, typedNew, type KindRow, type StaffPort, type Typed } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell } from "../../staff/state.ts";
+import { useMedia } from "../../state/useMedia.ts";
 import { PartForm, PartSheet, typeWord, wrongIn, type Editing } from "./PartSheet.tsx";
 import { lacks, WordsIn, Wrong } from "./parts.tsx";
 
@@ -23,12 +24,6 @@ const STEPS = [["has_check_step", "check"], ["has_approval_step", "approval"], [
 const ASKS = [["asks_reach", "reach"], ["code_possible", "code"], ["clock_on", "clock"]] as const;
 
 const NARROW = "(max-width: 1199px)";
-const watch = (tell: () => void) => {
-  const query = matchMedia(NARROW);
-  query.addEventListener("change", tell);
-  return () => query.removeEventListener("change", tell);
-};
-const useNarrow = (): boolean => useSyncExternalStore(watch, () => matchMedia(NARROW).matches, () => false);
 
 /** Every text of a kind that the shop writes. */
 function textsOfKind(k: KindRow) {
@@ -179,7 +174,7 @@ export function KindPage({ port, kind }: { port: StaffPort; kind: KindRow }) {
   const texts = textsOfKind(kind);
   const missing = lacks(texts, language);
   // Three columns where there is room, two on a tablet, where the questions come first.
-  const narrow = useNarrow();
+  const narrow = useMedia(NARROW);
   const full = on(kind.fields).length >= MOST;
   const say = (r: Row, column: "text" | "label") => wordsIn(r[column], language);
   const add = () => {

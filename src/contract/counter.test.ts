@@ -10,7 +10,7 @@ import { idOf, num } from "../data/rows.ts";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, refusalOf } from "../staff/port.ts";
 import {
-  addPhoto, doQuick, emptyItem, emptyPerson, findItems, finishIntake, findJobs, findPeople, handOver, newDraft, newProgress, newQuick, owedBy, readHanding, readHistory, readKinds, readPast, readProposals, readTaken, readToday, receiptUsed, saveDropOff,
+  addPhoto, doQuick, emptyItem, emptyPerson, findItems, finishIntake, findJobs, findPeople, handOver, newDraft, newProgress, newQuick, owedBy, readHanding, readHistory, readKinds, readPast, readProposals, readTaken, readToday, receiptUsed, saveDropOff, speakTo,
   type DraftItem, type HandPlan, type Shop as Counter, type StaffPort,
 } from "../staff/ports/counter.ts";
 import { readValues, saveValues } from "../staff/ports/fields.ts";
@@ -85,6 +85,19 @@ describe.skipIf(why !== null)(`the counter${why === null ? "" : `, skipped: ${wh
           expect((await mine("job_answers", "job_id", jobs[0]!["id"])).map((a) => a["answer"])).toEqual(["yes"]);
           expect((await mine("job_lines", "job_id", jobs[0]!["id"])).map((l) => [l["title"], n(l["gross"])])).toEqual([["Small service", 35]]);
           expect((await mine("job_lines", "job_id", jobs[2]!["id"])).map((l) => [l["title"], n(l["gross"])])).toEqual([["Rear brake", 20]]);
+        });
+        it("speaks another language once the customer picks one: their jobs, a package on the slip and they themselves", async () => {
+          const saved = await saveDropOff(ports.counter, newDraft(ports.counter, somebody(), [item("Red", { first: "package", packageId: pack("Small service").id }), item("Blue")]), desk);
+          const now = await speakTo(ports.counter, (await readTaken(ports.counter, saved.id!))!, "de-DE", desk.kinds, (job) => `${String(job["public_title"])} auf Deutsch`);
+          const there = (await readTaken(ports.counter, saved.id!))!;
+          for (const taken of [now, there]) {
+            expect(taken.jobs.map((j) => [j["language"], j["title_theirs"], j["public_title"]])).toEqual([["de-DE", "Red bike auf Deutsch", "Red bike"], ["de-DE", "Blue bike auf Deutsch", "Blue bike"]]);
+            expect([taken.drop["language"], (taken.lines.get(String(taken.jobs[0]!["id"])) ?? []).map((l) => [l["title"], n(l["gross"])])]).toEqual(["de-DE", [["Kleine Inspektion", 35]]]);
+          }
+          expect(there.person!["language"]).toBe("de-DE");
+          // Gone back to and saved again, the package is still the same one.
+          await saveDropOff(ports.counter, { ...saved, person: { ...saved.person, language: "de-DE" } }, desk);
+          expect((await mine("job_lines", "job_id", there.jobs[0]!["id"])).map((l) => l["title"])).toEqual(["Kleine Inspektion"]);
         });
         it("two presses at the same moment are one drop-off", async () => {
           const row = await shop.person();

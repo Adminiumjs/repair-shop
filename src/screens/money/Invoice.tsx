@@ -46,7 +46,7 @@ const LONGEST = 280;
 /** Above so much, the buyer's address belongs on every invoice (euros, by the shop's country). */
 const ADDRESS_ABOVE: Record<string, number> = { DE: 250, AT: 400 };
 function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, comma, list } = useI18n();
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
   const several = b.jobs.length > 1;
@@ -126,12 +126,12 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
       className="mo-page"
       title={t("money.invoice.title")}
       onBack={onBack}
-      sub={several && b.drop !== null ? rich("money.inv.subDrop", { no: String(b.drop["number"]), who: <bdi>{who}</bdi> }) : <>{str(b.job["public_title"])}, <bdi>{who}</bdi></>}
+      sub={several && b.drop !== null ? rich("money.inv.subDrop", { no: String(b.drop["number"]), who: <bdi>{who}</bdi> }) : <>{str(b.job["public_title"])}{comma}<bdi>{who}</bdi></>}
       act={
         <>
-          <b className="mo-big"><bdi dir="ltr">{f.money(total)}</bdi></b>
+          <b className="mo-big"><bdi>{f.money(total)}</bdi></b>
           <span className="grow mo-foot" aria-live="polite">
-            {lacks.length > 0 ? <span>{t("money.lacks", { x: lacks.join(", ") })}</span> : <span>{mails ? rich("money.inv.goesTo", { a: email }) : t(email === null ? "money.inv.noMail" : "money.inv.mailOff")}</span>}
+            {lacks.length > 0 ? <span>{t("money.lacks", { x: list(lacks) })}</span> : <span>{mails ? rich("money.inv.goesTo", { a: email }) : t(email === null ? "money.inv.noMail" : "money.inv.mailOff")}</span>}
             <br />
             <span className="mut">{t("money.inv.final")}</span>
           </span>
@@ -226,7 +226,7 @@ function Mailed({ v, on }: { v: Issued; on: boolean }) {
 
 type Asking = { what: "void" } | { what: "off" } | { what: "undo"; payment: Row };
 function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, comma } = useI18n();
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
   const [ask, setAsk] = useState<Asking | null>(null);
@@ -260,7 +260,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
       onBack={onBack}
       act={
         <>
-          <b className="mo-big"><bdi dir="ltr">{f.money(gone ? 0 : open)}</bdi></b>
+          <b className="mo-big"><bdi>{f.money(gone ? 0 : open)}</bdi></b>
           <span className="grow mo-foot">{t(gone ? "money.out.nothing" : open > 0 ? "money.still" : "money.out.allPaid")}{due !== null && open > 0 ? <><br /><span className={late ? "mo-bad" : "mut"}>{rich(late ? "money.out.late" : "money.out.due", { d: <>{f.day(due)}</> })}</span></> : null}</span>
           <Btn size="big" icon="printer" onClick={() => print(null)}>{t("money.print")}</Btn>
           {open > 0 && pays ? <Btn kind="main" size="big" className="mo-go" onClick={() => goStaff("payment", id)}>{t("money.payment.title")}</Btn> : null}
@@ -299,7 +299,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
                     <div className="row">
                       <span className="mo-ic"><Icon name={wayIcon(way)} /></span>
                       <span className={classes("grow", dead && "mut")}>
-                        {dead ? <s>{t(`money.way.${way}`)}</s> : t(`money.way.${way}`)}, {f.day(String(p["paid_at"]))}
+                        {dead ? <s>{t(`money.way.${way}`)}</s> : t(`money.way.${way}`)}{comma}{f.day(String(p["paid_at"]))}
                         <span className="sm sub mo-under">
                           {dead ? rich("money.out.undone", { x: <bdi>{str(p["void_reason"])}</bdi> }) : [str(p["transfer_reference"]), str(p["till_receipt_no"]) === null ? null : t("money.out.receipt", { n: str(p["till_receipt_no"])! }), str(p["last4"]) === null ? null : `•••• ${str(p["last4"])!}`, wayOf(p) === "online" ? null : str(p["by_name"])].filter((x) => x !== null).join(" · ")}
                           {gaveBack > 0 && !dead ? <><br />{rich("money.out.gaveBack", { x: f.money(gaveBack) })}</> : null}
@@ -316,7 +316,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
                   </li>
                 );
               })}
-              {v.credits.map((c) => <Line key={`c${String(c["id"])}`} icon="file-text" title={rich("money.out.credit", { n: String(c["number"]), d: <>{f.day(String(c["created_at"]))}</> })} sub={str(c["reason"])} amount={<span className="row"><Mono>{`−${f.money(num(c["amount"]) ?? 0)}`}</Mono><IconBtn quiet icon="printer" label={t("money.out.printCredit", { n: String(c["number"]) })} onClick={() => print(c)} /></span>} />)}
+              {v.credits.map((c) => <Line key={`c${String(c["id"])}`} icon="file-text" title={rich("money.out.credit", { n: String(c["number"]), d: <>{f.day(String(c["created_at"]))}</> })} sub={str(c["reason"])} amount={<span className="row"><Mono>{f.money(-(num(c["amount"]) ?? 0))}</Mono><IconBtn quiet icon="printer" label={t("money.out.printCredit", { n: String(c["number"]) })} onClick={() => print(c)} /></span>} />)}
             </ul>
           </Card>
         </div>
@@ -329,7 +329,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
             <SumBox row={invoice} rate={rateOf(lines.filter((l) => l["kind"] !== "note"))} rates={byRate(lines)} />
             {gone ? null : (
               <dl className="sum mo-more">
-                {cents(invoice["credited"]) > 0 ? <><dt>{t("money.out.credited")}</dt><dd><Mono>{`−${f.money(num(invoice["credited"]) ?? 0)}`}</Mono></dd></> : null}
+                {cents(invoice["credited"]) > 0 ? <><dt>{t("money.out.credited")}</dt><dd><Mono>{f.money(-(num(invoice["credited"]) ?? 0))}</Mono></dd></> : null}
                 <dt>{t("money.out.paidSum")}</dt><dd><Mono>{f.money(num(invoice["paid"]) ?? 0)}</Mono></dd>
                 {cents(invoice["refunded"]) > 0 ? <><dt>{t("money.out.refunded")}</dt><dd><Mono>{f.money(num(invoice["refunded"]) ?? 0)}</Mono></dd></> : null}
                 <dt className="all">{t("money.still")}</dt><dd className="all"><Mono>{f.money(open)}</Mono></dd>

@@ -102,9 +102,13 @@ export function listText(locale: string, rows: readonly string[]): string {
   return f.format(rows);
 }
 const COMMA: Record<string, string> = { ar: "، ", zh: "，" };
+/** The same of a language that is not the page's own. */
+export const commaIn = (locale: string): string => COMMA[locale.split("-")[0]!] ?? ", ";
+/** What is written in somebody's own language says which, and runs its way. */
+export const inTheirs = (locale: string): { lang: string; dir: "ltr" | "rtl" } => ({ lang: locale, dir: dirFor(locale) });
 const COLON: Record<string, string> = { fr: "\u00a0: ", zh: "：" };
 /** Everything said in one language, for a paper or a page that is not in this page's own. */
-export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), comma: COMMA[locale.split("-")[0]!] ?? ", ", colon: COLON[locale.split("-")[0]!] ?? ": " });
+export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), comma: commaIn(locale), colon: COLON[locale.split("-")[0]!] ?? ": " });
 
 const Ctx = createContext<I18n>(speak("en-US"));
 

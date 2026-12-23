@@ -41,7 +41,7 @@ interface Draft {
   kept: boolean;
 }
 function TheChecks({ port, read, noCode }: { port: StaffPort; read: JobRead; noCode: boolean }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, list } = useI18n();
   const { job, kind } = read;
   const id = String(job["id"]);
   const { list: waiting } = useKept();
@@ -154,10 +154,10 @@ function TheChecks({ port, read, noCode }: { port: StaffPort; read: JobRead; noC
       }
     });
   const fold =
-    !whole && okWords(t, now) !== null ? (
+    !whole && okWords({ t, list }, now) !== null ? (
       <button type="button" className="ws-fold" aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>
         <Icon name="circle-check" size={22} />
-        {okWords(t, now)}
+        {okWords({ t, list }, now)}
         <Icon name={showDone ? "chevron-up" : "chevron-down"} size={22} />
       </button>
     ) : null;

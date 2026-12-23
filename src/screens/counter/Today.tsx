@@ -132,7 +132,7 @@ export default function Today({ port }: ScreenProps) {
           <Tag no={String(n.job["number"])} />
         </div>
         <p>
-          <Icon name={n.kind === "question" ? "message-square" : n.kind === "call" ? "phone-call" : "circle-x"} size={16} className="c-in" style={{ display: "inline-block" }} /> {n.kind === "question" ? wordsAsked(n.approval) : rich(n.kind === "call" ? "counter.today.callAsked" : "counter.today.allDeclined", { t: f.time(n.at) })}
+          <Icon name={n.kind === "question" ? "message-square" : n.kind === "call" ? "phone-call" : "circle-x"} size={16} className="c-in" style={{ display: "inline-block" }} /> {n.kind === "question" ? <bdi>{wordsAsked(n.approval)}</bdi> : rich(n.kind === "call" ? "counter.today.callAsked" : "counter.today.allDeclined", { t: f.time(n.at) })}
         </p>
         {failed(`ready-${id}`)}
         {n.kind === "question" ? (
@@ -321,7 +321,7 @@ function AnswerSheet({ port, need, onClose }: SheetProps & { need: Need }) {
         <Tag no={String(need.job["number"])} />
         <span>{str(need.job["public_title"])}</span>
       </div>
-      <blockquote className="c-quote">{wordsAsked(need.approval)}</blockquote>
+      <blockquote className="c-quote" dir="auto">{wordsAsked(need.approval)}</blockquote>
       <TextArea label={t("counter.today.yourAnswer")} value={body} onChange={(e) => setBody(e.target.value)} autoFocus />
       <Failed saving={saving} />
     </Sheet>

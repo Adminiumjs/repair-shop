@@ -19,7 +19,7 @@ export function Marks({ marks }: { marks: readonly Row[] }) {
   );
 }
 export function AsTaken({ port, read }: { port: StaffPort; read: JobRead }) {
-  const { t, rich } = useI18n();
+  const { t, rich, colon, list } = useI18n();
   const f = useFormat();
   const { job, asTaken, marks, stays, later } = read;
   const [limit, fee] = [num(job["limit_amount"]), num(job["check_fee_agreed"])];
@@ -28,7 +28,7 @@ export function AsTaken({ port, read }: { port: StaffPort; read: JobRead }) {
       <div className="col">
         {asTaken.length === 0 ? <p className="mut">{t("workshop.taken.noPhotos")}</p> : <Strip urls={asTaken.map((p) => port.fileUrl(p)).filter((u) => u !== null)} mine={[]} />}
         {marks.length === 0 ? <p className="mut">{t("counter.damage.none")}</p> : <Marks marks={marks} />}
-        {stays.length === 0 ? null : <p>{t("counter.slip.stays")}: <b>{stays.map((s) => str(s["what"])).join(", ")}</b></p>}
+        {stays.length === 0 ? null : <p>{t("counter.slip.stays")}{colon}<b>{list(stays.map((s) => str(s["what"]) ?? ""))}</b></p>}
         {limit === null ? null : <p>{rich("workshop.taken.limit", { s: <Mono>{f.money(limit)}</Mono> })}</p>}
         {fee === null || fee === 0 ? null : <p>{rich("workshop.taken.fee", { s: <Mono>{f.money(fee)}</Mono> })}</p>}
         {later.length === 0 ? null : <div className="col tight_"><b>{t("workshop.later")}</b><LaterList port={port} rows={later} /></div>}

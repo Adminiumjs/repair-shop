@@ -85,7 +85,7 @@
   display: inline-flex;
 }
 .rs .sl-lang select {
-  appearance: none;
+  background-image: none;
   field-sizing: content;
   width: auto;
   min-height: 44px;
@@ -244,13 +244,14 @@
   min-height: 72px;
   min-width: 150px;
 }
+/* "Mon 15 Mar" fits three times on a phone; the day of most languages is longer. */
 .rs .sl-days {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
-.rs[lang|="ar"] .sl-days {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.rs[lang|="en"] .sl-days {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .rs .sl-days .btn {
   flex-direction: column;
@@ -384,8 +385,13 @@
   .rs .sl-kinds .btn {
     padding-inline: 6px;
   }
-  .rs .sl-days {
+  .rs[lang|="en"] .sl-days {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 480px) {
+  .rs .sl-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (min-width: 640px) {
@@ -418,7 +424,7 @@
     box-shadow: var(--shadow);
   }
   .rs .sl-days,
-  .rs[lang|="ar"] .sl-days {
+  .rs[lang|="en"] .sl-days {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .rs .sl-wide {

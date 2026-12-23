@@ -495,7 +495,7 @@
 }
 .rs .su-set {
   display: grid;
-  grid-template-columns: 270px minmax(0, 760px);
+  grid-template-columns: minmax(270px, max-content) minmax(0, 760px);
   gap: 24px;
   align-items: start;
 }
@@ -690,7 +690,7 @@
   }
   .rs .su-pk tr {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     gap: 2px 12px;
     padding: 10px 0;
     border-bottom: 1px solid var(--border);

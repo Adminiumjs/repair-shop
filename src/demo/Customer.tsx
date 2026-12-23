@@ -128,6 +128,7 @@ function Mail({ eyes }: { eyes: Eyes }) {
 
 /** A quick job without a name: the till printed a receipt, and that is all there is. */
 function Nobody() {
+  const { list } = useI18n();
   const w = useDemoWords();
   const f = useFormat();
   const shop = theShop();
@@ -147,7 +148,7 @@ function Nobody() {
           {paid === undefined ? null : <div><dt>{w("demo.nobody.receipt")}</dt><dd><Mono>{str(paid["till_receipt_no"]) ?? ""}</Mono></dd></div>}
           <div><dt>{w("demo.nobody.job")}</dt><dd><Mono>{str(job["number"]) ?? ""}</Mono></dd></div>
           {str(job["public_title"]) === null ? null : <div><dt>{w("demo.nobody.item")}</dt><dd dir="auto">{str(job["public_title"])}</dd></div>}
-          <div><dt>{w("demo.nobody.done")}</dt><dd dir="auto">{lines.map((l) => str(l["title"])).join(", ")}</dd></div>
+          <div><dt>{w("demo.nobody.done")}</dt><dd dir="auto">{list(lines.map((l) => str(l["title"]) ?? ""))}</dd></div>
           <div><dt>{w("demo.nobody.price")}</dt><dd>{f.money(num(invoice?.["total"]) ?? lines.reduce((sum, l) => sum + (num(l["gross"]) ?? 0), 0))}</dd></div>
         </dl>
         <p className="mut">{f.when(String(paid?.["paid_at"] ?? job["created_at"]))}</p>

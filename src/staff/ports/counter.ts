@@ -506,6 +506,30 @@ export interface Taken {
   /** What was asked, by the question's id. */
   questions: Map<string, Row>;
 }
+/**
+ * The customer reads another language than was noted: from here on it is theirs, for this drop-off and the next, and what
+ * stands on their slip is called anew in it. `titled` says what a job's item is called there. Gives back what is held now.
+ */
+export async function speakTo(port: StaffPort, taken: Taken, language: string, kinds: readonly Kind[], titled: (job: Row, item: Row | undefined) => string | null): Promise<Taken> {
+  const packages = kinds.flatMap((k) => k.packages);
+  if (taken.person !== null && taken.person["language"] !== language) await port.update("people", String(taken.person["id"]), { language });
+  const jobs: Row[] = [];
+  const lines = new Map(taken.lines);
+  for (const job of taken.jobs) {
+    const id = String(job["id"]);
+    jobs.push(await port.update("jobs", id, clean({ language, title_theirs: titled(job, taken.items.get(String(job["item_id"]))) ?? undefined })));
+    const renamed: Row[] = [];
+    for (const line of taken.lines.get(id) ?? []) {
+      const pack = line["source"] === "package" ? packages.find((p) => p.kindId === String(job["kind_id"]) && isCalled(p, line["title"])) : undefined;
+      const title = pack === undefined ? line["title"] : calledIn(pack, language);
+      renamed.push(title === line["title"] ? line : await port.update("job_lines", String(line["id"]), { title }));
+    }
+    lines.set(id, renamed);
+  }
+  // Last: while it still says the old language, a try that broke off is made again.
+  const drop = await port.update("drop_offs", String(taken.drop["id"]), { language });
+  return { ...taken, drop, jobs, lines };
+}
 /** Written at the drop-off, and not taken off again before the customer signed. */
 const LISTED = eq("state", "written");
 /** How items looked as they came in: each job's pictures, in the order they were taken. */

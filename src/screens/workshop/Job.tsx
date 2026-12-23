@@ -49,7 +49,7 @@ export default function Job({ port, rest }: ScreenProps) {
 }
 
 function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack: () => void }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, comma, colon, list } = useI18n();
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
   const { list: waiting } = useKept();
@@ -182,7 +182,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
   const phone = str(read.takenIn?.["reach_phone"]) ?? str(read.person?.["phone"]);
   const facts = (
     <>
-      <span>{customerOf(job)}</span>
+      <bdi>{customerOf(job)}</bdi>
       {phone === null ? null : <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}><Mono>{phone}</Mono></a>}
       <span>{str(job["promised_at"]) === null ? t("workshop.noPromise") : rich("workshop.promised", { day: <b>{f.day(String(job["promised_at"]))} <Mono>{f.time(String(job["promised_at"]))}</Mono></b> })}</span>
       <Who person={tech} name />
@@ -240,13 +240,13 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
         {others.length > 0 ? (
           <p className="ws-late" style={{ color: "var(--warn)" }}>
             <Icon name="timer" size={17} />
-            <span>{rich("workshop.worksOnIt", { name: <>{others.map((o) => firstName(team.find((p) => idOf(p["user_id"]) === idOf(o["user_id"])))).filter((n) => n !== "").join(", ") || t("workshop.somebody")}</>, since: <Since at={String(others[0]!["started_at"])} now={now} /> })}</span>
+            <span>{rich("workshop.worksOnIt", { name: <>{others.map((o) => firstName(team.find((p) => idOf(p["user_id"]) === idOf(o["user_id"])))).filter((n) => n !== "").join(comma) || t("workshop.somebody")}</>, since: <Since at={String(others[0]!["started_at"])} now={now} /> })}</span>
           </p>
         ) : null}
         {isHeld ? (
           missing.length > 0 ? (
             <Say tone="danger" icon="circle-x" title={t("workshop.notReady")} act={mayOpen(me, "parts") ? <button type="button" className="ws-text" onClick={() => goStaff("parts", id)}>{t("workshop.goToParts")}</button> : undefined}>
-              {whyWords(t, { key: "missing", n: missing.length })}: {missing.map((p) => str(p["title"])).join(", ")}.
+              {whyWords(t, { key: "missing", n: missing.length })}{colon}{list(missing.map((p) => str(p["title"]) ?? ""))}.
             </Say>
           ) : first !== null ? (
             <Say tone="danger" icon="circle-x" title={t("workshop.notReady")} act={<button type="button" className="ws-text" onClick={goToFirst}>{t("workshop.goTo", { check: textOfCheck(first, locale) })}</button>}>
@@ -268,12 +268,12 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
         {checks.filter((c) => c.safety && toldOf(c) !== null).map((c) => (
           <Say key={String(c.item["id"])} tone="danger" icon="shield-alert" title={t("workshop.toldSafe", { check: textOfCheck(c, locale) })}>
             {t("workshop.toldWords", { words: toldOf(c)! })}
-            {str(c.row?.["told_at"]) !== null ? <span className="mut sm" style={{ display: "block" }}>{str(c.row!["told_by"]) ?? t("workshop.somebody")}, <Since at={String(c.row!["told_at"])} now={now} /></span> : null}
+            {str(c.row?.["told_at"]) !== null ? <span className="mut sm" style={{ display: "block" }}>{str(c.row!["told_by"]) ?? t("workshop.somebody")}{comma}<Since at={String(c.row!["told_at"])} now={now} /></span> : null}
           </Say>
         ))}
         {declinedSafe.map(({ line, approval }) => (
           <Say key={String(line["id"])} tone="danger" icon="shield-alert" title={t("workshop.declinedSafe", { line: str(line["title"]) ?? "" })}>
-            {t("job.urgency.safety")}. {by(str(approval["channel"]) ?? "")}, <Since at={String(approval["said_at"] ?? approval["created_at"])} now={now} />.
+            {t("job.urgency.safety")}. {by(str(approval["channel"]) ?? "")}{comma}<Since at={String(approval["said_at"] ?? approval["created_at"])} now={now} />.
           </Say>
         ))}
         {read.comebackOf !== null || idOf(job["comeback_of"]) !== null ? (
@@ -286,7 +286,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
       <div className={priced ? "ws-grid three" : "ws-grid"} ref={box}>
         <div>
           <Card title={t("workshop.said")}>
-            {str(job["fault"]) !== null ? <p style={{ fontSize: 17 }}>“{str(job["fault"])}”</p> : <p className="mut">{t("workshop.saidNothing")}</p>}
+            {str(job["fault"]) !== null ? <p dir="auto" style={{ fontSize: 17 }}>“{str(job["fault"])}”</p> : <p className="mut">{t("workshop.saidNothing")}</p>}
             {read.asked.length === 0 ? null : (
               <dl className="ws-asked-in">
                 {read.asked.map(({ question, answer }) => (
@@ -301,7 +301,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
           {read.findings.length === 0 ? null : (
             <Card title={t("workshop.findings")}>
               <ul className="ws-lines">
-                {read.findings.map((x) => <li key={String(x["id"])}><span className="grow">{str(x["body"])}</span>{urgencyOf(x) === null ? null : <UrgencyChip urgency={urgencyOf(x)!} />}</li>)}
+                {read.findings.map((x) => <li key={String(x["id"])}><bdi className="grow">{str(x["body"])}</bdi>{urgencyOf(x) === null ? null : <UrgencyChip urgency={urgencyOf(x)!} />}</li>)}
               </ul>
             </Card>
           )}
@@ -472,8 +472,9 @@ const MoreRow = ({ icon, onClick, children }: { icon: IconName; onClick: () => v
 );
 /** "6 are OK", and the way to see them. */
 function Done({ checks, open, onOpen }: { checks: JobRead["checks"]; open: boolean; onOpen: () => void }) {
-  const { t } = useI18n();
-  const words = okWords(t, checks);
+  const i18n = useI18n();
+  const { t } = i18n;
+  const words = okWords(i18n, checks);
   if (words === null) return null;
   return (
     <div className="ws-okays">
@@ -513,7 +514,7 @@ function Parts({ port, read, writes }: { port: StaffPort; read: JobRead; writes:
 }
 
 function Notes({ port, read, now }: { port: StaffPort; read: JobRead; now: number }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const { list } = useKept();
   const act = useAct();
   const [text, setText] = useState<string | null>(null);
@@ -532,11 +533,11 @@ function Notes({ port, read, now }: { port: StaffPort; read: JobRead; now: numbe
             </span>
           </>
         ) : null}
-        {waiting.map((n) => <p key={n.id}>{n.body}<span className="mut sm" style={{ display: "block" }}>{t("workshop.notSentYet")}</span></p>)}
+        {waiting.map((n) => <p key={n.id}><bdi>{n.body}</bdi><span className="mut sm" style={{ display: "block" }}>{t("workshop.notSentYet")}</span></p>)}
         {read.notes.map((n) => (
           <p key={String(n["id"])} style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-            {str(n["body"])}
-            <span className="mut sm" style={{ display: "block" }}>{byName(str(n["by_name"]) ?? "")}{str(n["by_name"]) === null ? null : ", "}<Since at={String(n["created_at"])} now={now} /></span>
+            <bdi>{str(n["body"])}</bdi>
+            <span className="mut sm" style={{ display: "block" }}>{byName(str(n["by_name"]) ?? "")}{str(n["by_name"]) === null ? null : comma}<Since at={String(n["created_at"])} now={now} /></span>
           </p>
         ))}
         {read.notes.length + waiting.length === 0 && text === null ? <p className="mut">{t("workshop.noNotes")}</p> : null}

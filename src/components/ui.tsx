@@ -1,10 +1,12 @@
 /** The small parts every screen is drawn from. Their classes are Bench's (`styles/bench.css`). A press is 44 px at least. */
-import { useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { Fragment, useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 import { Mono, useI18n } from "../i18n/index.tsx";
 import { FLIPPED, ICONS, type IconName } from "./icons.ts";
 
 export { Mono };
+/** "Radwerk · Karlstr. 12 · 0341 0000 42": each piece runs its own way, or an Arabic line turns a phone number round. */
+export const Pieces = ({ rows }: { rows: readonly (string | null)[] }) => <>{rows.filter((x): x is string => x !== null && x !== "").map((x, i) => <Fragment key={i}>{i === 0 ? null : " · "}<bdi>{x}</bdi></Fragment>)}</>;
 export type { IconName };
 export type Tone = "n" | "accent" | "pos" | "warn" | "danger" | "info";
 export const classes = (...list: (string | false | undefined)[]) => list.filter((c): c is string => typeof c === "string" && c !== "").join(" ");
@@ -170,7 +172,8 @@ export function Field({ label, hint, error, children }: FieldProps & { children:
 }
 export const TextField = ({ label, hint, error, mono = false, style, ...rest }: FieldProps & { mono?: boolean } & InputHTMLAttributes<HTMLInputElement>) => (
   <Field label={label} hint={hint} error={error}>
-    {(p) => <input style={mono ? { font: "500 18px/1 var(--font-mono)", ...style } : style} {...rest} {...p} />}
+    {/* A sum, a phone number and an address of the net run from left to right in every language. */}
+    {(p) => <input dir={mono || ["tel", "email", "url"].includes(rest.type ?? "") ? "ltr" : undefined} style={mono ? { font: "500 18px/1 var(--font-mono)", ...style } : style} {...rest} {...p} />}
   </Field>
 );
 export const TextArea = ({ label, hint, error, ...rest }: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) => (

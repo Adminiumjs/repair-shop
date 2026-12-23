@@ -5,11 +5,14 @@
 import { useEffect, useRef } from "react";
 
 import { useI18n } from "../i18n/index.tsx";
+import { useMedia } from "../state/useMedia.ts";
 import { classes, Icon } from "./ui.tsx";
 
 const TYPED_INTO = "input, textarea, select, [contenteditable]";
 export function ScanField({ value, onChange, onEnter, big = false, listen = false, label }: { value: string; onChange: (text: string) => void; onEnter: (text: string) => void; big?: boolean; listen?: boolean; label?: string }) {
   const { t } = useI18n();
+  // The whole hint has no room on a phone; the field is still called by it.
+  const phone = useMedia("(max-width: 559px)");
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!listen) return;
@@ -34,7 +37,7 @@ export function ScanField({ value, onChange, onEnter, big = false, listen = fals
       }}
     >
       <Icon name="scan-barcode" size={big ? 34 : 20} />
-      <input ref={field} type="search" autoComplete="off" spellCheck={false} aria-label={label ?? t("staff.scanBig")} placeholder={big ? (label ?? t("staff.scanBig")) : t("staff.scan")} value={value} onChange={(e) => onChange(e.target.value)} />
+      <input ref={field} type="search" autoComplete="off" spellCheck={false} aria-label={label ?? t("staff.scanBig")} placeholder={big && !phone ? (label ?? t("staff.scanBig")) : t("staff.scan")} value={value} onChange={(e) => onChange(e.target.value)} />
     </form>
   );
 }

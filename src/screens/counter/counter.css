@@ -1088,9 +1088,8 @@
     flex-basis: 100%;
   }
   .rs .c-slip .p-foot > .btn:not(.p) {
-    flex: 1 1 40%;
-    min-width: 0;
-    padding-inline: 10px;
+    flex: 1 1 auto;
+    padding-inline: 8px;
     font-size: 16px;
   }
 }
@@ -1102,6 +1101,33 @@
   }
   .rs :is(.c-firsts, .c-pair.wide) {
     grid-template-columns: 1fr;
+  }
+  .rs .c-start .c-huge {
+    font-size: 20px;
+  }
+  .rs .c-slip .p-foot > .btn:not(.p) {
+    font-size: 15px;
+  }
+  .rs .c-slip .p-foot > .btn:not(.p) > svg {
+    display: none;
+  }
+  /* Ways to pay and how far to go: as many beside each other as their words have room for. */
+  .rs :is(.c-ways, .c-limits, .c-pair:has(> .btn)) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .rs :is(.c-ways, .c-limits, .c-pair) > .btn {
+    flex: 1 1 auto;
+  }
+  /* The day a job was collected, whole; what can be done with it on a line of its own. */
+  .rs .c-jobhead {
+    flex-wrap: wrap;
+  }
+  .rs .c-jobhead > .grow {
+    flex-basis: calc(100% - 110px);
+  }
+  .rs .c-jobhead > .btn {
+    flex: 1 1 auto;
   }
   .rs .c-days .btn {
     min-height: 92px;

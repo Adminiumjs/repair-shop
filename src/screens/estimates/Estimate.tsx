@@ -191,7 +191,7 @@ function Seen({ children }: { children: ReactNode }) {
 
 // ── a draft ──────────────────────────────────────────────────────────────────
 function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; read: EstimateRead; trouble: ReactNode; draft: Row | null; tabs: ReactNode; onSent: (id: string) => void }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, list } = useI18n();
   const f = useFormat();
   const saving = useSaving();
   const editor = useEditor(port, read, draft, locale);
@@ -317,7 +317,7 @@ function Write({ port, read, trouble, draft, tabs, onSent }: { port: StaffPort; 
       {banner}
       {late === null && replaced !== null && sends ? <Over title={t("estimates.replaces", { a: num(draft?.["version"]) ?? (num(replaced["version"]) ?? 1) + 1, b: num(replaced["version"]) ?? 1 })}>{rich("estimates.replacesSub", { at: <Since at={String(replaced["sent_at"])} now={port.now()} /> })}{read.online ? ` ${t("estimates.replacesLink", { a: num(draft?.["version"]) ?? 2 })}` : ""}</Over> : null}
       {beside !== null && str(beside["valid_until"]) !== null ? <Say tone="info" icon="file-text" title={rich("estimates.beside", { day: <span className="d">{f.day(str(beside["valid_until"])!)}</span> })}>{t("estimates.besideSub")}</Say> : null}
-      {doubled.length > 0 && sends ? <Say tone="warn" icon="circle-alert" title={t("estimates.doubled")} act={<Btn busy={saving.busy} onClick={() => goOn(() => keepNewLines(port, read, draft!))}>{t("estimates.keepNew")}</Btn>}>{doubled.map((l) => str(l["title"])).join(", ")}</Say> : null}
+      {doubled.length > 0 && sends ? <Say tone="warn" icon="circle-alert" title={t("estimates.doubled")} act={<Btn busy={saving.busy} onClick={() => goOn(() => keepNewLines(port, read, draft!))}>{t("estimates.keepNew")}</Btn>}>{list(doubled.map((l) => str(l["title"]) ?? ""))}</Say> : null}
       {editor.failed && !saving.failed ? <Say tone="danger" icon={refusalOf(editor.error) === null ? "wifi-off" : "circle-x"} title={t("estimates.lineLost")} act={<Btn icon="refresh-cw" busy={editor.busy} onClick={editor.again}>{t("common.tryAgain")}</Btn>}>{t("estimates.lineLostSub")}</Say> : null}
       <div className="es-cols editor">
         <Card

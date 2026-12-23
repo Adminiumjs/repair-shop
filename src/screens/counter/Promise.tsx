@@ -13,11 +13,11 @@ import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf, type Terms } from "../../staff/port.ts";
-import { finishIntake, openOn, priceIn, readHours, readProposals, readTaken, today, type StaffPort, type Taken } from "../../staff/ports/counter.ts";
+import { finishIntake, openOn, priceIn, readHours, readProposals, readTaken, speakTo, today, type StaffPort, type Taken } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
-import { dropDraft } from "./drafts.ts";
-import { Failed, ItemPicture, paintIn, pictureOf, SignaturePad, useSaving, type Written } from "./parts.tsx";
+import { draftAt, dropDraft, keepDraft } from "./drafts.ts";
+import { Failed, ItemPicture, paintIn, pictureOf, retitled, SignaturePad, useSaving, type Written } from "./parts.tsx";
 import { kindIcon, type Damage } from "./Photos.tsx";
 
 const LIMITS = [30, 50] as const;
@@ -36,10 +36,11 @@ export default function PromisePage({ port, rest }: ScreenProps) {
   return <Agree port={port} taken={taken} days={days} terms={terms} shop={shop} />;
 }
 
-function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Taken; days: Awaited<ReturnType<typeof readProposals>>; terms: Terms | null; shop: Row }) {
-  const { t, rich, locale } = useI18n();
+function Agree({ port, taken: first, days, terms, shop }: { port: StaffPort; taken: Taken; days: Awaited<ReturnType<typeof readProposals>>; terms: Terms | null; shop: Row }) {
+  const { t, rich, locale, list } = useI18n();
   const f = useFormat();
   const { team, person } = useStaff((s) => s);
+  const [taken, setTaken] = useState(first);
   const id = String(taken.drop["id"]);
   const asking = taken.jobs.filter((j) => (num(j["live_lines"]) ?? 0) === 0);
   const coded = taken.jobs.some((j) => yes(taken.kinds.get(String(j["kind_id"]))?.["code_possible"]));
@@ -66,12 +67,24 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
   const saving = useSaving();
   // The page speaks the customer's language while it is theirs, and the shop's again afterwards.
   const before = useRef<Language>(languageStore.get().language);
-  const theirs = matchLanguage(str(taken.drop["language"]));
+  const theirs = matchLanguage(str(first.drop["language"]));
   useEffect(() => {
     const back = before.current;
     if (theirs !== null && theirs !== back) void setLanguage(theirs);
     return () => void setLanguage(back);
   }, [theirs]);
+  // Another language is theirs from now on: their slip, their mails and their page speak it, and what they read here too.
+  const speaking = useSaving();
+  const speak = (next: Language) => {
+    void setLanguage(next);
+    void speaking.run(async () => {
+      const { kinds, titled } = await retitled(port, before.current, next);
+      const now = await speakTo(port, taken, next, kinds, (job, item) => titled(job, item, taken.answers.get(String(job["id"])) ?? []));
+      setTaken(now);
+      const draft = draftAt(id);
+      if (draft !== null) keepDraft({ ...draft, person: { ...draft.person, language: next }, items: draft.items.map((item) => ({ ...item, titleTheirs: null })) });
+    });
+  };
 
   const limitSum = limit === "other" ? priceIn(sum) : limit === null || limit === "none" ? null : Number(limit);
   const lacks = by === null ? "day" : limit === "other" && limitSum === null ? "sum" : !without && !written ? "sign" : without && who === null ? "who" : null;
@@ -91,7 +104,6 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
     });
   };
   const several = taken.jobs.length > 1;
-  const list = (rows: readonly string[]) => new Intl.ListFormat(locale, { type: "unit", style: "short" }).format(rows);
   const about = (j: Row) => {
     const key = String(j["id"]);
     const marks = (taken.marks.get(key) ?? []).map((m) => t("counter.promise.mark", { what: t(`counter.damage.${m["what"] as Damage}`), place: String(m["place"]) }));
@@ -101,7 +113,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
         <ItemPicture src={pictureOf(port, j, taken.items.get(String(j["item_id"])), several ? null : taken.drop)} icon={kindIcon(taken, j)} colour={paintIn(t, j["public_title"])} w={several ? 88 : 132} h={several ? 66 : 98} />
         <div className="grow col tight_">
           <b className="who">{theirTitle(j)}</b>
-          <p className="c-said">{str(j["fault"]) === null ? null : <q>{str(j["fault"])}</q>}</p>
+          <p className="c-said">{str(j["fault"]) === null ? null : <q dir="auto">{str(j["fault"])}</q>}</p>
           <p className="mut">
             {t("counter.promise.damage", { x: marks.length === 0 ? t("counter.promise.none") : list(marks) })}
             <br />
@@ -190,7 +202,7 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
         <label className="c-lang">
           <Icon name="globe" />
           <span className="vh">{t("staff.language")}</span>
-          <select value={locale} onChange={(e) => void setLanguage(e.target.value as Language)}>
+          <select value={locale} disabled={speaking.busy || saving.busy} onChange={(e) => speak(e.target.value as Language)}>
             {LANGUAGES.map((l) => <option key={l} value={l}>{NATIVE[l]}</option>)}
           </select>
         </label>
@@ -200,11 +212,12 @@ function Agree({ port, taken, days, terms, shop }: { port: StaffPort; taken: Tak
           <Btn kind="quiet" icon="arrow-left" onClick={() => goStaff("photos", id)}>{t("common.back")}</Btn>
           {without ? null : <Btn kind="quiet" onClick={() => { setWithout(true); setWritten(false); requestAnimationFrame(() => faces.current?.querySelector("button")?.focus()); }}>{t("counter.sign.withoutBtn")}</Btn>}
           <span className="grow" />
-          <Btn kind="main" size="big" icon="check" className="c-done" busy={saving.busy} onClick={done}>{t("counter.promise.done")}</Btn>
+          <Btn kind="main" size="big" icon="check" className="c-done" busy={saving.busy || speaking.busy} onClick={done}>{t("counter.promise.done")}</Btn>
         </>
       }
     >
       {offline ? <Offline onRetry={done} /> : <Failed saving={saving} />}
+      <Failed saving={speaking} />
       <div className="c-turned">
         <div className="col">{left}</div>
         <div className="col">{right}</div>

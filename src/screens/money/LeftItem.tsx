@@ -6,10 +6,10 @@ import { Tag, Timeline, type Moment } from "../../components/job.tsx";
 import { Failed, useKept, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
-import { Btn, Card, Choose, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
+import { Pieces, Btn, Card, Choose, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { byId, str, yes, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
-import { useI18n } from "../../i18n/index.tsx";
+import { inTheirs, commaIn, useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -49,7 +49,7 @@ interface Letter {
 }
 const OWNERS = ["own", "leased", "someone_else"] as const;
 function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | undefined; onBack: () => void }) {
-  const { t, rich, locale } = useI18n();
+  const { t, rich, locale, comma } = useI18n();
   const f = useFormat();
   const { shop, team, person: me } = useStaff((s) => s);
   const { left, job, person } = c;
@@ -94,9 +94,9 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
   const closed = str(left["closed_how"]);
   const past: (Moment & { at: string })[] = [
     ...(job["state"] === "collected" ? [{ at: String(job["collected_at"] ?? job["ended_at"]), key: "home", icon: "house" as const, when: f.when(String(job["collected_at"] ?? job["ended_at"])), what: <b>{t("money.left.was.collected")}</b> }] : []),
-    ...(closed !== null ? [{ at: String(left["closed_at"]), key: "closed", icon: "archive" as const, when: f.when(String(left["closed_at"])), what: <><b>{t(`money.end.${ENDINGS.find((e) => e === closed) ?? "other"}`)}</b>{str(left["closed_note"]) === null ? null : <><br />{str(left["closed_note"])}</>}</> }] : []),
-    ...c.notes.map((n) => ({ at: String(n["created_at"]), key: `n${String(n["id"])}`, icon: "message-square" as const, when: f.when(String(n["created_at"])), what: <>{str(n["body"])}<br /><span className="mut">{rich("money.left.notedBy", { who: <bdi>{str(n["by_name"]) ?? "–"}</bdi> })}</span></> })),
-    ...c.notices.map((n, i) => ({ at: n.at, key: `s${String(i)}`, icon: n.way === "letter" ? ("file-text" as const) : n.way === "text" ? ("message-square" as const) : ("mail" as const), when: f.day(n.at), what: <>{ofNotice(n)}{n.row?.["result"] === "returned" ? <span className="mo-warn">, {t("money.left.cameBack")}</span> : n.row?.["result"] === "delivered" ? `, ${t("money.left.delivered")}` : null}</> })),
+    ...(closed !== null ? [{ at: String(left["closed_at"]), key: "closed", icon: "archive" as const, when: f.when(String(left["closed_at"])), what: <><b>{t(`money.end.${ENDINGS.find((e) => e === closed) ?? "other"}`)}</b>{str(left["closed_note"]) === null ? null : <><br /><bdi>{str(left["closed_note"])}</bdi></>}</> }] : []),
+    ...c.notes.map((n) => ({ at: String(n["created_at"]), key: `n${String(n["id"])}`, icon: "message-square" as const, when: f.when(String(n["created_at"])), what: <><bdi>{str(n["body"])}</bdi><br /><span className="mut">{rich("money.left.notedBy", { who: <bdi>{str(n["by_name"]) ?? "–"}</bdi> })}</span></> })),
+    ...c.notices.map((n, i) => ({ at: n.at, key: `s${String(i)}`, icon: n.way === "letter" ? ("file-text" as const) : n.way === "text" ? ("message-square" as const) : ("mail" as const), when: f.day(n.at), what: <>{ofNotice(n)}{n.row?.["result"] === "returned" ? <span className="mo-warn">{comma}{t("money.left.cameBack")}</span> : n.row?.["result"] === "delivered" ? `${comma}${t("money.left.delivered")}` : null}</> })),
     { at: String(job["ready_at"]), key: "ready", icon: "circle-check" as const, when: f.day(String(job["ready_at"])), what: t("money.left.was.ready") },
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
@@ -123,8 +123,8 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
       className="mo-page mo-one"
       onBack={onBack}
       title={<span className="mo-title"><Picture port={port} job={job} item={c.item} kind={kind} w={96} h={72} /><Tag no={String(job["number"])} big /><span>{str(job["public_title"])}</span></span>}
-      sub={<><bdi>{who}</bdi> · {rich("money.since", { d: <>{f.day(String(job["ready_at"]))}</> })}, {f.count(daysSince(f.dayOf(String(job["ready_at"])), day), "day")}</>}
-      actions={<div className="mo-owes"><span className="sub">{t("money.left.owed")}</span><b><bdi dir="ltr">{f.money(over && job["state"] === "collected" ? 0 : c.owed)}</bdi></b></div>}
+      sub={<><bdi>{who}</bdi> · {rich("money.since", { d: <>{f.day(String(job["ready_at"]))}</> })}{comma}{f.count(daysSince(f.dayOf(String(job["ready_at"])), day), "day")}</>}
+      actions={<div className="mo-owes"><span className="sub">{t("money.left.owed")}</span><b><bdi>{f.money(over && job["state"] === "collected" ? 0 : c.owed)}</bdi></b></div>}
     >
       <Failed saving={saving} />
       {asked !== null ? (
@@ -173,7 +173,7 @@ function Item({ port, c, kind, onBack }: { port: StaffPort; c: One; kind: Row | 
                     <li key={String(row["id"])} className="mo-line mo-paid">
                       <div className="row">
                         <span className="mo-ic"><Icon name="file-text" /></span>
-                        <span className="grow">{ofNotice(n)}<span className="sm sub mo-under">{f.day(n.at)}{row["result"] === "returned" ? `, ${t("money.left.cameBack")}` : row["result"] === "delivered" ? `, ${t("money.left.delivered")}` : ""}</span></span>
+                        <span className="grow">{ofNotice(n)}<span className="sm sub mo-under">{f.day(n.at)}{row["result"] === "returned" ? `${comma}${t("money.left.cameBack")}` : row["result"] === "delivered" ? `${comma}${t("money.left.delivered")}` : ""}</span></span>
                         <Btn icon="printer" onClick={() => setPrinting({ to: addressOf(person, who), body: str(row["body"]) ?? "", kind: n.kind })}>{t("money.print")}</Btn>
                       </div>
                       {mayWrite && row["result"] !== "returned" && row["result"] !== "delivered" ? <div className="row wrap mo-acts"><Btn kind="quiet" onClick={() => save(() => port.update("left_notices", String(row["id"]), { result: "delivered" }))}>{t("money.left.itArrived")}</Btn><Btn kind="quiet" onClick={() => save(() => port.update("left_notices", String(row["id"]), { result: "returned" }))}>{t("money.left.itCameBack")}</Btn></div> : null}
@@ -258,11 +258,11 @@ function OnPaper({ port, shop, letter, job, by, onAsk }: { port: StaffPort; shop
   const f = theirs === null ? null : formatFor(theirs.locale, port.zone(), port.currency());
   const city = str(shop["city"])?.replace(/^\S*\d\S*\s+/, "") ?? "";
   return (
-    <div className="mo-print" aria-hidden="true">
-      <p>{[str(shop["shop_name"]), str(shop["street"]), str(shop["city"]), str(shop["phone"])].filter((x) => x !== null).join(" · ")}</p>
+    <div className="mo-print" aria-hidden="true" {...(theirs === null ? {} : inTheirs(theirs.locale))}>
+      <p><Pieces rows={[str(shop["shop_name"]), str(shop["street"]), str(shop["city"]), str(shop["phone"])]} /></p>
       <address>{letter.to.map((l, i) => <span key={i}>{l}<br /></span>)}</address>
-      <p className="mo-right">{[city, (f ?? formatFor(locale, port.zone(), port.currency())).dayYear(new Date(port.now()).toISOString())].filter((x) => x !== "").join(", ")}</p>
-      <h2>{String(job["number"])}, {theirTitle(job)}</h2>
+      <p className="mo-right">{[city, (f ?? formatFor(locale, port.zone(), port.currency())).dayYear(new Date(port.now()).toISOString())].filter((x) => x !== "").join(commaIn(theirs?.locale ?? locale))}</p>
+      <h2><bdi>{String(job["number"])}</bdi>{commaIn(theirs?.locale ?? locale)}<bdi>{theirTitle(job)}</bdi></h2>
       <p className="mo-body">{letter.body}</p>
       <p className="mo-body">{by}<br />{str(shop["shop_name"])}</p>
     </div>

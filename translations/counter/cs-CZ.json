@@ -472,7 +472,7 @@
   "counter.history.title": "Historie",
   "counter.history.saidNo": "odmítnuto: {x}",
   "counter.history.later": "Uděláno později: {n}.",
-  "counter.history.open": "Otevřeno",
+  "counter.history.open": "Otevřít",
   "counter.history.waits": "Ještě něco čeká na odpověď.",
   "counter.history.job": "Zakázka",
   "counter.history.collected": "Vyzvednuto",
