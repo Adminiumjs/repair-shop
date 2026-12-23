@@ -101,6 +101,8 @@ export class DemoShop extends World {
     const line = this.rows.get("invoice_lines")!.find((l) => String(this.rows.get("job_lines")!.find((j) => j["id"] === l["job_line_id"])?.["job_id"] ?? "") === String(jobId));
     return this.rows.get("invoices")!.find((i) => i["state"] !== "void" && (String(i["job_id"] ?? "") === String(jobId) || i["id"] === line?.["invoice_id"])) ?? null;
   }
+  /** The last payment somebody made at the shop's own till, with a name to it. */
+  lastAtTheTill = (): Row => this.rows.get("payments")!.filter((p) => p["way"] === "till_receipt" && p["person_id"] !== null).at(-1)!;
   /** Mails with a day of their own go when the clock gets there. */
   tick(): void {
     this.post.send();
