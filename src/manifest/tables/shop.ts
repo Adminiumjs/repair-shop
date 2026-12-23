@@ -42,6 +42,12 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   // Either of them makes an invoice one: a small business may have no VAT number.
   text("tax_number", 40, "Tax number", { ...opt, rules: { personal: false } }),
   text("vat_id", 40, "VAT number", { ...opt, rules: { personal: false } }),
+  // Where a transfer goes: printed on the invoice and in its mail. An IBAN, or where there is none an account number with the bank's code.
+  text("transfer_holder", 120, "Account holder", { ...opt, rules: { personal: false } }),
+  text("transfer_iban", 34, "IBAN", { ...opt, rules: { personal: false } }),
+  text("transfer_bic", 11, "BIC", { ...opt, rules: { personal: false } }),
+  text("transfer_account", 20, "Account number", { ...opt, rules: { personal: false } }),
+  text("transfer_bank_code", 12, "Sort code or routing number", { ...opt, rules: { personal: false } }),
   // Prices and estimates
   decimal("tax_rate", "VAT rate (%)", 2, { default: 0, ...positive }),
   bool("prices_with_tax", "Prices include VAT", true),
@@ -91,6 +97,21 @@ export const STAFF: Table = table(
     money("phone_answer_limit", "May note an answer by phone up to", { ...opt, ...positive }),
   ],
   { keyField: "name" },
+);
+
+/** Somebody signed in says which of the team they are. It ties nothing by itself: whoever may write the team confirms it. */
+export const SIGN_IN_WISHES: Table = table(
+  "sign_in_wishes",
+  "Sign-in request",
+  "Sign-in requests",
+  [
+    id,
+    createdAt,
+    staffUser("user_id", "Who", { ...opt, unique: true, rules: { stamp: { set: "user-id", on: "create", strict: true } } }),
+    text("user_name", 120, "Signed in as", { ...opt, rules: { personal: false, stamp: { set: "user-name", on: "create", strict: true } } }),
+    fk("staff_id", "staff", "Says they are"),
+  ],
+  { belongs: [{ column: "user_id", identity: true }] },
 );
 
 export const CLOSURES: Table = table(
@@ -290,4 +311,4 @@ export const ITEMS: Table = table(
   { keyField: "public_name" },
 );
 
-export const SHOP_TABLES: Table[] = [SETTINGS, STAFF, CLOSURES, OPENING_HOURS, KINDS, KIND_FIELDS, KIND_QUESTIONS, CHECKLISTS, CHECKLIST_ITEMS, PACKAGES, PACKAGE_LINES, PEOPLE_TABLE, ITEMS];
+export const SHOP_TABLES: Table[] = [SETTINGS, STAFF, SIGN_IN_WISHES, CLOSURES, OPENING_HOURS, KINDS, KIND_FIELDS, KIND_QUESTIONS, CHECKLISTS, CHECKLIST_ITEMS, PACKAGES, PACKAGE_LINES, PEOPLE_TABLE, ITEMS];
