@@ -25047,7 +25047,16 @@
                   {
                     "label": "VAT",
                     "amount": "{{invoice.tax.money}}"
-                  },
+                  }
+                ],
+                "onlyWith": "invoice.rate_2"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
                   {
                     "label": "Total",
                     "amount": "{{invoice.total.money}}"
@@ -25328,7 +25337,16 @@
                   {
                     "label": "MwSt.",
                     "amount": "{{invoice.tax.money}}"
-                  },
+                  }
+                ],
+                "onlyWith": "invoice.rate_2"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "total",
+              "data": {
+                "lines": [
                   {
                     "label": "Summe",
                     "amount": "{{invoice.total.money}}"

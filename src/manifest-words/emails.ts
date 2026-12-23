@@ -47,7 +47,9 @@ const invoiceIn = ({ label, say }: Words): Block[] => [
   { block: "email.rows", id: "lines", data: { from: { link: "invoice", table: "invoice_lines", via: "invoice_id", orderBy: "position", limit: 50, where: { column: "kind", in: ["line", "check_fee", "credit"] } }, row: { title: "{{row.title|}}", meta: `{{row.quantity.number}} × {{row.price.money}} · ${label("tax")} {{row.tax_rate.percent}} · ${label("net")} {{row.net.money}}`, amount: "{{row.gross.money}}" } } },
   { block: "email.rows", id: "notes", data: { from: { link: "invoice", table: "invoice_lines", via: "invoice_id", orderBy: "position", limit: 10, where: { column: "kind", in: ["note"] } }, row: { title: "{{row.title|}}" } } },
   ...[1, 2, 3].map((n) => facts(`rate-${String(n)}`, [[`${label("net")}, ${label("tax")} {{invoice.rate_${String(n)}.percent}}`, `{{invoice.net_${String(n)}.money}}`], [`${label("tax")} {{invoice.rate_${String(n)}.percent}}`, `{{invoice.tax_${String(n)}.money}}`]], only(`invoice.rate_${String(n)}`))),
-  facts("sums", [[label("net"), "{{invoice.net.money}}"], [label("taxAll"), "{{invoice.tax.money}}"], [label("total"), "{{invoice.total.money}}"]]),
+  // With one rate its lines above are the sums already.
+  facts("sums", [[label("net"), "{{invoice.net.money}}"], [label("taxAll"), "{{invoice.tax.money}}"]], only("invoice.rate_2")),
+  facts("total", [[label("total"), "{{invoice.total.money}}"]]),
   text("settled", say("settled"), { onlyWithout: OPEN }),
   text("please", say("please"), only(OPEN)),
   facts("iban", [[label("holder"), "{{practice.transfer_holder|}}"], [label("iban"), "{{practice.transfer_iban}}"]], only("practice.transfer_iban"), OPEN),

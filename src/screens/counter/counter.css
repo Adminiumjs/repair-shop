@@ -311,7 +311,7 @@
   overflow-wrap: anywhere;
 }
 /* Alone in its row it is a button, and as large as one. */
-.rs :is(.c-msg, .head) > .c-link {
+.rs :is(.c-msg, .head, .row) > .c-link {
   min-height: 44px;
 }
 
