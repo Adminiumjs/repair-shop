@@ -237,6 +237,12 @@ export class Caller {
         // not JSON
       }
       const error = (parsed as { error?: { code?: string; details?: Record<string, unknown> } } | null)?.error;
+      // Two saves at one moment: the database took this one back whole and Adminium says to try again, as the screens and a person do.
+      if (res.status === 409 && error?.code === "WRITE_CONFLICT" && error.details?.["retry"] === true && attempt < 3) {
+        console.warn(`[contract] ${method} ${path.split("?")[0]!}: a write conflict, sent again (${String(attempt + 1)})`);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        continue;
+      }
       return { status: res.status, body: parsed as T, code: error?.code, details: error?.details ?? {} };
     }
   }
