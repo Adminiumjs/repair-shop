@@ -51,7 +51,7 @@ describe.skipIf(why !== null)(`the bench${why === null ? "" : `, skipped: ${why}
           await shop.estimate(job, [{ title: "Chain", price: 4711 }]);
         }, 60_000);
         it("no list and no row the bench reads carries one", async () => {
-          for (const table of ["jobs", "job_lines", "job_parts", "estimates", "estimate_lines", "approvals", "approval_lines", "drop_offs", "packages", "package_lines", "handovers"]) {
+          for (const table of ["jobs", "job_lines", "job_parts", "estimates", "estimate_lines", "approvals", "approval_lines", "spoken", "drop_offs", "packages", "package_lines", "handovers"]) {
             const list = await as("bench").get<{ data: Row[] }>(`${shop.url(table)}?limit=200`);
             if (list.status === 403) continue;
             for (const row of ok(list).data) for (const column of MONEY) expect(Object.keys(row), `${table}.${column}`).not.toContain(column);

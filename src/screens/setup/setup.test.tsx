@@ -194,6 +194,25 @@ describe("what only Adminium can switch on", () => {
   });
 });
 
+describe("answers on the customer's page", () => {
+  it("take the address of the terms only as one a browser opens safely, and a limit as a price", async () => {
+    const world = await open("settings", { rest: "prices" });
+    expect(main()).not.toContain("Customers cannot answer online yet");
+    await type(field(page(), "Address of your terms"), "http://bikes.example/terms");
+    await type(field(page(), "Agree online up to"), "250,50");
+    await press(control(document, /^(Save|Keep)/));
+    expect(all(world, "settings")[0]!["terms_url"] ?? null).toBeNull();
+    await type(field(page(), "Address of your terms"), "https://bikes.example/terms");
+    await press(control(document, /^(Save|Keep)/));
+    await settle();
+    expect([all(world, "settings")[0]!["terms_url"], num(all(world, "settings")[0]!["online_limit"])]).toEqual(["https://bikes.example/terms", 250.5]);
+  });
+  it("wait for an address on the internet, and the page says so", async () => {
+    await open("settings", { rest: "prices", more: { status: { open: async () => false, note: () => Promise.reject(new Error()), link: () => Promise.reject(new Error()) } } });
+    expect(main()).toContain("Customers cannot answer online yet");
+  });
+});
+
 describe("whose name is whose", () => {
   const ada = () => {
     const world = sampleWorld();
