@@ -22,13 +22,14 @@ export const DROP_OFFS: Table = table(
     // The opening of the booked day: a slot is a day, never an hour.
     at("slot_at", "Booked day", opt),
     at("slot_remind_at", "Reminder of the slot", { ...opt, rules: { stamp: { set: { moment: { column: "slot_at", time: "09:00", minus: { days: 1 } } }, on: { columns: ["slot_at"] } } } }),
-    // Typed by a stranger; empty once the item is here and its customer is linked.
-    text("new_name", 160, "Name, as typed", { ...opt, rules: personal }),
-    text("new_email", 254, "E-mail, as typed", { ...opt, semantic: "email", rules: personal }),
-    text("new_phone", 40, "Phone, as typed", { ...opt, rules: personal }),
+    // Typed by a stranger; empty once the item is here and its customer is linked. The lengths are said twice: not every
+    // database holds a text to its width.
+    text("new_name", 160, "Name, as typed", { ...opt, rules: { ...personal, validation: { maxLength: 160 } } }),
+    text("new_email", 254, "E-mail, as typed", { ...opt, semantic: "email", rules: { ...personal, validation: { maxLength: 254, format: "email" } } }),
+    text("new_phone", 40, "Phone, as typed", { ...opt, rules: { ...personal, validation: { maxLength: 40 } } }),
     fk("kind_id", "kinds", "Kind", true),
-    text("item_words", 160, "Item, in the customer's words", opt),
-    text("fault_words", 1000, "Fault, in the customer's words", opt),
+    text("item_words", 160, "Item, in the customer's words", { ...opt, rules: { validation: { maxLength: 160 } } }),
+    text("fault_words", 1000, "Fault, in the customer's words", { ...opt, rules: { validation: { maxLength: 1000 } } }),
     { ...photos("photos", "Photos", 4), rules: { file: { accept: ["jpeg", "png"], maxBytes: 10_485_760, maxCount: 4, upload: { kinds: ["jpg", "png"], maxBytes: 10_485_760, maxCount: 4 } } } },
     text("reach_phone", 40, "Reach them meanwhile by phone", { ...opt, rules: personal }),
     text("reach_email", 254, "Reach them meanwhile by e-mail", { ...opt, semantic: "email", rules: personal }),

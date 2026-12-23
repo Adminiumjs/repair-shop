@@ -9,7 +9,7 @@ export type Section = (typeof SECTIONS)[number];
 /** Which section an address names; the first one for any other. */
 export const sectionOf = (rest: string | null): Section => SECTIONS.find((s) => s === rest) ?? "shop";
 
-export type As = "text" | "tel" | "email" | "area" | "country" | "price" | "percent" | "whole" | "time" | "priceType" | "tick";
+export type As = "text" | "tel" | "email" | "area" | "country" | "price" | "percent" | "whole" | "time" | "priceType" | "pageLook" | "tick";
 export interface Item<C extends string = string> {
   column: C;
   as: As;
@@ -35,7 +35,7 @@ export const ITEMS = {
     item("left_1_on", "tick", { start: false }), item("collect_after_days_1", "whole", { min: 1, max: 365, start: 7, required: true }), item("left_2_on", "tick", { start: false }), item("collect_after_days_2", "whole", { min: 1, max: 365, start: 30, required: true }),
     item("left_3_on", "tick", { start: false }), item("collect_after_days_3", "whole", { min: 1, max: 365, start: 60, required: true }), item("storage_fee_text", "area", { max: 300 }), item("left_steps", "area", { max: 4000 }),
   ],
-  slots: [item("slots_online", "tick", { start: false }), item("slots_a_day", "whole", { min: 0, max: 200, start: 4, required: true }), item("weeks_ahead", "whole", { min: 1, max: 6, start: 6, required: true })],
+  slots: [item("slots_online", "tick", { start: false }), item("slots_a_day", "whole", { min: 0, max: 200, start: 4, required: true }), item("weeks_ahead", "whole", { min: 1, max: 6, start: 6, required: true }), item("page_look", "pageLook", { start: "bench", required: true })],
   messages: [
     item("quiet_from", "time"), item("quiet_to", "time"),
     item("received_on", "tick", { start: true }), item("approve_on", "tick", { start: true }), item("waiting_on", "tick", { start: true }), item("day_moved_on", "tick", { start: true }), item("ready_on", "tick", { start: true }), item("collected_on", "tick", { start: false }),

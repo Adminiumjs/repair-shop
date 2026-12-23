@@ -68,6 +68,14 @@
       "routes": {
         "slot": "/"
       },
+      "embed": {
+        "paths": [
+          "/"
+        ],
+        "modes": [
+          "inline"
+        ]
+      },
       "skin": {
         "contract": "1.0"
       }
@@ -631,6 +639,38 @@
               "validation": {
                 "min": 1,
                 "max": 6
+              }
+            }
+          },
+          {
+            "ref": "page_look",
+            "type": "enum",
+            "enum": [
+              "bench",
+              "poster",
+              "editorial"
+            ],
+            "label": {
+              "en-US": "Look of the page for customers",
+              "de-DE": "Aussehen der Seite für Kunden"
+            },
+            "default": "bench",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "bench": {
+                    "en-US": "Bench",
+                    "de-DE": "Bench"
+                  },
+                  "poster": {
+                    "en-US": "Poster",
+                    "de-DE": "Poster"
+                  },
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Editorial"
+                  }
+                }
               }
             }
           },
@@ -3070,7 +3110,10 @@
             },
             "nullable": true,
             "rules": {
-              "personal": true
+              "personal": true,
+              "validation": {
+                "maxLength": 160
+              }
             }
           },
           {
@@ -3084,7 +3127,11 @@
             "nullable": true,
             "semantic": "email",
             "rules": {
-              "personal": true
+              "personal": true,
+              "validation": {
+                "maxLength": 254,
+                "format": "email"
+              }
             }
           },
           {
@@ -3097,7 +3144,10 @@
             },
             "nullable": true,
             "rules": {
-              "personal": true
+              "personal": true,
+              "validation": {
+                "maxLength": 40
+              }
             }
           },
           {
@@ -3118,7 +3168,12 @@
               "en-US": "Item, in the customer's words",
               "de-DE": "Stück, in den Worten des Kunden"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "maxLength": 160
+              }
+            }
           },
           {
             "ref": "fault_words",
@@ -3128,7 +3183,12 @@
               "en-US": "Fault, in the customer's words",
               "de-DE": "Fehler, in den Worten des Kunden"
             },
-            "nullable": true
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "maxLength": 1000
+              }
+            }
           },
           {
             "ref": "photos",
@@ -17327,6 +17387,7 @@
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
+            "page_look",
             "quiet_from",
             "quiet_to",
             "clock_on",
@@ -17926,6 +17987,7 @@
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
+            "page_look",
             "quiet_from",
             "quiet_to",
             "clock_on",
@@ -18678,6 +18740,7 @@
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
+            "page_look",
             "quiet_from",
             "quiet_to",
             "clock_on",
@@ -18736,6 +18799,7 @@
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
+            "page_look",
             "quiet_from",
             "quiet_to",
             "clock_on",
@@ -19507,6 +19571,7 @@
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
+            "page_look",
             "quiet_from",
             "quiet_to",
             "clock_on",
@@ -19565,6 +19630,7 @@
             "slots_online",
             "slots_a_day",
             "weeks_ahead",
+            "page_look",
             "quiet_from",
             "quiet_to",
             "clock_on",
@@ -20133,13 +20199,12 @@
         "shop_name",
         "street",
         "city",
-        "country",
         "phone",
         "reply_to",
         "hours_text",
         "slots_online",
         "weeks_ahead",
-        "eu_on"
+        "page_look"
       ]
     },
     {
@@ -20223,6 +20288,34 @@
       ]
     },
     {
+      "table": "closures",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "from_on",
+        "to_on",
+        "reason"
+      ],
+      "filters": [
+        {
+          "column": "active",
+          "op": "eq",
+          "value": true
+        },
+        {
+          "column": "to_on",
+          "op": "from-today"
+        }
+      ],
+      "requireSetting": [
+        {
+          "table": "settings",
+          "column": "slots_online"
+        }
+      ]
+    },
+    {
       "table": "drop_offs",
       "kind": "availability",
       "methods": [
@@ -20258,9 +20351,8 @@
       ],
       "requires": [
         "new_name",
-        "new_email",
         "kind_id",
-        "item_words",
+        "fault_words",
         "slot_at"
       ],
       "defaults": {
@@ -20282,7 +20374,10 @@
           "n": 2
         },
         "perKeyHour": 60,
-        "perIpHour": 5
+        "perIpHour": 5,
+        "plainText": [
+          "new_name"
+        ]
       },
       "requireSetting": [
         {
@@ -22414,7 +22509,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Hello {{recipient.first_name}}, you asked to bring something in on {{drop_off.slot_at.date}}. This is not a booking yet: we look at it and write to you."
+                  "Hello, you asked to bring something in on {{drop_off.slot_at.date}}. This is not a booking yet: we look at it and write to you."
                 ]
               }
             }
@@ -22437,7 +22532,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.first_name}}, Sie möchten uns am {{drop_off.slot_at.date}} etwas bringen. Das ist noch keine Buchung: Wir sehen es uns an und schreiben Ihnen."
+                  "Guten Tag, Sie möchten uns am {{drop_off.slot_at.date}} etwas bringen. Das ist noch keine Buchung: Wir sehen es uns an und schreiben Ihnen."
                 ]
               }
             }

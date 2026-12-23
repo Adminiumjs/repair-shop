@@ -54,7 +54,7 @@ export function buildManifest(): Record<string, unknown> {
     capabilities: ["email-delivery"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "internal", instances: true, routes: { today: "/today" } },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: { slot: "/" }, skin: { contract: SKIN_CONTRACT } },
+      { side: "customer", kind: "spa", entry: "index.html", env: ENV, instances: true, routes: { slot: "/" }, embed: { paths: ["/"], modes: ["inline"] }, skin: { contract: SKIN_CONTRACT } },
     ],
     navGroups: NAV_GROUPS,
     addOns: ADD_ONS,

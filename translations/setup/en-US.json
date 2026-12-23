@@ -266,7 +266,7 @@
   "setup.closed.from": "First day",
   "setup.closed.to": "Last day",
   "setup.closed.toSub": "Empty: one day only.",
-  "setup.closed.reason": "Why, if you like",
+  "setup.closed.reason": "Why, if you like. Customers read it on your page.",
   "setup.closed.add": "Add",
   "setup.closed.saved": "The closed days are saved.",
   "setup.closed.away": "Take out: {d}",
@@ -426,5 +426,10 @@
   "setup.set.vat_id.sub": "If Invoices & Receipts draws your invoices, type the number in that add-on's settings too.",
   "setup.miss.taxid": "Your tax number or VAT number",
   "setup.miss.taxid.sub": "An invoice needs one of them.",
-  "setup.miss.taxid.do": "Type it"
+  "setup.miss.taxid.do": "Type it",
+  "setup.set.page_look": "Look of your page for customers",
+  "setup.set.page_look.sub": "Colours and type only. The fields and words stay the same.",
+  "setup.look.bench": "Bench: calm, in petrol",
+  "setup.look.poster": "Poster: bold, with black edges",
+  "setup.look.editorial": "Editorial: like a book, in dark red"
 }

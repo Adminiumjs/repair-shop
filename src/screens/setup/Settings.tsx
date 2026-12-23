@@ -49,6 +49,7 @@ function Setting({ i, draft }: { i: Item<SettingColumn>; draft: Draft }) {
     case "area": return <TextArea {...shared} value={said} maxLength={i.max} onChange={set} />;
     case "country": return <SelectField {...shared} value={said} onChange={set} options={[{ value: "", label: t("setup.set.choose") }, ...countries]} />;
     // The EU repair form is no usual price while its official words are not confirmed; a shop that has it keeps it.
+    case "pageLook": return <SelectField {...shared} value={said} onChange={set} options={(["bench", "poster", "editorial"] as const).map((v) => ({ value: v, label: t(`setup.look.${v}`) }))} />;
     case "priceType": return <SelectField {...shared} value={said} onChange={set} options={(["rough", "fixed", "list", "eu_form"] as const).filter((v) => v !== "eu_form" || said === v).map((v) => ({ value: v, label: t(`setup.type.${v}`) }))} />;
     case "price":
     case "percent": return <TextField {...shared} className="su-short" mono inputMode="decimal" value={said} onChange={set} />;

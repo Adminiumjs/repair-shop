@@ -107,7 +107,7 @@
   "slot_reminder.preheader": "We expect you on {DAY}",
   "slot_reminder.subject": "Tomorrow: your slot at {SHOP}",
   "slot_reminder_text.text": "{SHOP}: we expect you on {DAY}. Does it no longer suit you? {PHONE}",
-  "slot_requested.body": "Hello {FIRST}, you asked to bring something in on {DAY}. This is not a booking yet: we look at it and write to you.",
+  "slot_requested.body": "Hello, you asked to bring something in on {DAY}. This is not a booking yet: we look at it and write to you.",
   "slot_requested.heading": "Your request is here",
   "slot_requested.preheader": "It is not booked yet",
   "slot_requested.subject": "We have your request for a slot",

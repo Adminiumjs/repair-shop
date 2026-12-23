@@ -107,7 +107,7 @@
   "slot_reminder.preheader": "Wir erwarten Sie am {DAY}",
   "slot_reminder.subject": "Morgen: Ihr Termin bei {SHOP}",
   "slot_reminder_text.text": "{SHOP}: Wir erwarten Sie am {DAY}. Passt es nicht mehr? {PHONE}",
-  "slot_requested.body": "Guten Tag {FIRST}, Sie möchten uns am {DAY} etwas bringen. Das ist noch keine Buchung: Wir sehen es uns an und schreiben Ihnen.",
+  "slot_requested.body": "Guten Tag, Sie möchten uns am {DAY} etwas bringen. Das ist noch keine Buchung: Wir sehen es uns an und schreiben Ihnen.",
   "slot_requested.heading": "Ihre Anfrage ist da",
   "slot_requested.preheader": "Noch ist nichts gebucht",
   "slot_requested.subject": "Ihre Anfrage ist bei uns",

@@ -266,7 +266,7 @@
   "setup.closed.from": "Erster Tag",
   "setup.closed.to": "Letzter Tag",
   "setup.closed.toSub": "Leer: nur ein Tag.",
-  "setup.closed.reason": "Warum, wenn Sie mögen",
+  "setup.closed.reason": "Warum, wenn Sie mögen. Kunden lesen es auf Ihrer Seite.",
   "setup.closed.add": "Hinzufügen",
   "setup.closed.saved": "Die geschlossenen Tage sind gespeichert.",
   "setup.closed.away": "Entfernen: {d}",
@@ -426,5 +426,10 @@
   "setup.set.vat_id.sub": "Wenn „Invoices & Receipts“ Ihre Rechnungen erstellt, tragen Sie die Nummer auch in den Einstellungen dieses Add-ons ein.",
   "setup.miss.taxid": "Ihre Steuernummer oder USt-IdNr.",
   "setup.miss.taxid.sub": "Eine Rechnung braucht eine von beiden.",
-  "setup.miss.taxid.do": "Eintragen"
+  "setup.miss.taxid.do": "Eintragen",
+  "setup.set.page_look": "Aussehen Ihrer Seite für Kunden",
+  "setup.set.page_look.sub": "Nur Farben und Schrift. Felder und Texte bleiben gleich.",
+  "setup.look.bench": "Bench: ruhig, in Petrol",
+  "setup.look.poster": "Poster: kräftig, mit schwarzen Kanten",
+  "setup.look.editorial": "Editorial: wie ein Buch, in Dunkelrot"
 }

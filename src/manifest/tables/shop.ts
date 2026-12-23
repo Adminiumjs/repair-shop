@@ -69,6 +69,7 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   bool("slots_online", "Customers may ask for a slot online", false),
   int("slots_a_day", "Drop-off slots a day", { default: 4, rules: { validation: { min: 0, max: 200 } } }),
   int("weeks_ahead", "Slots open this many weeks ahead", { default: 6, rules: { validation: { min: 1, max: 6 } } }),
+  choice("page_look", "Look of the page for customers", { bench: "Bench", poster: "Poster", editorial: "Editorial" }, { default: "bench" }),
   // Messages: nothing goes between these times but what somebody is waiting for.
   hhmm("quiet_from", "Messages wait from", true),
   hhmm("quiet_to", "Messages go again from", true),
