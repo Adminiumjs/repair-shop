@@ -4,7 +4,7 @@
  *
  * Demo build only.
  */
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { Loading } from "../components/States.tsx";
 import { Btn, Card, Icon, Mono } from "../components/ui.tsx";
@@ -39,6 +39,8 @@ function PartOf({ part }: { part: Part }) {
     </ul>
   );
 }
+/** "R-1042" is one word: no line ends inside it. */
+const whole = (text: string): ReactNode => text.split(/(\b[A-Z]{1,3}-\d+)/).map((part, i) => (i % 2 === 1 ? <span key={i} style={{ whiteSpace: "nowrap" }}>{part}</span> : part));
 const titleOf = (letter: Letter): string => (letter.by === "mail" ? letter.subject : letter.body);
 
 /** What may be done about a message: an estimate is answered, everything else can be looked at from the shop. */
@@ -98,7 +100,7 @@ function Mail({ eyes }: { eyes: Eyes }) {
                 <li key={String(message["id"])}>
                   <button type="button" aria-current={message === on?.message ? "true" : undefined} onClick={() => stage.set({ letter: String(message["id"]) })}>
                     <Icon name={letter.by === "mail" ? "mail" : "message-square"} size={20} />
-                    <span className="grow"><b dir="auto">{titleOf(letter)}</b><span className="mut">{f.when(String(message["sent_at"]))}</span></span>
+                    <span className="grow"><b dir="auto">{whole(titleOf(letter))}</b><span className="mut">{f.when(String(message["sent_at"]))}</span></span>
                   </button>
                 </li>
               ))}
@@ -111,7 +113,7 @@ function Mail({ eyes }: { eyes: Eyes }) {
                 <p className="mut">{on.letter.by === "text" ? `${w("demo.mail.text")} · ` : null}{w("demo.mail.to", { to: str(on.message["to_address"]) ?? "" })} · {f.when(String(on.message["sent_at"]))}</p>
                 {on.letter.by === "text" ? <p className="dm-bubble" dir="auto">{on.letter.body}</p> : (
                   <>
-                    <h2 dir="auto">{on.letter.subject}</h2>
+                    <h2 dir="auto">{whole(on.letter.subject)}</h2>
                     {on.letter.parts.map((part, i) => <PartOf key={i} part={part} />)}
                     <p className="dm-foot" dir="auto">{on.letter.footer}</p>
                   </>

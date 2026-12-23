@@ -742,6 +742,12 @@
   justify-content: space-between;
   gap: 16px;
 }
+.rs .c-paper header > :first-child {
+  min-width: 0;
+}
+.rs .c-paper header > :first-child .m {
+  white-space: normal;
+}
 .rs .c-paper.roll header {
   flex-direction: column;
 }
@@ -1109,7 +1115,7 @@
     font-size: 15px;
   }
   .rs .c-slip .p-foot > .btn:not(.p) > svg {
-    display: none;
+    display: none !important;
   }
   /* Ways to pay and how far to go: as many beside each other as their words have room for. */
   .rs :is(.c-ways, .c-limits, .c-pair:has(> .btn)) {
@@ -1131,7 +1137,19 @@
   }
   .rs .c-days .btn {
     min-height: 92px;
-    font-size: 16px;
+    padding-inline: 2px;
+    font-size: 15px;
+  }
+  .rs .c-days .btn > span:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rs .c-lang > svg {
+    display: none !important;
+  }
+  .rs .c-agree .p-head h1 {
+    font-size: 20px;
   }
   .rs .c-found {
     flex-wrap: wrap;

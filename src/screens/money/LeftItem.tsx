@@ -10,6 +10,7 @@ import { Pieces, Btn, Card, Choose, Empty, Icon, Mono, Pick, Say, TextArea, Text
 import { byId, str, yes, type Row, theirTitle } from "../../data/rows.ts";
 import { formatFor } from "../../i18n/format.ts";
 import { inTheirs, commaIn, useI18n } from "../../i18n/index.tsx";
+import { matchLanguage } from "../../i18n/locale.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import type { StaffPort } from "../../staff/port.ts";
@@ -232,7 +233,7 @@ function Write({ port, c, kind, who, may, onPrint }: { port: StaffPort; c: One; 
         {kind !== null ? null : <div className="mo-half" role="group" aria-label={t("money.letter.to")}><Pick on={to === "holder"} onPick={() => { setTo("holder"); setMine(null); }}>{rich("money.letter.toWho", { who: <bdi>{who}</bdi> })}</Pick><Pick on={to === "owner"} onPick={() => { setTo("owner"); setMine(null); }}>{t(c.left["owner_is"] === "leased" ? "money.letter.toFirm" : "money.letter.toOwner")}</Pick></div>}
         {to === "owner" && kind === null ? <TextArea label={t("money.letter.address")} rows={3} value={address} onChange={(e) => setAddress(e.target.value)} /> : null}
         {kind === "deadline" ? <p><b>{t("money.letter.until")}</b><br /><Mono>{f.dayYear(deadlineFrom(port))}</Mono> <span className="sub">{t("money.letter.weeks")}</span></p> : null}
-        <TextArea label={t("money.letter.text")} rows={6} maxLength={4000} value={text} onChange={(e) => setMine(e.target.value)} />
+        <TextArea {...inTheirs(matchLanguage(str(c.job["language"])) ?? locale)} label={t("money.letter.text")} rows={6} maxLength={4000} value={text} onChange={(e) => setMine(e.target.value)} />
         {lines.length < 2 ? <p className="mo-warn">{t("money.letter.noAddress")}</p> : null}
         <Btn kind="main" size="big" wide icon="printer" disabled={text.trim() === "" || lines.length === 0} onClick={() => onPrint({ to: lines, body: text.trim(), kind: kind ?? "reminder" })}>{t("money.letter.print")}</Btn>
         <p className="sm mut">{t("money.letter.after")}</p>
