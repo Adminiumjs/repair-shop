@@ -32,6 +32,11 @@ export const JOB_LINES: Table = table(
     // Of work and of parts. A check or a note is nothing that could be put right, so it counts for none.
     warranty,
     flag("warranted", "Under warranty from the pickup", { and: [eq("live", 1), among("type", "work", "part")] }),
+    // A line is work somebody agreed to, so its months may grow and never shrink, whoever writes: counted from the day
+    // it was written they make a day, and that day moves later only (`states.ts`).
+    choice("state", "State", { written: "Written" }, { default: "written" }),
+    int("warranty_days", "Warranty (days)", { default: 0, rules: { formula: { ceil: { mul: [{ coalesce: ["warranty_months", 0] }, 30.4375] } } } }),
+    date("promised_until", "Warranty at least until", { ...opt, rules: { stamp: { set: { addDays: { date: "created_at", days: "warranty_days" } }, on: { columns: ["warranty_days"] }, strict: true } } }),
     choice("part_state", "New or used", PART_STATES, opt),
     int("minutes", "Minutes", { ...opt, rules: { validation: { min: 0 } } }),
     money("approved_gross", "Approved", { ...opt, rules: always("approval_line_id", "gross") }),

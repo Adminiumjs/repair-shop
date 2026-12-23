@@ -113,6 +113,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
       noDelete: { when: "numbered" },
     },
   ),
+  // The warranty of agreed work: longer at any time, never shorter.
+  job_lines: states("state", "written", { written: [] }, { onlyLater: ["promised_until"] }),
   // Closed from its first moment, whoever asks: a correction is a document of its own.
   invoice_lines: states("state", "written", { written: [] }, { lock: { when: ["written"], except: ["job_line_id"] }, noDelete: { when: ["written"] } }),
 };

@@ -10580,6 +10580,77 @@
             }
           },
           {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "written"
+            ],
+            "label": {
+              "en-US": "State",
+              "de-DE": "Stand"
+            },
+            "default": "written",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "written": {
+                    "en-US": "Written",
+                    "de-DE": "Geschrieben"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "warranty_days",
+            "type": "int",
+            "label": {
+              "en-US": "Warranty (days)",
+              "de-DE": "Gewährleistung (Tage)"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "ceil": {
+                  "mul": [
+                    {
+                      "coalesce": [
+                        "warranty_months",
+                        0
+                      ]
+                    },
+                    30.4375
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "promised_until",
+            "type": "date",
+            "label": {
+              "en-US": "Warranty at least until",
+              "de-DE": "Gewährleistung mindestens bis"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addDays": {
+                    "date": "created_at",
+                    "days": "warranty_days"
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "warranty_days"
+                  ]
+                },
+                "strict": true
+              }
+            }
+          },
+          {
             "ref": "part_state",
             "type": "enum",
             "enum": [
@@ -11105,7 +11176,17 @@
             }
           }
         ],
-        "keyField": "title"
+        "keyField": "title",
+        "states": {
+          "column": "state",
+          "initial": "written",
+          "moves": {
+            "written": []
+          },
+          "onlyLater": [
+            "promised_until"
+          ]
+        }
       },
       {
         "ref": "job_parts",
@@ -17458,6 +17539,9 @@
             "unit",
             "warranty_months",
             "warranted",
+            "state",
+            "warranty_days",
+            "promised_until",
             "part_state",
             "minutes",
             "dropped_at",
