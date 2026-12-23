@@ -351,7 +351,7 @@ function Given({ port, read, trouble, estimate, print, onPrinted }: { port: Staf
   );
   const sums = (
     <div className="es-total">
-      <span className="grow mut">{rich("estimates.vatIn", { sum: <Money of={said["approved_tax"]} /> })}</span>
+      <span className="grow mut">{rich("estimates.vatIn", { sum: <Money of={said["tax"]} /> })}</span>
       <span className="big">{f.money(total)}</span>
     </div>
   );
