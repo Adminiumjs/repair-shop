@@ -29,7 +29,8 @@ for (const size of ["desk", "phone"] as const)
           await card.getByRole("button").nth(side).click();
           await expect(page.getByRole("dialog")).toHaveCount(0);
           await drawn(page);
-          await expect.soft(page).toHaveScreenshot(`demo-${story}-${side === 0 ? "shop" : "customer"}-${size}.png`);
+          // Photographed once each: the shop's side as on its desk, the customer's as on their phone.
+          if ((side === 0) === (size === "desk")) await expect.soft(page).toHaveScreenshot(`demo-${story}-${side === 0 ? "shop" : "customer"}-${size}.png`);
           await sound(page, said);
         }
       });
