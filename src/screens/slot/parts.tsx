@@ -22,6 +22,8 @@ export function hoursLine(shop: Shop, offer: Offer, locale: string, t: T): strin
   const name = (weekday: string) => weekdayText(locale, dayNamed(weekday));
   return hourRows(offer.hours)
     .map((r) => t("slot.hours", { days: r.from === r.to ? name(r.from) : t("slot.hoursSpan", { from: name(r.from), to: name(r.to) }), times: `${r.opens}–${r.closes}` }))
+    // A day and its times stay on one line.
+    .map((row) => row.replace(/ (?=\d)/, "\u00a0"))
     .join(locale.startsWith("ar") ? "، " : ", ");
 }
 /** A line with its times in the figures' face. */

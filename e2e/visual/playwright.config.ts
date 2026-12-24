@@ -25,8 +25,8 @@ export default defineConfig({
   workers: process.env["CI"] ? 2 : 3,
   timeout: 60_000,
   reporter: [["list"], ["html", { open: "never", outputFolder: "../../playwright-report" }]],
-  // Smoothing of letters only: a box that moved or a colour that changed is far more.
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, threshold: 0.2, animations: "disabled", caret: "hide", scale: "css" } },
+  // Smoothing of letters only. Counted in pixels, not as a share of the page: on a long page one lost line is under 0.2 %.
+  expect: { toHaveScreenshot: { maxDiffPixels: 60, threshold: 0.2, animations: "disabled", caret: "hide", scale: "css" } },
   use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${String(PORT)}/`, contextOptions: { reducedMotion: "reduce" }, timezoneId: "Europe/Berlin", deviceScaleFactor: 1, trace: "retain-on-failure" },
   projects: [{ name: "chromium" }],
   webServer: [
