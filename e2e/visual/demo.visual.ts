@@ -36,7 +36,7 @@ for (const size of ["desk", "phone"] as const)
       });
     }),
   );
-for (const [name, size, colorScheme, locale] of [["start", "desk", "light", "en-US"], ["start", "phone", "dark", "de-DE"], ["start-arabic", "phone", "light", "ar-EG"]] as const)
+for (const [name, size, colorScheme, locale] of [["start", "desk", "light", "en-US"], ["start", "phone", "dark", "de-DE"], ["start-arabic", "phone", "light", "ar-EG"], ["start-french", "phone", "light", "fr-FR"], ["start-danish", "phone", "light", "da-DK"], ["start-czech", "phone", "light", "cs-CZ"], ["start-simplified", "phone", "light", "zh-CN"], ["start-traditional", "phone", "light", "zh-TW"]] as const)
   test.describe(() => {
     test.use({ locale, colorScheme, viewport: viewport(size) });
     test(`demo-${name}-${size}`, async ({ page }) => {
