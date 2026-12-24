@@ -329,6 +329,8 @@ describe.skipIf(why !== null)(`the page for customers${why === null ? "" : `, sk
           await expect(client.upload(create, "photos", blob(PNG), "x.png")).rejects.toBeInstanceOf(PublicApiError);
           const port = await page();
           expect(await port.shop()).toMatchObject({ open: false, name: "Speiche & Platine", phone: "0341 0000 42" });
+          // When somebody answers the phone is on the page still.
+          expect((await port.offer()).hours.length).toBeGreaterThan(4);
           expect(await trouble(port.send(ask()))).toEqual({ why: "off" });
           expect((await requests()).length).toBe(count);
         } finally {

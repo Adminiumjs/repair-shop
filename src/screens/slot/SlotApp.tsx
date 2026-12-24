@@ -15,6 +15,7 @@ import { Form } from "./Form.tsx";
 import { LegalLinks } from "./LegalLinks.tsx";
 import { hoursLine, OnItsWay, SendTrouble, ShopCard } from "./parts.tsx";
 
+const NO_OFFER: Offer = { kinds: [], hours: [] };
 const NO_LEGAL: Legal = { version: null, publishedAt: null, texts: {} };
 type Read = { shop: Shop; offer: Offer; legal: Legal };
 
@@ -28,11 +29,14 @@ export default function SlotApp({ port, view, rest }: { port: PublicPort; view: 
     setFailed(null);
     try {
       const [shop, legal] = await Promise.all([port.shop(), port.legal().catch(() => NO_LEGAL)]);
-      // Switched off, Adminium answers nothing more, and the page needs nothing more.
-      const offer = shop.open ? await port.offer() : { kinds: [], hours: [] };
+      // Switched off, the page still says when somebody answers the phone. Not knowing the hours is no reason to say nothing.
+      const offer = await port.offer().catch((error: unknown) => {
+        if (shop.open) throw error;
+        return NO_OFFER;
+      });
       setRead({ shop, offer, legal });
     } catch (error) {
-      if (troubleOf(error).why === "off") setRead((before) => ({ shop: { ...(before?.shop ?? NOBODY), open: false }, offer: { kinds: [], hours: [] }, legal: before?.legal ?? NO_LEGAL }));
+      if (troubleOf(error).why === "off") setRead((before) => ({ shop: { ...(before?.shop ?? NOBODY), open: false }, offer: before?.offer ?? NO_OFFER, legal: before?.legal ?? NO_LEGAL }));
       else setFailed(error);
     }
   }, [port]);

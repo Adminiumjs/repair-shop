@@ -249,6 +249,13 @@ describe("a shop that takes none", () => {
     expect(main().querySelector('a[href="tel:0341000042"]')).not.toBeNull();
     expect(main().querySelector("form")).toBeNull();
   });
+  it("switched off, it says when somebody answers, or nothing where that can't be read", async () => {
+    await open({}, { query: "page=off" });
+    expect(textOf(main())).toContain("Mon to Fri 09:00–18:00");
+    await open({ offer: () => Promise.reject(new AskError({ why: "other" })) }, { query: "page=off" });
+    expect(textOf(main())).toContain("Please call us");
+    expect(textOf(main())).not.toContain("09:00");
+  });
   it("without a number names no call", async () => {
     const base = samplePublic(world(), new URLSearchParams("page=off"));
     await open({ shop: async () => ({ ...(await base.shop()), phone: null }) });
