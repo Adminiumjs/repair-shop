@@ -230,6 +230,8 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         await noteCalled(ports.counter, wish.approval, "Called back, as they asked.");
         expect([await need(), n((await shop.row("jobs", id))["wants_word"])]).toEqual([undefined, 0]);
         // Later they ask again: what was settled before hides nothing.
+        // MySQL keeps a moment to the whole second, so "later" is a few seconds here, not the same one.
+        await shop.later(shop.now() + 5_000);
         expect((await door("say", { token, language: "en-US", about, kind: "call", key: crypto.randomUUID() })).status).toBe(200);
         expect((await need())?.kind).toBe("call");
         expect((await shop.rows("estimates")).filter((e: Row) => String(e["job_id"]) === id).map((e) => e["state"])).toEqual(["sent"]);
