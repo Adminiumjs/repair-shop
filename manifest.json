@@ -33666,14 +33666,14 @@
                 "waiting_approval"
               ],
               "label": {
-                "en-US": "Waiting for your answer",
-                "de-DE": "Wartet auf Ihre Antwort",
-                "fr-FR": "Attend votre réponse",
-                "da-DK": "Venter på dit svar",
-                "cs-CZ": "Čeká na vaši odpověď",
-                "ar-EG": "بانتظار ردك",
-                "zh-CN": "等待您的回复",
-                "zh-TW": "等待您的回覆"
+                "en-US": "Your estimate",
+                "de-DE": "Ihr Kostenvoranschlag",
+                "fr-FR": "Votre devis",
+                "da-DK": "Dit prisoverslag",
+                "cs-CZ": "Vaše kalkulace",
+                "ar-EG": "عرض السعر الخاص بك",
+                "zh-CN": "您的报价单",
+                "zh-TW": "您的報價單"
               },
               "at": "asked_at"
             },
@@ -41082,10 +41082,6 @@
                   {
                     "label": "Total",
                     "amount": "{{job.price_total.money}}"
-                  },
-                  {
-                    "label": "Opening hours",
-                    "amount": "{{practice.hours_text|}}"
                   }
                 ]
               }
@@ -41099,6 +41095,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "hours",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Opening hours",
+                    "amount": "{{practice.hours_text}}"
+                  }
+                ],
+                "onlyWith": "practice.hours_text"
               }
             }
           ],
@@ -41144,10 +41153,6 @@
                   {
                     "label": "Summe",
                     "amount": "{{job.price_total.money}}"
-                  },
-                  {
-                    "label": "Öffnungszeiten",
-                    "amount": "{{practice.hours_text|}}"
                   }
                 ]
               }
@@ -41161,6 +41166,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "hours",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Öffnungszeiten",
+                    "amount": "{{practice.hours_text}}"
+                  }
+                ],
+                "onlyWith": "practice.hours_text"
               }
             }
           ],
@@ -41206,10 +41224,6 @@
                   {
                     "label": "Total",
                     "amount": "{{job.price_total.money}}"
-                  },
-                  {
-                    "label": "Horaires",
-                    "amount": "{{practice.hours_text|}}"
                   }
                 ]
               }
@@ -41223,6 +41237,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "hours",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Horaires",
+                    "amount": "{{practice.hours_text}}"
+                  }
+                ],
+                "onlyWith": "practice.hours_text"
               }
             }
           ],
@@ -41268,10 +41295,6 @@
                   {
                     "label": "I alt",
                     "amount": "{{job.price_total.money}}"
-                  },
-                  {
-                    "label": "Åbningstider",
-                    "amount": "{{practice.hours_text|}}"
                   }
                 ]
               }
@@ -41285,6 +41308,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "hours",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Åbningstider",
+                    "amount": "{{practice.hours_text}}"
+                  }
+                ],
+                "onlyWith": "practice.hours_text"
               }
             }
           ],
@@ -41330,10 +41366,6 @@
                   {
                     "label": "Celkem",
                     "amount": "{{job.price_total.money}}"
-                  },
-                  {
-                    "label": "Otevírací doba",
-                    "amount": "{{practice.hours_text|}}"
                   }
                 ]
               }
@@ -41347,6 +41379,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "hours",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Otevírací doba",
+                    "amount": "{{practice.hours_text}}"
+                  }
+                ],
+                "onlyWith": "practice.hours_text"
               }
             }
           ],
@@ -41392,10 +41437,6 @@
                   {
                     "label": "الإجمالي",
                     "amount": "{{job.price_total.money}}"
-                  },
-                  {
-                    "label": "ساعات العمل",
-                    "amount": "{{practice.hours_text|}}"
                   }
                 ]
               }
@@ -41409,6 +41450,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "hours",
+              "data": {
+                "lines": [
+                  {
+                    "label": "ساعات العمل",
+                    "amount": "{{practice.hours_text}}"
+                  }
+                ],
+                "onlyWith": "practice.hours_text"
               }
             }
           ],
@@ -41454,10 +41508,6 @@
                   {
                     "label": "合计",
                     "amount": "{{job.price_total.money}}"
-                  },
-                  {
-                    "label": "营业时间",
-                    "amount": "{{practice.hours_text|}}"
                   }
                 ]
               }
@@ -41471,6 +41521,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "hours",
+              "data": {
+                "lines": [
+                  {
+                    "label": "营业时间",
+                    "amount": "{{practice.hours_text}}"
+                  }
+                ],
+                "onlyWith": "practice.hours_text"
               }
             }
           ],
@@ -41516,10 +41579,6 @@
                   {
                     "label": "合計",
                     "amount": "{{job.price_total.money}}"
-                  },
-                  {
-                    "label": "營業時間",
-                    "amount": "{{practice.hours_text|}}"
                   }
                 ]
               }
@@ -41533,6 +41592,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "hours",
+              "data": {
+                "lines": [
+                  {
+                    "label": "營業時間",
+                    "amount": "{{practice.hours_text}}"
+                  }
+                ],
+                "onlyWith": "practice.hours_text"
               }
             }
           ],

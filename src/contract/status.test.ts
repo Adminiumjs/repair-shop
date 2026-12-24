@@ -109,7 +109,7 @@ describe.skipIf(why !== null)(`the customer's page${why === null ? "" : `, skipp
         const p = await page(await linkTo(dropOff["id"]), "de-DE");
         expect([p.language, p.status.title, p.status.show[0]!.value.value]).toEqual(["de-DE", "Ihre Reparatur", dropOff["number"]]);
         expect(p.status.lines.rows.map((r) => r[0]?.value)).toEqual(["Rotes Fahrrad", "Blaues Fahrrad"]);
-        expect(p.status.lines.steps.map((s) => s.find((x) => x.state === "now")?.label)).toEqual(["Wartet auf Ihre Antwort", "Angenommen"]);
+        expect(p.status.lines.steps.map((s) => s.find((x) => x.state === "now")?.label)).toEqual(["Ihr Kostenvoranschlag", "Angenommen"]);
         const c = card(p);
         expect([c.about.value, c.lines.map((l) => [l.title.value, l.adds?.gross, l.marks.map((m) => m.value)]), c.lines[1]!.note?.value, c.terms]).toEqual(["Rotes Fahrrad", [["Rear brake disc", "36.00", ["Sicherheit"]], ["Chain", "42.00", []]], "It has stretched.", `${HOME}/terms`]);
         // The fee agreed at the drop-off, whatever anybody types; the second item has none, and extra work costs nothing to decline.

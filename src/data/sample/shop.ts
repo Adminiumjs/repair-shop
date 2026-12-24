@@ -13,8 +13,9 @@ const ALSO: Record<string, number> = { brake_pads: 39, charge_port: 69 };
 const NOWHERE = "DE00000000000000000000";
 
 export function shopRows(s: Sample): void {
+  // No hours in words: the page writes them out of the week, in the language of whoever reads.
   s.add("settings", {
-    shop_name: shop.name, street: shop.street.split(",")[0]!, city: "04229 Leipzig", country: "DE", phone: shop.phone, reply_to: shop.email, hours_text: both(["Mon to Fri 9:00–18:00, Sat 10:00–14:00", "Mo–Fr 9:00–18:00, Sa 10:00–14:00"]),
+    shop_name: shop.name, street: shop.street.split(",")[0]!, city: "04229 Leipzig", country: "DE", phone: shop.phone, reply_to: shop.email,
     tax_rate: shop.vat, vat_id: VAT_ID, transfer_holder: shop.name, transfer_iban: NOWHERE, check_fee: 25, invoice_prefix: "SP-", invoice_first_number: 213, slots_online: true, slots_a_day: shop.slotsADay, quiet_from: "20:00", quiet_to: "08:00",
   });
   staff.forEach((p, i) => s.add("staff", { user_id: new Person(p.id), name: p.name, colour: COLOURS[i]!, role_note: p.role, phone_answer_limit: p.role === "counter" ? 200 : null, at_counter: p.role === "counter" || p.role === "manager" }, `staff:${p.id}`));

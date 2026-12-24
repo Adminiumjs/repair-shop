@@ -24,7 +24,8 @@ export const STATUS_PAGES = [
         path: [
           step("Received", "received_at", "received"),
           step("Being checked", "checked_at", "checking"),
-          step("Waiting for your answer", "asked_at", "waiting_approval"),
+          // Named for what it is about, not for who is waited for: after a no to everything the job stands here until it is ready to be collected.
+          step("Your estimate", "asked_at", "waiting_approval"),
           step("Waiting for parts", "parts_waited_at", "waiting_parts"),
           step("On the list for the workshop", "to_do_at", "to_do"),
           step("In work", "in_work_at", "in_work"),

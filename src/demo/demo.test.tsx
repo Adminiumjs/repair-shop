@@ -75,6 +75,8 @@ describe("the post", () => {
         const text = JSON.stringify(letter);
         expect(text, String(m["kind"])).not.toMatch(/\{\{|\{[A-Z]+\}|undefined|NaN/);
         expect(text).not.toMatch(/bank_transfer|till_receipt|cannot_repair/);
+        // No line that names something and says nothing of it.
+        expect(letter.by === "mail" ? letter.parts.flatMap((p) => (p.is === "facts" ? p.lines.filter((l) => l.value.trim() === "").map((l) => l.label) : [])) : [], String(m["kind"])).toEqual([]);
       }
     }
   });

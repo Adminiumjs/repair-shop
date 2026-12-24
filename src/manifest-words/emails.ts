@@ -88,7 +88,10 @@ const backIn = ({ label }: Words): Block[] => [
 /** Paid in part, the receipt says what is open yet. */
 const openIn = ({ label }: Words): Block[] => [facts("open", [[label("open"), `{{${OPEN}.money}}`]], only(OPEN))];
 
-const COMMON: Marks = { "{SHOP}": "{{appName}}", "{NAME}": "{{recipient.name}}", "{HOURS}": "{{practice.hours_text|}}", "{PHONE}": "{{practice.phone|}}" };
+/** The hours in words, where the shop wrote any. */
+const hoursIn = ({ label }: Words): Block[] => [facts("hours", [[label("hours"), "{{practice.hours_text}}"]], only("practice.hours_text"))];
+
+const COMMON: Marks = { "{SHOP}": "{{appName}}", "{NAME}": "{{recipient.name}}", "{PHONE}": "{{practice.phone|}}" };
 const SLOT: Layout = { marks: { "{DAY}": "{{drop_off.slot_at.date}}" } };
 const JOB: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{DAY}": "{{job.promised_at.date}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"]] };
 const ESTIMATE: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{TOTAL}": "{{estimate.total.money}}", "{UNTIL}": "{{estimate.valid_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["total", "{TOTAL}"], ["valid", "{UNTIL}"]], rows: { link: "estimate", table: "estimate_lines", via: "estimate_id", title: "{{row.title}}", meta: "{{row.note|}}", amount: "{{row.gross.money}}", orderBy: "position" } };
@@ -109,7 +112,7 @@ export const LAYOUTS: Record<string, Layout> = {
   },
   waiting: JOB,
   day_moved: { ...JOB, facts: [["job", "{N}"], ["item", "{ITEM}"], ["newDay", "{DAY}"]] },
-  ready: { marks: { ...JOB.marks, "{TOTAL}": "{{job.price_total.money}}", "{HOW}": "{{job.outcome.label}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["outcome", "{HOW}"], ["total", "{TOTAL}"], ["hours", "{HOURS}"]] },
+  ready: { marks: { ...JOB.marks, "{TOTAL}": "{{job.price_total.money}}", "{HOW}": "{{job.outcome.label}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["outcome", "{HOW}"], ["total", "{TOTAL}"]], more: hoursIn },
   left_1: JOB,
   left_2: JOB,
   left_3: JOB,

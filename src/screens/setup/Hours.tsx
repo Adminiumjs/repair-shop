@@ -86,7 +86,7 @@ function Week({ port, rows, closures, shop }: { port: StaffPort; rows: readonly 
   const text = words ?? (follows ? inWords(hours) : saidNow);
   const bad = hours.some((d) => faultOf(d) !== null);
   const plain = (h: readonly DayHours[]) => JSON.stringify(h.map((d) => [d.open, clockIn(d.opens), clockIn(d.closes)]));
-  const dirty = rows.length === 0 || plain(hours) !== plain(hoursOf(rows)) || text !== saidNow;
+  const dirty = rows.length === 0 || plain(hours) !== plain(hoursOf(rows)) || ((words !== null || saidNow !== "") && text !== saidNow);
   const save = () => void saving.run(async () => {
     await saveHours(port, hours);
     if (text !== saidNow) await saveSettings(port, { hours_text: str(text) });

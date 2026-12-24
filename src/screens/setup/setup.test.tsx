@@ -584,6 +584,13 @@ describe("the hours", () => {
     expect(all(world, "opening_hours").find((h) => h["weekday"] === "mon")).toMatchObject({ opens: "08:30", closes: "18:00" });
     expect(all(world, "settings")[0]!["hours_text"]).toBe("Mon 08:30–18:00, Tue–Fri 09:00–18:00, Sat 10:00–14:00");
   });
+  it("with no words for customers, nothing is open until somebody changes something", async () => {
+    const world = await open("hours");
+    expect(all(world, "settings")[0]!["hours_text"] ?? null).toBeNull();
+    expect(page().textContent).not.toContain("Save the hours");
+    await type(page().querySelector('[aria-label="Monday, from"]'), "8.30");
+    expect(page().textContent).toContain("Save the hours");
+  });
   it("closed days are added once and taken out", async () => {
     const world = await open("hours");
     const n = all(world, "closures").length;
