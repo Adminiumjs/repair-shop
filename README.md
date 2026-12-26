@@ -7,7 +7,7 @@ An app for [Adminium](https://adminium.dev) for shops that repair what a custome
 - **On the bench:** my jobs, a board, a checklist, working time and the parts a job waits for. A technician sees no price and no customer's address unless the shop says so.
 - **At the end:** handover, invoices without gaps in their numbers, payments, and what nobody came for.
 
-Inventory and Holiday calendars are add-ons it works with and does not need. Its invoices are its own, on paper and by mail.
+It needs no add-on. With one for payments (Stripe, PayPal or Square) an invoice can be paid online. Its invoices are its own, on paper and by mail.
 
 ## Try it
 

@@ -466,12 +466,10 @@
   "Paid to an IBAN": "付款至 IBAN",
   "Part": "零件",
   "Part of a job": "維修單的零件",
-  "Parts from stock": "庫存零件",
   "Parts missing": "缺少的零件",
   "Parts missing: waits": "缺零件：等待",
   "Parts of a job that is over are let go": "釋出已結束維修單的零件",
   "Parts of jobs": "維修單的零件",
-  "Parts on the shelf, set aside and ordered": "有庫存、已保留與已訂的零件",
   "Password": "密碼",
   "Pattern": "圖形",
   "Payment": "付款",
@@ -512,8 +510,6 @@
   "Promised day set on": "約定日期的設定時間",
   "Promised for": "約定日期",
   "Proof": "證明",
-  "Public holiday": "國定假日",
-  "Public holidays to close on": "公休的國定假日",
   "Put it on the bench's list": "加入維修清單",
   "Quantity": "數量",
   "Question": "問題",
@@ -807,5 +803,6 @@
   "Done by": "操作者",
   "Removed": "已移除",
   "Deducted": "扣減",
-  "Total price": "總價"
+  "Total price": "總價",
+  "Counts your parts on its own. Jobs don't take from it yet": "單獨清點您的零件，維修單暫時不會從中扣減"
 }

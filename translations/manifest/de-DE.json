@@ -471,12 +471,10 @@
   "Paid to an IBAN": "Zahlung an eine IBAN",
   "Part": "Teil",
   "Part of a job": "Teil eines Auftrags",
-  "Parts from stock": "Teile aus dem Lager",
   "Parts missing": "Fehlende Teile",
   "Parts missing: waits": "Teile fehlen: wartet",
   "Parts of a job that is over are let go": "Teile eines beendeten Auftrags werden freigegeben",
   "Parts of jobs": "Teile der Aufträge",
-  "Parts on the shelf, set aside and ordered": "Teile auf Lager, zurückgelegt und bestellt",
   "Password": "Passwort",
   "Pattern": "Muster",
   "Payment": "Zahlung",
@@ -517,8 +515,6 @@
   "Promised day set on": "Zugesagter Tag eingetragen am",
   "Promised for": "Zugesagt für",
   "Proof": "Nachweis",
-  "Public holiday": "Feiertag",
-  "Public holidays to close on": "Feiertage, an denen geschlossen ist",
   "Put it on the bench's list": "Auf die Liste der Werkstatt setzen",
   "Quantity": "Menge",
   "Question": "Frage",
@@ -807,5 +803,6 @@
   "Written": "Geschrieben",
   "Yes or no": "Ja oder nein",
   "Your estimate": "Ihr Kostenvoranschlag",
-  "Your repair": "Ihre Reparatur"
+  "Your repair": "Ihre Reparatur",
+  "Counts your parts on its own. Jobs don't take from it yet": "Zählt Ihre Teile für sich. Aufträge buchen noch nichts davon ab"
 }

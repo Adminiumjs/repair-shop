@@ -466,12 +466,10 @@
   "Paid to an IBAN": "Payé vers un IBAN",
   "Part": "Pièce",
   "Part of a job": "Pièce d’un dossier",
-  "Parts from stock": "Pièces du stock",
   "Parts missing": "Pièces manquantes",
   "Parts missing: waits": "Pièces manquantes : attend",
   "Parts of a job that is over are let go": "Les pièces d’un dossier clos sont libérées",
   "Parts of jobs": "Pièces des dossiers",
-  "Parts on the shelf, set aside and ordered": "Pièces en rayon, réservées et commandées",
   "Password": "Mot de passe",
   "Pattern": "Schéma",
   "Payment": "Paiement",
@@ -512,8 +510,6 @@
   "Promised day set on": "Jour promis fixé le",
   "Promised for": "Promis pour",
   "Proof": "Justificatif",
-  "Public holiday": "Jour férié",
-  "Public holidays to close on": "Jours fériés de fermeture",
   "Put it on the bench's list": "Mettre sur la liste de l’atelier",
   "Quantity": "Quantité",
   "Question": "Question",
@@ -807,5 +803,6 @@
   "Done by": "Fait par",
   "Removed": "Retiré",
   "Deducted": "Déduit",
-  "Total price": "Prix total"
+  "Total price": "Prix total",
+  "Counts your parts on its own. Jobs don't take from it yet": "Compte vos pièces à part. Les dossiers n’y puisent pas encore"
 }

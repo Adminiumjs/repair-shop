@@ -142,21 +142,6 @@
   "addOns": {
     "suggests": [
       {
-        "key": "inventory",
-        "range": "^1.0.57",
-        "checked": true,
-        "reason": {
-          "en-US": "Parts on the shelf, set aside and ordered",
-          "de-DE": "Teile auf Lager, zurückgelegt und bestellt",
-          "fr-FR": "Pièces en rayon, réservées et commandées",
-          "da-DK": "Dele på hylden, lagt til side og bestilt",
-          "cs-CZ": "Díly na skladě, odložené a objednané",
-          "ar-EG": "القطع على الرف والمحجوزة والمطلوبة",
-          "zh-CN": "有库存、已留出和已订的配件",
-          "zh-TW": "有庫存、已保留與已訂的零件"
-        }
-      },
-      {
         "key": "payments-stripe",
         "range": "^1.0.57",
         "checked": false,
@@ -202,37 +187,19 @@
         }
       },
       {
-        "key": "holiday-calendars",
+        "key": "inventory",
         "range": "^1.0.57",
         "checked": false,
         "reason": {
-          "en-US": "Public holidays to close on",
-          "de-DE": "Feiertage, an denen geschlossen ist",
-          "fr-FR": "Jours fériés de fermeture",
-          "da-DK": "Helligdage med lukket",
-          "cs-CZ": "Svátky, kdy je zavřeno",
-          "ar-EG": "العطلات الرسمية التي يُغلق فيها المحل",
-          "zh-CN": "休息的法定节假日",
-          "zh-TW": "公休的國定假日"
+          "en-US": "Counts your parts on its own. Jobs don't take from it yet",
+          "de-DE": "Zählt Ihre Teile für sich. Aufträge buchen noch nichts davon ab",
+          "fr-FR": "Compte vos pièces à part. Les dossiers n’y puisent pas encore",
+          "da-DK": "Tæller dine dele for sig. Opgaver trækker endnu ikke fra lageret",
+          "cs-CZ": "Počítá vaše díly samostatně. Zakázky z něj zatím neodebírají",
+          "ar-EG": "يعدّ قطعك وحده. الإصلاحات لا تسحب منه بعد",
+          "zh-CN": "单独清点您的配件，维修单暂时不会从中扣减",
+          "zh-TW": "單獨清點您的零件，維修單暫時不會從中扣減"
         }
-      }
-    ],
-    "features": [
-      {
-        "id": "parts-stock",
-        "label": {
-          "en-US": "Parts from stock",
-          "de-DE": "Teile aus dem Lager",
-          "fr-FR": "Pièces du stock",
-          "da-DK": "Dele fra lageret",
-          "cs-CZ": "Díly ze skladu",
-          "ar-EG": "قطع من المخزون",
-          "zh-CN": "库存配件",
-          "zh-TW": "庫存零件"
-        },
-        "requires": [
-          "inventory"
-        ]
       }
     ]
   },
@@ -3545,27 +3512,6 @@
               "zh-TW": "原因"
             },
             "nullable": true
-          },
-          {
-            "ref": "holiday_id",
-            "type": "int",
-            "nullable": true,
-            "label": {
-              "en-US": "Public holiday",
-              "de-DE": "Feiertag",
-              "fr-FR": "Jour férié",
-              "da-DK": "Helligdag",
-              "cs-CZ": "Státní svátek",
-              "ar-EG": "عطلة رسمية",
-              "zh-CN": "法定节假日",
-              "zh-TW": "國定假日"
-            },
-            "rules": {
-              "addOnLink": {
-                "addOn": "holiday-calendars",
-                "table": "holidays"
-              }
-            }
           },
           {
             "ref": "active",
@@ -31713,14 +31659,12 @@
             "from_on",
             "to_on",
             "reason",
-            "holiday_id",
             "active"
           ],
           "writable": [
             "from_on",
             "to_on",
             "reason",
-            "holiday_id",
             "active"
           ]
         },
@@ -32612,14 +32556,12 @@
             "from_on",
             "to_on",
             "reason",
-            "holiday_id",
             "active"
           ],
           "writable": [
             "from_on",
             "to_on",
             "reason",
-            "holiday_id",
             "active"
           ]
         },

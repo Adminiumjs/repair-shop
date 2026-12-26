@@ -466,12 +466,10 @@
   "Paid to an IBAN": "Betalt til et IBAN",
   "Part": "Del",
   "Part of a job": "Del på en opgave",
-  "Parts from stock": "Dele fra lageret",
   "Parts missing": "Manglende dele",
   "Parts missing: waits": "Dele mangler: venter",
   "Parts of a job that is over are let go": "Dele på en afsluttet opgave frigives",
   "Parts of jobs": "Dele på opgaver",
-  "Parts on the shelf, set aside and ordered": "Dele på hylden, lagt til side og bestilt",
   "Password": "Adgangskode",
   "Pattern": "Mønster",
   "Payment": "Betaling",
@@ -512,8 +510,6 @@
   "Promised day set on": "Lovet dag sat den",
   "Promised for": "Lovet til",
   "Proof": "Bevis",
-  "Public holiday": "Helligdag",
-  "Public holidays to close on": "Helligdage med lukket",
   "Put it on the bench's list": "Sæt den på værkstedets liste",
   "Quantity": "Antal",
   "Question": "Spørgsmål",
@@ -807,5 +803,6 @@
   "Done by": "Udført af",
   "Removed": "Fjernet",
   "Deducted": "Fratrukket",
-  "Total price": "Samlet pris"
+  "Total price": "Samlet pris",
+  "Counts your parts on its own. Jobs don't take from it yet": "Tæller dine dele for sig. Opgaver trækker endnu ikke fra lageret"
 }

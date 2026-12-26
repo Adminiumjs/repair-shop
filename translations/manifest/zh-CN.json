@@ -466,12 +466,10 @@
   "Paid to an IBAN": "付款至 IBAN",
   "Part": "配件",
   "Part of a job": "维修单的配件",
-  "Parts from stock": "库存配件",
   "Parts missing": "缺少的配件",
   "Parts missing: waits": "缺配件：等待",
   "Parts of a job that is over are let go": "释放已结束维修单的配件",
   "Parts of jobs": "维修单的配件",
-  "Parts on the shelf, set aside and ordered": "有库存、已留出和已订的配件",
   "Password": "密码",
   "Pattern": "图案",
   "Payment": "付款",
@@ -512,8 +510,6 @@
   "Promised day set on": "约定日期的设定时间",
   "Promised for": "约定日期",
   "Proof": "证明",
-  "Public holiday": "法定节假日",
-  "Public holidays to close on": "休息的法定节假日",
   "Put it on the bench's list": "加入维修清单",
   "Quantity": "数量",
   "Question": "问题",
@@ -807,5 +803,6 @@
   "Done by": "操作人",
   "Removed": "已移除",
   "Deducted": "扣减",
-  "Total price": "总价"
+  "Total price": "总价",
+  "Counts your parts on its own. Jobs don't take from it yet": "单独清点您的配件，维修单暂时不会从中扣减"
 }

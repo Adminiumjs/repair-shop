@@ -471,12 +471,10 @@
   "Paid to an IBAN": "Paid to an IBAN",
   "Part": "Part",
   "Part of a job": "Part of a job",
-  "Parts from stock": "Parts from stock",
   "Parts missing": "Parts missing",
   "Parts missing: waits": "Parts missing: waits",
   "Parts of a job that is over are let go": "Parts of a job that is over are let go",
   "Parts of jobs": "Parts of jobs",
-  "Parts on the shelf, set aside and ordered": "Parts on the shelf, set aside and ordered",
   "Password": "Password",
   "Pattern": "Pattern",
   "Payment": "Payment",
@@ -517,8 +515,6 @@
   "Promised day set on": "Promised day set on",
   "Promised for": "Promised for",
   "Proof": "Proof",
-  "Public holiday": "Public holiday",
-  "Public holidays to close on": "Public holidays to close on",
   "Put it on the bench's list": "Put it on the bench's list",
   "Quantity": "Quantity",
   "Question": "Question",
@@ -807,5 +803,6 @@
   "Written": "Written",
   "Yes or no": "Yes or no",
   "Your estimate": "Your estimate",
-  "Your repair": "Your repair"
+  "Your repair": "Your repair",
+  "Counts your parts on its own. Jobs don't take from it yet": "Counts your parts on its own. Jobs don't take from it yet"
 }

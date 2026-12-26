@@ -466,12 +466,10 @@
   "Paid to an IBAN": "الدفع إلى IBAN",
   "Part": "قطعة",
   "Part of a job": "قطعة ضمن إصلاح",
-  "Parts from stock": "قطع من المخزون",
   "Parts missing": "القطع الناقصة",
   "Parts missing: waits": "قطع ناقصة: ينتظر",
   "Parts of a job that is over are let go": "تُحرَّر قطع الإصلاح المنتهي",
   "Parts of jobs": "قطع الإصلاحات",
-  "Parts on the shelf, set aside and ordered": "القطع على الرف والمحجوزة والمطلوبة",
   "Password": "كلمة المرور",
   "Pattern": "النمط",
   "Payment": "الدفعة",
@@ -512,8 +510,6 @@
   "Promised day set on": "تاريخ تحديد الموعد المتفق عليه",
   "Promised for": "الموعد المتفق عليه",
   "Proof": "الإثبات",
-  "Public holiday": "عطلة رسمية",
-  "Public holidays to close on": "العطلات الرسمية التي يُغلق فيها المحل",
   "Put it on the bench's list": "إضافته إلى قائمة الورشة",
   "Quantity": "الكمية",
   "Question": "سؤال",
@@ -807,5 +803,6 @@
   "Done by": "نفّذه",
   "Removed": "أُزيل",
   "Deducted": "المخصوم",
-  "Total price": "السعر الإجمالي"
+  "Total price": "السعر الإجمالي",
+  "Counts your parts on its own. Jobs don't take from it yet": "يعدّ قطعك وحده. الإصلاحات لا تسحب منه بعد"
 }

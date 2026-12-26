@@ -136,7 +136,7 @@ export const CLOSURES: Table = table(
   "closures",
   "Closed day",
   "Closed days",
-  [id, createdAt, date("from_on", "From"), date("to_on", "Until", { rules: { notBefore: { column: "from_on" } } }), text("reason", 160, "Reason", opt), addOnLink("holiday_id", "holiday-calendars", "holidays", "Public holiday"), bool("active", "Active", true)],
+  [id, createdAt, date("from_on", "From"), date("to_on", "Until", { rules: { notBefore: { column: "from_on" } } }), text("reason", 160, "Reason", opt), bool("active", "Active", true)],
   { keyField: "reason" },
 );
 

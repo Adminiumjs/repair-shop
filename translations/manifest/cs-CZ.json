@@ -466,12 +466,10 @@
   "Paid to an IBAN": "Zaplaceno na IBAN",
   "Part": "Díl",
   "Part of a job": "Díl zakázky",
-  "Parts from stock": "Díly ze skladu",
   "Parts missing": "Chybějící díly",
   "Parts missing: waits": "Chybí díly: čeká",
   "Parts of a job that is over are let go": "Díly skončené zakázky se uvolní",
   "Parts of jobs": "Díly zakázek",
-  "Parts on the shelf, set aside and ordered": "Díly na skladě, odložené a objednané",
   "Password": "Heslo",
   "Pattern": "Gesto",
   "Payment": "Platba",
@@ -512,8 +510,6 @@
   "Promised day set on": "Slíbený den zadán dne",
   "Promised for": "Slíbeno na",
   "Proof": "Průkaz",
-  "Public holiday": "Státní svátek",
-  "Public holidays to close on": "Svátky, kdy je zavřeno",
   "Put it on the bench's list": "Dát na seznam dílny",
   "Quantity": "Množství",
   "Question": "Otázka",
@@ -807,5 +803,6 @@
   "Done by": "Provedl(a)",
   "Removed": "Odebráno",
   "Deducted": "Odečteno",
-  "Total price": "Celková cena"
+  "Total price": "Celková cena",
+  "Counts your parts on its own. Jobs don't take from it yet": "Počítá vaše díly samostatně. Zakázky z něj zatím neodebírají"
 }
