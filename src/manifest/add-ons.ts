@@ -9,7 +9,7 @@
  */
 import { l } from "./labels.ts";
 
-export const RANGE = "^1.0.56";
+export const RANGE = "^1.0.57";
 export const PARTS_STOCK = "parts-stock";
 
 export const ADD_ONS = {

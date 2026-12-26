@@ -19,7 +19,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.14",
+    "minAdminiumVersion": "0.4.16",
     "engines": [
       "sqlite",
       "postgres",
@@ -143,7 +143,7 @@
     "suggests": [
       {
         "key": "inventory",
-        "range": "^1.0.56",
+        "range": "^1.0.57",
         "checked": true,
         "reason": {
           "en-US": "Parts on the shelf, set aside and ordered",
@@ -158,7 +158,7 @@
       },
       {
         "key": "payments-stripe",
-        "range": "^1.0.56",
+        "range": "^1.0.57",
         "checked": false,
         "reason": {
           "en-US": "Invoices paid online by card",
@@ -173,7 +173,7 @@
       },
       {
         "key": "payments-paypal",
-        "range": "^1.0.56",
+        "range": "^1.0.57",
         "checked": false,
         "reason": {
           "en-US": "Invoices paid online through PayPal",
@@ -188,7 +188,7 @@
       },
       {
         "key": "payments-square",
-        "range": "^1.0.56",
+        "range": "^1.0.57",
         "checked": false,
         "reason": {
           "en-US": "Invoices paid online through Square",
@@ -203,7 +203,7 @@
       },
       {
         "key": "holiday-calendars",
-        "range": "^1.0.56",
+        "range": "^1.0.57",
         "checked": false,
         "reason": {
           "en-US": "Public holidays to close on",
