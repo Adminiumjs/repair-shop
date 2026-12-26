@@ -44,7 +44,6 @@ const SCREENS: readonly Screen[] = [
   { name: "my-jobs", as: "timo", path: "my-jobs", main: true },
   { name: "job", as: "timo", path: "jobs", of: job("R-1042"), main: true },
   { name: "checks", as: "timo", path: "checks", of: job("R-1042") },
-  { name: "code", as: "henrik", path: "code", of: job("R-1039") },
   { name: "find", as: "timo", path: "jobs" },
   // estimates and parts
   { name: "findings", as: "timo", path: "findings", of: job("R-1042") },

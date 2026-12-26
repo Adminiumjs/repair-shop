@@ -14,7 +14,7 @@ const start = async (page: Page, more = "") => {
   await page.locator(".dm-bar").waitFor();
   await drawn(page);
 };
-const STORIES = ["extra", "part", "phone", "code", "declined", "replaced", "family", "comeback", "till", "left", "quick"];
+const STORIES = ["extra", "part", "phone", "declined", "replaced", "family", "comeback", "till", "left", "quick"];
 
 for (const size of ["desk", "phone"] as const)
   STORIES.forEach((story, i) =>

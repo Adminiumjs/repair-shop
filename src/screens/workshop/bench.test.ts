@@ -1,10 +1,11 @@
 /** What the bench decides and adds up: time worked, where a job may go, what a card says, and who is first. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import { SAMPLE_MOMENT, SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import { str, type Row } from "../../data/rows.ts";
 import type { World } from "../../data/world.ts";
 import { STATES } from "../../manifest/states.ts";
+import { sampleCodes } from "../../data/sample/workshop.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 import type { StaffPort } from "../../staff/port.ts";
 import { instantIn } from "../../i18n/format.ts";
@@ -300,6 +301,9 @@ describe("an unlock code", () => {
     const w = sampleWorld();
     const port = portOf(w, "katja");
     const job = jobNo(w, "R-1039");
+    expect((await codeOf(port, job, "en-US")).state).toBe("notKept");
+    sampleCodes.kept = true;
+    onTestFinished(() => { sampleCodes.kept = false; });
     expect((await codeOf(port, job, "en-US")).state).toBe("kept");
     await showCode(port, job, "Henrik Lund");
     expect((await codeOf(port, job, "en-US")).looks!.map((l) => l.name)).toEqual(["Henrik Lund", "Sofia Marek"]);

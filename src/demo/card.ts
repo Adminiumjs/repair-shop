@@ -32,7 +32,7 @@ export const DEMO_CARD = {
     screen("counter", "dropoff", "inbox", [story("family", "users-round"), story("quick", "zap")]),
     screen("counter", "ready", "circle-check", [story("till", "receipt")]),
     screen("bench", "myjobs", "wrench", [story("extra", "bike"), story("declined", "shield-alert"), story("comeback", "repeat")]),
-    screen("bench", "board", "columns-3", [story("phone", "smartphone"), story("code", "lock")]),
+    screen("bench", "board", "columns-3", [story("phone", "smartphone")]),
     screen("office", "figures", "chart-column"),
     screen("office", "notcollected", "archive", [story("left", "archive")]),
     screen("customer", "mail", "mail", [{ id: "extra-customer", icon: "bike", labelKey: "demo.extra.title" }, { id: "left-customer", icon: "archive", labelKey: "demo.left.title" }]),

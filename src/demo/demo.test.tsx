@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** The demo: its days, its eleven stories from both sides, the five steps, the website's card, and a new start. */
+/** The demo: its days, its ten stories from both sides, the five steps, the website's card, and a new start. */
 import { demoJsonIssues } from "@adminiumjs/app-kit/demo";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -124,7 +124,6 @@ const SEEN: Record<string, { shop: RegExp[]; customer: RegExp[] }> = {
   extra: { shop: [/R-1042/, /Rear brake disc/, /no answer yet/], customer: [/Please approve: estimate for R-1042/, /Rear brake disc.*€36\.00/, /What Lena can do now/] },
   part: { shop: [/Motor cable/, /Waiting for parts/], customer: [/R-1036 is waiting for a part/] },
   phone: { shop: [/R-1044/, /Black phone/], customer: [/We have your item/, /Black phone/] },
-  code: { shop: [/A code is kept for: Function test/, /Every look is written down/], customer: [/We have your item/, /Blue phone/] },
   declined: { shop: [/Front brake pads declined by the customer/], customer: [/Your answer to the estimate for R-1031/, /Front brake pads.*No/] },
   replaced: { shop: [/1 replaced/, /Display, refurbished/], customer: [/Display, refurbished.*€129\.00/] },
   family: { shop: [/R-1045/, /R-1046/, /R-1047/, /3 labels/], customer: [/R-1045.*R-1046.*R-1047/] },
@@ -133,7 +132,7 @@ const SEEN: Record<string, { shop: RegExp[]; customer: RegExp[] }> = {
   left: { shop: [/R-0921/, /Leased/, /R-0934/, /Holds data/], customer: [/About your item R-0934/] },
   quick: { shop: [/They wait, no name needed/, /Flat tyre/], customer: [/The till's receipt0309/, /R-1048/, /ItemBike/, /no mail/] },
 };
-describe("the eleven stories", () => {
+describe("the ten stories", () => {
   for (const story of STORIES)
     it(`${story.id}: from both sides, in two presses`, async () => {
       await draw(<DemoRoot />);
@@ -147,8 +146,8 @@ describe("the eleven stories", () => {
       await press(control(page(), new RegExp(`^See it as ${personOf(story.as).name.split(" ")[0]!}$`)));
       for (const words of SEEN[story.id]!.shop) expect(main()).toMatch(words);
     });
-  it("there are eleven, and each is told in both written languages", () => {
-    expect(STORIES).toHaveLength(11);
+  it("there are ten, and each is told in both written languages", () => {
+    expect(STORIES).toHaveLength(10);
     expect(Object.keys(SEEN)).toEqual(STORIES.map((s) => s.id));
     for (const tag of ["en-US", "de-DE"]) for (const s of STORIES) for (const part of ["title", "shop", "customer"]) expect(DEMO_WORDS[tag]![`demo.${s.id}.${part}` as "demo.extra.title"], `${tag} ${s.id}`).toBeTruthy();
     expect(Object.keys(DEMO_WORDS["de-DE"]!)).toEqual(Object.keys(DEMO_WORDS["en-US"]!));
@@ -347,18 +346,6 @@ describe("what the counter agrees", () => {
     await draw(<DemoRoot />);
     await open("phone", "shop");
     expect(main()).toMatch(/Repair mode[^.]*Yes/i);
-  });
-  it("a code's days go with the week, and a new start forgets who looked", async () => {
-    await draw(<DemoRoot />);
-    const { sampleCode, sampleLook } = await import("../data/sample/workshop.ts");
-    const shop = theShop();
-    const job = shop.job("R-1039");
-    sampleLook(job, "Henrik Lund", shop.now());
-    const code = sampleCode(job, "en-US", shop.now()) as { givenAt: string; until: string; looks: unknown[] };
-    expect([dayIn(code.givenAt, shop.zone), code.looks.length]).toEqual([dayIn(String(job["received_at"]), shop.zone), 2]);
-    expect(code.until).toBe(addDays(dayIn(code.givenAt, shop.zone), 30));
-    await act(async () => { await startOver(); });
-    expect((sampleCode(theShop().job("R-1039"), "en-US", theShop().now()) as { looks: unknown[] }).looks).toHaveLength(1);
   });
 });
 

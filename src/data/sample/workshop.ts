@@ -47,7 +47,10 @@ const MINUTE = 60_000;
 /** Who looked, by the job's row: another shop in memory starts without the looks of the last one. */
 const looks = new Map<string, Look[]>();
 export const forgetLooks = (): void => looks.clear();
+/** Off, as in a real shop: no Adminium keeps a code yet, so the made-up shop shows none. The tests of the code's page switch it on. */
+export const sampleCodes = { kept: false };
 export function sampleCode(job: Row, locale: string, now: number): KeptCode {
+  if (!sampleCodes.kept) return { state: job["code_refused"] === true || job["code_refused"] === 1 ? "none" : "notKept" };
   const no = String(job["number"]);
   const kept = KEPT[no];
   if (kept === undefined) return { state: "none" };

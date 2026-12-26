@@ -85,7 +85,7 @@ export function counterRows(s: Sample): void {
       no: j.no,
       row: {
         drop_off_id: link(`drop:${j.dropOff ?? j.no}`), item_id: item(j.who, j.kind, j.title, j.received), customer_short: shortName(j.who), kind_id: link(`kind:${j.kind}`), state: j.state,
-        technician_id: j.tech === null ? null : link(`staff:${j.tech}`), fault: j.fault ?? (j.dropOff === "D-0418" ? both(stories.d0418.fault) : both(["Please have a look.", "Bitte einmal ansehen."])), public_title: j.title, title_theirs: j.title, promised_at: j.promised, price_type: "rough", limit_amount: 50, channel: "mail", language: "de-DE",
+        technician_id: j.tech === null ? null : link(`staff:${j.tech}`), fault: j.fault ?? (j.dropOff === "D-0418" ? both(stories.d0418.fault) : both(["Please have a look.", "Bitte einmal ansehen."])), public_title: j.title, title_theirs: j.title, promised_at: j.promised, price_type: "rough", limit_amount: 50, channel: "mail", language: "de-DE", ...(j.no === "R-1035" ? { code_refused: true } : {}),
         planned_minutes: j.no === "R-1042" ? stories.r1042.planned : j.kind === "bike" ? 50 : 30, outcome: j.outcome, warranty_case: j.comebackOf !== undefined, comeback_of: j.comebackOf === undefined ? null : link(jobLabel(j.comebackOf)), created_at: j.received, ...steps(j),
       },
     });

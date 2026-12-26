@@ -4,6 +4,7 @@ import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SAMPLE_MOMENT } from "../../data/sample/index.ts";
+import { sampleCodes } from "../../data/sample/workshop.ts";
 import { str, type Row } from "../../data/rows.ts";
 import type { World } from "../../data/world.ts";
 import type { StaffPort } from "../../staff/port.ts";
@@ -334,6 +335,8 @@ describe("the checks", () => {
 });
 
 describe("an unlock code", () => {
+  beforeEach(() => { sampleCodes.kept = true; });
+  afterEach(() => { sampleCodes.kept = false; });
   it("is shown for a minute after one press, then hidden, with whoever looked written down", async () => {
     const { page } = await openStaff("code", { as: "katja", rest: "R-1039" });
     expect(textOf(page)).not.toContain("SAMPLE-CODE");

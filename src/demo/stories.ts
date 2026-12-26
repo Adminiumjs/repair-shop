@@ -10,7 +10,7 @@ import type { DemoShop } from "./shop.ts";
 export type ShopPerson = "miriam" | "timo" | "aylin" | "henrik" | "katja";
 export interface Story {
   id: string;
-  icon: "bike" | "smartphone" | "hourglass" | "lock" | "shield-alert" | "file-text" | "users-round" | "repeat" | "receipt" | "archive" | "zap";
+  icon: "bike" | "smartphone" | "hourglass" | "shield-alert" | "file-text" | "users-round" | "repeat" | "receipt" | "archive" | "zap";
   as: ShopPerson;
   view: StaffView;
   /** The screen's own part of the address, and the customer, as the shop has them now. */
@@ -29,7 +29,6 @@ export const STORIES: readonly Story[] = [
   { id: "extra", icon: "bike", as: "timo", view: "job", rest: job("R-1042"), customer: whose("R-1042"), job: job("R-1042"), mail: "approve" },
   { id: "part", icon: "hourglass", as: "miriam", view: "parts", rest: job("R-1036"), customer: whose("R-1036"), job: job("R-1036"), mail: "waiting" },
   { id: "phone", icon: "smartphone", as: "henrik", view: "job", rest: job("R-1044"), customer: whose("R-1044"), job: job("R-1044"), mail: "received" },
-  { id: "code", icon: "lock", as: "henrik", view: "code", rest: job("R-1039"), customer: whose("R-1039"), job: job("R-1039"), mail: "received" },
   { id: "declined", icon: "shield-alert", as: "aylin", view: "job", rest: job("R-1031"), customer: whose("R-1031"), job: job("R-1031"), mail: "answer_receipt" },
   { id: "replaced", icon: "file-text", as: "miriam", view: "estimate", rest: job("R-1040"), customer: whose("R-1040"), job: job("R-1040"), mail: "approve" },
   { id: "family", icon: "users-round", as: "miriam", view: "slip", rest: (shop) => String(shop.dropOff("D-0418")["id"]), customer: (shop) => String(shop.dropOff("D-0418")["person_id"]), job: job("R-1045"), mail: "received" },
