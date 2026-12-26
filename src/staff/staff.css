@@ -82,6 +82,10 @@
   font: 600 20px/1 var(--font-heading);
   white-space: nowrap;
 }
+/* With its title hidden, a page's head still ends with the menu. */
+.rs .p-head > .me {
+  margin-inline-start: auto;
+}
 .rs .top .scan {
   align-self: center;
   width: 270px;
