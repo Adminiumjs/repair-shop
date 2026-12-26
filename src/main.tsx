@@ -35,6 +35,7 @@ async function livePort(): Promise<PublicPort | null> {
   const { customerConfig, listedSites } = await import("./publicConfig.ts");
   const config = await customerConfig();
   if (config === null || config === "closed") {
+    await setLanguage(pickLanguage(readFrame()?.lang, keptLanguage(), ...browserLanguages()));
     showStartupFailure(mount, config === null ? "startup.noConfig" : "startup.closed");
     return null;
   }
@@ -114,9 +115,14 @@ async function bootDemo(): Promise<void> {
   render(<DemoRoot />);
 }
 
-const failed = (error: unknown) => {
+const failed = async (error: unknown) => {
   console.error(error);
-  showStartupFailure(mount, "startup.title", typeof (error as { code?: unknown } | null)?.code === "string" ? (error as { code: string }).code : null);
+  const code = typeof (error as { code?: unknown } | null)?.code === "string" ? (error as { code: string }).code : null;
+  // Said in the visitor's language, also when it stopped before the page had chosen one.
+  await setLanguage(pickLanguage(keptLanguage(), ...browserLanguages()));
+  // Public pages switched off in Adminium are no fault of this page: it is closed.
+  if (code === "PUBLIC_API_DISABLED") showStartupFailure(mount, "startup.closed");
+  else showStartupFailure(mount, "startup.title", code);
 };
 // The sample build holds both sides: `?side=staff` opens the staff side.
 if (DEMO) void bootDemo().catch(failed);
