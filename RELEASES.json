@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "name": "@adminiumjs/app-repairs",
+      "version": "0.1.0",
+      "integrity": "sha512-AlNaQBBHoW/POSbK2klL1mgryx4jv0FkX1QeB8kcaNsGFeiWl/A6Kjgn6qnBGLDLEADXuj7uglf7WBYql3AevQ==",
+      "publishedAt": "2026-12-26T08:31:47.000Z"
+    }
+  ]
+}
