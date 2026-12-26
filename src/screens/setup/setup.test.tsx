@@ -8,6 +8,7 @@ import { num, yes, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import { World } from "../../data/world.ts";
 import { EN } from "../../i18n/en.ts";
+import { languageOfCountry } from "../../i18n/locale.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import { enter } from "../../staff/enter.ts";
 import { textsOf } from "../../staff/ports/setup.ts";
@@ -583,6 +584,10 @@ describe("the hours", () => {
     await twice(control(page(), "Save the hours"));
     expect(all(world, "opening_hours").find((h) => h["weekday"] === "mon")).toMatchObject({ opens: "08:30", closes: "18:00" });
     expect(all(world, "settings")[0]!["hours_text"]).toBe("Mon 08:30–18:00, Tue–Fri 09:00–18:00, Sat 10:00–14:00");
+  });
+  it("are said in the language of the shop's country, whatever its Adminium speaks", () => {
+    expect(["DE", "AT", "CH", "FR", "EG", "TW", "GB"].map(languageOfCountry)).toEqual(["de-DE", "de-DE", "de-DE", "fr-FR", "ar-EG", "zh-TW", "en-US"]);
+    expect([languageOfCountry("PL"), languageOfCountry(""), languageOfCountry(null)]).toEqual([null, null, null]);
   });
   it("with no words for customers, nothing is open until somebody changes something", async () => {
     const world = await open("hours");

@@ -11,7 +11,7 @@ import { hrefOf } from "../../app/address.ts";
 import { countryOf, currenciesIn, currencyIn } from "../../data/countries.ts";
 import { num, str, wordsIn, yes } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
-import { browserLanguages } from "../../i18n/locale.ts";
+import { browserLanguages, languageOfCountry } from "../../i18n/locale.ts";
 import { KIND_SEEDS } from "../../kinds/seeds.ts";
 import { logoOf } from "../../staff/Frame.tsx";
 import { mayOpen } from "../../staff/nav.ts";
@@ -150,7 +150,7 @@ function NameStep({ port, shop }: StepProps) {
     const patch = {
       ...(name.trim() !== "" && name.trim() !== nameOf(shop.settings) ? { shop_name: name.trim() } : {}),
       ...(phone.trim() !== (str(shop.settings?.["phone"]) ?? "") ? { phone: str(phone) } : {}),
-      ...(str(shop.settings?.["hours_text"]) === null ? { hours_text: str(hoursInWords(hours, (d) => dayName(locale, d, "short"))) } : {}),
+      ...(str(shop.settings?.["hours_text"]) === null ? { hours_text: str(hoursInWords(hours, (d) => dayName(languageOfCountry(str(shop.settings?.["country"])) ?? locale, d, "short"))) } : {}),
     };
     if (Object.keys(patch).length > 0) await saveSettings(port, patch);
     await saveHours(port, hours);

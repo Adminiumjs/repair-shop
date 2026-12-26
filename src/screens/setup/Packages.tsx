@@ -107,7 +107,7 @@ function List({ port, kinds, parts, shop, rest }: { port: StaffPort; kinds: read
           <th scope="col" className="end">{t("setup.pack.minutes")}</th>
           <th scope="col" className="end">{t("setup.pack.months")}</th>
           <th scope="col" className="mid">{t("setup.pack.quick")}</th>
-          <th scope="col">{t("setup.pack.part")}</th>
+          <th scope="col">{t("setup.pack.partName")}</th>
         </tr>
       </thead>
       <tbody>
@@ -137,7 +137,7 @@ function List({ port, kinds, parts, shop, rest }: { port: StaffPort; kinds: read
               <td className="mid" data-label={t("setup.pack.quick")}>
                 <label className="tick"><input type="checkbox" className="vh" aria-label={`${t("setup.pack.quick")}: ${name(p)}`} checked={quick} onChange={(e) => put(id, { quick: e.target.checked })} /><span className={classes("box", quick && "on")} aria-hidden="true">{quick ? <Icon name="check" /> : null}</span></label>
               </td>
-              <td data-label={t("setup.pack.part")}>{part === undefined ? <span className="mut">–</span> : wordsIn(part["title"], locale)}</td>
+              <td data-label={t("setup.pack.partName")}>{part === undefined ? <span className="mut">–</span> : wordsIn(part["title"], locale)}</td>
             </tr>
           );
         })}

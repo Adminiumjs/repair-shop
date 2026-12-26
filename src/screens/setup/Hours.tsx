@@ -8,6 +8,7 @@ import { Btn, Card, Empty, IconBtn, TextField } from "../../components/ui.tsx";
 import { str, yes, type Row } from "../../data/rows.ts";
 import { dayIn } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
+import { languageOfCountry } from "../../i18n/locale.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { refusalOf } from "../../staff/port.ts";
@@ -78,7 +79,7 @@ function Week({ port, rows, closures, shop }: { port: StaffPort; rows: readonly 
   const { t, locale } = useI18n();
   const saving = useSaving();
   const [hours, setHours] = useState<DayHours[]>(() => hoursOf(rows));
-  const inWords = (h: readonly DayHours[]) => hoursInWords(h, (d) => dayName(locale, d, "short"));
+  const inWords = (h: readonly DayHours[]) => hoursInWords(h, (d) => dayName(languageOfCountry(str(shop?.["country"])) ?? locale, d, "short"));
   const saidNow = str(shop?.["hours_text"]) ?? "";
   // Words nobody wrote by hand follow the hours.
   const follows = saidNow === "" || saidNow === inWords(hoursOf(rows));

@@ -43,6 +43,15 @@ export function pickLanguage(...candidates: readonly (string | null | undefined)
   return "en-US";
 }
 
+/** What most customers of a shop in this country read, if it is one of the eight. */
+export function languageOfCountry(country: string | null): Language | null {
+  try {
+    return country === null || !/^[A-Z]{2}$/.test(country) ? null : matchLanguage(new Intl.Locale(`und-${country}`).maximize().toString());
+  } catch {
+    return null;
+  }
+}
+
 const KEPT = "repairs-language";
 
 /** The choice this browser kept, or null. */
