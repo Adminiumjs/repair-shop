@@ -96,6 +96,7 @@
   "startup.closed": "Siden er ikke åben endnu",
   "startup.closedSub": "Værkstedet har ikke slået den til. Ring, eller kom forbi.",
   "staff.nothingFound": "Der blev ikke fundet noget.",
+  "common.quoted": "“{x}”",
   "common.notSaid": "Ikke oplyst",
   "fields.ofItem": "Om genstanden",
   "fields.ofJob": "Om denne opgave",

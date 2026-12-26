@@ -96,6 +96,7 @@
   "startup.closed": "This page is not open yet",
   "startup.closedSub": "The shop has not switched it on. Please call, or come by.",
   "staff.nothingFound": "Nothing found for that.",
+  "common.quoted": "“{x}”",
   "common.notSaid": "Not said",
   "fields.ofItem": "About the item",
   "fields.ofJob": "About this job",

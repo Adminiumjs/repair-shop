@@ -332,7 +332,7 @@ function Given({ port, read, trouble, estimate, print, onPrinted }: { port: Staf
     [t("estimates.given.how"), t(`estimates.given.how.${channel}`)],
     [t("estimates.given.when"), f.when(String(said["said_at"] ?? said["created_at"]))],
     ...(by === null ? [] : [[t("estimates.given.by"), by] as [string, ReactNode]]),
-    ...(str(note?.["words"]) === null ? [] : [[t("estimates.given.words"), `“${str(note?.["words"])!}”`] as [string, ReactNode]]),
+    ...(str(note?.["words"]) === null ? [] : [[t("estimates.given.words"), t("common.quoted", { x: str(note?.["words"])! })] as [string, ReactNode]]),
     ...(str(said["copied_at"]) === null ? [] : [[t("estimates.given.copied"), copier === null ? f.when(String(said["copied_at"])) : t("estimates.given.copiedBy", { who: copier, at: f.when(String(said["copied_at"])) })] as [string, ReactNode]]),
   ];
   const list = (paper: boolean) => (

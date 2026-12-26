@@ -84,7 +84,7 @@ export function KeptBar({ port }: { port: StaffPort }) {
       {refused.map(({ press, error }) => (
         <Say key={press.id} tone="danger" icon="circle-x" title={t(`workshop.late.${press.act.do}`)}>
           {refusalOf(error) === null ? null : wordsFor(t, refusalOf(error)!)}
-          {press.act.do === "note" || press.act.do === "finding" ? ` “${press.act.body}”` : null}
+          {press.act.do === "note" || press.act.do === "finding" ? ` ${t("common.quoted", { x: press.act.body })}` : null}
         </Say>
       ))}
     </>

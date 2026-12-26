@@ -286,7 +286,7 @@ function CallRow({ call, failed, busy, onCalled }: { call: Call; failed: ReactNo
       <span className="c-tell">
         {says.map(({ what, words }) => (
           <span key={`${what}${words ?? ""}`}>
-            {what === "slot" ? (slot === null ? null : rich("counter.call.slot", { d: <b>{f.when(slot)}</b> })) : what === "day" ? (day === null ? t("counter.call.noDay") : rich("counter.call.day", { d: <b>{f.when(day)}</b> })) : what === "words" ? <>{t("counter.call.words")} <bdi>“{words}”</bdi></> : t(`counter.call.${what}`)}
+            {what === "slot" ? (slot === null ? null : rich("counter.call.slot", { d: <b>{f.when(slot)}</b> })) : what === "day" ? (day === null ? t("counter.call.noDay") : rich("counter.call.day", { d: <b>{f.when(day)}</b> })) : what === "words" ? <>{t("counter.call.words")} <bdi>{t("common.quoted", { x: words ?? "" })}</bdi></> : t(`counter.call.${what}`)}
           </span>
         ))}
         {failed}

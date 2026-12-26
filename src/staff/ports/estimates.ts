@@ -603,8 +603,11 @@ export function titleFrom(body: string): string {
   const first = (body.trim().split(/[.\n:;!?]/)[0] ?? "").trim();
   return first.length <= 60 ? first : `${first.slice(0, 57).replace(/\s+\S*$/, "")} …`;
 }
+const bare = (said: string) => said.trim().replace(/[.!?:;]+$/, "").toLowerCase();
 export function linesFor(need: Need, packages: readonly Package[], position: number, prices: boolean): NewLine[] {
-  const about = { note: str(need.finding["body"]), urgency: str(need.finding["urgency"]) };
+  const body = str(need.finding["body"]);
+  // A short finding is already the name of its line: the customer does not read it twice.
+  const about = { note: body !== null && bare(body) === bare(need.title) ? null : body, urgency: str(need.finding["urgency"]) };
   const pack = packages.find((p) => p.id === need.packageId);
   const work = pack?.said ?? need.work.trim();
   const out: NewLine[] = [];

@@ -96,6 +96,7 @@
   "startup.closed": "Cette page n’est pas encore ouverte",
   "startup.closedSub": "L’atelier ne l’a pas activée. Appelez-nous ou passez nous voir.",
   "staff.nothingFound": "Aucun résultat.",
+  "common.quoted": "« {x} »",
   "common.notSaid": "Non précisé",
   "fields.ofItem": "À propos de l’objet",
   "fields.ofJob": "À propos de ce dossier",

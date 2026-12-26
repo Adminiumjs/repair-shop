@@ -96,6 +96,7 @@
   "startup.closed": "Stránka ještě není otevřená",
   "startup.closedSub": "Opravna ji nezapnula. Zavolejte prosím nebo se zastavte.",
   "staff.nothingFound": "Nic se nenašlo.",
+  "common.quoted": "„{x}“",
   "common.notSaid": "Neuvedeno",
   "fields.ofItem": "O předmětu",
   "fields.ofJob": "O této zakázce",

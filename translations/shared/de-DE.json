@@ -96,6 +96,7 @@
   "startup.closed": "Diese Seite ist noch nicht offen",
   "startup.closedSub": "Die Werkstatt hat sie noch nicht eingeschaltet. Bitte rufen Sie an oder kommen Sie vorbei.",
   "staff.nothingFound": "Dazu wurde nichts gefunden.",
+  "common.quoted": "„{x}“",
   "common.notSaid": "Keine Angabe",
   "fields.ofItem": "Zum Gegenstand",
   "fields.ofJob": "Zu diesem Auftrag",

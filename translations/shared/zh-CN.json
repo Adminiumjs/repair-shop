@@ -96,6 +96,7 @@
   "startup.closed": "这个页面还没有开放",
   "startup.closedSub": "店里还没有开启它。请打电话或直接到店。",
   "staff.nothingFound": "没有找到相关内容。",
+  "common.quoted": "“{x}”",
   "common.notSaid": "未说明",
   "fields.ofItem": "物品信息",
   "fields.ofJob": "本单信息",

@@ -286,7 +286,7 @@ function TheJob({ port, read, onBack }: { port: StaffPort; read: JobRead; onBack
       <div className={priced ? "ws-grid three" : "ws-grid"} ref={box}>
         <div>
           <Card title={t("workshop.said")}>
-            {str(job["fault"]) !== null ? <p dir="auto" style={{ fontSize: 17 }}>“{str(job["fault"])}”</p> : <p className="mut">{t("workshop.saidNothing")}</p>}
+            {str(job["fault"]) !== null ? <p dir="auto" style={{ fontSize: 17 }}>{t("common.quoted", { x: str(job["fault"])! })}</p> : <p className="mut">{t("workshop.saidNothing")}</p>}
             {read.asked.length === 0 ? null : (
               <dl className="ws-asked-in">
                 {read.asked.map(({ question, answer }) => (

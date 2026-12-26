@@ -96,6 +96,7 @@
   "startup.closed": "這個頁面尚未開放",
   "startup.closedSub": "店家尚未啟用。請來電或直接到店。",
   "staff.nothingFound": "找不到相關內容。",
+  "common.quoted": "「{x}」",
   "common.notSaid": "未說明",
   "fields.ofItem": "物品資料",
   "fields.ofJob": "本單資料",

@@ -96,6 +96,7 @@
   "startup.closed": "هذه الصفحة غير متاحة بعد",
   "startup.closedSub": "لم يشغّلها المحل. من فضلك اتصل بنا أو تفضّل بزيارتنا.",
   "staff.nothingFound": "لا توجد نتائج لهذا البحث.",
+  "common.quoted": "«{x}»",
   "common.notSaid": "لم يُذكر",
   "fields.ofItem": "عن الغرض",
   "fields.ofJob": "عن هذا الإصلاح",
