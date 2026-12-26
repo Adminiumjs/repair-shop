@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
 /** The demo: its days, its ten stories from both sides, the five steps, the website's card, and a new start. */
 import { demoJsonIssues } from "@adminiumjs/app-kit/demo";
+import { demoTypesMatch } from "@adminiumjs/app-kit/testing";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -302,6 +305,7 @@ describe("the website's card", () => {
   };
   it("is one the website can show", () => {
     expect(demoJsonIssues(document_(), { appKey: "repairs", dir: DEMO_DIR })).toEqual([]);
+    expect(demoTypesMatch(pathToFileURL(resolve("src/demo-types.ts")))).toBe(true);
   });
   it("opens each of its screens and stories, and says what is on show", async () => {
     await draw(<DemoRoot />);
