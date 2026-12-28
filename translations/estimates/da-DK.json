@@ -342,7 +342,7 @@
   "estimates.parts.onDraft": "Den står i kladden til overslaget. Skranken sender det.",
   "estimates.parts.added": "Delen er på opgaven.",
   "estimates.place.looking": "Vi leder efter den",
-  "estimates.place.held": "Lå på hylden, da der blev spurgt",
+  "estimates.place.held": "Lagt til side til denne opgave",
   "estimates.place.waiting": "Venter, med i næste bestilling",
   "estimates.place.some": "{a} af {b} er her",
   "estimates.place.released": "Ikke længere lagt til side. Nogen har frigivet den i Inventory.",

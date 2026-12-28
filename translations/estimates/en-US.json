@@ -342,7 +342,7 @@
   "estimates.parts.onDraft": "It is on the draft estimate. The counter sends it.",
   "estimates.parts.added": "The part is on the job.",
   "estimates.place.looking": "Looking for it",
-  "estimates.place.held": "It was on the shelf when asked",
+  "estimates.place.held": "Set aside for this job",
   "estimates.place.waiting": "Waiting, on the next order",
   "estimates.place.some": "{a} of {b} is here",
   "estimates.place.released": "No longer set aside. Somebody let go of it in Inventory.",

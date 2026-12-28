@@ -342,7 +342,7 @@
   "estimates.parts.onDraft": "Es steht im Entwurf. Die Theke sendet ihn.",
   "estimates.parts.added": "Das Teil steht am Auftrag.",
   "estimates.place.looking": "Wird gesucht",
-  "estimates.place.held": "Lag bei der Abfrage im Regal",
+  "estimates.place.held": "Für diesen Auftrag zurückgelegt",
   "estimates.place.waiting": "Wartet, bei der nächsten Bestellung",
   "estimates.place.some": "{a} von {b} ist da",
   "estimates.place.released": "Nicht mehr zurückgelegt. Jemand hat es in Inventory freigegeben.",

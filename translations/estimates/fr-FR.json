@@ -342,7 +342,7 @@
   "estimates.parts.onDraft": "Elle est dans le brouillon du devis. L’accueil l’envoie.",
   "estimates.parts.added": "La pièce est au dossier.",
   "estimates.place.looking": "Recherche en cours",
-  "estimates.place.held": "En rayon au moment de la demande",
+  "estimates.place.held": "Mise de côté pour ce dossier",
   "estimates.place.waiting": "En attente, sur la prochaine commande",
   "estimates.place.some": "{a} sur {b} sont là",
   "estimates.place.released": "Plus réservée. Quelqu’un l’a libérée dans Inventory.",

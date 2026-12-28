@@ -351,7 +351,7 @@
   "estimates.parts.onDraft": "Je v konceptu kalkulace. Odešle ji pult.",
   "estimates.parts.added": "Díl je u zakázky.",
   "estimates.place.looking": "Hledá se",
-  "estimates.place.held": "Při dotazu byl na skladě",
+  "estimates.place.held": "Odloženo na tuto zakázku",
   "estimates.place.waiting": "Čeká, v další objednávce",
   "estimates.place.some": "{a} z {b} je tady",
   "estimates.place.released": "Už není odložený. Někdo ho v Inventory uvolnil.",

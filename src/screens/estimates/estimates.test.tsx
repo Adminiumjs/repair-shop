@@ -340,7 +340,7 @@ describe("parts", () => {
     const cable = (world: World) => of(world, "job_parts", "R-1036").find((p) => p["title"] === "Motor cable")!;
     const row = () => textOf([...document.querySelectorAll(".es-parts > li")].find((li) => textOf(li).includes("Motor cable")));
     await given({ part_state: "held", part_got: 1 });
-    expect(row()).toMatch(/on the shelf when asked.*Fitted.*Not needed/);
+    expect(row()).toMatch(/Set aside for this job.*Fitted.*Not needed/);
     expect(row()).not.toContain("Must be ordered");
     const { page, world } = await given({ part_state: "ordered", part_due: "2027-03-12" });
     expect(row()).toContain("Expected Fri 12 Mar");

@@ -370,7 +370,7 @@
   "estimates.parts.onDraft": "أُضيفت إلى مسودة عرض السعر. يرسلها الاستقبال.",
   "estimates.parts.added": "أُضيفت القطعة إلى الإصلاح.",
   "estimates.place.looking": "جارٍ البحث عنها",
-  "estimates.place.held": "كانت على الرف عند السؤال",
+  "estimates.place.held": "محجوزة لهذا الإصلاح",
   "estimates.place.waiting": "بانتظار الطلبية القادمة",
   "estimates.place.some": "وصل {a} من {b}",
   "estimates.place.released": "لم تعد محجوزة. حرّرها شخص ما في Inventory.",

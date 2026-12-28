@@ -321,7 +321,7 @@
   "estimates.parts.onDraft": "已写进报价草稿，由前台发送。",
   "estimates.parts.added": "配件已加到维修单。",
   "estimates.place.looking": "正在查找",
-  "estimates.place.held": "查询时有库存",
+  "estimates.place.held": "已为此维修单保留",
   "estimates.place.waiting": "等下次订货",
   "estimates.place.some": "已到 {a}/{b}",
   "estimates.place.released": "不再保留。有人在 Inventory 里放开了它。",

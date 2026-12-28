@@ -321,7 +321,7 @@
   "estimates.parts.onDraft": "已寫進報價草稿，由櫃檯送出。",
   "estimates.parts.added": "零件已加到維修單。",
   "estimates.place.looking": "正在尋找",
-  "estimates.place.held": "查詢時有庫存",
+  "estimates.place.held": "已為此維修單保留",
   "estimates.place.waiting": "等下次訂貨",
   "estimates.place.some": "已到 {a}/{b}",
   "estimates.place.released": "不再保留。有人在 Inventory 裡釋出了它。",
