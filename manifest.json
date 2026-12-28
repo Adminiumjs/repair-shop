@@ -188,18 +188,36 @@
       },
       {
         "key": "inventory",
-        "range": "^1.0.57",
+        "range": "^1.0.63",
         "checked": false,
         "reason": {
-          "en-US": "Counts your parts on its own. Jobs don't take from it yet",
-          "de-DE": "Zählt Ihre Teile für sich. Aufträge buchen noch nichts davon ab",
-          "fr-FR": "Compte vos pièces à part. Les dossiers n’y puisent pas encore",
-          "da-DK": "Tæller dine dele for sig. Opgaver trækker endnu ikke fra lageret",
-          "cs-CZ": "Počítá vaše díly samostatně. Zakázky z něj zatím neodebírají",
-          "ar-EG": "يعدّ قطعك وحده. الإصلاحات لا تسحب منه بعد",
-          "zh-CN": "单独清点您的配件，维修单暂时不会从中扣减",
-          "zh-TW": "單獨清點您的零件，維修單暫時不會從中扣減"
+          "en-US": "Parts are set aside for a job, ordered when missing, and off the shelf when fitted",
+          "de-DE": "Teile werden für einen Auftrag zurückgelegt, bestellt, wenn sie fehlen, und beim Einbau ausgebucht",
+          "fr-FR": "Les pièces sont mises de côté pour un dossier, commandées si elles manquent et sorties du stock une fois posées",
+          "da-DK": "Dele lægges til side til en opgave, bestilles, når de mangler, og trækkes fra lageret, når de monteres",
+          "cs-CZ": "Díly se odloží pro zakázku, objednají se, když chybějí, a po namontování se odepíšou ze skladu",
+          "ar-EG": "تُحجز القطع للإصلاح، وتُطلب إن نقصت، وتُخصم من المخزون عند تركيبها",
+          "zh-CN": "配件会为维修单预留，缺货时订购，装上后从库存扣减",
+          "zh-TW": "零件會為維修單預留，缺貨時訂購，裝上後從庫存扣減"
         }
+      }
+    ],
+    "features": [
+      {
+        "id": "parts-stock",
+        "label": {
+          "en-US": "Parts from your stock",
+          "de-DE": "Teile aus Ihrem Bestand",
+          "fr-FR": "Pièces de votre stock",
+          "da-DK": "Dele fra dit lager",
+          "cs-CZ": "Díly z vašeho skladu",
+          "ar-EG": "قطع من مخزونك",
+          "zh-CN": "使用您库存中的配件",
+          "zh-TW": "使用您庫存中的零件"
+        },
+        "requires": [
+          "inventory"
+        ]
       }
     ]
   },
@@ -20138,6 +20156,62 @@
             "nullable": true
           },
           {
+            "ref": "part_receipt",
+            "type": "int",
+            "label": {
+              "en-US": "Asked under",
+              "de-DE": "Angefragt unter",
+              "fr-FR": "Demandé sous",
+              "da-DK": "Forespurgt under",
+              "cs-CZ": "Požádáno pod",
+              "ar-EG": "رقم الطلب من المخزون",
+              "zh-CN": "库存请求编号",
+              "zh-TW": "庫存請求編號"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "from_stock",
+            "type": "bool",
+            "label": {
+              "en-US": "From the stock",
+              "de-DE": "Aus dem Bestand",
+              "fr-FR": "Depuis le stock",
+              "da-DK": "Fra lageret",
+              "cs-CZ": "Ze skladu",
+              "ar-EG": "من المخزون",
+              "zh-CN": "来自库存",
+              "zh-TW": "來自庫存"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "set_aside_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Set aside on",
+              "de-DE": "Zurückgelegt am",
+              "fr-FR": "Mis de côté le",
+              "da-DK": "Lagt til side den",
+              "cs-CZ": "Odloženo dne",
+              "ar-EG": "حُجزت في",
+              "zh-CN": "预留于",
+              "zh-TW": "預留於"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "part_state",
+                  "values": [
+                    "held"
+                  ]
+                }
+              }
+            }
+          },
+          {
             "ref": "supplier",
             "type": "text",
             "maxLength": 160,
@@ -20256,57 +20330,126 @@
               "formula": {
                 "if": [
                   {
-                    "or": [
+                    "and": [
                       {
-                        "and": [
+                        "or": [
+                          {
+                            "eq": [
+                              "state",
+                              "typed"
+                            ]
+                          },
                           {
                             "eq": [
                               "state",
                               "wanted"
                             ]
-                          },
-                          {
-                            "or": [
-                              {
-                                "eq": [
-                                  "part_state",
-                                  "waiting"
-                                ]
-                              },
-                              {
-                                "eq": [
-                                  "part_state",
-                                  "ordered"
-                                ]
-                              }
-                            ]
                           }
                         ]
                       },
                       {
-                        "and": [
+                        "or": [
                           {
-                            "or": [
+                            "eq": [
+                              "here",
+                              false
+                            ]
+                          },
+                          {
+                            "and": [
                               {
-                                "eq": [
-                                  "state",
-                                  "typed"
-                                ]
+                                "isNull": "here"
                               },
                               {
                                 "eq": [
                                   "state",
                                   "wanted"
                                 ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "part_state",
+                                      "waiting"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "part_state",
+                                      "ordered"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "part_state",
+                                      "released"
+                                    ]
+                                  }
+                                ]
                               }
                             ]
-                          },
-                          {
-                            "eq": [
-                              "here",
-                              false
-                            ]
                           }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "ask",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "To be asked for",
+              "de-DE": "Noch anzufragen",
+              "fr-FR": "À demander",
+              "da-DK": "Skal forespørges",
+              "cs-CZ": "K vyžádání",
+              "ar-EG": "بانتظار الطلب من المخزون",
+              "zh-CN": "待请求",
+              "zh-TW": "待請求"
+            },
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "state",
+                          "typed"
+                        ]
+                      },
+                      {
+                        "gt": [
+                          "inventory_item_id",
+                          0
+                        ]
+                      },
+                      {
+                        "isNull": "here"
+                      },
+                      {
+                        "neq": [
+                          "job_state",
+                          "collected"
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "job_state",
+                          "left_behind"
+                        ]
+                      },
+                      {
+                        "neq": [
+                          "job_state",
+                          "voided"
                         ]
                       }
                     ]
@@ -20569,6 +20712,60 @@
           }
         ],
         "keyField": "title",
+        "postings": [
+          {
+            "id": "part",
+            "needs": "parts-stock",
+            "only": {
+              "column": "from_stock",
+              "eq": true
+            },
+            "into": {
+              "addOn": "inventory",
+              "ledger": "stock",
+              "action": "hold-item"
+            },
+            "reserve": {
+              "on": {
+                "to": [
+                  "wanted"
+                ]
+              }
+            },
+            "post": {
+              "on": {
+                "to": [
+                  "fitted"
+                ]
+              }
+            },
+            "reverse": {
+              "on": {
+                "to": [
+                  "given_back",
+                  "typed"
+                ]
+              }
+            },
+            "map": {
+              "item": "inventory_item_id",
+              "quantity": "qty",
+              "place": "place_id",
+              "batch": "batch_id",
+              "for": "job_number",
+              "wait": {
+                "value": true
+              }
+            },
+            "heldUntil": "hold_until",
+            "hears": {
+              "part_state": "state",
+              "part_got": "got",
+              "part_due": "expected_on"
+            },
+            "receipt": "part_receipt"
+          }
+        ],
         "states": {
           "column": "state",
           "initial": "typed",
@@ -20590,6 +20787,7 @@
             ],
             "wanted": [
               "fitted",
+              "typed",
               {
                 "to": "given_back",
                 "requires": {
@@ -29165,6 +29363,40 @@
         "page:@rep-payments:view",
         "page:@rep-left:view"
       ],
+      "tables": [
+        {
+          "addOn": "inventory",
+          "table": "items",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "name",
+              "sku",
+              "unit",
+              "decimals",
+              "active"
+            ]
+          }
+        },
+        {
+          "addOn": "inventory",
+          "table": "stock_points",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "item_id",
+              "place_id",
+              "available"
+            ]
+          }
+        }
+      ],
       "limits": {
         "sign_in_wishes": {
           "creatable": [
@@ -29753,6 +29985,7 @@
             "place_id",
             "batch_id",
             "state",
+            "from_stock",
             "supplier",
             "expected_on",
             "here",
@@ -29768,6 +30001,7 @@
             "place_id",
             "batch_id",
             "state",
+            "from_stock",
             "supplier",
             "expected_on",
             "here",
@@ -29888,6 +30122,40 @@
         "table:@estimate_lines:delete",
         "page:@rep-jobs:view",
         "page:@rep-parts:view"
+      ],
+      "tables": [
+        {
+          "addOn": "inventory",
+          "table": "items",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "name",
+              "sku",
+              "unit",
+              "decimals",
+              "active"
+            ]
+          }
+        },
+        {
+          "addOn": "inventory",
+          "table": "stock_points",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "item_id",
+              "place_id",
+              "available"
+            ]
+          }
+        }
       ],
       "limits": {
         "drop_offs": {
@@ -30391,12 +30659,16 @@
             "part_state",
             "part_got",
             "part_due",
+            "part_receipt",
+            "from_stock",
+            "set_aside_at",
             "supplier",
             "expected_on",
             "here",
             "arrived_at",
             "fitted_at",
             "missing",
+            "ask",
             "free",
             "let_go",
             "not_needed",
@@ -30412,6 +30684,7 @@
             "place_id",
             "batch_id",
             "state",
+            "from_stock",
             "supplier",
             "expected_on",
             "here",
@@ -30424,6 +30697,7 @@
             "place_id",
             "batch_id",
             "state",
+            "from_stock",
             "supplier",
             "expected_on",
             "here",
@@ -30661,6 +30935,40 @@
         "table:@estimate_lines:delete",
         "page:@rep-jobs:view",
         "page:@rep-parts:view"
+      ],
+      "tables": [
+        {
+          "addOn": "inventory",
+          "table": "items",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "name",
+              "sku",
+              "unit",
+              "decimals",
+              "active"
+            ]
+          }
+        },
+        {
+          "addOn": "inventory",
+          "table": "stock_points",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "item_id",
+              "place_id",
+              "available"
+            ]
+          }
+        }
       ],
       "limits": {
         "drop_offs": {
@@ -30954,6 +31262,7 @@
             "place_id",
             "batch_id",
             "state",
+            "from_stock",
             "supplier",
             "expected_on",
             "here",
@@ -30966,6 +31275,7 @@
             "place_id",
             "batch_id",
             "state",
+            "from_stock",
             "supplier",
             "expected_on",
             "here",
@@ -31311,6 +31621,40 @@
         "page:@rep-hours:view",
         "page:@rep-closed-days:view",
         "page:@rep-settings:view"
+      ],
+      "tables": [
+        {
+          "addOn": "inventory",
+          "table": "items",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "name",
+              "sku",
+              "unit",
+              "decimals",
+              "active"
+            ]
+          }
+        },
+        {
+          "addOn": "inventory",
+          "table": "stock_points",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "item_id",
+              "place_id",
+              "available"
+            ]
+          }
+        }
       ],
       "limits": {
         "settings": {
@@ -32253,6 +32597,7 @@
             "place_id",
             "batch_id",
             "state",
+            "from_stock",
             "supplier",
             "expected_on",
             "here",
@@ -32268,6 +32613,7 @@
             "place_id",
             "batch_id",
             "state",
+            "from_stock",
             "supplier",
             "expected_on",
             "here",
@@ -32395,6 +32741,40 @@
         "page:@rep-hours:view",
         "page:@rep-closed-days:view",
         "page:@rep-settings:view"
+      ],
+      "tables": [
+        {
+          "addOn": "inventory",
+          "table": "items",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "name",
+              "sku",
+              "unit",
+              "decimals",
+              "active"
+            ]
+          }
+        },
+        {
+          "addOn": "inventory",
+          "table": "stock_points",
+          "actions": [
+            "read"
+          ],
+          "limit": {
+            "readable": [
+              "id",
+              "item_id",
+              "place_id",
+              "available"
+            ]
+          }
+        }
       ],
       "limits": {
         "settings": {
@@ -50187,6 +50567,148 @@
               "values": {
                 "state": "given_back",
                 "let_go": "true"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "ask",
+      "name": {
+        "en-US": "A part from the stock is asked for",
+        "de-DE": "Ein Teil aus dem Bestand wird angefragt",
+        "fr-FR": "Une pièce du stock est demandée",
+        "da-DK": "En del fra lageret bliver forespurgt",
+        "cs-CZ": "Díl ze skladu se vyžádá",
+        "ar-EG": "تُطلب قطعة من المخزون",
+        "zh-CN": "向库存请求配件",
+        "zh-TW": "向庫存請求零件"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "record",
+        "event": "created",
+        "table": "job_parts",
+        "when": [
+          {
+            "left": {
+              "field": "ask"
+            },
+            "op": "is",
+            "right": 1
+          }
+        ]
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A part from the stock is asked for",
+              "de-DE": "Ein Teil aus dem Bestand wird angefragt",
+              "fr-FR": "Une pièce du stock est demandée",
+              "da-DK": "En del fra lageret bliver forespurgt",
+              "cs-CZ": "Díl ze skladu se vyžádá",
+              "ar-EG": "تُطلب قطعة من المخزون",
+              "zh-CN": "向库存请求配件",
+              "zh-TW": "向庫存請求零件"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Ask the stock for it",
+              "de-DE": "Im Bestand anfragen",
+              "fr-FR": "La demander au stock",
+              "da-DK": "Spørg lageret om den",
+              "cs-CZ": "Vyžádat ze skladu",
+              "ar-EG": "اطلبها من المخزون",
+              "zh-CN": "向库存请求",
+              "zh-TW": "向庫存請求"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "wanted",
+                "from_stock": "true"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "ask-again",
+      "name": {
+        "en-US": "A part not asked for yet is asked for",
+        "de-DE": "Ein noch nicht angefragtes Teil wird angefragt",
+        "fr-FR": "Une pièce pas encore demandée est demandée",
+        "da-DK": "En del, der ikke er forespurgt endnu, bliver forespurgt",
+        "cs-CZ": "Díl, který ještě nebyl vyžádán, se vyžádá",
+        "ar-EG": "تُطلب قطعة لم تُطلب بعد",
+        "zh-CN": "补请求尚未请求的配件",
+        "zh-TW": "補請求尚未請求的零件"
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "10"
+        },
+        "forEach": {
+          "table": "job_parts",
+          "where": [
+            {
+              "left": {
+                "field": "ask"
+              },
+              "op": "is",
+              "right": 1
+            }
+          ],
+          "once": false
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "A part not asked for yet is asked for",
+              "de-DE": "Ein noch nicht angefragtes Teil wird angefragt",
+              "fr-FR": "Une pièce pas encore demandée est demandée",
+              "da-DK": "En del, der ikke er forespurgt endnu, bliver forespurgt",
+              "cs-CZ": "Díl, který ještě nebyl vyžádán, se vyžádá",
+              "ar-EG": "تُطلب قطعة لم تُطلب بعد",
+              "zh-CN": "补请求尚未请求的配件",
+              "zh-TW": "補請求尚未請求的零件"
+            }
+          },
+          {
+            "id": "a",
+            "kind": "action",
+            "title": {
+              "en-US": "Ask the stock for it",
+              "de-DE": "Im Bestand anfragen",
+              "fr-FR": "La demander au stock",
+              "da-DK": "Spørg lageret om den",
+              "cs-CZ": "Vyžádat ze skladu",
+              "ar-EG": "اطلبها من المخزون",
+              "zh-CN": "向库存请求",
+              "zh-TW": "向庫存請求"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "state": "wanted",
+                "from_stock": "true"
               }
             }
           }

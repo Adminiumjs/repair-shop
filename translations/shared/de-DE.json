@@ -114,5 +114,7 @@
   "page.byHand": "Dieser Browser lässt uns nicht kopieren. Markiere die Adresse und kopiere sie selbst.",
   "page.often": "Du hast heute 20 Links kopiert. Morgen geht es weiter.",
   "page.closed": "Diese Seite ist zu: Die Reparatur ist schon länger vorbei, oder Adminium hat keine Adresse im Internet.",
-  "page.failed": "Keine Antwort von Adminium. Versuch es noch einmal."
+  "page.failed": "Keine Antwort von Adminium. Versuch es noch einmal.",
+  "refused.outOfStock": "Davon ist nichts mehr im Bestand, und dieser Artikel stoppt dann. Buchen Sie erst die Lieferung ein oder zählen Sie nach.",
+  "refused.stockAway": "Der Bestand ist gerade nicht erreichbar. Versuchen Sie es in einer Minute noch einmal."
 }

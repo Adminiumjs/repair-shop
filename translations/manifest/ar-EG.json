@@ -804,5 +804,13 @@
   "Removed": "أُزيل",
   "Deducted": "المخصوم",
   "Total price": "السعر الإجمالي",
-  "Counts your parts on its own. Jobs don't take from it yet": "يعدّ قطعك وحده. الإصلاحات لا تسحب منه بعد"
+  "Parts are set aside for a job, ordered when missing, and off the shelf when fitted": "تُحجز القطع للإصلاح، وتُطلب إن نقصت، وتُخصم من المخزون عند تركيبها",
+  "Parts from your stock": "قطع من مخزونك",
+  "Asked under": "رقم الطلب من المخزون",
+  "From the stock": "من المخزون",
+  "Set aside on": "حُجزت في",
+  "To be asked for": "بانتظار الطلب من المخزون",
+  "A part from the stock is asked for": "تُطلب قطعة من المخزون",
+  "A part not asked for yet is asked for": "تُطلب قطعة لم تُطلب بعد",
+  "Ask the stock for it": "اطلبها من المخزون"
 }

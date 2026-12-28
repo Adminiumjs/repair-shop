@@ -366,5 +366,10 @@
   "estimates.parts.supplier": "供应商",
   "estimates.parts.fittedAt": "{day} {time}",
   "estimates.parts.limitChecked": "要使用限额，请填写价格。Adminium 会检查还剩多少。",
-  "estimates.noMail.server": "你的 Adminium 还没有邮件服务器，所以不会发邮件。请打电话念给顾客听。"
+  "estimates.noMail.server": "你的 Adminium 还没有邮件服务器，所以不会发邮件。请打电话念给顾客听。",
+  "estimates.stock.from": "来自您的库存",
+  "estimates.stock.free": "可用 {n}",
+  "estimates.stock.none": "无可用",
+  "estimates.stock.not": "不使用库存",
+  "estimates.stock.again": "重新预留"
 }

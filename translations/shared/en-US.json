@@ -114,5 +114,7 @@
   "page.byHand": "This browser does not let us copy. Mark the address and copy it yourself.",
   "page.often": "You have copied 20 links today. Tomorrow you can copy more.",
   "page.closed": "This page is closed: the repair ended a while ago, or Adminium has no address on the internet.",
-  "page.failed": "No answer from Adminium. Try again."
+  "page.failed": "No answer from Adminium. Try again.",
+  "refused.outOfStock": "The stock has none left, and this item stops when it is out. Book in the delivery or count it first.",
+  "refused.stockAway": "The stock cannot be asked right now. Try again in a minute."
 }

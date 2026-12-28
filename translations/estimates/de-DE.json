@@ -390,5 +390,10 @@
   "estimates.parts.supplier": "Lieferant",
   "estimates.parts.fittedAt": "{day}, {time}",
   "estimates.parts.limitChecked": "Für die Freigabe den Preis eintragen. Adminium prüft, ob noch genug davon übrig ist.",
-  "estimates.noMail.server": "Dein Adminium hat noch keinen Mailserver, es geht also keine Mail hinaus. Ruf an und lies vor."
+  "estimates.noMail.server": "Dein Adminium hat noch keinen Mailserver, es geht also keine Mail hinaus. Ruf an und lies vor.",
+  "estimates.stock.from": "Aus Ihrem Bestand",
+  "estimates.stock.free": "{n} frei",
+  "estimates.stock.none": "keine frei",
+  "estimates.stock.not": "Nicht aus dem Bestand",
+  "estimates.stock.again": "Wieder zurücklegen"
 }

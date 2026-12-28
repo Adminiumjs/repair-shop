@@ -30,6 +30,7 @@ export function wordsFor(t: T, r: Refusal): string {
   if (r.code.startsWith("CAPACITY")) return t("refused.full");
   if (r.code.startsWith("STATE_") && r.status !== 403) return t("refused.state");
   if (r.status === 403) return t("refused.role");
+  if (r.code === "POSTING_REFUSED") return t(r.reason === "out-of-stock" ? "refused.outOfStock" : (r.reason ?? "").startsWith("add-on") ? "refused.stockAway" : "refused.other");
   if (r.reason === "required") return t("refused.required");
   if (r.reason === "taken" || r.code === "UNIQUE_VIOLATION" || r.code === "CONFLICT") return t("refused.taken");
   return t(r.column !== null ? "refused.value" : "refused.other");

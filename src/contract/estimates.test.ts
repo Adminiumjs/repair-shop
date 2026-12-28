@@ -9,9 +9,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { liveStaff } from "../staff/live.ts";
 import { newKey, refusalOf } from "../staff/port.ts";
 import {
-  addLine, addPart, agreedAlready, answerTo, askedOf, askFor, beginDraft, besideOf, copyDraft, draftOf, fitPart, giveBack, keepNewLines, linesOf, Moved, noteAnswer, noteAsked, notNeeded, oldPart, partComes, putOnEstimate, readEstimates, readFindings, readParts, readWaiting, remindAgain, removeLine, sendEstimate,
+  addLine, addPart, agreedAlready, answerTo, askedOf, askFor, beginDraft, besideOf, copyDraft, draftOf, giveBack, keepNewLines, linesOf, Moved, noteAnswer, noteAsked, notNeeded, oldPart, partComes, putOnEstimate, readEstimates, readFindings, readParts, readWaiting, remindAgain, removeLine, sendEstimate,
   setHere, standOf, sumOf, sumTyped, writeTo, type EstimateRead, type NewLine, type Said, type StaffPort,
 } from "../staff/ports/estimates.ts";
+import { fitPart } from "../staff/ports/stock.ts";
 import { ENGINES, ok, type Caller, type Engine } from "../testing/contract-harness.ts";
 import { NOW, PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing/shop.ts";
 

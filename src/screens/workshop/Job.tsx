@@ -19,6 +19,8 @@ import {
   codeOf, firstOpen, fitPart, forgotten, giveJob, isDone, makeReady, measures, moveJob, myClock, openChecks, pastOf, phaseOf, readJob, runs, sendPhoto, stateOf, stopClock, toldOf, twice, waysOf, workedMinutes, type JobRead, type KeptCode, type Outcome, type Past, type Result, type Telling, type Urgency, type Way,
 } from "../../staff/ports/workshop.ts";
 import { listIn } from "../../staff/ports/fields.ts";
+import { placeOf, todayAt } from "../../staff/ports/estimates.ts";
+import { askedSoon, byStock } from "../../staff/ports/stock.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { clockNow, press, useKept, useSending, withKept } from "./kept.ts";
 import { byName, CheckBtn, customerOf, firstName, isDevice, KeptBar, MoveSheet, okWords, OutcomeSheet, PhotoButton, PhotosSent, planned, sayRefused, Since, Strip, textOfCheck, Timer, titleOf, usePhotos, WhenStopped, Who, whyWords } from "./parts.tsx";
@@ -497,13 +499,16 @@ function Parts({ port, read, writes }: { port: StaffPort; read: JobRead; writes:
         {parts.map((p) => {
           const [key, out] = [String(p["id"]), num(p["missing"]) === 1];
           const qty = num(p["qty"]) ?? 1;
+          const [stock, soon] = [byStock(port, p), askedSoon(port, p)];
+          const at = placeOf(p, todayAt(port), stock).at;
+          const said = soon || at === "looking" ? t("estimates.place.looking") : at === "released" ? t("estimates.place.released") : !stock && (p["here"] ?? null) === null ? t("workshop.partUnseen") : out ? (dueOf(p) === null ? t("workshop.partNotHere") : t("workshop.partExpected", { day: f.day(dueOf(p)!) })) : t("workshop.partAside");
           return (
             <li key={key}>
               <span className="grow">
                 {qty === 1 ? null : <><Mono>{qty}</Mono> × </>}{str(p["title"])}
-                <span className="mut sm" style={{ display: "block" }}>{p["state"] === "fitted" ? null : p["state"] === "typed" && (p["here"] ?? null) === null && str(p["part_state"]) === null ? t("workshop.partUnseen") : out ? (dueOf(p) === null ? t("workshop.partNotHere") : t("workshop.partExpected", { day: f.day(dueOf(p)!) })) : t("workshop.partAside")}</span>
+                <span className="mut sm" style={{ display: "block" }}>{p["state"] === "fitted" ? null : said}</span>
               </span>
-              {p["state"] === "fitted" ? <Chip tone="pos" icon="check">{t("workshop.fitted")}</Chip> : out || !writes ? null : <Btn size="glove" icon="check" busy={act.busy === key} onClick={() => void act.run(key, async () => { await fitPart(port, key); changed(); })}>{t("workshop.fitted")}</Btn>}
+              {p["state"] === "fitted" ? <Chip tone="pos" icon="check">{t("workshop.fitted")}</Chip> : out || soon || !writes ? null : <Btn size="glove" icon="check" busy={act.busy === key} onClick={() => void act.run(key, async () => { await fitPart(port, key); changed(); })}>{t("workshop.fitted")}</Btn>}
             </li>
           );
         })}

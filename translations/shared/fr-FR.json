@@ -114,5 +114,7 @@
   "page.byHand": "Ce navigateur ne nous laisse pas copier. Sélectionnez l’adresse et copiez-la vous-même.",
   "page.often": "Vous avez copié 20 liens aujourd’hui. Vous pourrez en copier d’autres demain.",
   "page.closed": "Cette page est fermée : la réparation est terminée depuis un moment, ou Adminium n’a pas d’adresse sur Internet.",
-  "page.failed": "Pas de réponse d’Adminium. Réessayez."
+  "page.failed": "Pas de réponse d’Adminium. Réessayez.",
+  "refused.outOfStock": "Il n’y en a plus en stock, et cet article se bloque alors. Enregistrez d’abord la livraison ou comptez-le.",
+  "refused.stockAway": "Le stock n’est pas joignable pour le moment. Réessayez dans une minute."
 }

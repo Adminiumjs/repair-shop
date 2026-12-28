@@ -804,5 +804,13 @@
   "Removed": "已移除",
   "Deducted": "扣減",
   "Total price": "總價",
-  "Counts your parts on its own. Jobs don't take from it yet": "單獨清點您的零件，維修單暫時不會從中扣減"
+  "Parts are set aside for a job, ordered when missing, and off the shelf when fitted": "零件會為維修單預留，缺貨時訂購，裝上後從庫存扣減",
+  "Parts from your stock": "使用您庫存中的零件",
+  "Asked under": "庫存請求編號",
+  "From the stock": "來自庫存",
+  "Set aside on": "預留於",
+  "To be asked for": "待請求",
+  "A part from the stock is asked for": "向庫存請求零件",
+  "A part not asked for yet is asked for": "補請求尚未請求的零件",
+  "Ask the stock for it": "向庫存請求"
 }

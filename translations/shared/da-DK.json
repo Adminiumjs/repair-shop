@@ -114,5 +114,7 @@
   "page.byHand": "Browseren lader os ikke kopiere. Markér adressen, og kopiér den selv.",
   "page.often": "Du har kopieret 20 links i dag. I morgen kan du kopiere flere.",
   "page.closed": "Siden er lukket: Reparationen sluttede for et stykke tid siden, eller Adminium har ingen adresse på internettet.",
-  "page.failed": "Intet svar fra Adminium. Prøv igen."
+  "page.failed": "Intet svar fra Adminium. Prøv igen.",
+  "refused.outOfStock": "Der er ikke flere på lager, og denne vare stopper, når den er udsolgt. Bogfør leveringen, eller tæl den først.",
+  "refused.stockAway": "Lageret kan ikke spørges lige nu. Prøv igen om et minut."
 }

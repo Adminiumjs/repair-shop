@@ -187,6 +187,8 @@ export interface NewLine {
   quantity?: number;
   price?: number | null;
   package_id?: string | null;
+  /** The item of the stock, where it is one. */
+  inventory_item_id?: number | null;
   minutes?: number | null;
   warranty_months?: number;
   part_state?: string | null;
@@ -205,7 +207,7 @@ export async function removeLine(port: StaffPort, id: string): Promise<void> {
     if (refusalOf(error)?.status !== 404) throw error;
   });
 }
-const COPIED = ["type", "package_id", "title", "note", "quantity", "unit", "price", "tax_rate", "minutes", "part_state", "warranty_months", "urgency"];
+const COPIED = ["type", "package_id", "inventory_item_id", "title", "note", "quantity", "unit", "price", "tax_rate", "minutes", "part_state", "warranty_months", "urgency"];
 /** A new draft with the lines of a version that went out, for what changed. That version stays as it was sent. */
 export async function copyDraft(port: StaffPort, read: EstimateRead, from: Row, key: string, load?: Load): Promise<Row> {
   const old = linesOf(read, from);
@@ -464,34 +466,31 @@ export const promise = (port: StaffPort, job: Row, at: string): Promise<Row> => 
 
 // ── parts ────────────────────────────────────────────────────────────────────
 /**
- * Where a part is. A shop without a stock says itself whether it is here; the others are what the stock answered, and come
- * with it: `held` is what the stock said last, never a promise.
+ * Where a part is. What somebody of the shop said goes first; then what the stock answered, where there is one: `held` is
+ * what it said last. A shop without a stock says itself whether a part is here.
  */
 export type Place =
   | { at: "here" | "missing" | "looking" | "held" | "waiting" | "released" | "fitted" | "back" }
   | { at: "expected"; day: string; late: number }
   | { at: "some"; got: number; of: number };
-export function placeOf(part: Row, today: string): Place {
+export function placeOf(part: Row, today: string, stock = true): Place {
   if (part["state"] === "given_back") return { at: "back" };
   if (part["state"] === "fitted") return { at: "fitted" };
   const due = dueOf(part);
   const expected = (): Place | null => (due === null ? null : { at: "expected", day: due, late: Math.max(0, Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${due}T12:00:00Z`)) / 86_400_000)) });
-  const [got, all] = [num(part["part_got"]) ?? 0, num(part["qty"]) ?? 1];
-  switch (part["part_state"]) {
-    case "held":
-    case "fulfilled": return { at: "held" };
-    case "released": return { at: "released" };
-    case "waiting":
-    case "ordered": return got > 0 && got < all ? { at: "some", got, of: all } : (expected() ?? { at: "waiting" });
+  if (stock && part["state"] === "wanted" && (part["here"] ?? null) === null) {
+    const [got, all] = [num(part["part_got"]) ?? 0, num(part["qty"]) ?? 1];
+    switch (part["part_state"]) {
+      case "held":
+      case "fulfilled": return { at: "held" };
+      case "released": return { at: "released" };
+      case "waiting":
+      case "ordered": return got > 0 && got < all ? { at: "some", got, of: all } : (expected() ?? { at: "waiting" });
+      default: return { at: "looking" };
+    }
   }
-  if (part["state"] === "wanted") return { at: "looking" };
   return yes(part["here"]) ? { at: "here" } : (expected() ?? { at: "missing" });
 }
-/** What the stock finds for a few letters. No shop has one here yet, so a part is typed. */
-export interface Stock {
-  find: (text: string) => Promise<{ id: string; name: string; there: number; free: number; price: number | null }[]>;
-}
-export const stockOf = (_: StaffPort): Stock | null => null;
 
 export interface PartsRead {
   job: Row;
@@ -518,7 +517,6 @@ export async function readParts(port: StaffPort, rest: string | null): Promise<P
   };
 }
 export const setHere = (port: StaffPort, id: string, here: boolean): Promise<Row> => port.update("job_parts", id, { here });
-export const fitPart = (port: StaffPort, id: string): Promise<Row> => port.update("job_parts", id, { state: "fitted" });
 export const oldPart = (port: StaffPort, id: string, what: string): Promise<Row> => port.update("job_parts", id, { old_part: what });
 /** Who brings a part that is not here, and when. */
 export const partComes = (port: StaffPort, id: string, patch: { supplier?: string | null; expected_on?: string | null }): Promise<Row> => port.update("job_parts", id, patch);
@@ -536,6 +534,7 @@ export interface NewPart {
   qty: number;
   price: number;
   way: "within_limit" | "warranty";
+  itemId?: string | null;
 }
 /**
  * A part the customer did not approve by an estimate: within what they let the shop spend, or at the shop's own cost.
@@ -548,7 +547,7 @@ export async function addPart(port: StaffPort, read: PartsRead, part: NewPart): 
     const gross = moneyOf({ quantity: part.qty, price: part.price, tax_rate: read.shop["tax_rate"] }, withTax).total;
     if (job === null || limitWith(job, gross)?.fits !== true) throw new Moved("limit");
   }
-  return saveOnce(port, "job_lines", { job_id: read.job["id"], source: part.way, type: "part", title: part.title.trim(), quantity: part.qty, price: part.way === "warranty" ? 0 : part.price, part_state: "new" }, "job_id").catch((error: unknown) => {
+  return saveOnce(port, "job_lines", { job_id: read.job["id"], source: part.way, type: "part", title: part.title.trim(), quantity: part.qty, price: part.way === "warranty" ? 0 : part.price, part_state: "new", ...(part.itemId == null ? {} : { inventory_item_id: Number(part.itemId) }) }, "job_id").catch((error: unknown) => {
     throw refusalOf(error)?.code === "BALANCE_EXCEEDED" ? new Moved("limit") : error;
   });
 }

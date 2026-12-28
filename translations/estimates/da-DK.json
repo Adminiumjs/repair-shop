@@ -390,5 +390,10 @@
   "estimates.parts.supplier": "Leverandør",
   "estimates.parts.fittedAt": "{day}, {time}",
   "estimates.parts.limitChecked": "Skriv prisen for at bruge grænsen. Adminium tjekker, hvad der er tilbage af den.",
-  "estimates.noMail.server": "Dit Adminium har ingen mailserver endnu, så der sendes ingen mail. Ring, og læs overslaget op."
+  "estimates.noMail.server": "Dit Adminium har ingen mailserver endnu, så der sendes ingen mail. Ring, og læs overslaget op.",
+  "estimates.stock.from": "Fra dit lager",
+  "estimates.stock.free": "{n} ledige",
+  "estimates.stock.none": "ingen ledige",
+  "estimates.stock.not": "Ikke fra lageret",
+  "estimates.stock.again": "Læg den til side igen"
 }

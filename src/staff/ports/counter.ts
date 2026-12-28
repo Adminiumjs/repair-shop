@@ -12,6 +12,7 @@ import { fieldsIn, filledIn, saveValues, type Field, type Values } from "./field
 import { newKey, type ChildRows, type Condition, type StaffPort } from "../port.ts";
 import { readCalls, type Call } from "./calls.ts";
 import { lastSaid, openQuestion, openWish } from "./estimates.ts";
+import { stockAway, takenAtOnce } from "./stock.ts";
 import { stopClock } from "./workshop.ts";
 import { feeOf, feesBilled, moneyTill } from "./money.ts";
 
@@ -861,11 +862,17 @@ export const newQuick = (): QuickProgress => ({ keys: { job: newKey(), invoice: 
 /** Two saves and the payment: the work that is done and handed over already, its invoice, then what was paid for it. */
 export async function doQuick(port: StaffPort, plan: QuickPlan, progress: QuickProgress, by: Till = moneyTill): Promise<Row> {
   const { pack } = plan;
-  progress.job ??= await port.save(
+  const make = (parts: Row[]) => port.save(
     "jobs",
     { quick: true, state: "ready", outcome: "repaired", kind_id: pack.kindId, public_title: plan.item, title_theirs: plan.item },
-    { clientKey: progress.keys.job, children: { job_lines: [{ source: "package", type: "work", title: calledIn(pack, plan.person?.language ?? ""), price: plan.price, quantity: 1, minutes: pack.minutes, warranty_months: pack.warrantyMonths, ...(plan.settings["prices_with_tax"] === undefined ? {} : { with_tax: yes(plan.settings["prices_with_tax"]) }) }], handovers: [{ proof: "known" }] } },
+    { clientKey: progress.keys.job, children: { job_lines: [{ source: "package", type: "work", title: calledIn(pack, plan.person?.language ?? ""), price: plan.price, quantity: 1, minutes: pack.minutes, warranty_months: pack.warrantyMonths, ...(plan.settings["prices_with_tax"] === undefined ? {} : { with_tax: yes(plan.settings["prices_with_tax"]) }) }], handovers: [{ proof: "known" }], ...(parts.length === 0 ? {} : { job_parts: parts }) } },
   );
+  const taken = takenAtOnce(port, pack.parts);
+  progress.job ??= await make(taken).catch((error: unknown) => {
+    // They stand at the counter: when the stock cannot be asked, the job is done without it.
+    if (taken.length === 0 || !stockAway(error)) throw error;
+    return make([]);
+  });
   let person: Row | null = null;
   if (plan.person !== null) {
     progress.personId ??= plan.person.id ?? String((await savePerson(port, plan.person))["id"]);

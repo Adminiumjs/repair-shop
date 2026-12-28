@@ -114,5 +114,7 @@
   "page.byHand": "Tento prohlížeč nám nedovolí kopírovat. Označte adresu a zkopírujte ji sami.",
   "page.often": "Dnes jste zkopírovali 20 odkazů. Zítra můžete kopírovat dál.",
   "page.closed": "Tato stránka je zavřená: oprava už dávno skončila, nebo Adminium nemá adresu na internetu.",
-  "page.failed": "Adminium neodpovídá. Zkuste to znovu."
+  "page.failed": "Adminium neodpovídá. Zkuste to znovu.",
+  "refused.outOfStock": "Ve skladu už žádný není a tato položka se pak zastaví. Nejdřív zaevidujte dodávku nebo ji přepočítejte.",
+  "refused.stockAway": "Skladu se teď nelze zeptat. Zkuste to za minutu znovu."
 }

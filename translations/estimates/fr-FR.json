@@ -390,5 +390,10 @@
   "estimates.parts.supplier": "Fournisseur",
   "estimates.parts.fittedAt": "{day}, {time}",
   "estimates.parts.limitChecked": "Pour utiliser la limite, indiquez le prix. Adminium vérifie ce qu’il en reste.",
-  "estimates.noMail.server": "Votre Adminium n’a pas encore de serveur de messagerie, donc aucun e-mail ne part. Appelez pour lire le devis."
+  "estimates.noMail.server": "Votre Adminium n’a pas encore de serveur de messagerie, donc aucun e-mail ne part. Appelez pour lire le devis.",
+  "estimates.stock.from": "De votre stock",
+  "estimates.stock.free": "{n} disponible(s)",
+  "estimates.stock.none": "aucune disponible",
+  "estimates.stock.not": "Pas du stock",
+  "estimates.stock.again": "La remettre de côté"
 }

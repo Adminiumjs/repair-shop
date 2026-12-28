@@ -804,5 +804,13 @@
   "Yes or no": "Ja oder nein",
   "Your estimate": "Ihr Kostenvoranschlag",
   "Your repair": "Ihre Reparatur",
-  "Counts your parts on its own. Jobs don't take from it yet": "Zählt Ihre Teile für sich. Aufträge buchen noch nichts davon ab"
+  "Parts are set aside for a job, ordered when missing, and off the shelf when fitted": "Teile werden für einen Auftrag zurückgelegt, bestellt, wenn sie fehlen, und beim Einbau ausgebucht",
+  "Parts from your stock": "Teile aus Ihrem Bestand",
+  "Asked under": "Angefragt unter",
+  "From the stock": "Aus dem Bestand",
+  "Set aside on": "Zurückgelegt am",
+  "To be asked for": "Noch anzufragen",
+  "A part from the stock is asked for": "Ein Teil aus dem Bestand wird angefragt",
+  "A part not asked for yet is asked for": "Ein noch nicht angefragtes Teil wird angefragt",
+  "Ask the stock for it": "Im Bestand anfragen"
 }

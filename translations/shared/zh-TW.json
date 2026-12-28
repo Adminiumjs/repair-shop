@@ -114,5 +114,7 @@
   "page.byHand": "這個瀏覽器不允許自動複製。請選取網址自行複製。",
   "page.often": "你今天已複製 20 個連結，明天可以繼續。",
   "page.closed": "這個頁面已關閉：維修早已結束，或者 Adminium 沒有對外網址。",
-  "page.failed": "Adminium 沒有回應。請再試一次。"
+  "page.failed": "Adminium 沒有回應。請再試一次。",
+  "refused.outOfStock": "庫存已用完，且此品項缺貨時會停止出庫。請先登記到貨或重新盤點。",
+  "refused.stockAway": "目前無法查詢庫存。請稍後再試。"
 }

@@ -804,5 +804,13 @@
   "Yes or no": "Yes or no",
   "Your estimate": "Your estimate",
   "Your repair": "Your repair",
-  "Counts your parts on its own. Jobs don't take from it yet": "Counts your parts on its own. Jobs don't take from it yet"
+  "Parts are set aside for a job, ordered when missing, and off the shelf when fitted": "Parts are set aside for a job, ordered when missing, and off the shelf when fitted",
+  "Parts from your stock": "Parts from your stock",
+  "Asked under": "Asked under",
+  "From the stock": "From the stock",
+  "Set aside on": "Set aside on",
+  "To be asked for": "To be asked for",
+  "A part from the stock is asked for": "A part from the stock is asked for",
+  "A part not asked for yet is asked for": "A part not asked for yet is asked for",
+  "Ask the stock for it": "Ask the stock for it"
 }

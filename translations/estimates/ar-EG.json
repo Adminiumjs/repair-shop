@@ -422,5 +422,10 @@
   "estimates.parts.supplier": "المورّد",
   "estimates.parts.fittedAt": "{day}، {time}",
   "estimates.parts.limitChecked": "لاستخدام الحد، اكتب السعر. يتحقق Adminium مما تبقى منه.",
-  "estimates.noMail.server": "ليس لدى Adminium خادم بريد بعد، لذا لا يُرسل بريد. اتصل بالعميل واقرأ له العرض."
+  "estimates.noMail.server": "ليس لدى Adminium خادم بريد بعد، لذا لا يُرسل بريد. اتصل بالعميل واقرأ له العرض.",
+  "estimates.stock.from": "من مخزونك",
+  "estimates.stock.free": "المتاح: {n}",
+  "estimates.stock.none": "لا يوجد متاح",
+  "estimates.stock.not": "ليست من المخزون",
+  "estimates.stock.again": "احجزها من جديد"
 }

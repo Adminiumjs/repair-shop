@@ -804,5 +804,13 @@
   "Removed": "Fjernet",
   "Deducted": "Fratrukket",
   "Total price": "Samlet pris",
-  "Counts your parts on its own. Jobs don't take from it yet": "Tæller dine dele for sig. Opgaver trækker endnu ikke fra lageret"
+  "Parts are set aside for a job, ordered when missing, and off the shelf when fitted": "Dele lægges til side til en opgave, bestilles, når de mangler, og trækkes fra lageret, når de monteres",
+  "Parts from your stock": "Dele fra dit lager",
+  "Asked under": "Forespurgt under",
+  "From the stock": "Fra lageret",
+  "Set aside on": "Lagt til side den",
+  "To be asked for": "Skal forespørges",
+  "A part from the stock is asked for": "En del fra lageret bliver forespurgt",
+  "A part not asked for yet is asked for": "En del, der ikke er forespurgt endnu, bliver forespurgt",
+  "Ask the stock for it": "Spørg lageret om den"
 }

@@ -390,5 +390,10 @@
   "estimates.parts.supplier": "Supplier",
   "estimates.parts.fittedAt": "{day}, {time}",
   "estimates.parts.limitChecked": "To use the limit, write the price. Adminium checks what is left of it.",
-  "estimates.noMail.server": "Your Adminium has no mail server yet, so no mail goes out. Call them to read it out."
+  "estimates.noMail.server": "Your Adminium has no mail server yet, so no mail goes out. Call them to read it out.",
+  "estimates.stock.from": "From your stock",
+  "estimates.stock.free": "{n} free",
+  "estimates.stock.none": "none free",
+  "estimates.stock.not": "Not from the stock",
+  "estimates.stock.again": "Set it aside again"
 }

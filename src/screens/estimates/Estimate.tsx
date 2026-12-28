@@ -8,10 +8,11 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Failed, useEvery, useLast, useSaving } from "../../components/saving.tsx";
 import { Money, Tag, UrgencyChip } from "../../components/job.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
+import { StockPick } from "../../components/StockPick.tsx";
 import { CopyPageLink } from "../../components/PageLink.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Choose, classes, Empty, Icon, IconBtn, Mono, Say, SelectField, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
-import { num, str, yes, type Row } from "../../data/rows.ts";
+import { idOf, num, str, yes, type Row } from "../../data/rows.ts";
 import { LEAST_WARRANTY } from "../../data/warranty.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -467,6 +468,7 @@ function Detail({ port, editor, line, onClose }: { port: StaffPort; editor: Edit
   return (
     <Sheet title={editor.text(line, "title").trim() || t(`estimates.type.${type as "work"}`)} onClose={() => { editor.leave(line); onClose(); }}>
       <TextArea label={t("estimates.note")} rows={3} maxLength={1000} value={editor.text(line, "note")} onChange={(e) => editor.type(line, "note", e.target.value)} onBlur={() => editor.leave(line)} />
+      {type === "part" ? <StockPick port={port} text={editor.text(line, "title")} itemId={idOf(line.row["inventory_item_id"])} onPick={(item) => set({ inventory_item_id: item === null ? null : Number(item.id) })} /> : null}
       {type === "note" ? null : (
         <>
           <Choose label={t("estimates.urgency")} value={str(line.row["urgency"]) as "safety" | null} onPick={(u) => set({ urgency: line.row["urgency"] === u ? null : u })} list={(["safety", "soon", "notice"] as const).map((u) => ({ value: u, label: t(`job.urgency.${u}`) }))} />

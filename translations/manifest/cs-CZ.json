@@ -804,5 +804,13 @@
   "Removed": "Odebráno",
   "Deducted": "Odečteno",
   "Total price": "Celková cena",
-  "Counts your parts on its own. Jobs don't take from it yet": "Počítá vaše díly samostatně. Zakázky z něj zatím neodebírají"
+  "Parts are set aside for a job, ordered when missing, and off the shelf when fitted": "Díly se odloží pro zakázku, objednají se, když chybějí, a po namontování se odepíšou ze skladu",
+  "Parts from your stock": "Díly z vašeho skladu",
+  "Asked under": "Požádáno pod",
+  "From the stock": "Ze skladu",
+  "Set aside on": "Odloženo dne",
+  "To be asked for": "K vyžádání",
+  "A part from the stock is asked for": "Díl ze skladu se vyžádá",
+  "A part not asked for yet is asked for": "Díl, který ještě nebyl vyžádán, se vyžádá",
+  "Ask the stock for it": "Vyžádat ze skladu"
 }

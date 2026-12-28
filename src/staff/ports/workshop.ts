@@ -444,7 +444,7 @@ export const changeFinding = (port: StaffPort, id: string, patch: Partial<Findin
 export async function addNote(port: StaffPort, jobId: string, body: string, again: string | null = null): Promise<Row> {
   return (again === null ? null : await sentBefore(port, "job_notes", jobId, body, again)) ?? (await port.save("job_notes", { job_id: jobId, body }));
 }
-export const fitPart = (port: StaffPort, id: string): Promise<Row> => port.update("job_parts", id, { state: "fitted" });
+export { fitPart } from "./stock.ts";
 
 /** What a column of photos holds: a list, or its text on a database that keeps it as one. */
 export function refsIn(v: unknown): string[] {

@@ -50,7 +50,7 @@ const workedOut = (c: Column) => Object.entries(c.rules ?? {}).some(([rule, says
 /** Written by Adminium with what an add-on or a payment service says. */
 const ANSWERED: Record<string, string[]> = {
   jobs: ["estimates_most"],
-  job_parts: ["part_state", "part_got", "part_due", "hold_until", "let_go"],
+  job_parts: ["part_state", "part_got", "part_due", "part_receipt", "hold_until", "let_go"],
   payments: ["provider", "approval_code", "last4", "refunded"],
   job_lines: ["approval_line_id"],
   sealed_codes: ["wiped_at"],
@@ -201,12 +201,18 @@ const MANAGER_LIMITS: Record<string, Limit> = {
   times: { writable: ["started_at", "stopped_at", "corrected_by"] },
 };
 
-const WRITTEN: { key: string; name: string; names: Record<string, string>; secondFactor?: true; permissions: string[]; limits?: Record<string, Limit> }[] = [
-  { key: COUNTER, name: "Counter", names: { "de-DE": "Theke" }, secondFactor: true, permissions: COUNTER_PERMISSIONS, limits: COUNTER_LIMITS },
-  { key: TECHNICIAN, name: "Technician", names: { "de-DE": "Werkstatt" }, permissions: BENCH_PERMISSIONS, limits: secrets(benchLimits(false)) },
-  { key: TECHNICIAN_PRICES, name: "Technician with prices", names: { "de-DE": "Werkstatt mit Preisen" }, permissions: BENCH_PERMISSIONS, limits: secrets(benchLimits(true)) },
-  { key: MANAGER, name: "Shop manager", names: { "de-DE": "Leitung" }, secondFactor: true, permissions: MANAGER_PERMISSIONS, limits: MANAGER_LIMITS },
-  { key: SET_UP, name: "Set-up", names: { "de-DE": "Einrichtung" }, permissions: ["app:@:staff", "legal:@:edit", ...grant(SHOP, "read", "create", "update"), ...grant(SHOP.filter((t) => t !== "settings"), "delete"), ...grant([WISH], "read", "create", "delete"), ...pagesFor(SHOP)], limits: { settings: SETTINGS_TYPED, [WISH]: ANY_WISH } },
+/** What there is of a part, for whoever puts one on a job, an estimate or a package: its name and how many are free, never what it cost. */
+const STOCK = [
+  { addOn: "inventory", table: "items", actions: ["read"], limit: { readable: ["id", "name", "sku", "unit", "decimals", "active"] } },
+  { addOn: "inventory", table: "stock_points", actions: ["read"], limit: { readable: ["id", "item_id", "place_id", "available"] } },
+];
+
+const WRITTEN: { key: string; name: string; names: Record<string, string>; secondFactor?: true; permissions: string[]; tables?: typeof STOCK; limits?: Record<string, Limit> }[] = [
+  { key: COUNTER, name: "Counter", names: { "de-DE": "Theke" }, secondFactor: true, permissions: COUNTER_PERMISSIONS, tables: STOCK, limits: COUNTER_LIMITS },
+  { key: TECHNICIAN, name: "Technician", names: { "de-DE": "Werkstatt" }, permissions: BENCH_PERMISSIONS, tables: STOCK, limits: secrets(benchLimits(false)) },
+  { key: TECHNICIAN_PRICES, name: "Technician with prices", names: { "de-DE": "Werkstatt mit Preisen" }, permissions: BENCH_PERMISSIONS, tables: STOCK, limits: secrets(benchLimits(true)) },
+  { key: MANAGER, name: "Shop manager", names: { "de-DE": "Leitung" }, secondFactor: true, permissions: MANAGER_PERMISSIONS, tables: STOCK, limits: MANAGER_LIMITS },
+  { key: SET_UP, name: "Set-up", names: { "de-DE": "Einrichtung" }, permissions: ["app:@:staff", "legal:@:edit", ...grant(SHOP, "read", "create", "update"), ...grant(SHOP.filter((t) => t !== "settings"), "delete"), ...grant([WISH], "read", "create", "delete"), ...pagesFor(SHOP)], tables: STOCK, limits: { settings: SETTINGS_TYPED, [WISH]: ANY_WISH } },
   // Beside another role. What it opens comes with sealed values; until then it opens the staff screens and no more.
   { key: CODES, name: "May show codes", names: { "de-DE": "Darf Codes zeigen" }, secondFactor: true, permissions: ["app:@:staff", ...grant(["sealed_codes"], "read")] },
 ];

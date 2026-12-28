@@ -366,5 +366,10 @@
   "estimates.parts.supplier": "供應商",
   "estimates.parts.fittedAt": "{day} {time}",
   "estimates.parts.limitChecked": "要使用上限，請填寫價格。Adminium 會檢查還剩多少。",
-  "estimates.noMail.server": "你的 Adminium 還沒有郵件伺服器，所以不會寄出電子郵件。請打電話唸給顧客聽。"
+  "estimates.noMail.server": "你的 Adminium 還沒有郵件伺服器，所以不會寄出電子郵件。請打電話唸給顧客聽。",
+  "estimates.stock.from": "來自您的庫存",
+  "estimates.stock.free": "可用 {n}",
+  "estimates.stock.none": "無可用",
+  "estimates.stock.not": "不使用庫存",
+  "estimates.stock.again": "重新預留"
 }

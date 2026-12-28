@@ -400,5 +400,10 @@
   "estimates.parts.supplier": "Dodavatel",
   "estimates.parts.fittedAt": "{day}, {time}",
   "estimates.parts.limitChecked": "Chcete-li využít limit, zadejte cenu. Adminium ověří, kolik z něj zbývá.",
-  "estimates.noMail.server": "Vaše Adminium zatím nemá poštovní server, e-mail tedy neodejde. Zavolejte a kalkulaci přečtěte."
+  "estimates.noMail.server": "Vaše Adminium zatím nemá poštovní server, e-mail tedy neodejde. Zavolejte a kalkulaci přečtěte.",
+  "estimates.stock.from": "Z vašeho skladu",
+  "estimates.stock.free": "volných: {n}",
+  "estimates.stock.none": "žádný volný",
+  "estimates.stock.not": "Ne ze skladu",
+  "estimates.stock.again": "Znovu odložit"
 }

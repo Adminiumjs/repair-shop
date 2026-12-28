@@ -114,5 +114,7 @@
   "page.byHand": "这个浏览器不允许自动复制。请选中网址自己复制。",
   "page.often": "你今天已复制 20 个链接，明天可以继续。",
   "page.closed": "这个页面已关闭：维修早已结束，或者 Adminium 没有公网地址。",
-  "page.failed": "Adminium 没有响应。请重试。"
+  "page.failed": "Adminium 没有响应。请重试。",
+  "refused.outOfStock": "库存已用完，且该物品缺货时会停止出库。请先登记到货或重新盘点。",
+  "refused.stockAway": "目前无法查询库存。请稍后再试。"
 }

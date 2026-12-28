@@ -99,7 +99,7 @@ export const STATES: Record<string, Record<string, unknown>> = {
       noDelete: { when: ["sent", "answered", "superseded", "taken_back", "expired"] },
     },
   ),
-  job_parts: states("state", "typed", { typed: ["wanted", "fitted", BACK], wanted: ["fitted", BACK], fitted: [BACK], given_back: [] }, { starts: ["wanted", "fitted"] }),
+  job_parts: states("state", "typed", { typed: ["wanted", "fitted", BACK], wanted: ["fitted", "typed", BACK], fitted: [BACK], given_back: [] }, { starts: ["wanted", "fitted"] }),
   invoices: states(
     "state",
     "sent",

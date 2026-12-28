@@ -1,6 +1,6 @@
 /**
- * The parts of a job: which are here, which must come, and which are in. A shop without a stock says so itself with one
- * press. A part nobody approved is never just put on the job: the customer is asked, or it is within what they agreed to.
+ * The parts of a job: which are here, which must come, and which are in. The stock says so of its own items; of any other
+ * part, and in a shop without a stock, somebody says it with one press. A part nobody approved is never just put on the job: the customer is asked, or it is within what they agreed to.
  */
 import { useRef, useState, type ReactNode } from "react";
 
@@ -8,13 +8,15 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Failed, useEvery, useLast, useSaving } from "../../components/saving.tsx";
 import { Money, StateChip, type JobState } from "../../components/job.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
+import { StockPick } from "../../components/StockPick.tsx";
 import { Btn, Card, classes, Empty, Icon, Pick, Say, TextField, type IconName, type Tone } from "../../components/ui.tsx";
 import { dueOf, num, shortName, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
 import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
-import { addNote, addPart, askFor, fitPart, limitWith, moneyOf, Moved, notNeeded, oldPart, partComes, placeOf, readParts, setHere, todayAt, type PartsRead, type Place } from "../../staff/ports/estimates.ts";
+import { addNote, addPart, askFor, limitWith, moneyOf, Moved, notNeeded, oldPart, partComes, placeOf, readParts, setHere, todayAt, type PartsRead, type Place } from "../../staff/ports/estimates.ts";
+import { askAgain, askedSoon, byStock, fitPart, stockOn } from "../../staff/ports/stock.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { amountIn, itemOf, JobTitle, LaterSheet, reaches } from "./shared.tsx";
@@ -25,8 +27,8 @@ export default function Parts({ port, rest }: ScreenProps) {
   const version = useStaff((s) => s.version);
   const read = useAsync(() => readParts(port, rest), [port, rest, version]);
   const last = useLast(read.status === "ready" ? read.value : null);
-  // Work from an answer reaches this list a little later.
-  useEvery(last !== null && last.coming.length > 0 ? 5_000 : 60_000, read.reload);
+  // Work from an answer reaches this list a little later, and so does what the stock says.
+  useEvery(last !== null && (last.coming.length > 0 || last.parts.some((p) => askedSoon(port, p))) ? 5_000 : 60_000, read.reload);
   const [adding, setAdding] = useState(false);
   const [later, setLater] = useState<Row | null>(null);
   const toJob = () => goStaff("job", rest);
@@ -42,7 +44,7 @@ export default function Parts({ port, rest }: ScreenProps) {
   const today = todayAt(port);
   const promised = str(job["promised_at"]);
   const lateOne = last.parts.find((p) => {
-    const at = placeOf(p, today);
+    const at = placeOf(p, today, stockOn(port));
     return at.at === "expected" && (at.late > 0 || (promised !== null && at.day > f.dayOf(promised)));
   });
   const facts = [itemOf(job), shortName(str(job["customer_short"]) ?? "")];
@@ -103,8 +105,10 @@ function One({ port, part, promised, today, over }: { port: StaffPort; part: Row
   const f = useFormat();
   const saving = useSaving();
   const id = String(part["id"]);
-  const place = placeOf(part, today);
-  const typed = part["state"] === "typed" && str(part["part_state"]) === null;
+  const [stock, soon] = [byStock(port, part), askedSoon(port, part)];
+  const place: Place = soon ? { at: "looking" } : placeOf(part, today, stock);
+  // Theirs to say: not an item of the stock, or the stock could not be asked.
+  const typed = !stock && !soon && ["typed", "wanted"].includes(String(part["state"]));
   const here = yes(part["here"]);
   // Approved a moment ago: nobody has said yet whether it is here.
   const unseen = typed && (part["here"] ?? null) === null;
@@ -134,7 +138,9 @@ function One({ port, part, promised, today, over }: { port: StaffPort; part: Row
       {place.at === "expected" && promised !== null && place.day > f.dayOf(promised) ? <span className="mut">{rich("estimates.parts.wasPromised", { day: <span className="d">{f.day(promised)}</span> })}</span> : null}
       {open && !over ? (
         <div className="es-pair">
-          {unseen || ["here", "held", "some"].includes(place.at) ? <Btn size="glove" icon="check" busy={saving.busy} onClick={() => run(() => fitPart(port, id))}>{t("estimates.parts.fitted")}</Btn> : null}
+          {stock && ["waiting", "expected", "released"].includes(place.at) ? <Btn size="glove" icon="package-check" disabled={saving.busy} onClick={() => run(() => setHere(port, id, true))}>{t("estimates.parts.here")}</Btn> : null}
+          {place.at === "released" ? <Btn size="glove" icon="refresh-cw" disabled={saving.busy} onClick={() => run(() => askAgain(port, id))}>{t("estimates.stock.again")}</Btn> : null}
+          {unseen || ["here", "held", "some"].includes(place.at) || (place.at === "looking" && !soon) ? <Btn size="glove" icon="check" busy={saving.busy} onClick={() => run(() => fitPart(port, id))}>{t("estimates.parts.fitted")}</Btn> : null}
           <Btn size="glove" icon="undo-2" disabled={saving.busy} onClick={() => run(async () => {
             await notNeeded(port, id);
             tell(t("estimates.parts.offJob"));
@@ -204,6 +210,7 @@ function Add({ port, read, onDone }: { port: StaffPort; read: PartsRead; onDone:
   const f = useFormat();
   const saving = useSaving();
   const [title, setTitle] = useState("");
+  const [itemId, setItemId] = useState<string | null>(null);
   const [qty, setQty] = useState("1");
   const [price, setPrice] = useState("");
   const [tried, setTried] = useState(false);
@@ -217,6 +224,7 @@ function Add({ port, read, onDone }: { port: StaffPort; read: PartsRead; onDone:
   const room = read.prices ? limitWith(job, gross ?? 0) : null;
   const clear = () => {
     setTitle("");
+    setItemId(null);
     setQty("1");
     setPrice("");
     setTried(false);
@@ -240,11 +248,11 @@ function Add({ port, read, onDone }: { port: StaffPort; read: PartsRead; onDone:
   };
   const what = { title: title.trim(), quantity: count };
   const ask = () => run(async () => {
-    await askFor(port, job, { ...what, ...(read.prices ? { price: each } : {}) }, key.current);
+    await askFor(port, job, { ...what, ...(itemId === null ? {} : { inventory_item_id: Number(itemId) }), ...(read.prices ? { price: each } : {}) }, key.current);
     return t("estimates.parts.onDraft");
   });
   const put = (way: "within_limit" | "warranty") => run(async () => {
-    await addPart(port, read, { title: what.title, qty: count, price: each ?? 0, way });
+    await addPart(port, read, { title: what.title, qty: count, price: each ?? 0, way, itemId });
     return t("estimates.parts.added");
   });
   const needsPrice = each === null;
@@ -253,6 +261,7 @@ function Add({ port, read, onDone }: { port: StaffPort; read: PartsRead; onDone:
     <Card title={t("estimates.parts.add")} className="es-add">
       <div className="col">
         <TextField label={t("estimates.parts.which")} value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} error={tried && !named ? t("estimates.parts.whichMissing") : undefined} />
+        <StockPick port={port} text={title} itemId={itemId} onPick={(item) => { setItemId(item?.id ?? null); if (item !== null) setTitle(item.name); }} />
         <div className="es-pair">
           <TextField label={t("estimates.quantity")} inputMode="decimal" mono value={qty} onChange={(e) => setQty(e.target.value)} error={tried && count <= 0 ? t("refused.value") : undefined} />
           <TextField label={t(withTax ? "estimates.priceWith" : "estimates.priceWithout")} inputMode="decimal" mono value={price} onChange={(e) => setPrice(e.target.value)} error={price.trim() !== "" && each === null ? t("refused.value") : undefined} />

@@ -37,6 +37,9 @@ export const AUTOMATIONS = [
   rule("wake", "A job wakes with its last part", updated("jobs", "wake", is("wake", 1)), "Put it on the bench's list", set({ state: "to_do" })),
   rule("close", "A drop-off closes with its last job", updated("drop_offs", "all_over", is("all_over", 1)), "Close the drop-off", set({ state: "closed" })),
   rule("free", "Parts of a job that is over are let go", every("60", "job_parts", false, is("free", 1)), "Let the part go", set({ state: "given_back", let_go: "true" })),
+  // Refused while the stock cannot be asked: the part stays as it is, staff can say themselves whether it is here, and it is tried again.
+  rule("ask", "A part from the stock is asked for", created("job_parts", is("ask", 1)), "Ask the stock for it", set({ state: "wanted", from_stock: "true" })),
+  rule("ask-again", "A part not asked for yet is asked for", every("10", "job_parts", false, is("ask", 1)), "Ask the stock for it", set({ state: "wanted", from_stock: "true" })),
   rule("open-left", "A job nobody collects gets its own case", every("60", "jobs", true, is("state", "ready"), { left: { field: "due_2_at" }, op: "more_than_ago", right: { amount: 1, unit: "minutes" } }), "Open the case", { kind: "record.create", table: "left_items", values: { job_id: "{{record.id}}" } }),
   // ── told to staff ──
   rule("tell-slot", "Somebody asks for a slot", created("drop_offs", is("state", "requested")), "Tell the counter", tell(FRONT, "A drop-off slot is asked for", "{{record.number}}")),

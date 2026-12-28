@@ -1,4 +1,5 @@
 /** What was agreed to be done, and the parts it takes. */
+import { PARTS_STOCK } from "../add-ons.ts";
 import { addOnLink, among, at, bool, choice, count, createdAt, date, decimal, eq, fk, flag, id, int, money, opt, personVia, stampNow, table, text, worked, type Table } from "../columns.ts";
 import { LINE_MONEY, quantity, taxRate } from "./estimates.ts";
 import { aboutJob, always, ENDED, JOB_STATES, PART_STATES, warranty, WORK_NUMBERS } from "./shared.ts";
@@ -84,13 +85,20 @@ export const JOB_PARTS: Table = table(
     choice("part_state", "In stock", { waiting: "Waiting", ordered: "Ordered", held: "Set aside", fulfilled: "Used", released: "No longer reserved" }, { ...opt, tones: { waiting: "warn", ordered: "info", held: "pos", fulfilled: "neutral", released: "neutral" } }),
     decimal("part_got", "Got so far", 3, opt),
     date("part_due", "Expected on, says the stock", opt),
+    int("part_receipt", "Asked under", opt),
+    // Set as the stock is asked, and never by itself: a part somebody typed as here, or one from before the stock was connected, is not taken from it.
+    bool("from_stock", "From the stock", null, opt),
+    at("set_aside_at", "Set aside on", { ...opt, rules: stampNow("part_state", ["held"]) }),
     text("supplier", 160, "Supplier", { ...opt, rules: { personal: false } }),
     date("expected_on", "Expected on", opt),
     // Empty until somebody has looked: nobody says that it is here, and nothing waits for it.
     bool("here", "Is here", null, opt),
     at("arrived_at", "Arrived on", { ...opt, rules: { stamp: { set: "now", on: { column: "here", values: [true] } } } }),
     at("fitted_at", "Fitted on", { ...opt, rules: stampNow("state", ["fitted"]) }),
-    int("missing", "Missing", { default: 0, rules: { formula: { if: [{ or: [{ and: [eq("state", "wanted"), among("part_state", "waiting", "ordered")] }, { and: [among("state", "typed", "wanted"), eq("here", false)] }] }, 1, 0] } } }),
+    // What a person says of it goes before what the stock says: a part in their hand is here.
+    int("missing", "Missing", { default: 0, rules: { formula: { if: [{ and: [among("state", "typed", "wanted"), { or: [eq("here", false), { and: [{ isNull: "here" }, eq("state", "wanted"), among("part_state", "waiting", "ordered", "released")] }] }] }, 1, 0] } } }),
+    // An item of the stock nobody has said anything of yet: the rule `ask` asks for it.
+    flag("ask", "To be asked for", { and: [eq("state", "typed"), { gt: ["inventory_item_id", 0] }, { isNull: "here" }, ...ENDED.map((s) => ({ neq: ["job_state", s] }))] }),
     int("free", "Its job is over: to be let go", { default: 0, rules: { formula: { if: [{ and: [among("state", "typed", "wanted"), among("job_state", ...ENDED)] }, 1, 0] } } }),
     // Set by the rule `free` as the job is over: such a part keeps its line. One given back by hand takes its line off the job.
     bool("let_go", "Let go as its job was over", false),
@@ -99,6 +107,24 @@ export const JOB_PARTS: Table = table(
     choice("old_part", "Old part", { give_back: "Give back", dispose: "Dispose of", supplier: "To the supplier" }, opt),
     money("deposit", "Deposit", { ...opt, rules: { validation: { min: 0 } } }),
   ],
-  { keyField: "title" },
+  {
+    keyField: "title",
+    // Set aside as it is asked for, waited for where it is missing, taken as it is fitted. Inventory says what became of it.
+    postings: [
+      {
+        id: "part",
+        needs: PARTS_STOCK,
+        only: { column: "from_stock", eq: true },
+        into: { addOn: "inventory", ledger: "stock", action: "hold-item" },
+        reserve: { on: { to: ["wanted"] } },
+        post: { on: { to: ["fitted"] } },
+        reverse: { on: { to: ["given_back", "typed"] } },
+        map: { item: "inventory_item_id", quantity: "qty", place: "place_id", batch: "batch_id", for: "job_number", wait: { value: true } },
+        heldUntil: "hold_until",
+        hears: { part_state: "state", part_got: "got", part_due: "expected_on" },
+        receipt: "part_receipt",
+      },
+    ],
+  },
 );
 export const WORK_TABLES = [JOB_LINES, JOB_PARTS];

@@ -804,5 +804,13 @@
   "Removed": "Retiré",
   "Deducted": "Déduit",
   "Total price": "Prix total",
-  "Counts your parts on its own. Jobs don't take from it yet": "Compte vos pièces à part. Les dossiers n’y puisent pas encore"
+  "Parts are set aside for a job, ordered when missing, and off the shelf when fitted": "Les pièces sont mises de côté pour un dossier, commandées si elles manquent et sorties du stock une fois posées",
+  "Parts from your stock": "Pièces de votre stock",
+  "Asked under": "Demandé sous",
+  "From the stock": "Depuis le stock",
+  "Set aside on": "Mis de côté le",
+  "To be asked for": "À demander",
+  "A part from the stock is asked for": "Une pièce du stock est demandée",
+  "A part not asked for yet is asked for": "Une pièce pas encore demandée est demandée",
+  "Ask the stock for it": "La demander au stock"
 }

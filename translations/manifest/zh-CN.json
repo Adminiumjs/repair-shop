@@ -804,5 +804,13 @@
   "Removed": "已移除",
   "Deducted": "扣减",
   "Total price": "总价",
-  "Counts your parts on its own. Jobs don't take from it yet": "单独清点您的配件，维修单暂时不会从中扣减"
+  "Parts are set aside for a job, ordered when missing, and off the shelf when fitted": "配件会为维修单预留，缺货时订购，装上后从库存扣减",
+  "Parts from your stock": "使用您库存中的配件",
+  "Asked under": "库存请求编号",
+  "From the stock": "来自库存",
+  "Set aside on": "预留于",
+  "To be asked for": "待请求",
+  "A part from the stock is asked for": "向库存请求配件",
+  "A part not asked for yet is asked for": "补请求尚未请求的配件",
+  "Ask the stock for it": "向库存请求"
 }

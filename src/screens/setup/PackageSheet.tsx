@@ -2,15 +2,15 @@
 import { useState } from "react";
 
 import { Sheet } from "../../components/Sheet.tsx";
+import { StockPick } from "../../components/StockPick.tsx";
 import { useSaving } from "../../components/saving.tsx";
 import { Btn, SelectField, TextField, Tick } from "../../components/ui.tsx";
-import { idOf, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
+import { idOf, num, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import type { Language } from "../../i18n/locale.ts";
 import { priceIn } from "../../staff/ports/counter.ts";
 import { lastPlace, ownKey, savePackage, textsOf, WARRANTY_MONTHS, type KindRow, type StaffPort } from "../../staff/ports/setup.ts";
 import { changed, tell } from "../../staff/state.ts";
-import { useAsync } from "../../state/useAsync.ts";
 import { typed } from "../../i18n/format.ts";
 import { onEnter, WordsIn, Wrong } from "./parts.tsx";
 
@@ -33,9 +33,6 @@ export function PackageSheet({ port, row, kinds, parts, withTax, onClose, onSave
   const [part, setPart] = useState(wordsIn(parts[0]?.["title"], locale));
   const [itemId, setItemId] = useState(idOf(parts[0]?.["inventory_item_id"]));
   const [tried, setTried] = useState(false);
-  // What is in stock can be picked where Inventory is there and this person may read it; else the part is typed.
-  const stock = useAsync(async () => (port.addOns().includes("inventory") ? port.rows("inventory/items").catch(() => []) : []), []);
-  const items = stock.status === "ready" ? stock.value : [];
   const cost = priceIn(price);
   const [mins, warranty] = [whole(minutes), whole(months)];
   const bad = {
@@ -77,13 +74,8 @@ export function PackageSheet({ port, row, kinds, parts, withTax, onClose, onSave
       <Tick on={from} onChange={setFrom} label={t("setup.pack.isFrom")} sub={t("setup.pack.isFromSub")} />
       <TextField label={t("setup.pack.months")} mono className="su-short" inputMode="numeric" value={months} hint={t("setup.pack.monthsSub", { n: WARRANTY_MONTHS })} error={tried && bad.months ? t("setup.pack.badMonths", { n: WARRANTY_MONTHS }) : undefined} onChange={(e) => setMonths(e.target.value)} />
       <Tick on={quick} onChange={setQuick} label={t("setup.pack.quick")} sub={t("setup.pack.quickSub")} />
-      {items.length === 0 ? <TextField label={t("setup.pack.partName")} value={part} maxLength={200} hint={t("setup.pack.partSub")} onChange={(e) => { setPart(e.target.value); setItemId(null); }} /> : (
-        <SelectField
-          label={t("setup.pack.part")} hint={t("setup.pack.partSub")} value={itemId ?? ""}
-          options={[{ value: "", label: t("setup.pack.noPart") }, ...items.map((i) => ({ value: String(i["id"]), label: str(i["name"]) ?? String(i["id"]) }))]}
-          onChange={(e) => { setItemId(e.target.value === "" ? null : e.target.value); setPart(e.target.value === "" ? "" : (str(items.find((i) => String(i["id"]) === e.target.value)?.["name"]) ?? "")); }}
-        />
-      )}
+      <TextField label={t("setup.pack.partName")} value={part} maxLength={200} hint={t("setup.pack.partSub")} onChange={(e) => { setPart(e.target.value); if (e.target.value.trim() === "") setItemId(null); }} />
+      <StockPick port={port} text={part} itemId={itemId} onPick={(item) => { setItemId(item?.id ?? null); if (item !== null && part.trim().length < 3) setPart(item.name); }} />
       <Wrong saving={saving} onRetry={save} />
     </Sheet></div>
   );
