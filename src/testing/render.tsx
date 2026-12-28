@@ -7,6 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 
 import { StaffApp } from "../app/StaffApp.tsx";
 import { SAMPLE_PEOPLE, sampleWorld } from "../data/sample/index.ts";
+import type { Row } from "../data/rows.ts";
 import type { World } from "../data/world.ts";
 import { addWords, I18nProvider } from "../i18n/index.tsx";
 import { MESSAGES } from "../i18n/messages.ts";
@@ -45,12 +46,12 @@ export interface Opened {
   world: World;
 }
 /** A staff screen on the made-up shop, as somebody who works there (`miriam`, `timo`, `sofia`, `katja` …). */
-export async function openStaff(view: StaffView, options: { as?: string; rest?: string; now?: number; locale?: string; prepare?: (world: World) => void } = {}): Promise<Opened> {
+export async function openStaff(view: StaffView, options: { as?: string; rest?: string; now?: number; locale?: string; prepare?: (world: World) => void; addOns?: readonly string[]; beside?: Record<string, Row[]> } = {}): Promise<Opened> {
   const world = sampleWorld(options.now);
   options.prepare?.(world);
   const person = SAMPLE_PEOPLE.find((p) => p.id === (options.as ?? "miriam"));
   if (person === undefined) throw new Error(`nobody of the sample is called "${String(options.as)}"`);
-  const port = sampleStaff(world, person);
+  const port = sampleStaff(world, person, { addOns: options.addOns ?? [], beside: options.beside ?? {} });
   staff.set({ port, view, rest: options.rest ?? null, find: "", toast: null, menuOpen: false });
   await enter(port);
   return { page: await draw(<StaffApp />, options.locale), world };

@@ -35,7 +35,7 @@ function heldNow(person: SamplePerson): SamplePerson {
   const roles = person.roles.filter((key) => !ROLES.some((r) => r.key === key && r.secondFactor === true));
   return { ...person, roles: roles.length > 0 ? roles : ["none"] };
 }
-export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[], online = true } = {}): StaffPort {
+export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] as readonly string[], beside = {} as Readonly<Record<string, readonly Row[]>>, online = true } = {}): StaffPort {
   const files = new Map<string, string>();
   let currency = "EUR";
   const person = heldNow(someone);
@@ -48,7 +48,7 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] a
   const rows = (table: string, query: RowsQuery = {}) =>
     later(() => {
       const [column = "id", way = "asc"] = (query.order ?? "id.asc").split(",")[0]!.split(".");
-      const found = (table.includes("/") ? [] : world.read(person, table)).filter((row) => (query.where ?? []).every((w) => fits(row, w))).sort((a, b) => (way === "desc" ? -1 : 1) * order(a[column], b[column]));
+      const found = (table.includes("/") ? (beside[table] ?? []) : world.read(person, table)).filter((row) => (query.where ?? []).every((w) => fits(row, w))).sort((a, b) => (way === "desc" ? -1 : 1) * order(a[column], b[column]));
       return query.limit === undefined ? found : found.slice(0, query.limit);
     });
   return {

@@ -28,6 +28,12 @@ under warranty. Otherwise ask first.
 A part that is not there yet puts the job under **Waiting**, with the day you expect it. If the promised day has to move, press
 **Tell them** and choose a new one.
 
+**With Inventory connected**, start to write the part and pick it from your stock. It is then set aside for this job, so nobody else
+uses it. If there is none left, it goes on the next order for its supplier with the job's number, and the job shows the day it is
+expected. As soon as the delivery is booked in, it is set aside and the job goes on. **Fitted** takes it off the shelf; **Not needed**
+gives it back, and so does a job that is called off. If you hold the part in your hand although the stock says otherwise, press
+**Is here**. A part that is not in your stock is written down as before.
+
 If the customer wants the old part back, the job says so at the handover.
 
 ## The end

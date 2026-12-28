@@ -18,6 +18,10 @@ beforeEach(() => {
 });
 afterEach(clean);
 
+const SHELF = {
+  "inventory/items": [{ id: 7, name: "Brake pads B01S", sku: "B01S", unit: "pair", active: true }],
+  "inventory/stock_points": [{ id: 1, item_id: 7, place_id: 1, available: "3.500" }],
+};
 const all = (world: World, table: string): Row[] => world.rows.get(table) ?? [];
 const jobOf = (world: World, no: string): Row => all(world, "jobs").find((j) => j["number"] === no)!;
 const of = (world: World, table: string, no: string) => all(world, table).filter((r) => r["job_id"] === jobOf(world, no)["id"]);
@@ -327,6 +331,45 @@ describe("parts", () => {
     await press(control(page, "Not needed"));
     expect(cable()["state"]).toBe("given_back");
     expect(num(of(world, "job_lines", "R-1036").find((l) => l["id"] === cable()["job_line_id"])!["live_gross"])).toBe(0);
+  });
+  it("of the stock say what the stock says, and what somebody holds goes before it", async () => {
+    const given = (over: Row) => openStaff("parts", {
+      as: "timo", rest: "R-1036", addOns: ["inventory"], beside: SHELF,
+      prepare: (world) => void Object.assign(of(world, "job_parts", "R-1036").find((p) => p["title"] === "Motor cable")!, { here: null, expected_on: null, state: "wanted", from_stock: true, inventory_item_id: 7, ...over }),
+    });
+    const cable = (world: World) => of(world, "job_parts", "R-1036").find((p) => p["title"] === "Motor cable")!;
+    const row = () => textOf([...document.querySelectorAll(".es-parts > li")].find((li) => textOf(li).includes("Motor cable")));
+    await given({ part_state: "held", part_got: 1 });
+    expect(row()).toMatch(/on the shelf when asked.*Fitted.*Not needed/);
+    expect(row()).not.toContain("Must be ordered");
+    const { page, world } = await given({ part_state: "ordered", part_due: "2027-03-12" });
+    expect(row()).toContain("Expected Fri 12 Mar");
+    expect(row()).not.toContain("Fitted");
+    await press(control(page, "Is here"));
+    expect([cable(world)["here"], cable(world)["state"], num(cable(world)["missing"])]).toEqual([true, "wanted", 0]);
+    await press(control(page, "Fitted"));
+    expect(cable(world)["state"]).toBe("fitted");
+    const let_go = await given({ part_state: "released" });
+    expect(row()).toContain("No longer set aside.");
+    await press(control(let_go.page, "Set it aside again"));
+    expect(cable(let_go.world)).toMatchObject({ state: "wanted", from_stock: true });
+  });
+  it("are found in the stock by a few letters, and typed only when they are not in it", async () => {
+    const { page, world } = await openStaff("parts", { as: "timo", rest: "R-1036", addOns: ["inventory"], beside: SHELF });
+    const found = async () => { await act(async () => { await new Promise((r) => setTimeout(r, 300)); }); await settle(); };
+    await type(field(page, "Which part?"), "b01");
+    await found();
+    await press(control(page, /Brake pads B01S 3\.5 free/));
+    await found();
+    expect(field(page, "Which part?").value).toBe("Brake pads B01S");
+    expect(main()).toContain("From your stock: Brake pads B01S 3.5 free");
+    await press(control(page, "Under warranty"));
+    expect(all(world, "job_lines").at(-1)).toMatchObject({ title: "Brake pads B01S", inventory_item_id: 7 });
+    await type(field(page, "Which part?"), "Odd bolt");
+    await found();
+    expect(main()).not.toContain("From your stock");
+    await press(control(page, "Under warranty"));
+    expect(all(world, "job_lines").at(-1)!["inventory_item_id"] ?? null).toBeNull();
   });
   it("from the bench go on a job under warranty or within the limit, and over it the customer is asked", async () => {
     const { page, world } = await openStaff("parts", { as: "timo", rest: "R-1036" });

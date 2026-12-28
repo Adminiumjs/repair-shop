@@ -221,6 +221,9 @@ describe("parts", () => {
     expect(place({ state: "wanted", part_state: "released" })).toEqual({ at: "released" });
     expect(place({ state: "wanted", part_state: "waiting", part_got: 1, qty: 2 })).toEqual({ at: "some", got: 1, of: 2 });
     expect(place({ state: "wanted" })).toEqual({ at: "looking" });
+    // In somebody's hand, or said to be missing: their word goes first. And with the stock switched off nothing it said counts.
+    expect([place({ state: "wanted", part_state: "waiting", here: true }), place({ state: "wanted", part_state: "held", here: false })]).toEqual([{ at: "here" }, { at: "missing" }]);
+    expect(placeOf({ qty: 1, state: "wanted", part_state: "held" }, "2027-03-09", false)).toEqual({ at: "missing" });
     expect([place({ state: "fitted" }), place({ state: "given_back" })]).toEqual([{ at: "fitted" }, { at: "back" }]);
   });
   it("within the limit go up to it and not a cent over", async () => {
