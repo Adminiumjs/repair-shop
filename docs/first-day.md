@@ -1,6 +1,6 @@
 # The first day
 
-You need Adminium 0.4.16 or later, and about half an hour. You can stop at any point; what you saved stays.
+You need Adminium 0.4.17 or later, and about half an hour. You can stop at any point; what you saved stays.
 
 ## 1. Three things in Adminium itself
 
