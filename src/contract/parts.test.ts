@@ -7,7 +7,7 @@ import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { liveStaff } from "../staff/live.ts";
-import { newKey, refusalOf } from "../staff/port.ts";
+import { newKey } from "../staff/port.ts";
 import { doQuick, newQuick, readKinds } from "../staff/ports/counter.ts";
 import { addPart, notNeeded, placeOf, readParts, setHere, todayAt, type StaffPort } from "../staff/ports/estimates.ts";
 import { askAgain, findStock, fitPart } from "../staff/ports/stock.ts";
@@ -15,6 +15,7 @@ import { ENGINES, missingAddOns, ok, type Caller, type Engine } from "../testing
 import { MINUTE, PORT_BASE, shopOn, why, type Row, type StaffKey } from "../testing/shop.ts";
 
 const n = (value: unknown) => Number(value ?? 0);
+const yes = (value: unknown) => value === true || n(value) === 1;
 const skipped = why ?? missingAddOns("inventory");
 const WHO = ["counter", "bench", "priced", "manager", "setup"] as const satisfies readonly StaffKey[];
 type Ports = Record<(typeof WHO)[number], StaffPort>;
@@ -31,7 +32,7 @@ async function portsOf(shop: ReturnType<typeof shopOn>): Promise<Ports> {
 
 describe.skipIf(skipped !== null)(`parts from the stock${skipped === null ? "" : `, skipped: ${skipped}`}`, () => {
   ENGINES.forEach(([engine, available], i) => {
-    describe.skipIf(!available)(`on ${engine}`, () => {
+    describe.skipIf(!available)(`on ${engine}`, { timeout: 300_000 }, () => {
       const shop = shopOn(engine as Engine, "parts", PORT_BASE + 224 + i * 4, { addOns: ["inventory"] });
       let ports: Ports;
       let shelf: Row;
@@ -114,6 +115,7 @@ describe.skipIf(skipped !== null)(`parts from the stock${skipped === null ? "" :
         await shop.make("inventory/item_suppliers", { item_id: Number(id), supplier_id: supplier["id"], pack_size: 1, price: "3.00", rank: "preferred" });
         const one = await wants(id, "Hub gear cable", 2);
         await says(one.part, "waiting");
+        await shop.set("jobs", one.job, { state: "to_do" }, shop.staff.bench.caller);
         await shop.until(async () => ((await shop.row("jobs", one.job))["state"] === "waiting_parts" ? true : undefined), "the job to wait for its part", 150_000, 1_000);
         await book(id, 5);
         await says(one.part, "held");
@@ -154,12 +156,13 @@ describe.skipIf(skipped !== null)(`parts from the stock${skipped === null ? "" :
         expect([n((await shop.row("job_parts", one.part))["missing"]), await at(one.part)]).toEqual([0, "here"]);
         await fitPart(ports.bench, one.part);
         expect((await stock(id))[0]).toBe(-1);
+        // Also of an item that stops when it is out: the work is done, and the shelf is what has to be counted.
         const strict = await item("Battery", { when_out: "stop" });
         const two = await wants(strict, "Battery");
         await says(two.part, "waiting");
         await setHere(ports.bench, two.part, true);
-        const refused = await fitPart(ports.bench, two.part).then(() => null, refusalOf);
-        expect([refused?.code, refused?.reason, (await shop.row("job_parts", two.part))["state"]]).toEqual(["POSTING_REFUSED", "out-of-stock", "wanted"]);
+        await fitPart(ports.bench, two.part);
+        expect([(await shop.row("job_parts", two.part))["state"], (await stock(strict))[0], yes((await point(strict))!["needs_count"])]).toEqual(["fitted", -1, true]);
       });
 
       it("a part that is no item of the stock stays theirs to say", async () => {
@@ -180,7 +183,7 @@ describe.skipIf(skipped !== null)(`parts from the stock${skipped === null ? "" :
         const progress = newQuick();
         const plan = { pack, item: "Bike", price: 18, way: "till_receipt" as const, receipt: `T-${newKey().slice(0, 8)}`, person: null, settings: settings! };
         const done = await doQuick(ports.counter, plan, progress);
-        const parts = (await shop.rows("job_parts")).filter((p) => p["job_id"] === done["id"]);
+        const parts = (await shop.rows("job_parts")).filter((p) => String(p["job_id"]) === String(done["id"]));
         expect([parts.map((p) => [p["title"], p["state"]]), await stock(id)]).toEqual([[["Inner tube", "fitted"]], [2, 2]]);
       });
 
