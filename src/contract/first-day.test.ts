@@ -163,6 +163,8 @@ describe.skipIf(why !== null)(`the first day${why === null ? "" : `, skipped: ${
         at.silent = draft.items[0]!.jobId!;
         // Hearing that it was received needs no call: they stood at the counter.
         expect((await readCalls(ports.counter)).map((c) => c.name)).toEqual([]);
+        // A day set again within the second it was first set in is no new day where the database counts in seconds.
+        await new Promise((r) => setTimeout(r, 1_500));
         await ports.counter.update("jobs", at.silent, { promised_at: new Date(shop.now() + 6 * DAY).toISOString() });
         const call = await shop.until(async () => (await readCalls(ports.counter)).find((c) => idOf(c.job?.["id"]) === at.silent), "the call that is due", 150_000, 3_000);
         expect([call!.name, call!.phone, call!.says.map((s) => s.what)]).toEqual(["Otto Offline", "0341 0000 502", ["day"]]);

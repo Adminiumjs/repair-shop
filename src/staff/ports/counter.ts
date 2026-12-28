@@ -185,7 +185,7 @@ export async function readToday(port: StaffPort): Promise<TodayLists> {
     port.rows("drop_offs", { where: [eq("state", "requested")], order: "slot_at.asc" }),
     port.rows("jobs", { where: [eq("state", "ready")], order: "ready_at.desc" }),
     port.rows("jobs", { where: [eq("wants_word", 1)] }),
-    port.rows("approvals", { where: [eq("kind", "answered"), { column: "said_at", op: "gte", value: new Date(port.now() - JUST_NOW).toISOString() }], order: "said_at.desc", limit: 1 }),
+    port.rows("approvals", { where: [eq("kind", "answered"), { column: "said_at", op: "gte", value: new Date(port.now() - JUST_NOW).toISOString() }], order: "said_at.desc,id.desc", limit: 1 }),
   ]);
   const [draftJobs, approvals, spoken, notes, drops, billed] = await Promise.all([port.rows("jobs", { where: [among("id", ids(written, "job_id"))] }), port.rows("approvals", { where: [among("job_id", ids(asked))] }), port.rows("spoken", { where: [among("job_id", ids(asked)), among("kind", ["call", "question"])] }), port.rows("job_notes", { where: [among("job_id", ids(asked)), eq("is_answer", 1)] }), port.rows("drop_offs", { where: [among("id", ids(ready, "drop_off_id"))] }), feesBilled(port, ready)]);
   const said = groupBy([...approvals, ...spoken], "job_id");
