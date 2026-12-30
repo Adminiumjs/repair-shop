@@ -19,6 +19,15 @@ const rule = (key: string, name: string, trigger: Word, title: string, action: W
   trigger,
   graph: { version: 1, nodes: [node("t", "trigger", name), node("a", "action", title, { action })] },
 });
+/**
+ * A rule by the clock that looks again before it acts. Its rows are found at the tick and acted on a moment later: whoever
+ * says something else of the row in between is never overruled by it.
+ */
+const stillSo = (key: string, name: string, trigger: Word, again: Word, title: string, action: Word) => {
+  const one = rule(key, name, trigger, title, action);
+  const [first, last] = [one.graph.nodes[0]!, one.graph.nodes[1]!];
+  return { ...one, graph: { version: 1, nodes: [first, node("still", "condition", name, { condition: again }), last] } };
+};
 const set = (values: Record<string, string>) => ({ kind: "record.update", values });
 /** A number or a mark reads the same in every language, and Adminium wants title and message in the same ones. */
 const inEach = (title: Word, body: string) => ({ ...Object.fromEntries(Object.keys(title).map((tag) => [tag, body])), ...l(body) });
@@ -39,7 +48,8 @@ export const AUTOMATIONS = [
   rule("free", "Parts of a job that is over are let go", every("60", "job_parts", false, is("free", 1)), "Let the part go", set({ state: "given_back", let_go: "true" })),
   // Refused while the stock cannot be asked: the part stays as it is, staff can say themselves whether it is here, and it is tried again.
   rule("ask", "A part from the stock is asked for", created("job_parts", is("ask", 1)), "Ask the stock for it", set({ state: "wanted", from_stock: "true" })),
-  rule("ask-again", "A part not asked for yet is asked for", every("10", "job_parts", false, is("ask", 1)), "Ask the stock for it", set({ state: "wanted", from_stock: "true" })),
+  // Asked again as it stands: a part somebody has said is here meanwhile is not set aside in the stock as well.
+  stillSo("ask-again", "A part not asked for yet is asked for", every("10", "job_parts", false, is("ask", 1)), is("ask", 1), "Ask the stock for it", set({ state: "wanted", from_stock: "true" })),
   rule("open-left", "A job nobody collects gets its own case", every("60", "jobs", true, is("state", "ready"), { left: { field: "due_2_at" }, op: "more_than_ago", right: { amount: 1, unit: "minutes" } }), "Open the case", { kind: "record.create", table: "left_items", values: { job_id: "{{record.id}}" } }),
   // ── told to staff ──
   rule("tell-slot", "Somebody asks for a slot", created("drop_offs", is("state", "requested")), "Tell the counter", tell(FRONT, "A drop-off slot is asked for", "{{record.number}}")),

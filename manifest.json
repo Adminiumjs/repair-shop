@@ -50692,6 +50692,27 @@
             }
           },
           {
+            "id": "still",
+            "kind": "condition",
+            "title": {
+              "en-US": "A part not asked for yet is asked for",
+              "de-DE": "Ein noch nicht angefragtes Teil wird angefragt",
+              "fr-FR": "Une pièce pas encore demandée est demandée",
+              "da-DK": "En del, der ikke er forespurgt endnu, bliver forespurgt",
+              "cs-CZ": "Díl, který ještě nebyl vyžádán, se vyžádá",
+              "ar-EG": "تُطلب قطعة لم تُطلب بعد",
+              "zh-CN": "补请求尚未请求的配件",
+              "zh-TW": "補請求尚未請求的零件"
+            },
+            "condition": {
+              "left": {
+                "field": "ask"
+              },
+              "op": "is",
+              "right": 1
+            }
+          },
+          {
             "id": "a",
             "kind": "action",
             "title": {
