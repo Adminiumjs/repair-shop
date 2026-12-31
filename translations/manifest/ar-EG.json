@@ -821,5 +821,16 @@
   "Credited at the third rate": "المخصوم بالنسبة الثالثة",
   "Left to credit at that rate": "المتبقي للخصم بتلك النسبة",
   "Left to credit at the second rate": "المتبقي للخصم بالنسبة الثانية",
-  "Left to credit at the third rate": "المتبقي للخصم بالنسبة الثالثة"
+  "Left to credit at the third rate": "المتبقي للخصم بالنسبة الثالثة",
+  "Buyer's street": "شارع المشتري",
+  "Buyer's postcode": "الرمز البريدي للمشتري",
+  "Buyer's town": "مدينة المشتري",
+  "Buyer's country": "بلد المشتري",
+  "Buyer reference": "مرجع المشتري",
+  "Buyer's order number": "رقم طلب المشتري",
+  "Private customer": "عميل فرد",
+  "Exact price of one without VAT": "السعر الدقيق للوحدة بدون الضريبة",
+  "Date of the credit note": "تاريخ الإشعار الدائن",
+  "Cancellation": "إلغاء",
+  "Invoices as a PDF, and e-invoices": "الفواتير بصيغة PDF والفواتير الإلكترونية"
 }

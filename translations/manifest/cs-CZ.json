@@ -821,5 +821,16 @@
   "Credited at the third rate": "Dobropisováno ve třetí sazbě",
   "Left to credit at that rate": "Zbývá k dobropisu v této sazbě",
   "Left to credit at the second rate": "Zbývá k dobropisu ve druhé sazbě",
-  "Left to credit at the third rate": "Zbývá k dobropisu ve třetí sazbě"
+  "Left to credit at the third rate": "Zbývá k dobropisu ve třetí sazbě",
+  "Buyer's street": "Ulice kupujícího",
+  "Buyer's postcode": "PSČ kupujícího",
+  "Buyer's town": "Město kupujícího",
+  "Buyer's country": "Země kupujícího",
+  "Buyer reference": "Reference kupujícího",
+  "Buyer's order number": "Číslo objednávky kupujícího",
+  "Private customer": "Soukromý zákazník",
+  "Exact price of one without VAT": "Přesná cena za kus bez DPH",
+  "Date of the credit note": "Datum dobropisu",
+  "Cancellation": "Storno",
+  "Invoices as a PDF, and e-invoices": "Faktury v PDF a elektronické faktury"
 }

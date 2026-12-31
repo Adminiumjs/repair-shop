@@ -295,6 +295,8 @@ export const PEOPLE_TABLE: Table = table(
     text("street", 160, "Street", { ...opt, rules: personal }),
     text("city", 120, "Town", { ...opt, rules: personal }),
     text("zip", 20, "Postcode", { ...opt, rules: personal }),
+    // Empty: the shop's own.
+    text("country", 2, "Country", { ...opt, rules: { personal: false } }),
     text("language", 16, "Language", opt),
     bool("business", "Business customer", false),
     text("tax_id", 40, "VAT number", { ...opt, rules: { personal: false } }),

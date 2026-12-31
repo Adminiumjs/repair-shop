@@ -22,6 +22,7 @@
   "collected.heading": "謝謝您",
   "collected.preheader": "您的保固資訊",
   "collected.subject": "謝謝您：{N} 已取件",
+  "credit_note.attached": "折讓單請見附件。",
   "credit_note.body": "{NAME} 您好，我們減免了發票 {N} 上的一筆金額。這是相應的折讓單。",
   "credit_note.heading": "您的折讓單",
   "credit_note.preheader": "發票上減免的金額",
@@ -32,6 +33,7 @@
   "day_moved.preheader": "約定日期有變更",
   "day_moved.subject": "{N} 的新日期：{DAY}",
   "day_moved_text.text": "{SHOP}：{N} 現在預計 {DAY} 可以修好。",
+  "invoice_sent.attached": "發票請見附件。",
   "invoice_sent.body": "{NAME} 您好，這是您的維修發票。",
   "invoice_sent.heading": "您的發票",
   "invoice_sent.please": "請於 {DUE} 前支付 {OPEN}，並註明號碼 {N}。",
@@ -144,5 +146,7 @@
   "waiting.heading": "我們在等零件",
   "waiting.preheader": "到貨後馬上繼續",
   "waiting.subject": "{N} 正在等零件",
-  "waiting_text.text": "{SHOP}：{N} 正在等零件。到貨後馬上繼續。"
+  "waiting_text.text": "{SHOP}：{N} 正在等零件。到貨後馬上繼續。",
+  "label.order": "訂單號碼",
+  "label.reference": "購買方參考編號"
 }

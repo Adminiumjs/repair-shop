@@ -1,7 +1,8 @@
 /** The staff port on a live install: the person's own Adminium session, so every read and write is held to their rights. */
 import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/staff";
 
-import type { ChildRows, Condition, Row, RowsQuery, StaffMe, StaffPort, TableAction } from "./port.ts";
+import { APP_KEY } from "../surface-nav.ts";
+import { refusalOf, type Checked, type ChildRows, type Condition, type Row, type RowsQuery, type StaffMe, type StaffPort, type TableAction } from "./port.ts";
 import { payDesk } from "./ports/money.ts";
 import { statusDoor } from "./ports/status.ts";
 import { rolesOf } from "./roles.ts";
@@ -15,6 +16,8 @@ const DEADLINE = 20_000;
 /** A save Adminium was too busy to take is sent again this often, after the wait it asks for (at most this long). */
 const BUSY_TRIES = 2;
 const BUSY_WAIT = 30_000;
+/** An original is made as its invoice goes out and is there a few seconds later: asked for again so often. */
+const MADE_TRIES = 6;
 /** The wait Adminium asked for, or null when the save was refused for another reason. Sent again are only two that left nothing behind: "too many requests" ran nothing, and two saves at one moment had one of them taken back whole by the database. */
 const busyFor = (error: unknown): number | null => {
   const e = error as { status?: unknown; retryAfterMs?: unknown; code?: unknown; details?: { retry?: unknown } } | null;
@@ -166,6 +169,24 @@ export function liveStaff(config: StaffConfig, refreshToken: () => Promise<strin
       return users === undefined ? null : new Map(users.map((u) => [u.id, u.email]));
     },
     signIns: async () => (await ask<{ people?: { id: string; name: string; sample?: boolean }[] }>("/api/v1/people?limit=200")).body?.people?.filter((p) => p.sample !== true).map(({ id, name }) => ({ id, name })) ?? null,
+    check: async (kind, table, values, children) => {
+      const { reasons, hints } = await send<Partial<Checked>>(`/api/v1/apps/${APP_KEY}/documents/check`, "POST", { kind, ref: table, values, children: below(children) });
+      return { reasons: reasons ?? [], hints: hints ?? [] };
+    },
+    original: async (kind, table, id) => {
+      for (let tries = 0; ; tries += 1) {
+        try {
+          const { printUrl, document } = await send<{ printUrl: string; document: { original: object | null } }>(`/api/v1/apps/${APP_KEY}/documents/render`, "POST", { kind, ref: table, pk: { id: Number(id) } });
+          return document.original === null ? null : printUrl;
+        } catch (error) {
+          const code = refusalOf(error)?.code;
+          if (code === "DOCUMENT_BEING_MADE" && tries < MADE_TRIES) await new Promise((resolve) => setTimeout(resolve, Math.min(tries + 1, 5) * 1_000));
+          // The add-on is switched off for the app, or draws nothing for this row: the app's own paper is the paper.
+          else if (code === "FEATURE_OFF" || code === "DOCUMENT_NOT_FOR_ROW" || code === "NOT_FOUND" || (code === "DOCUMENT_NOT_DRAWN" && refusalOf(error)!.held.length === 0)) return null;
+          else throw error;
+        }
+      }
+    },
     ...(tables["invoices"] === undefined ? {} : { desk: payDesk((where, body) => send(where, "POST", body), async () => ({ connectionId: await transport.connection(), table: tables["invoices"]! }), now, zone) }),
     signOut: async () => {
       await send("/api/v1/auth/logout", "POST").catch(() => undefined);

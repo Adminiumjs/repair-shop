@@ -22,6 +22,7 @@
   "collected.heading": "Vielen Dank",
   "collected.preheader": "Ihre Gewährleistung auf einen Blick",
   "collected.subject": "Vielen Dank: {N} ist abgeholt",
+  "credit_note.attached": "Die Gutschrift hängt an dieser Mail.",
   "credit_note.body": "Guten Tag {NAME}, wir haben einen Betrag von der Rechnung {N} abgezogen. Das ist die Gutschrift dazu.",
   "credit_note.heading": "Ihre Gutschrift",
   "credit_note.preheader": "Was wir von Ihrer Rechnung abgezogen haben",
@@ -32,6 +33,7 @@
   "day_moved.preheader": "Der zugesagte Tag hat sich geändert",
   "day_moved.subject": "Neuer Tag für {N}: {DAY}",
   "day_moved_text.text": "{SHOP}: {N} soll jetzt am {DAY} fertig sein.",
+  "invoice_sent.attached": "Die Rechnung hängt an dieser Mail.",
   "invoice_sent.body": "Guten Tag {NAME}, das ist die Rechnung zu Ihrer Reparatur.",
   "invoice_sent.heading": "Ihre Rechnung",
   "invoice_sent.please": "Bitte zahlen Sie {OPEN} bis {DUE} und nennen Sie die Nummer {N}.",
@@ -144,5 +146,7 @@
   "waiting.heading": "Wir warten auf ein Teil",
   "waiting.preheader": "Wir machen weiter, sobald es da ist",
   "waiting.subject": "{N} wartet auf ein Teil",
-  "waiting_text.text": "{SHOP}: {N} wartet auf ein Teil. Wir machen weiter, sobald es da ist."
+  "waiting_text.text": "{SHOP}: {N} wartet auf ein Teil. Wir machen weiter, sobald es da ist.",
+  "label.order": "Bestellnummer",
+  "label.reference": "Käuferreferenz"
 }

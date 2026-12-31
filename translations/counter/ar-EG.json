@@ -673,5 +673,6 @@
   "counter.photos.closedSub": "وقّع العميل على ما هو مكتوب هنا، لذلك يبقى كما هو. الضرر الذي تراه الآن يُكتب أدناه.",
   "counter.photos.toSlip": "إلى الإيصال",
   "counter.today.talked": "تحدثنا",
-  "counter.today.talkedNote": "تم الاتصال كما طُلب."
+  "counter.today.talkedNote": "تم الاتصال كما طُلب.",
+  "counter.people.country": "البلد"
 }

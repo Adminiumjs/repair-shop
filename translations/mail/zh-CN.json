@@ -22,6 +22,7 @@
   "collected.heading": "谢谢您",
   "collected.preheader": "您的保修信息",
   "collected.subject": "谢谢您：{N} 已取件",
+  "credit_note.attached": "贷记单见附件。",
   "credit_note.body": "{NAME}，您好！我们减免了发票 {N} 上的一笔金额。这是相应的贷记单。",
   "credit_note.heading": "您的贷记单",
   "credit_note.preheader": "发票上减免的金额",
@@ -32,6 +33,7 @@
   "day_moved.preheader": "约定日期有变",
   "day_moved.subject": "{N} 的新日期：{DAY}",
   "day_moved_text.text": "{SHOP}：{N} 现在预计 {DAY} 可以修好。",
+  "invoice_sent.attached": "发票见附件。",
   "invoice_sent.body": "{NAME}，您好！这是您的维修发票。",
   "invoice_sent.heading": "您的发票",
   "invoice_sent.please": "请在 {DUE} 前支付 {OPEN}，并注明号码 {N}。",
@@ -144,5 +146,7 @@
   "waiting.heading": "我们在等配件",
   "waiting.preheader": "到货后马上继续",
   "waiting.subject": "{N} 正在等配件",
-  "waiting_text.text": "{SHOP}：{N} 正在等配件。到货后马上继续。"
+  "waiting_text.text": "{SHOP}：{N} 正在等配件。到货后马上继续。",
+  "label.order": "订单号",
+  "label.reference": "购买方参考号"
 }

@@ -106,6 +106,44 @@ describe("the invoice's page", () => {
     await type(field(document, "Street"), "Lindenhof 37");
     expect((control(document, "Make the invoice and mail it") as HTMLButtonElement).disabled).toBe(false);
   });
+  it("says what an e-invoice lacks before anything is saved, and a hint once", async () => {
+    const world = await open("invoice", { rest: "job-75" });
+    const before = all(world, "invoices").length;
+    const say = (code: string, text: string) => ({ code, text: { "en-US": text } });
+    let answer = { reasons: [say("customer-city", "The customer's town is missing.")], hints: [say("customer-order", "There is no order number.")] };
+    await act(async () => staff.set({ port: { ...staff.get().port!, addOns: () => ["invoices"], check: async () => answer, original: async () => null } }));
+    await settle();
+    await press(control(document, "Make the invoice and mail it"));
+    expect(main()).toContain("The e-invoice is not complete yet. Nothing was saved.");
+    expect(main()).toContain("The customer's town is missing.");
+    expect(main()).toContain("There is no order number.");
+    // What it lacks stops it every time; a hint alone only until it was read.
+    await press(control(document, "Make the invoice and mail it"));
+    expect(all(world, "invoices")).toHaveLength(before);
+    answer = { reasons: [], hints: answer.hints };
+    await press(control(document, "Make the invoice and mail it"));
+    expect(all(world, "invoices")).toHaveLength(before + 1);
+  });
+  it("opens the original of an invoice where there is one, else the app's own paper", async () => {
+    const world = sampleWorld();
+    const id = await billed(world);
+    await open("invoice", { rest: id, world });
+    const [opened, printed] = [vi.fn(() => ({ opener: null })), vi.fn()];
+    vi.stubGlobal("open", opened);
+    vi.stubGlobal("print", printed);
+    try {
+      await press(control(page(), "Print"));
+      expect([opened.mock.calls.length, printed.mock.calls.length]).toEqual([0, 1]);
+      const url = "/api/v1/documents/d1/print";
+      await act(async () => staff.set({ port: { ...staff.get().port!, addOns: () => ["invoices"], original: async () => url } }));
+      await settle();
+      await press(control(page(), "Print"));
+      expect(opened.mock.calls).toEqual([[url, "_blank"]]);
+      expect(printed.mock.calls.length).toBe(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("without a tax number it warns whoever makes it, and is made all the same", async () => {
     const none = (w: World) => void Object.assign(all(w, "settings")[0]!, { tax_number: null, vat_id: null });
     const world = await open("invoice", { rest: "job-75", prepare: none });

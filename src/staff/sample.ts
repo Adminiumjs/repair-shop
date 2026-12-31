@@ -86,6 +86,9 @@ export function sampleStaff(world: World, someone: SamplePerson, { addOns = [] a
     },
     addresses: async () => null,
     signIns: async () => [{ id: person.id, name: person.name }, ...(await rows("staff")).flatMap((p) => (typeof p["user_id"] === "string" && p["user_id"] !== person.id ? [{ id: p["user_id"], name: String(p["name"]) }] : []))],
+    // The made-up shop has no Invoices add-on: its papers are the app's own.
+    check: async () => ({ reasons: [], hints: [] }),
+    original: async () => null,
     desk: sampleDesk(world, person),
     status: {
       open: async () => online,

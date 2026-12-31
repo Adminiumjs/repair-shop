@@ -821,5 +821,16 @@
   "Credited at the third rate": "Krediteret til den tredje sats",
   "Left to credit at that rate": "Kan stadig krediteres til den sats",
   "Left to credit at the second rate": "Kan stadig krediteres til den anden sats",
-  "Left to credit at the third rate": "Kan stadig krediteres til den tredje sats"
+  "Left to credit at the third rate": "Kan stadig krediteres til den tredje sats",
+  "Buyer's street": "Købers gade",
+  "Buyer's postcode": "Købers postnummer",
+  "Buyer's town": "Købers by",
+  "Buyer's country": "Købers land",
+  "Buyer reference": "Køberreference",
+  "Buyer's order number": "Købers ordrenummer",
+  "Private customer": "Privatkunde",
+  "Exact price of one without VAT": "Præcis stykpris uden moms",
+  "Date of the credit note": "Dato for kreditnotaen",
+  "Cancellation": "Annullering",
+  "Invoices as a PDF, and e-invoices": "Fakturaer som PDF, og e-fakturaer"
 }

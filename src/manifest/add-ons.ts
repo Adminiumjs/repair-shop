@@ -1,7 +1,9 @@
 /**
- * The add-ons the app works with. An invoice is the app's own paper and its own mail: a drawn one would take the shop's
- * name, address and currency from settings the shop never sees. None is required: a quick job can be paid at the till.
+ * The add-ons the app works with. None is required: an invoice is the app's own paper and its own mail, and a quick job
+ * can be paid at the till.
  *
+ *   Invoices          the invoice as a PDF with its mail, and as an e-invoice where the shop switches that on. The shop's
+ *                     name and address on it are those of the add-on's own settings.
  *   Stripe, PayPal,   an invoice paid online, on the shop's own account.
  *   Square
  *   Inventory         a job's part that is an item of the stock is set aside there, ordered when it is missing, and leaves
@@ -15,11 +17,15 @@ export const RANGE = "^1.0.57";
 
 /** The first Inventory that sets stock aside for a job and says what became of it. */
 export const STOCK_RANGE = "^1.0.63";
+/** The first Invoices that keeps a credit note's own sums at each rate. */
+export const INVOICES_ADD_ON = "invoices";
+const INVOICES_RANGE = "^1.0.70";
 /** What stops without Inventory: nothing but the asking. */
 export const PARTS_STOCK = "parts-stock";
 
 export const ADD_ONS = {
   suggests: [
+    { key: INVOICES_ADD_ON, range: INVOICES_RANGE, checked: false, reason: l("Invoices as a PDF, and e-invoices") },
     { key: "payments-stripe", range: RANGE, checked: false, reason: l("Invoices paid online by card") },
     { key: "payments-paypal", range: RANGE, checked: false, reason: l("Invoices paid online through PayPal") },
     { key: "payments-square", range: RANGE, checked: false, reason: l("Invoices paid online through Square") },

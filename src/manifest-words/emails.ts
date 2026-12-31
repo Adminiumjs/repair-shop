@@ -27,6 +27,8 @@ interface Layout {
   body?: string;
   /** An invoice can be paid online: the button shows while there is a link to pay by. */
   pay?: true;
+  /** The paper the Invoices add-on draws for it: attached where the shop has that add-on. */
+  paper?: { kind: string; link: string };
   /** What stands between the facts and the button, where a mail holds more than a table of facts. */
   more?: (w: Words) => Block[];
 }
@@ -39,13 +41,15 @@ const OPEN = "invoice.to_pay";
 /** The way to the customer's own page: empty where nobody outside reaches the shop's Adminium. */
 const LINK = "status_link";
 /**
- * The mail is the invoice: who sells and who buys, each line, the VAT of each rate, and how to pay. No paper hangs on it: the
- * add-on that could draw one knows the shop's name, address and currency from settings of its own only.
+ * The mail is the invoice: who sells and who buys, each line, the VAT of each rate, and how to pay. With the
+ * Invoices add-on the same invoice hangs on it as a PDF.
  */
 const sellerIn = ({ label }: Words): Block[] => [
   { block: "email.two-col", id: "parties", data: { a: "{{practice.shop_name}}\n{{practice.street|}}\n{{practice.city|}}", b: `${label("buyer")}\n{{invoice.buyer_name|}}\n{{invoice.buyer_address|}}\n{{invoice.buyer_tax_id|}}` } },
   text("tax-number", `${label("taxNumber")}: {{invoice.tax_number}}`, only("invoice.tax_number")),
   text("vat-id", `${label("vatId")}: {{invoice.vat_id}}`, only("invoice.vat_id")),
+  text("order", `${label("order")}: {{invoice.order_number}}`, only("invoice.order_number")),
+  text("reference", `${label("reference")}: {{invoice.buyer_reference}}`, only("invoice.buyer_reference")),
 ];
 /** Net and VAT at each rate that `table` holds, and over all of them where there is more than one. */
 const ratesIn = ({ label }: Words, table: "invoice" | "credit", holds: (n: number) => string): Block[] => [
@@ -117,10 +121,10 @@ export const LAYOUTS: Record<string, Layout> = {
   left_2: JOB,
   left_3: JOB,
   left_notice: { ...JOB, body: "{{notice.body}}" },
-  invoice_sent: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{invoice.total.money}}", "{DUE}": "{{invoice.due_on}}", "{OPEN}": "{{invoice.to_pay.money}}" }, facts: [["invoice", "{N}"], ["date", "{{invoice.issued_on}}"], ["service", "{{invoice.service_from|}} – {{invoice.service_to|}}"]], more: invoiceIn, pay: true },
+  invoice_sent: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{invoice.total.money}}", "{DUE}": "{{invoice.due_on}}", "{OPEN}": "{{invoice.to_pay.money}}" }, facts: [["invoice", "{N}"], ["date", "{{invoice.issued_on}}"], ["service", "{{invoice.service_from|}} – {{invoice.service_to|}}"]], more: invoiceIn, pay: true, paper: { kind: "invoice", link: "invoice" } },
   payment_receipt: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{payment.amount.money}}", "{HOW}": "{{payment.way.label}}" }, facts: [["invoice", "{N}"], ["paid", "{TOTAL}"], ["how", "{HOW}"]], more: openIn },
   refund: { marks: { "{N}": "{{invoice.number}}" }, facts: [["invoice", "{N}"]], more: backIn },
-  credit_note: { marks: { "{N}": "{{invoice.number}}", "{NOTE}": "{{credit.number}}" }, facts: [["credit", "{NOTE}"], ["date", "{{credit.created_at.date}}"], ["invoice", "{N}"], ["why", "{{credit.reason}}"]], more: creditIn },
+  credit_note: { marks: { "{N}": "{{invoice.number}}", "{NOTE}": "{{credit.number}}" }, facts: [["credit", "{NOTE}"], ["date", "{{credit.created_at.date}}"], ["invoice", "{N}"], ["why", "{{credit.reason}}"]], more: creditIn, paper: { kind: "credit-note", link: "credit" } },
   shop_writes: { ...JOB, body: "{{note.body}}" },
   collected: { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{UNTIL}": "{{handover.warranty_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["warranty", "{UNTIL}"]] },
   link_again: JOB,
@@ -152,6 +156,7 @@ function letter(kind: string, tag: Tag) {
     blocks.push({ block: "email.button", id: "page", data: { label: label(kind.startsWith("approve") ? "answer" : "page"), url: `{{${LINK}}}` }, showWhen: { var: LINK } });
   }
   if (layout.more !== undefined) blocks.push(...layout.more({ label, say }));
+  if (layout.paper !== undefined) blocks.push(text("attached", say("attached"), { withAttachment: true }));
   if (layout.pay === true) blocks.push({ block: "email.button", id: "pay", data: { label: label("payNow"), url: "{{pay_url}}" }, showWhen: { var: "pay_url" } });
   return {
     subject: say("subject"),
@@ -164,4 +169,4 @@ function letter(kind: string, tag: Tag) {
 const writtenIn = (kind: string) => LOCALES.filter((tag) => ["subject", "preheader", "heading", "body"].every((part) => MAIL_WORDS[tag][`${kind}.${part}`] !== undefined));
 
 export const emailTemplates = (l: (label: string) => Labels) =>
-  MAIL_KINDS.map(({ kind, name }) => ({ key: templateKey(kind), name: l(name), locales: Object.fromEntries(writtenIn(kind).map((tag) => [tag, letter(kind, tag)])) }));
+  MAIL_KINDS.map(({ kind, name }) => ({ key: templateKey(kind), name: l(name), ...(LAYOUTS[kind]!.paper === undefined ? {} : { attach: { ...LAYOUTS[kind]!.paper, optional: true } }), locales: Object.fromEntries(writtenIn(kind).map((tag) => [tag, letter(kind, tag)])) }));

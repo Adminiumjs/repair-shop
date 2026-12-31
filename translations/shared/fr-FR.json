@@ -116,5 +116,9 @@
   "page.closed": "Cette page est fermée : la réparation est terminée depuis un moment, ou Adminium n’a pas d’adresse sur Internet.",
   "page.failed": "Pas de réponse d’Adminium. Réessayez.",
   "refused.outOfStock": "Il n’y en a plus en stock, et cet article se bloque alors. Enregistrez d’abord la livraison ou comptez-le.",
-  "refused.stockAway": "Le stock n’est pas joignable pour le moment. Réessayez dans une minute."
+  "refused.stockAway": "Le stock n’est pas joignable pour le moment. Réessayez dans une minute.",
+  "refused.heldBack": "La facture électronique n’est pas encore complète. Rien n’a été enregistré.",
+  "refused.heldBackSub": "Complétez les coordonnées du client. Pour une entreprise, établissez plutôt la facture depuis la page du dossier : vous pouvez les y saisir.",
+  "refused.notDrawn": "Cette facture électronique n’a pas encore pu être établie.",
+  "refused.beingMade": "La facture électronique est en cours de préparation. Réessayez dans un instant."
 }

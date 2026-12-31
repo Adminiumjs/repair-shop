@@ -613,5 +613,6 @@
   "counter.photos.closedSub": "Le client a signé ce qui est écrit ici, donc rien ne change. Les dégâts que vous voyez maintenant se notent plus bas.",
   "counter.photos.toSlip": "Vers le bon",
   "counter.today.talked": "Nous avons parlé",
-  "counter.today.talkedNote": "Rappelé, comme demandé."
+  "counter.today.talkedNote": "Rappelé, comme demandé.",
+  "counter.people.country": "Pays"
 }

@@ -38,9 +38,17 @@ export const INVOICES: Table = table(
     // customers reads an invoice, and its mail has to name them, which it may not do with a column marked personal.
     text("buyer_name", 160, "Buyer", { ...opt, rules: { personal: false } }),
     text("buyer_address", 400, "Buyer's address", { ...opt, rules: { personal: false } }),
+    // The same address in its parts, as an e-invoice asks for it.
+    text("buyer_street", 160, "Buyer's street", { ...opt, rules: { personal: false } }),
+    text("buyer_postcode", 20, "Buyer's postcode", { ...opt, rules: { personal: false } }),
+    text("buyer_city", 120, "Buyer's town", { ...opt, rules: { personal: false } }),
+    text("buyer_country", 2, "Buyer's country", { ...opt, rules: { personal: false } }),
     text("buyer_tax_id", 40, "Buyer's VAT number", { ...opt, rules: { personal: false } }),
+    text("buyer_reference", 100, "Buyer reference", { ...opt, rules: { personal: false } }),
+    text("order_number", 60, "Buyer's order number", { ...opt, rules: { personal: false } }),
     text("buyer_email", 254, "Buyer's e-mail", { ...opt, semantic: "email", rules: { ...personal, copy: { via: "person_id", from: "email", mode: "always" } } }),
     bool("business", "Business customer", false),
+    int("buyer_private", "Private customer", { default: 1, rules: { formula: { if: [eq("business", true), 0, 1] } } }),
     // The shop's own, as it stood on that day.
     text("tax_number", 40, "Tax number", { ...opt, rules: { personal: false, default: { from: setting("tax_number") } } }),
     text("vat_id", 40, "VAT number", { ...opt, rules: { personal: false, default: { from: setting("vat_id") } } }),
@@ -128,6 +136,8 @@ export const INVOICE_LINES: Table = table(
     bool("with_tax", "Prices include VAT", true, { nullable: true, rules: copied("job_line_id", "with_tax") }),
     choice("part_state", "New or used", PART_STATES, { ...opt, rules: copied("job_line_id", "part_state") }),
     ...LINE_MONEY(eq("kind", "credit")),
+    // What one costs without VAT, to four places: three times a price rounded to the cent is not always the line's sum.
+    decimal("net_unit", "Exact price of one without VAT", 4, { ...opt, rules: { formula: { round: [{ div: ["net", "quantity"] }, 4] } } }),
     // A check fee names the job it was agreed for: once, and never more than was agreed.
     fk("fee_job_id", "jobs", "Job of the check fee", true, { unique: true, rules: { linkable: { same: [{ column: "work_of", as: "invoice_id.work_of" }] } } }),
     { ...money("fee_most", "Check fee agreed", opt), rules: always("fee_job_id", "fee_due") },
@@ -208,6 +218,8 @@ export const CREDITS: Table = table(
     clientKey,
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
     text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefixSetting: setting("credit_prefix"), pad: 4 } } }),
+    // `issued_on` is its invoice's day, this one its own.
+    date("credited_on", "Date of the credit note", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
     money("amount", "Amount", { rules: { validation: { min: 0 } } }),
     choice("state", "State", { written: "Written" }, { default: "written" }),
     // How much of it is at which of the invoice's rates: said by whoever writes it, and left out where the invoice has one.

@@ -66,6 +66,9 @@ const Head = ({ invoice, shop, t }: { invoice: Row; shop: Row; t: T }) => (
       <p>{[["tax_number", "money.paper.taxNumber"], ["vat_id", "money.paper.vatId"]].filter(([c]) => str(invoice[c!]) !== null).map(([c, k]) => t(k as "money.paper.vatId", { n: str(invoice[c!])! })).join(" · ")}</p>
     )}
     <address>{[str(invoice["buyer_name"]), ...(str(invoice["buyer_address"])?.split(", ") ?? []), str(invoice["buyer_tax_id"])].filter((x) => x !== null && x !== "").map((x, i) => <span key={i}>{x}<br /></span>)}</address>
+    {str(invoice["order_number"]) === null && str(invoice["buyer_reference"]) === null ? null : (
+      <p>{[["order_number", "money.paper.order"], ["buyer_reference", "money.paper.reference"]].filter(([c]) => str(invoice[c!]) !== null).map(([c, k]) => t(k as "money.paper.order", { n: str(invoice[c!])! })).join(" · ")}</p>
+    )}
   </>
 );
 /** A credit note names the invoice it corrects, and the VAT in what is taken off. */

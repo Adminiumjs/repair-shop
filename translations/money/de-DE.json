@@ -43,7 +43,6 @@
   "money.inv.name": "Name",
   "money.inv.company": "Firmenname",
   "money.inv.street": "Straße",
-  "money.inv.town": "PLZ und Ort",
   "money.inv.taxId": "Steuernummer oder USt-IdNr.",
   "money.inv.keep": "Diese Adresse für das nächste Mal behalten",
   "money.inv.notKept": "Die Rechnung ist erstellt. Die Adresse konnte nicht behalten werden.",
@@ -551,5 +550,17 @@
   "money.inv.manyRatesSub": "Nimm Positionen heraus und berechne sie mit einer zweiten Rechnung.",
   "money.inv.noAddress": "Die Adresse fehlt.",
   "money.inv.noAddressSub": "Auf einer Rechnung über {x} steht in deinem Land die Adresse des Käufers.",
-  "money.inv.addAddress": "Adresse ergänzen"
+  "money.inv.addAddress": "Adresse ergänzen",
+  "money.inv.zip": "Postleitzahl",
+  "money.inv.city": "Ort",
+  "money.inv.country": "Land",
+  "money.inv.order": "Bestellnummer",
+  "money.inv.reference": "Käuferreferenz",
+  "money.inv.referenceHint": "Nur wenn dir der Käufer eine genannt hat, zum Beispiel eine Leitweg-ID.",
+  "money.inv.look": "Schau dir das zuerst an.",
+  "money.inv.lookSub": "Wenn es stimmt, drück den Knopf noch einmal.",
+  "money.out.printVoid": "Storno drucken",
+  "money.inv.byAddOn": "Eine E-Rechnung wird das nur, wenn E-Rechnungen im Add-on „Invoices & Receipts“ eingeschaltet sind.",
+  "money.paper.order": "Bestellnummer: {n}",
+  "money.paper.reference": "Käuferreferenz: {n}"
 }

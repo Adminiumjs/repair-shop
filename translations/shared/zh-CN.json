@@ -116,5 +116,9 @@
   "page.closed": "这个页面已关闭：维修早已结束，或者 Adminium 没有公网地址。",
   "page.failed": "Adminium 没有响应。请重试。",
   "refused.outOfStock": "库存已用完，且该物品缺货时会停止出库。请先登记到货或重新盘点。",
-  "refused.stockAway": "目前无法查询库存。请稍后再试。"
+  "refused.stockAway": "目前无法查询库存。请稍后再试。",
+  "refused.heldBack": "电子发票的信息尚不完整。没有保存任何内容。",
+  "refused.heldBackSub": "请补全客户信息。给公司开发票时，最好在维修单页面进行，可以在那里填写信息。",
+  "refused.notDrawn": "这张电子发票暂时还无法生成。",
+  "refused.beingMade": "电子发票仍在生成中，请稍后再试。"
 }

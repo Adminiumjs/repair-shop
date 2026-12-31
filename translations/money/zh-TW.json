@@ -40,7 +40,6 @@
   "money.inv.name": "姓名",
   "money.inv.company": "公司名稱",
   "money.inv.street": "街道",
-  "money.inv.town": "郵遞區號與城市",
   "money.inv.taxId": "統一編號或營業稅號",
   "money.inv.keep": "保留此地址供下次使用",
   "money.inv.notKept": "發票已開立。地址沒能保留。",
@@ -488,5 +487,17 @@
   "money.inv.manyRatesSub": "請移除一些項目，另開第二張發票。",
   "money.inv.noAddress": "缺少買受人地址。",
   "money.inv.noAddressSub": "在你的國家，超過 {x} 的發票要載明買受人地址。",
-  "money.inv.addAddress": "加入地址"
+  "money.inv.addAddress": "加入地址",
+  "money.inv.zip": "郵遞區號",
+  "money.inv.city": "城市",
+  "money.inv.country": "國家/地區",
+  "money.inv.order": "訂單號碼",
+  "money.inv.reference": "購買方參考編號",
+  "money.inv.referenceHint": "僅在購買方提供參考編號時填寫，例如 Leitweg-ID。",
+  "money.inv.look": "請先看一下這裡。",
+  "money.inv.lookSub": "如果沒有問題，請再按一次按鈕。",
+  "money.out.printVoid": "列印作廢單",
+  "money.inv.byAddOn": "只有在附加元件「Invoices & Receipts」中開啟了電子發票，這才會是電子發票。",
+  "money.paper.order": "訂單號碼：{n}",
+  "money.paper.reference": "購買方參考編號：{n}"
 }

@@ -116,5 +116,9 @@
   "page.closed": "Siden er lukket: Reparationen sluttede for et stykke tid siden, eller Adminium har ingen adresse på internettet.",
   "page.failed": "Intet svar fra Adminium. Prøv igen.",
   "refused.outOfStock": "Der er ikke flere på lager, og denne vare stopper, når den er udsolgt. Bogfør leveringen, eller tæl den først.",
-  "refused.stockAway": "Lageret kan ikke spørges lige nu. Prøv igen om et minut."
+  "refused.stockAway": "Lageret kan ikke spørges lige nu. Prøv igen om et minut.",
+  "refused.heldBack": "E-fakturaen er ikke fuldstændig endnu. Intet blev gemt.",
+  "refused.heldBackSub": "Udfyld kundens oplysninger. En virksomheds faktura laves bedst fra opgavens side, hvor du kan skrive dem.",
+  "refused.notDrawn": "Denne e-faktura kunne ikke laves endnu.",
+  "refused.beingMade": "E-fakturaen er ved at blive lavet. Prøv igen om et øjeblik."
 }

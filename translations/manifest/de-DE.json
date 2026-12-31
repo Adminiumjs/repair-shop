@@ -821,5 +821,16 @@
   "Credited at the third rate": "Zum dritten Satz gutgeschrieben",
   "Left to credit at that rate": "Noch gutzuschreiben zu diesem Satz",
   "Left to credit at the second rate": "Noch gutzuschreiben zum zweiten Satz",
-  "Left to credit at the third rate": "Noch gutzuschreiben zum dritten Satz"
+  "Left to credit at the third rate": "Noch gutzuschreiben zum dritten Satz",
+  "Buyer's street": "Straße des Käufers",
+  "Buyer's postcode": "Postleitzahl des Käufers",
+  "Buyer's town": "Ort des Käufers",
+  "Buyer's country": "Land des Käufers",
+  "Buyer reference": "Leitweg-ID oder Käuferreferenz",
+  "Buyer's order number": "Bestellnummer des Käufers",
+  "Private customer": "Privatkunde",
+  "Exact price of one without VAT": "Genauer Einzelpreis ohne MwSt.",
+  "Date of the credit note": "Datum der Gutschrift",
+  "Cancellation": "Stornorechnung",
+  "Invoices as a PDF, and e-invoices": "Rechnungen als PDF, und E-Rechnungen"
 }

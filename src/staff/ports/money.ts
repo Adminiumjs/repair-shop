@@ -7,7 +7,7 @@
  */
 import { addDays, dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
 import { byId, groupBy, idOf, num, str, yes, type Row, namesOf } from "../../data/rows.ts";
-import { newKey, type Condition, type StaffPort } from "../port.ts";
+import { newKey, refusalOf, type Checked, type Condition, type StaffPort } from "../port.ts";
 import { cents, nowIso, openOn, RUNNING, today, type Hours, type Till } from "./counter.ts";
 
 export type { StaffPort } from "../port.ts";
@@ -25,24 +25,25 @@ export interface Buyer {
   business: boolean;
   name: string;
   street: string;
-  /** "04229 Leipzig". */
-  town: string;
+  zip: string;
+  city: string;
+  /** Two letters; the shop's own where nothing else is known. */
+  country: string;
   taxId: string;
+  /** What a business wants to read on it: its own reference, and the number of its order. */
+  reference: string;
+  order: string;
 }
-const townOf = (person: Row | null): string => [str(person?.["zip"]), str(person?.["city"])].filter((x) => x !== null).join(" ");
-export function buyerOf(person: Row | null, business = yes(person?.["business"])): Buyer {
-  const name = str(person?.["name"]) ?? "";
-  return { business, name: business ? (str(person?.["company"]) ?? name) : name, street: str(person?.["street"]) ?? "", town: townOf(person), taxId: business ? (str(person?.["tax_id"]) ?? "") : "" };
+export function buyerOf(person: Row | null, business = yes(person?.["business"]), home = ""): Buyer {
+  const of = (column: string) => str(person?.[column]) ?? "";
+  return { business, name: business ? of("company") || of("name") : of("name"), street: of("street"), zip: of("zip"), city: of("city"), country: of("country") || home, taxId: business ? of("tax_id") : "", reference: "", order: "" };
 }
-/** "04229 Leipzig" is a post code and a town; a town alone is one too. */
-export function splitTown(town: string): { zip: string | null; city: string | null } {
-  const hit = /^(\S*\d\S*)\s+(.+)$/.exec(town.trim());
-  return hit === null ? { zip: null, city: str(town.trim()) } : { zip: hit[1]!, city: hit[2]!.trim() };
-}
+/** "04229 Leipzig". */
+export const townOf = (buyer: Pick<Buyer, "zip" | "city">): string => [buyer.zip.trim(), buyer.city.trim()].filter((x) => x !== "").join(" ");
 /** Kept for next time, on the customer's own page. */
 export async function keepBuyer(port: StaffPort, person: Row, buyer: Buyer): Promise<void> {
-  const { zip, city } = splitTown(buyer.town);
-  await port.update("people", String(person["id"]), { business: buyer.business, ...(buyer.business ? { company: str(buyer.name), tax_id: str(buyer.taxId) } : { name: str(buyer.name) ?? person["name"] }), street: str(buyer.street), zip, city });
+  const typed = (value: string) => str(value.trim());
+  await port.update("people", String(person["id"]), { business: buyer.business, ...(buyer.business ? { company: typed(buyer.name), tax_id: typed(buyer.taxId) } : { name: typed(buyer.name) ?? person["name"] }), street: typed(buyer.street), zip: typed(buyer.zip), city: typed(buyer.city), country: typed(buyer.country) });
 }
 
 // ── what is billed ───────────────────────────────────────────────────────────
@@ -123,32 +124,59 @@ const ratesOf = (lines: readonly Row[]): Row => {
   return Object.fromEntries(all.map((rate, i) => [`rate_${String(i + 1)}`, rate]));
 };
 
-type Billed = Parameters<Till["bill"]>[1] & { buyer?: Buyer };
+/** The add-on that draws invoices as a PDF, and makes e-invoices. */
+export const INVOICES = "invoices";
+/** Who bought a quick job and gave no name: the add-on draws no paper with that place empty. */
+const NOBODY = "–";
+export type Billed = Parameters<Till["bill"]>[1] & { buyer?: Buyer };
+/** An invoice as it is saved, with the lines below it. */
+async function written(port: StaffPort, { jobs, lines, fees, feeTitle, drop, person, notes = [], buyer: given }: Omit<Billed, "key">): Promise<{ values: Row; children: { invoice_lines: Row[] } }> {
+  const [first] = jobs;
+  const came = jobs.map((j) => str(j["received_at"])).filter((x): x is string => x !== null).sort();
+  const [shop] = fees.size > 0 || given === undefined ? await port.rows("settings", { limit: 1 }) : [];
+  const buyer = given ?? buyerOf(person, undefined, str(shop?.["country"]) ?? "");
+  const said = (value: string) => str(value.trim()) ?? undefined;
+  const address = [buyer.street.trim(), townOf(buyer)].filter((x) => x !== "").join(", ");
+  const rate = num(shop?.["tax_rate"]) ?? 0;
+  const paidFor = [...fees].map(([job, price]): Row => ({ kind: "check_fee", fee_job_id: job, title: feeTitle, quantity: 1, price, tax_rate: rate, with_tax: true }));
+  const billed = [...lines, ...paidFor];
+  // A note costs nothing, and on an e-invoice every line names a rate: the first of the others.
+  const [any = 0] = ratesIn(billed);
+  const below: Row[] = [
+    ...lines.map((l) => ({ kind: "line", job_line_id: l["id"] })),
+    ...paidFor,
+    ...notes.map((title) => ({ kind: "note", title: title.slice(0, 300), quantity: 1, price: 0, tax_rate: any })),
+  ];
+  return {
+    values: clean({
+      drop_off_id: idOf(drop?.["id"]) ?? undefined, job_id: jobs.length === 1 ? first!["id"] : undefined, person_id: idOf(person?.["id"]) ?? undefined,
+      buyer_name: said(buyer.name) ?? (port.addOns().includes(INVOICES) ? NOBODY : undefined), buyer_address: said(address), business: buyer.business || undefined, buyer_tax_id: said(buyer.taxId),
+      buyer_street: said(buyer.street), buyer_postcode: said(buyer.zip), buyer_city: said(buyer.city), buyer_country: said(buyer.country), buyer_reference: said(buyer.reference), order_number: said(buyer.order),
+      service_from: came[0] === undefined ? today(port) : dayIn(came[0], port.zone()), service_to: today(port), ...ratesOf(billed),
+    }),
+    children: { invoice_lines: below.map((l, i) => ({ ...l, position: i + 1 })) },
+  };
+}
+/**
+ * What an e-invoice of this would lack, and what is worth a look first: asked of Adminium before anything is saved. Nothing
+ * where the shop has no Invoices add-on. A check that is refused stops nobody: the save itself says what is wrong.
+ */
+export async function checkBill(port: StaffPort, what: Omit<Billed, "key">): Promise<Checked> {
+  if (!port.addOns().includes(INVOICES)) return { reasons: [], hints: [] };
+  const { values, children } = await written(port, what);
+  return port.check("invoice", "invoices", values, children).catch((error: unknown) => {
+    if (refusalOf(error) === null) throw error;
+    return { reasons: [], hints: [] };
+  });
+}
 /**
  * Where an invoice is written and a payment is taken, for this part's own pages and for whoever hands over. The lines' words,
  * prices and VAT are copied by Adminium from the job's lines; the number is taken in the same save.
  */
 export const moneyTill: Till & { bill(port: StaffPort, what: Billed): Promise<Row> } = {
-  bill: async (port, { jobs, lines, fees, feeTitle, drop, person, key, notes = [], buyer = buyerOf(person) }: Billed) => {
-    const [first] = jobs;
-    const came = jobs.map((j) => str(j["received_at"])).filter((x): x is string => x !== null).sort();
-    const address = [buyer.street.trim(), buyer.town.trim()].filter((x) => x !== "").join(", ");
-    const rate = fees.size === 0 ? 0 : (num((await port.rows("settings", { limit: 1 }))[0]?.["tax_rate"]) ?? 0);
-    const paidFor = [...fees].map(([job, price]): Row => ({ kind: "check_fee", fee_job_id: job, title: feeTitle, quantity: 1, price, tax_rate: rate, with_tax: true }));
-    const below: Row[] = [
-      ...lines.map((l) => ({ kind: "line", job_line_id: l["id"] })),
-      ...paidFor,
-      ...notes.map((title) => ({ kind: "note", title: title.slice(0, 300), quantity: 1, price: 0 })),
-    ];
-    return port.save(
-      "invoices",
-      clean({
-        drop_off_id: idOf(drop?.["id"]) ?? undefined, job_id: jobs.length === 1 ? first!["id"] : undefined, person_id: idOf(person?.["id"]) ?? undefined,
-        buyer_name: str(buyer.name.trim()) ?? undefined, buyer_address: str(address) ?? undefined, business: buyer.business || undefined, buyer_tax_id: str(buyer.taxId.trim()) ?? undefined,
-        service_from: came[0] === undefined ? today(port) : dayIn(came[0], port.zone()), service_to: today(port), ...ratesOf([...lines, ...paidFor]),
-      }),
-      { clientKey: key, children: { invoice_lines: below.map((l, i) => ({ ...l, position: i + 1 })) } },
-    );
+  bill: async (port, { key, ...what }: Billed) => {
+    const { values, children } = await written(port, what);
+    return port.save("invoices", values, { clientKey: key, children });
   },
   pay: (port, { invoice, amount, way, receipt, key }) => port.save("payments", clean({ invoice_id: invoice["id"], amount, way, till_receipt_no: way === "till_receipt" ? receipt.trim() : undefined, paid_at: nowIso(port) }), { clientKey: key }),
 };

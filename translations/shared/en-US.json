@@ -116,5 +116,9 @@
   "page.closed": "This page is closed: the repair ended a while ago, or Adminium has no address on the internet.",
   "page.failed": "No answer from Adminium. Try again.",
   "refused.outOfStock": "The stock has none left, and this item stops when it is out. Book in the delivery or count it first.",
-  "refused.stockAway": "The stock cannot be asked right now. Try again in a minute."
+  "refused.stockAway": "The stock cannot be asked right now. Try again in a minute.",
+  "refused.heldBack": "The e-invoice is not complete yet. Nothing was saved.",
+  "refused.heldBackSub": "Complete the customer's details. A company's invoice is best made from the job's page, where you can type them.",
+  "refused.notDrawn": "This e-invoice could not be made yet.",
+  "refused.beingMade": "The e-invoice is still being made. Try again in a moment."
 }

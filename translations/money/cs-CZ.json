@@ -44,7 +44,6 @@
   "money.inv.name": "Jméno",
   "money.inv.company": "Název firmy",
   "money.inv.street": "Ulice",
-  "money.inv.town": "PSČ a město",
   "money.inv.taxId": "Daňové číslo nebo DIČ",
   "money.inv.keep": "Uložit adresu pro příště",
   "money.inv.notKept": "Faktura je vystavená. Adresu se nepodařilo uložit.",
@@ -576,5 +575,17 @@
   "money.inv.manyRatesSub": "Některé položky odeberte a vyfakturujte je druhou fakturou.",
   "money.inv.noAddress": "Chybí adresa odběratele.",
   "money.inv.noAddressSub": "Ve vaší zemi se na faktuře nad {x} uvádí adresa odběratele.",
-  "money.inv.addAddress": "Doplnit adresu"
+  "money.inv.addAddress": "Doplnit adresu",
+  "money.inv.zip": "PSČ",
+  "money.inv.city": "Město",
+  "money.inv.country": "Země",
+  "money.inv.order": "Číslo objednávky",
+  "money.inv.reference": "Reference odběratele",
+  "money.inv.referenceHint": "Jen pokud vám ji odběratel sdělil, například Leitweg-ID.",
+  "money.inv.look": "Nejprve se podívejte na toto.",
+  "money.inv.lookSub": "Pokud je to správně, stiskněte tlačítko ještě jednou.",
+  "money.out.printVoid": "Vytisknout storno",
+  "money.inv.byAddOn": "Elektronická faktura to bude, jen když jsou elektronické faktury zapnuté v doplňku „Invoices & Receipts“.",
+  "money.paper.order": "Číslo objednávky: {n}",
+  "money.paper.reference": "Reference odběratele: {n}"
 }

@@ -73,6 +73,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+.rs .mo-place {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 12px;
+  align-items: start;
+}
 .rs .mo-half .btn {
   height: auto;
   min-height: 52px;

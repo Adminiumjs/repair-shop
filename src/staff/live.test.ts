@@ -46,3 +46,33 @@ it("gives up after the third time, and never repeats a save refused for another 
   await expect(no.staff.update("jobs", "7", { state: "sent" })).rejects.toMatchObject({ code: "STATE_MOVE_REFUSED" });
   expect(no.saves()).toBe(1);
 });
+
+/** What was sent, and the answers of the pages that draw papers, one after the other. */
+const papers = (answers: (() => Response)[]) => {
+  const sent: unknown[] = [];
+  let at = 0;
+  const fetchImpl = vi.fn((url: unknown, init?: RequestInit) => {
+    sent.push([String(url), init?.body === undefined ? null : JSON.parse(String(init.body))]);
+    return Promise.resolve(answers[Math.min(at++, answers.length - 1)]!());
+  });
+  return { staff: liveStaff({ ...config, tables: { jobs: "repairs_jobs", invoices: "repairs_invoices" } } as unknown as StaffConfig, () => Promise.resolve("t"), fetchImpl as unknown as typeof fetch), sent };
+};
+const drawn = (original: object | null = { format: "zugferd", profile: "en16931", madeAt: 1 }) => ({ printUrl: "/api/v1/documents/d1/print", document: { original } });
+it("asks what an invoice nobody has saved would lack, with its lines", async () => {
+  const lacks = { code: "customer-city", about: "customer", text: { "en-US": "The town is missing." } };
+  const { staff, sent } = papers([() => answer(200, { reasons: [lacks], hints: [] })]);
+  expect(await staff.check("invoice", "invoices", { buyer_name: "Muster GmbH" }, { invoice_lines: [{ title: "Service" }] })).toEqual({ reasons: [lacks], hints: [] });
+  expect(sent).toEqual([["/api/v1/apps/repairs/documents/check", { kind: "invoice", ref: "invoices", values: { buyer_name: "Muster GmbH" }, children: { invoice_lines: [{ values: { title: "Service" } }] } }]]);
+});
+it("waits for an original that is being made, and has none where a paper is only drawn", async () => {
+  const being = () => refused(409, "DOCUMENT_BEING_MADE");
+  const { staff } = papers([being, () => answer(200, drawn())]);
+  const got = staff.original("invoice", "invoices", "7");
+  await vi.advanceTimersByTimeAsync(1_500);
+  expect(await got).toBe("/api/v1/documents/d1/print");
+  expect(await papers([() => answer(200, drawn(null))]).staff.original("invoice", "invoices", "7")).toBeNull();
+  expect(await papers([() => refused(409, "FEATURE_OFF")]).staff.original("invoice", "invoices", "7")).toBeNull();
+  expect(await papers([() => refused(422, "DOCUMENT_NOT_DRAWN")]).staff.original("invoice", "invoices", "7")).toBeNull();
+  const held = papers([() => answer(422, { error: { code: "DOCUMENT_NOT_DRAWN", message: "No.", details: { reasons: [{ code: "x", text: { "en-US": "x" } }] } } })]);
+  await expect(held.staff.original("invoice", "invoices", "7")).rejects.toMatchObject({ code: "DOCUMENT_NOT_DRAWN" });
+});

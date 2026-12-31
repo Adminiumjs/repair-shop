@@ -43,7 +43,6 @@
   "money.inv.name": "Name",
   "money.inv.company": "Company",
   "money.inv.street": "Street",
-  "money.inv.town": "Post code and town",
   "money.inv.taxId": "Tax number or VAT ID",
   "money.inv.keep": "Keep this address for next time",
   "money.inv.notKept": "The invoice is made. The address could not be kept.",
@@ -551,5 +550,17 @@
   "money.inv.manyRatesSub": "Take some lines off and bill them with a second invoice.",
   "money.inv.noAddress": "The buyer's address is missing.",
   "money.inv.noAddressSub": "In your country an invoice above {x} names the buyer's address.",
-  "money.inv.addAddress": "Add the address"
+  "money.inv.addAddress": "Add the address",
+  "money.inv.zip": "Postcode",
+  "money.inv.city": "Town",
+  "money.inv.country": "Country",
+  "money.inv.order": "Order number",
+  "money.inv.reference": "Buyer reference",
+  "money.inv.referenceHint": "Only if the buyer gave you one, such as a Leitweg-ID.",
+  "money.inv.look": "Look at this first.",
+  "money.inv.lookSub": "If it is right, press the button once more.",
+  "money.out.printVoid": "Print the cancellation",
+  "money.inv.byAddOn": "This is an e-invoice only if e-invoices are switched on in the add-on “Invoices & Receipts”.",
+  "money.paper.order": "Order number: {n}",
+  "money.paper.reference": "Buyer reference: {n}"
 }

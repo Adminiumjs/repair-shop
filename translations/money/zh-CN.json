@@ -40,7 +40,6 @@
   "money.inv.name": "姓名",
   "money.inv.company": "公司名称",
   "money.inv.street": "街道",
-  "money.inv.town": "邮编和城市",
   "money.inv.taxId": "税号或增值税号",
   "money.inv.keep": "保留此地址供下次使用",
   "money.inv.notKept": "发票已开。地址没能保留。",
@@ -488,5 +487,17 @@
   "money.inv.manyRatesSub": "请去掉一些项目，另开第二张发票。",
   "money.inv.noAddress": "缺少购买方地址。",
   "money.inv.noAddressSub": "在你的国家，超过 {x} 的发票要写明购买方地址。",
-  "money.inv.addAddress": "添加地址"
+  "money.inv.addAddress": "添加地址",
+  "money.inv.zip": "邮编",
+  "money.inv.city": "城市",
+  "money.inv.country": "国家/地区",
+  "money.inv.order": "订单号",
+  "money.inv.reference": "购买方参考号",
+  "money.inv.referenceHint": "仅当购买方提供了参考号时填写，例如 Leitweg-ID。",
+  "money.inv.look": "请先看一下这里。",
+  "money.inv.lookSub": "如果没有问题，请再按一次按钮。",
+  "money.out.printVoid": "打印作废单",
+  "money.inv.byAddOn": "只有在附加组件“Invoices & Receipts”中开启了电子发票，这才会是电子发票。",
+  "money.paper.order": "订单号：{n}",
+  "money.paper.reference": "购买方参考号：{n}"
 }

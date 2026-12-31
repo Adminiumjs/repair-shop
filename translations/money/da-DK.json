@@ -43,7 +43,6 @@
   "money.inv.name": "Navn",
   "money.inv.company": "Firma",
   "money.inv.street": "Gade",
-  "money.inv.town": "Postnummer og by",
   "money.inv.taxId": "Skattenummer eller momsnummer",
   "money.inv.keep": "Gem adressen til næste gang",
   "money.inv.notKept": "Fakturaen er oprettet. Adressen kunne ikke gemmes.",
@@ -551,5 +550,17 @@
   "money.inv.manyRatesSub": "Tag nogle linjer af, og fakturér dem på en faktura mere.",
   "money.inv.noAddress": "Købers adresse mangler.",
   "money.inv.noAddressSub": "I dit land skal en faktura over {x} vise købers adresse.",
-  "money.inv.addAddress": "Tilføj adressen"
+  "money.inv.addAddress": "Tilføj adressen",
+  "money.inv.zip": "Postnummer",
+  "money.inv.city": "By",
+  "money.inv.country": "Land",
+  "money.inv.order": "Ordrenummer",
+  "money.inv.reference": "Købers reference",
+  "money.inv.referenceHint": "Kun hvis køberen har givet dig en, for eksempel et Leitweg-ID.",
+  "money.inv.look": "Se på dette først.",
+  "money.inv.lookSub": "Hvis det er rigtigt, så tryk på knappen en gang til.",
+  "money.out.printVoid": "Udskriv annulleringen",
+  "money.inv.byAddOn": "Det bliver kun en e-faktura, hvis e-fakturaer er slået til i tilføjelsen “Invoices & Receipts”.",
+  "money.paper.order": "Ordrenummer: {n}",
+  "money.paper.reference": "Købers reference: {n}"
 }

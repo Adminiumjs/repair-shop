@@ -19,7 +19,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.17",
+    "minAdminiumVersion": "0.4.33",
     "engines": [
       "sqlite",
       "postgres",
@@ -141,6 +141,21 @@
   ],
   "addOns": {
     "suggests": [
+      {
+        "key": "invoices",
+        "range": "^1.0.70",
+        "checked": false,
+        "reason": {
+          "en-US": "Invoices as a PDF, and e-invoices",
+          "de-DE": "Rechnungen als PDF, und E-Rechnungen",
+          "fr-FR": "Factures en PDF, et factures électroniques",
+          "da-DK": "Fakturaer som PDF, og e-fakturaer",
+          "cs-CZ": "Faktury v PDF a elektronické faktury",
+          "ar-EG": "الفواتير بصيغة PDF والفواتير الإلكترونية",
+          "zh-CN": "PDF 发票和电子发票",
+          "zh-TW": "PDF 發票和電子發票"
+        }
+      },
       {
         "key": "payments-stripe",
         "range": "^1.0.57",
@@ -5567,6 +5582,25 @@
             "nullable": true,
             "rules": {
               "personal": true
+            }
+          },
+          {
+            "ref": "country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Country",
+              "de-DE": "Land",
+              "fr-FR": "Pays",
+              "da-DK": "Land",
+              "cs-CZ": "Země",
+              "ar-EG": "البلد",
+              "zh-CN": "国家",
+              "zh-TW": "國家"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
             }
           },
           {
@@ -21251,6 +21285,82 @@
             }
           },
           {
+            "ref": "buyer_street",
+            "type": "text",
+            "maxLength": 160,
+            "label": {
+              "en-US": "Buyer's street",
+              "de-DE": "Straße des Käufers",
+              "fr-FR": "Rue de l’acheteur",
+              "da-DK": "Købers gade",
+              "cs-CZ": "Ulice kupujícího",
+              "ar-EG": "شارع المشتري",
+              "zh-CN": "买方街道",
+              "zh-TW": "買方街道"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_postcode",
+            "type": "text",
+            "maxLength": 20,
+            "label": {
+              "en-US": "Buyer's postcode",
+              "de-DE": "Postleitzahl des Käufers",
+              "fr-FR": "Code postal de l’acheteur",
+              "da-DK": "Købers postnummer",
+              "cs-CZ": "PSČ kupujícího",
+              "ar-EG": "الرمز البريدي للمشتري",
+              "zh-CN": "买方邮编",
+              "zh-TW": "買方郵遞區號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_city",
+            "type": "text",
+            "maxLength": 120,
+            "label": {
+              "en-US": "Buyer's town",
+              "de-DE": "Ort des Käufers",
+              "fr-FR": "Ville de l’acheteur",
+              "da-DK": "Købers by",
+              "cs-CZ": "Město kupujícího",
+              "ar-EG": "مدينة المشتري",
+              "zh-CN": "买方城市",
+              "zh-TW": "買方城市"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_country",
+            "type": "text",
+            "maxLength": 2,
+            "label": {
+              "en-US": "Buyer's country",
+              "de-DE": "Land des Käufers",
+              "fr-FR": "Pays de l’acheteur",
+              "da-DK": "Købers land",
+              "cs-CZ": "Země kupujícího",
+              "ar-EG": "بلد المشتري",
+              "zh-CN": "买方国家",
+              "zh-TW": "買方國家"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
             "ref": "buyer_tax_id",
             "type": "text",
             "maxLength": 40,
@@ -21263,6 +21373,44 @@
               "ar-EG": "رقم ضريبة المشتري",
               "zh-CN": "购买方增值税号",
               "zh-TW": "買受人營業稅號"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "buyer_reference",
+            "type": "text",
+            "maxLength": 100,
+            "label": {
+              "en-US": "Buyer reference",
+              "de-DE": "Leitweg-ID oder Käuferreferenz",
+              "fr-FR": "Référence de l’acheteur",
+              "da-DK": "Køberreference",
+              "cs-CZ": "Reference kupujícího",
+              "ar-EG": "مرجع المشتري",
+              "zh-CN": "买方参考",
+              "zh-TW": "買方參考"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "order_number",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Buyer's order number",
+              "de-DE": "Bestellnummer des Käufers",
+              "fr-FR": "Numéro de commande de l’acheteur",
+              "da-DK": "Købers ordrenummer",
+              "cs-CZ": "Číslo objednávky kupujícího",
+              "ar-EG": "رقم طلب المشتري",
+              "zh-CN": "买方订单号",
+              "zh-TW": "買方訂單編號"
             },
             "nullable": true,
             "rules": {
@@ -21307,6 +21455,35 @@
               "ar-EG": "عميل شركة",
               "zh-CN": "企业顾客",
               "zh-TW": "公司行號顧客"
+            }
+          },
+          {
+            "ref": "buyer_private",
+            "type": "int",
+            "label": {
+              "en-US": "Private customer",
+              "de-DE": "Privatkunde",
+              "fr-FR": "Client particulier",
+              "da-DK": "Privatkunde",
+              "cs-CZ": "Soukromý zákazník",
+              "ar-EG": "عميل فرد",
+              "zh-CN": "个人客户",
+              "zh-TW": "個人客戶"
+            },
+            "default": 1,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "business",
+                      true
+                    ]
+                  },
+                  0,
+                  1
+                ]
+              }
             }
           },
           {
@@ -23377,6 +23554,35 @@
             }
           },
           {
+            "ref": "net_unit",
+            "type": "decimal",
+            "scale": 4,
+            "label": {
+              "en-US": "Exact price of one without VAT",
+              "de-DE": "Genauer Einzelpreis ohne MwSt.",
+              "fr-FR": "Prix unitaire exact HT",
+              "da-DK": "Præcis stykpris uden moms",
+              "cs-CZ": "Přesná cena za kus bez DPH",
+              "ar-EG": "السعر الدقيق للوحدة بدون الضريبة",
+              "zh-CN": "不含税精确单价",
+              "zh-TW": "未稅精確單價"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "round": [
+                  {
+                    "div": [
+                      "net",
+                      "quantity"
+                    ]
+                  },
+                  4
+                ]
+              }
+            }
+          },
+          {
             "ref": "fee_job_id",
             "type": "fk",
             "references": "jobs",
@@ -24715,6 +24921,27 @@
                   "column": "credit_prefix"
                 },
                 "pad": 4
+              }
+            }
+          },
+          {
+            "ref": "credited_on",
+            "type": "date",
+            "label": {
+              "en-US": "Date of the credit note",
+              "de-DE": "Datum der Gutschrift",
+              "fr-FR": "Date de l’avoir",
+              "da-DK": "Dato for kreditnotaen",
+              "cs-CZ": "Datum dobropisu",
+              "ar-EG": "تاريخ الإشعار الدائن",
+              "zh-CN": "贷记单日期",
+              "zh-TW": "折讓單日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "today",
+                "on": "create"
               }
             }
           },
@@ -29881,6 +30108,7 @@
             "street",
             "city",
             "zip",
+            "country",
             "language",
             "business",
             "tax_id",
@@ -29897,6 +30125,7 @@
             "street",
             "city",
             "zip",
+            "country",
             "language",
             "business",
             "tax_id",
@@ -30246,7 +30475,13 @@
             "service_to",
             "buyer_name",
             "buyer_address",
+            "buyer_street",
+            "buyer_postcode",
+            "buyer_city",
+            "buyer_country",
             "buyer_tax_id",
+            "buyer_reference",
+            "order_number",
             "business",
             "tax_number",
             "vat_id",
@@ -32157,7 +32392,13 @@
             "service_to",
             "buyer_name",
             "buyer_address",
+            "buyer_street",
+            "buyer_postcode",
+            "buyer_city",
+            "buyer_country",
             "buyer_tax_id",
+            "buyer_reference",
+            "order_number",
             "business",
             "tax_number",
             "vat_id",
@@ -32433,6 +32674,7 @@
             "street",
             "city",
             "zip",
+            "country",
             "language",
             "business",
             "tax_id",
@@ -32449,6 +32691,7 @@
             "street",
             "city",
             "zip",
+            "country",
             "language",
             "business",
             "tax_id",
@@ -34030,6 +34273,386 @@
         "receipt": "engine"
       }
     ]
+  },
+  "documents": [
+    {
+      "addOn": "invoices",
+      "issuedTo": {
+        "column": "person_id"
+      },
+      "kind": "invoice",
+      "table": "invoices",
+      "name": {
+        "en-US": "Invoice",
+        "de-DE": "Rechnung",
+        "fr-FR": "Facture",
+        "da-DK": "Faktura",
+        "cs-CZ": "Faktura",
+        "ar-EG": "الفاتورة",
+        "zh-CN": "发票",
+        "zh-TW": "發票"
+      },
+      "mapping": {
+        "customerName": {
+          "column": "buyer_name"
+        },
+        "customerLines": {
+          "column": "buyer_street"
+        },
+        "customerPostcode": {
+          "column": "buyer_postcode"
+        },
+        "customerCity": {
+          "column": "buyer_city"
+        },
+        "customerCountry": {
+          "column": "buyer_country"
+        },
+        "customerPrivate": {
+          "column": "buyer_private"
+        },
+        "customerEmail": {
+          "column": "buyer_email"
+        },
+        "customerTaxNumber": {
+          "column": "buyer_tax_id"
+        },
+        "buyerReference": {
+          "column": "buyer_reference"
+        },
+        "serviceFrom": {
+          "column": "service_from"
+        },
+        "serviceTo": {
+          "column": "service_to"
+        },
+        "currency": {
+          "column": "currency"
+        },
+        "subtotal": {
+          "column": "net"
+        },
+        "tax": {
+          "column": "tax"
+        },
+        "total": {
+          "column": "total"
+        },
+        "number": {
+          "column": "number"
+        },
+        "issuedAt": {
+          "column": "issued_on"
+        },
+        "dueAt": {
+          "column": "due_on"
+        },
+        "poNumber": {
+          "column": "order_number"
+        },
+        "status": {
+          "column": "state"
+        },
+        "voidedOn": {
+          "column": "voided_at"
+        },
+        "paid": {
+          "column": "paid"
+        },
+        "refunded": {
+          "column": "refunded"
+        },
+        "credited": {
+          "column": "credited"
+        },
+        "balance": {
+          "column": "balance"
+        },
+        "items": {
+          "collection": {
+            "table": "invoice_lines",
+            "via": "invoice_id",
+            "orderBy": "position",
+            "columns": {
+              "desc": "title",
+              "qty": "quantity",
+              "unit": "unit",
+              "rate": "net_price",
+              "price": "net_unit",
+              "amount": "net",
+              "taxRate": "tax_rate",
+              "tax": "tax"
+            }
+          }
+        },
+        "credits": {
+          "collection": {
+            "table": "credits",
+            "via": "invoice_id",
+            "orderBy": "number_seq",
+            "columns": {
+              "number": "number",
+              "issuedOn": "credited_on",
+              "amount": "amount",
+              "reason": "reason"
+            }
+          }
+        }
+      }
+    },
+    {
+      "addOn": "invoices",
+      "issuedTo": {
+        "column": "person_id"
+      },
+      "kind": "credit-note",
+      "table": "credits",
+      "name": {
+        "en-US": "Credit note",
+        "de-DE": "Gutschrift",
+        "fr-FR": "Avoir",
+        "da-DK": "Kreditnota",
+        "cs-CZ": "Dobropis",
+        "ar-EG": "إشعار دائن",
+        "zh-CN": "贷记单",
+        "zh-TW": "折讓單"
+      },
+      "mapping": {
+        "customerName": {
+          "via": "invoice_id",
+          "column": "buyer_name"
+        },
+        "customerLines": {
+          "via": "invoice_id",
+          "column": "buyer_street"
+        },
+        "customerPostcode": {
+          "via": "invoice_id",
+          "column": "buyer_postcode"
+        },
+        "customerCity": {
+          "via": "invoice_id",
+          "column": "buyer_city"
+        },
+        "customerCountry": {
+          "via": "invoice_id",
+          "column": "buyer_country"
+        },
+        "customerPrivate": {
+          "via": "invoice_id",
+          "column": "buyer_private"
+        },
+        "customerEmail": {
+          "via": "invoice_id",
+          "column": "buyer_email"
+        },
+        "customerTaxNumber": {
+          "via": "invoice_id",
+          "column": "buyer_tax_id"
+        },
+        "buyerReference": {
+          "via": "invoice_id",
+          "column": "buyer_reference"
+        },
+        "serviceFrom": {
+          "via": "invoice_id",
+          "column": "service_from"
+        },
+        "serviceTo": {
+          "via": "invoice_id",
+          "column": "service_to"
+        },
+        "currency": {
+          "via": "invoice_id",
+          "column": "currency"
+        },
+        "number": {
+          "column": "number"
+        },
+        "issuedAt": {
+          "column": "credited_on"
+        },
+        "references": {
+          "via": "invoice_id",
+          "column": "number"
+        },
+        "referenceDate": {
+          "via": "invoice_id",
+          "column": "issued_on"
+        },
+        "amount": {
+          "column": "amount"
+        },
+        "reason": {
+          "column": "reason"
+        },
+        "net1": {
+          "column": "net_1"
+        },
+        "tax1": {
+          "column": "tax_1"
+        },
+        "taxRate1": {
+          "column": "rate_1"
+        },
+        "net2": {
+          "column": "net_2"
+        },
+        "tax2": {
+          "column": "tax_2"
+        },
+        "taxRate2": {
+          "column": "rate_2"
+        },
+        "net3": {
+          "column": "net_3"
+        },
+        "tax3": {
+          "column": "tax_3"
+        },
+        "taxRate3": {
+          "column": "rate_3"
+        }
+      }
+    },
+    {
+      "addOn": "invoices",
+      "issuedTo": {
+        "column": "person_id"
+      },
+      "kind": "credit-note",
+      "table": "invoices",
+      "name": {
+        "en-US": "Cancellation",
+        "de-DE": "Stornorechnung",
+        "fr-FR": "Annulation",
+        "da-DK": "Annullering",
+        "cs-CZ": "Storno",
+        "ar-EG": "إلغاء",
+        "zh-CN": "作废单",
+        "zh-TW": "作廢單"
+      },
+      "where": {
+        "column": "state",
+        "in": [
+          "void"
+        ]
+      },
+      "mapping": {
+        "customerName": {
+          "column": "buyer_name"
+        },
+        "customerLines": {
+          "column": "buyer_street"
+        },
+        "customerPostcode": {
+          "column": "buyer_postcode"
+        },
+        "customerCity": {
+          "column": "buyer_city"
+        },
+        "customerCountry": {
+          "column": "buyer_country"
+        },
+        "customerPrivate": {
+          "column": "buyer_private"
+        },
+        "customerEmail": {
+          "column": "buyer_email"
+        },
+        "customerTaxNumber": {
+          "column": "buyer_tax_id"
+        },
+        "buyerReference": {
+          "column": "buyer_reference"
+        },
+        "serviceFrom": {
+          "column": "service_from"
+        },
+        "serviceTo": {
+          "column": "service_to"
+        },
+        "currency": {
+          "column": "currency"
+        },
+        "subtotal": {
+          "column": "net"
+        },
+        "tax": {
+          "column": "tax"
+        },
+        "total": {
+          "column": "total"
+        },
+        "issuedAt": {
+          "column": "voided_at"
+        },
+        "references": {
+          "column": "number"
+        },
+        "referenceDate": {
+          "column": "issued_on"
+        },
+        "reason": {
+          "column": "void_reason"
+        },
+        "items": {
+          "collection": {
+            "table": "invoice_lines",
+            "via": "invoice_id",
+            "orderBy": "position",
+            "columns": {
+              "desc": "title",
+              "qty": "quantity",
+              "unit": "unit",
+              "rate": "net_price",
+              "price": "net_unit",
+              "amount": "net",
+              "taxRate": "tax_rate",
+              "tax": "tax"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "books": {
+    "invoices": {
+      "table": "invoices",
+      "document": {
+        "number": "number",
+        "day": "issued_on",
+        "due": "due_on",
+        "currency": "currency",
+        "when": {
+          "column": "state",
+          "in": [
+            "sent"
+          ]
+        },
+        "void": {
+          "column": "state",
+          "in": [
+            "void"
+          ]
+        },
+        "net": "net",
+        "tax": "tax",
+        "total": "total",
+        "lines": {
+          "part": "invoice_lines",
+          "net": "net",
+          "tax": "tax",
+          "rate": "tax_rate"
+        }
+      },
+      "credits": {
+        "part": "credits",
+        "number": "number",
+        "day": "credited_on",
+        "amount": "amount"
+      }
+    }
   },
   "issues": [
     {
@@ -43815,6 +44438,11 @@
         "zh-CN": "发票",
         "zh-TW": "發票"
       },
+      "attach": {
+        "kind": "invoice",
+        "link": "invoice",
+        "optional": true
+      },
       "locales": {
         "en-US": {
           "subject": "Invoice {{invoice.number}}",
@@ -43882,6 +44510,26 @@
                   "VAT number: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Order number: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Buyer reference: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -44093,6 +44741,16 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "The invoice is attached."
+                ],
+                "withAttachment": true
+              }
+            },
+            {
               "block": "email.button",
               "id": "pay",
               "data": {
@@ -44172,6 +44830,26 @@
                   "USt-IdNr.: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Bestellnummer: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Käuferreferenz: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -44383,6 +45061,16 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Die Rechnung hängt an dieser Mail."
+                ],
+                "withAttachment": true
+              }
+            },
+            {
               "block": "email.button",
               "id": "pay",
               "data": {
@@ -44462,6 +45150,26 @@
                   "Numéro de TVA: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Numéro de commande: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Référence de l’acheteur: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -44673,6 +45381,16 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "La facture est jointe à ce mail."
+                ],
+                "withAttachment": true
+              }
+            },
+            {
               "block": "email.button",
               "id": "pay",
               "data": {
@@ -44752,6 +45470,26 @@
                   "Momsnummer: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Ordrenummer: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Købers reference: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -44963,6 +45701,16 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Fakturaen er vedhæftet."
+                ],
+                "withAttachment": true
+              }
+            },
+            {
               "block": "email.button",
               "id": "pay",
               "data": {
@@ -45042,6 +45790,26 @@
                   "DIČ: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Číslo objednávky: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Reference odběratele: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -45253,6 +46021,16 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Faktura je v příloze."
+                ],
+                "withAttachment": true
+              }
+            },
+            {
               "block": "email.button",
               "id": "pay",
               "data": {
@@ -45332,6 +46110,26 @@
                   "رقم ضريبة القيمة المضافة: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "رقم الطلب: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "مرجع المشتري: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -45543,6 +46341,16 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "الفاتورة مرفقة بهذه الرسالة."
+                ],
+                "withAttachment": true
+              }
+            },
+            {
               "block": "email.button",
               "id": "pay",
               "data": {
@@ -45622,6 +46430,26 @@
                   "增值税号: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "订单号: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "购买方参考号: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -45833,6 +46661,16 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "发票见附件。"
+                ],
+                "withAttachment": true
+              }
+            },
+            {
               "block": "email.button",
               "id": "pay",
               "data": {
@@ -45912,6 +46750,26 @@
                   "營業稅號: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "訂單號碼: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "購買方參考編號: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -46120,6 +46978,16 @@
               },
               "showWhen": {
                 "var": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "發票請見附件。"
+                ],
+                "withAttachment": true
               }
             },
             {
@@ -46613,6 +47481,11 @@
         "zh-CN": "贷记单",
         "zh-TW": "折讓單"
       },
+      "attach": {
+        "kind": "credit-note",
+        "link": "credit",
+        "optional": true
+      },
       "locales": {
         "en-US": {
           "subject": "Credit note {{credit.number}} on invoice {{invoice.number}}",
@@ -46684,6 +47557,26 @@
                   "VAT number: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Order number: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Buyer reference: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -46801,6 +47694,16 @@
                 ],
                 "onlyWithout": "invoice.to_pay"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "The credit note is attached."
+                ],
+                "withAttachment": true
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -46875,6 +47778,26 @@
                   "USt-IdNr.: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Bestellnummer: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Käuferreferenz: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -46992,6 +47915,16 @@
                 ],
                 "onlyWithout": "invoice.to_pay"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Die Gutschrift hängt an dieser Mail."
+                ],
+                "withAttachment": true
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -47066,6 +47999,26 @@
                   "Numéro de TVA: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Numéro de commande: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Référence de l’acheteur: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -47183,6 +48136,16 @@
                 ],
                 "onlyWithout": "invoice.to_pay"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "L’avoir est joint à ce mail."
+                ],
+                "withAttachment": true
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -47257,6 +48220,26 @@
                   "Momsnummer: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Ordrenummer: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Købers reference: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -47374,6 +48357,16 @@
                 ],
                 "onlyWithout": "invoice.to_pay"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Kreditnotaen er vedhæftet."
+                ],
+                "withAttachment": true
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -47448,6 +48441,26 @@
                   "DIČ: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "Číslo objednávky: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "Reference odběratele: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -47565,6 +48578,16 @@
                 ],
                 "onlyWithout": "invoice.to_pay"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "Dobropis je v příloze."
+                ],
+                "withAttachment": true
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -47639,6 +48662,26 @@
                   "رقم ضريبة القيمة المضافة: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "رقم الطلب: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "مرجع المشتري: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -47756,6 +48799,16 @@
                 ],
                 "onlyWithout": "invoice.to_pay"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "الإشعار الدائن مرفق بهذه الرسالة."
+                ],
+                "withAttachment": true
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -47830,6 +48883,26 @@
                   "增值税号: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "订单号: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "购买方参考号: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -47947,6 +49020,16 @@
                 ],
                 "onlyWithout": "invoice.to_pay"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "贷记单见附件。"
+                ],
+                "withAttachment": true
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -48021,6 +49104,26 @@
                   "營業稅號: {{invoice.vat_id}}"
                 ],
                 "onlyWith": "invoice.vat_id"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "order",
+              "data": {
+                "paras": [
+                  "訂單號碼: {{invoice.order_number}}"
+                ],
+                "onlyWith": "invoice.order_number"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reference",
+              "data": {
+                "paras": [
+                  "購買方參考編號: {{invoice.buyer_reference}}"
+                ],
+                "onlyWith": "invoice.buyer_reference"
               }
             },
             {
@@ -48137,6 +49240,16 @@
                   "這張發票已無須付款。"
                 ],
                 "onlyWithout": "invoice.to_pay"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "attached",
+              "data": {
+                "paras": [
+                  "折讓單請見附件。"
+                ],
+                "withAttachment": true
               }
             }
           ],

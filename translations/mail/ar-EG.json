@@ -22,6 +22,7 @@
   "collected.heading": "شكرًا لك",
   "collected.preheader": "ضمانك في لمحة",
   "collected.subject": "شكرًا لك: تم استلام {N}",
+  "credit_note.attached": "الإشعار الدائن مرفق بهذه الرسالة.",
   "credit_note.body": "مرحبًا {NAME}، خصمنا مبلغًا من الفاتورة {N}. وهذا هو الإشعار الدائن الخاص به.",
   "credit_note.heading": "الإشعار الدائن الخاص بك",
   "credit_note.preheader": "ما خصمناه من فاتورتك",
@@ -32,6 +33,7 @@
   "day_moved.preheader": "تغيّر الموعد المتفق عليه",
   "day_moved.subject": "موعد جديد لـ {N}: {DAY}",
   "day_moved_text.text": "{SHOP}: من المتوقع الآن أن يكون {N} جاهزًا في {DAY}.",
+  "invoice_sent.attached": "الفاتورة مرفقة بهذه الرسالة.",
   "invoice_sent.body": "مرحبًا {NAME}، هذه فاتورة إصلاحك.",
   "invoice_sent.heading": "فاتورتك",
   "invoice_sent.please": "يرجى دفع {OPEN} حتى {DUE} مع ذكر الرقم {N}.",
@@ -144,5 +146,7 @@
   "waiting.heading": "ننتظر قطعة غيار",
   "waiting.preheader": "سنتابع فور وصولها",
   "waiting.subject": "بانتظار قطعة غيار: {N}",
-  "waiting_text.text": "{SHOP}: {N} بانتظار قطعة غيار. سنتابع فور وصولها."
+  "waiting_text.text": "{SHOP}: {N} بانتظار قطعة غيار. سنتابع فور وصولها.",
+  "label.order": "رقم الطلب",
+  "label.reference": "مرجع المشتري"
 }

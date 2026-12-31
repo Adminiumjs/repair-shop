@@ -821,5 +821,16 @@
   "Credited at the third rate": "第三稅率已減免",
   "Left to credit at that rate": "該稅率尚可減免",
   "Left to credit at the second rate": "第二稅率尚可減免",
-  "Left to credit at the third rate": "第三稅率尚可減免"
+  "Left to credit at the third rate": "第三稅率尚可減免",
+  "Buyer's street": "買方街道",
+  "Buyer's postcode": "買方郵遞區號",
+  "Buyer's town": "買方城市",
+  "Buyer's country": "買方國家",
+  "Buyer reference": "買方參考",
+  "Buyer's order number": "買方訂單編號",
+  "Private customer": "個人客戶",
+  "Exact price of one without VAT": "未稅精確單價",
+  "Date of the credit note": "折讓單日期",
+  "Cancellation": "作廢單",
+  "Invoices as a PDF, and e-invoices": "PDF 發票和電子發票"
 }

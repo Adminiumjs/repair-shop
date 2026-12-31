@@ -47,7 +47,6 @@
   "money.inv.name": "الاسم",
   "money.inv.company": "الشركة",
   "money.inv.street": "الشارع",
-  "money.inv.town": "الرمز البريدي والمدينة",
   "money.inv.taxId": "الرقم الضريبي أو رقم ضريبة القيمة المضافة",
   "money.inv.keep": "احتفظ بهذا العنوان للمرة القادمة",
   "money.inv.notKept": "تم إنشاء الفاتورة. تعذّر الاحتفاظ بالعنوان.",
@@ -635,5 +634,17 @@
   "money.inv.manyRatesSub": "احذف بعض البنود وأدرجها في فاتورة ثانية.",
   "money.inv.noAddress": "عنوان المشتري ناقص.",
   "money.inv.noAddressSub": "في بلدك، تذكر الفاتورة التي تتجاوز {x} عنوان المشتري.",
-  "money.inv.addAddress": "إضافة العنوان"
+  "money.inv.addAddress": "إضافة العنوان",
+  "money.inv.zip": "الرمز البريدي",
+  "money.inv.city": "المدينة",
+  "money.inv.country": "البلد",
+  "money.inv.order": "رقم الطلب",
+  "money.inv.reference": "مرجع المشتري",
+  "money.inv.referenceHint": "فقط إذا أعطاك المشتري مرجعًا، مثل Leitweg-ID.",
+  "money.inv.look": "راجع هذا أولًا.",
+  "money.inv.lookSub": "إذا كان صحيحًا، فاضغط الزر مرة أخرى.",
+  "money.out.printVoid": "طباعة الإلغاء",
+  "money.inv.byAddOn": "تكون هذه فاتورة إلكترونية فقط إذا كانت الفواتير الإلكترونية مفعّلة في إضافة «Invoices & Receipts».",
+  "money.paper.order": "رقم الطلب: {n}",
+  "money.paper.reference": "مرجع المشتري: {n}"
 }

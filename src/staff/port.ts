@@ -91,12 +91,27 @@ export interface StaffPort {
   signIns(): Promise<readonly SignIn[] | null>;
   /** The address of each account, for whoever may see the accounts; null for everybody else. */
   addresses(): Promise<ReadonlyMap<string, string> | null>;
+  /** What an e-invoice of a row nobody has saved yet would lack, and what is worth a look: nothing is stored, no number taken. */
+  check(kind: string, table: string, values: Row, children: ChildRows): Promise<Checked>;
+  /** Where the original of a row is opened, waited for while it is being made; null where this row has none. */
+  original(kind: string, table: string, id: string): Promise<string | null>;
   /** Pay links and money that goes back: Adminium's own payments. */
   readonly desk?: PayDesk;
   /** The customer's own page: its link, and answers noted for whoever gave them in person. */
   readonly status: StatusDoor;
   signOut(): Promise<void>;
 }
+/** Something that holds an e-invoice back, or is only worth a look: in every language the add-on speaks. */
+export interface Said {
+  code: string;
+  text: Readonly<Record<string, string>>;
+}
+export interface Checked {
+  reasons: readonly Said[];
+  hints: readonly Said[];
+}
+/** In the reader's language, else in English. */
+export const saidIn = ({ text, code }: Said, locale: string): string => text[locale] ?? text["en-US"] ?? code;
 export const SHOP_TEXTS = ["terms", "privacy", "legal_notice"] as const;
 export type ShopText = (typeof SHOP_TEXTS)[number];
 /** Adminium itself notes the version a drop-off was made under (`terms_version`); a screen writes the one that was signed. */
@@ -137,10 +152,12 @@ export interface Refusal {
   column: string | null;
   /** What a move waits for (`may_be_ready`), or a column's own reason (`required`, `taken`). */
   reason: string | null;
+  /** What an e-invoice of it lacks, so it is not issued (`DOCUMENT_HELD_BACK`), or was and could not be drawn (`DOCUMENT_NOT_DRAWN`). */
+  held: readonly Said[];
 }
 export function refusalOf(error: unknown): Refusal | null {
-  const e = error as { status?: unknown; code?: unknown; details?: { fields?: Record<string, { code?: string }>; column?: string; requires?: string; reason?: string } | null } | null;
+  const e = error as { status?: unknown; code?: unknown; details?: { fields?: Record<string, { code?: string }>; column?: string; requires?: string; reason?: string; reasons?: Said[] } | null } | null;
   if (typeof e?.status !== "number" || e.status < 400 || e.status >= 500 || typeof e.code !== "string") return null;
   const [field] = Object.entries(e.details?.fields ?? {});
-  return { code: e.code, status: e.status, column: field?.[0] ?? e.details?.column ?? null, reason: e.details?.requires ?? field?.[1].code ?? e.details?.reason ?? null };
+  return { code: e.code, status: e.status, column: field?.[0] ?? e.details?.column ?? null, reason: e.details?.requires ?? field?.[1].code ?? e.details?.reason ?? null, held: e.code === "DOCUMENT_HELD_BACK" || e.code === "DOCUMENT_NOT_DRAWN" ? (e.details?.reasons ?? []) : [] };
 }

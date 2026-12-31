@@ -628,5 +628,6 @@
   "counter.photos.closedSub": "Zákazník podepsal, co tu stojí, proto to zůstává. Poškození, které vidíte teď, zapište níže.",
   "counter.photos.toSlip": "Na zakázkový list",
   "counter.today.talked": "Mluvili jsme spolu",
-  "counter.today.talkedNote": "Zavoláno zpět podle přání."
+  "counter.today.talkedNote": "Zavoláno zpět podle přání.",
+  "counter.people.country": "Země"
 }

@@ -116,5 +116,9 @@
   "page.closed": "Tato stránka je zavřená: oprava už dávno skončila, nebo Adminium nemá adresu na internetu.",
   "page.failed": "Adminium neodpovídá. Zkuste to znovu.",
   "refused.outOfStock": "Ve skladu už žádný není a tato položka se pak zastaví. Nejdřív zaevidujte dodávku nebo ji přepočítejte.",
-  "refused.stockAway": "Skladu se teď nelze zeptat. Zkuste to za minutu znovu."
+  "refused.stockAway": "Skladu se teď nelze zeptat. Zkuste to za minutu znovu.",
+  "refused.heldBack": "Elektronická faktura ještě není úplná. Nic se neuložilo.",
+  "refused.heldBackSub": "Doplňte údaje zákazníka. Fakturu pro firmu vystavte raději ze stránky zakázky, kde je můžete zadat.",
+  "refused.notDrawn": "Tuto elektronickou fakturu zatím nešlo vytvořit.",
+  "refused.beingMade": "Elektronická faktura se ještě připravuje. Zkuste to za chvíli znovu."
 }

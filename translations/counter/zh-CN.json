@@ -568,5 +568,6 @@
   "counter.photos.closedSub": "顾客已对这里的内容签名，所以保持不变。现在发现的损伤请写在下面。",
   "counter.photos.toSlip": "前往接件单",
   "counter.today.talked": "已经谈过",
-  "counter.today.talkedNote": "已按要求回电。"
+  "counter.today.talkedNote": "已按要求回电。",
+  "counter.people.country": "国家/地区"
 }

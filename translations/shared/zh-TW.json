@@ -116,5 +116,9 @@
   "page.closed": "這個頁面已關閉：維修早已結束，或者 Adminium 沒有對外網址。",
   "page.failed": "Adminium 沒有回應。請再試一次。",
   "refused.outOfStock": "庫存已用完，且此品項缺貨時會停止出庫。請先登記到貨或重新盤點。",
-  "refused.stockAway": "目前無法查詢庫存。請稍後再試。"
+  "refused.stockAway": "目前無法查詢庫存。請稍後再試。",
+  "refused.heldBack": "電子發票的資料尚不完整。沒有儲存任何內容。",
+  "refused.heldBackSub": "請補齊客戶資料。為公司開立發票時，最好在維修單頁面進行，可以在那裡填寫資料。",
+  "refused.notDrawn": "這張電子發票暫時還無法產生。",
+  "refused.beingMade": "電子發票仍在產生中，請稍後再試。"
 }

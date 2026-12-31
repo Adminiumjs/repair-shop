@@ -821,5 +821,16 @@
   "Credited at the third rate": "Crédité au troisième taux",
   "Left to credit at that rate": "Reste à créditer à ce taux",
   "Left to credit at the second rate": "Reste à créditer au deuxième taux",
-  "Left to credit at the third rate": "Reste à créditer au troisième taux"
+  "Left to credit at the third rate": "Reste à créditer au troisième taux",
+  "Buyer's street": "Rue de l’acheteur",
+  "Buyer's postcode": "Code postal de l’acheteur",
+  "Buyer's town": "Ville de l’acheteur",
+  "Buyer's country": "Pays de l’acheteur",
+  "Buyer reference": "Référence de l’acheteur",
+  "Buyer's order number": "Numéro de commande de l’acheteur",
+  "Private customer": "Client particulier",
+  "Exact price of one without VAT": "Prix unitaire exact HT",
+  "Date of the credit note": "Date de l’avoir",
+  "Cancellation": "Annulation",
+  "Invoices as a PDF, and e-invoices": "Factures en PDF, et factures électroniques"
 }

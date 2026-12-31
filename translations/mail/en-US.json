@@ -22,6 +22,7 @@
   "collected.heading": "Thank you",
   "collected.preheader": "Your warranty at a glance",
   "collected.subject": "Thank you: {N} is collected",
+  "credit_note.attached": "The credit note is attached.",
   "credit_note.body": "Hello {NAME}, we have taken an amount off invoice {N}. This is the credit note for it.",
   "credit_note.heading": "Your credit note",
   "credit_note.preheader": "What we took off your invoice",
@@ -32,6 +33,7 @@
   "day_moved.preheader": "The promised day has changed",
   "day_moved.subject": "New day for {N}: {DAY}",
   "day_moved_text.text": "{SHOP}: {N} should now be ready on {DAY}.",
+  "invoice_sent.attached": "The invoice is attached.",
   "invoice_sent.body": "Hello {NAME}, this is the invoice for your repair.",
   "invoice_sent.heading": "Your invoice",
   "invoice_sent.please": "Please pay {OPEN} by {DUE} and give the number {N}.",
@@ -144,5 +146,7 @@
   "waiting.heading": "We are waiting for a part",
   "waiting.preheader": "We go on as soon as it is here",
   "waiting.subject": "{N} is waiting for a part",
-  "waiting_text.text": "{SHOP}: {N} is waiting for a part. We go on as soon as it is here."
+  "waiting_text.text": "{SHOP}: {N} is waiting for a part. We go on as soon as it is here.",
+  "label.order": "Order number",
+  "label.reference": "Buyer reference"
 }

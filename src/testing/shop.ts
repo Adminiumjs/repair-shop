@@ -33,6 +33,8 @@ export interface ShopOptions {
   addOns?: readonly string[];
   /** As it is right after it was installed: no currency, no hours, no kinds, nobody's name. People can sign in, and that is all. */
   bare?: boolean;
+  /** Another version of the app than this checkout's: the released one a shop updates from. */
+  app?: () => Promise<Bundle>;
 }
 
 /** Opens the shop before the file's tests and closes it after. Call it inside a `describe`. */
@@ -45,6 +47,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
   };
   const owner = new Caller(base, { origin: base });
   let connectionId = "";
+  let installedAs = "";
   let ids: Record<string, string> = {};
   let clock = NOW;
   let setAt = Date.now();
@@ -133,6 +136,31 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     staff[who] = { caller, id: invited.user.id, row: options.bare === true ? {} : await make("staff", { name: `${ROLE[who]} person`, user_id: invited.user.id, active: true }) };
   };
 
+  /** The app's tables, and those of the add-ons beside it, by the names the tests call them. */
+  const readTables = async () => {
+    const schema = ok(await owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
+    ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX) || /^(inventory|invoices)_/.test(t.name)).map((t) => [t.name.startsWith(PREFIX) ? t.name.slice(PREFIX.length) : t.name.replace("_", "/"), t.id]));
+  };
+  /** A package handed to Adminium, as the owner uploads one. */
+  const upload = async (kind: "apps" | "add-ons", b: Bundle) => {
+    const reply = await owner.post(`/api/v1/${kind}/upload?expectedSha512=${encodeURIComponent(b.integrity)}`, b.buffer);
+    expect([200, 201], `${b.key}: ${JSON.stringify(reply.body).slice(0, 800)}`).toContain(reply.status);
+  };
+  /** The shop goes to this checkout's version, with add-ons it did not have. */
+  const update = async (addOns: readonly string[] = []): Promise<{ from: string; to: string }> => {
+    const beside = addOns.map(addOnBundle);
+    for (const b of beside) await upload("add-ons", b);
+    // Until its number is raised for the release, this checkout carries the number of the version before it.
+    const here = appBundle();
+    const next = here.version === installedAs ? appBundle({ version: here.version.replace(/\d+$/, (last) => String(Number(last) + 1)) }) : here;
+    await upload("apps", next);
+    const { plan } = ok(await owner.post<{ plan: { installable: boolean; problems?: unknown[] } }>("/api/v1/apps/plan", { key: next.key, version: next.version, connectionId }));
+    expect(plan.installable, JSON.stringify({ ...plan, create: undefined, references: undefined }).slice(0, 3000)).toBe(true);
+    const done = ok(await owner.post<{ from: string; to: string }>(`/api/v1/apps/${next.key}/update?connectionId=${encodeURIComponent(connectionId)}`, { publicWider: true, publicAccess: true, roleTables: true, addOns: beside.map(({ key, version }) => ({ key, version })) }));
+    await readTables();
+    return done;
+  };
+
   beforeAll(async () => {
     booted = await boot(engine, port, `rep_${name}_${engine}${SUFFIX}`, { CONTRACT_NOW: String(NOW) });
     [clock, setAt] = [NOW, Date.now()];
@@ -140,21 +168,17 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     await later(NOW);
     connectionId = ok(await owner.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
     if (options.bare !== true) ok(await owner.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: "EUR" }));
-    const upload = async (kind: "apps" | "add-ons", b: Bundle) => {
-      const reply = await owner.post(`/api/v1/${kind}/upload?expectedSha512=${encodeURIComponent(b.integrity)}`, b.buffer);
-      expect([200, 201], `${b.key}: ${JSON.stringify(reply.body).slice(0, 800)}`).toContain(reply.status);
-    };
     const beside = (options.addOns ?? []).map(addOnBundle);
     for (const b of beside) await upload("add-ons", b);
-    const app = appBundle();
+    const app = (await options.app?.()) ?? appBundle();
+    installedAs = app.version;
     await upload("apps", app);
     const body = { key: app.key, version: app.version, connectionId };
     const { plan } = ok(await owner.post<{ plan: { checksum: string; installable: boolean } }>("/api/v1/apps/plan", body));
     expect(plan.installable, JSON.stringify({ ...plan, create: undefined, references: undefined }).slice(0, 3000)).toBe(true);
     const installed = ok(await owner.post<{ rules: { skipped: unknown[] } }>("/api/v1/apps/install", { ...body, planChecksum: plan.checksum, addOns: beside.map(({ key, version }) => ({ key, version })) }));
     expect(JSON.stringify(installed.rules.skipped)).toBe("[]");
-    const schema = ok(await owner.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
-    ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(PREFIX) || /^(inventory|invoices)_/.test(t.name)).map((t) => [t.name.startsWith(PREFIX) ? t.name.slice(PREFIX.length) : t.name.replace("_", "/"), t.id]));
+    await readTables();
     ok(await owner.put("/api/v1/settings/email", { publicOrigin: base }));
     if (options.bare === true) {
       for (const who of ["counter", "bench", "priced", "manager", "setup"] as const) await hire(who);
@@ -184,7 +208,7 @@ export function shopOn(engine: Engine, name: string, port: number, options: Shop
     if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
     await booted?.stop();
   });
-  return { base, server: up, owner, at, staff, now, later, url, rows, row, save, change, make, set, person, dropOff, estimate, answer, cards, addOn, ids: () => ids, connection: () => connectionId, until };
+  return { base, server: up, owner, at, staff, now, later, url, rows, row, save, change, make, set, person, dropOff, estimate, answer, cards, addOn, update, ids: () => ids, connection: () => connectionId, until };
 }
 /** "Lena Krause" is "Lena K." at the bench. */
 export const shortName = (name: string): string => { const [first = "", ...rest] = name.trim().split(/\s+/); return rest.length === 0 ? first : `${first} ${rest.at(-1)![0]!.toUpperCase()}.`; };

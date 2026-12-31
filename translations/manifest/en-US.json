@@ -821,5 +821,16 @@
   "Credited at the third rate": "Credited at the third rate",
   "Left to credit at that rate": "Left to credit at that rate",
   "Left to credit at the second rate": "Left to credit at the second rate",
-  "Left to credit at the third rate": "Left to credit at the third rate"
+  "Left to credit at the third rate": "Left to credit at the third rate",
+  "Buyer's street": "Buyer's street",
+  "Buyer's postcode": "Buyer's postcode",
+  "Buyer's town": "Buyer's town",
+  "Buyer's country": "Buyer's country",
+  "Buyer reference": "Buyer reference",
+  "Buyer's order number": "Buyer's order number",
+  "Private customer": "Private customer",
+  "Exact price of one without VAT": "Exact price of one without VAT",
+  "Date of the credit note": "Date of the credit note",
+  "Cancellation": "Cancellation",
+  "Invoices as a PDF, and e-invoices": "Invoices as a PDF, and e-invoices"
 }

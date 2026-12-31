@@ -1,5 +1,5 @@
 /** The customers: found by name, phone or mail; and one of them with their items and their jobs. */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { StateChip, Tag, type JobState } from "../../components/job.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
@@ -15,6 +15,7 @@ import { changed, goStaff, staff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { Failed, ItemPicture, paintIn, shortMonth, useSaving } from "./parts.tsx";
 import { begin } from "./start.ts";
+import { countriesIn } from "../setup/sections.ts";
 
 export default function People({ port, rest }: ScreenProps) {
   return rest === null ? <All port={port} /> : <One port={port} id={rest} />;
@@ -113,10 +114,11 @@ function One({ port, id }: { port: StaffPort; id: string }) {
   );
 }
 function Contact({ port, hit }: { port: StaffPort; hit: Hit }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const countries = useMemo(() => countriesIn(locale), [locale]);
   const texts = useStaff((s) => s.texts);
   const p = hit.person;
-  const start = { name: str(p["name"]) ?? "", phone: str(p["phone"]) ?? "", email: str(p["email"]) ?? "", street: str(p["street"]) ?? "", zip: str(p["zip"]) ?? "", city: str(p["city"]) ?? "", language: str(p["language"]) ?? "", channel: (str(p["channel"]) ?? "mail") as Channel, text_ok: yes(p["text_ok"]), note: str(p["note"]) ?? "" };
+  const start = { name: str(p["name"]) ?? "", phone: str(p["phone"]) ?? "", email: str(p["email"]) ?? "", street: str(p["street"]) ?? "", zip: str(p["zip"]) ?? "", city: str(p["city"]) ?? "", country: str(p["country"]) ?? "", language: str(p["language"]) ?? "", channel: (str(p["channel"]) ?? "mail") as Channel, text_ok: yes(p["text_ok"]), note: str(p["note"]) ?? "" };
   const [form, setForm] = useState(start);
   const [tried, setTried] = useState(false);
   const saving = useSaving();
@@ -139,6 +141,7 @@ function Contact({ port, hit }: { port: StaffPort; hit: Hit }) {
         {text("email", t("counter.mailAddress"), bad.email ? t("counter.new.badMail") : undefined)}
         {text("street", t("counter.people.street"))}
         <div className="c-pair">{text("zip", t("counter.people.zip"))}{text("city", t("counter.people.city"))}</div>
+        <SelectField label={t("counter.people.country")} value={form.country} options={[{ value: "", label: "–" }, ...countries]} onChange={(e) => setForm({ ...form, country: e.target.value })} />
         <SelectField label={t("counter.new.language")} value={form.language} options={[{ value: "", label: "–" }, ...LANGUAGES.map((l) => ({ value: l as string, label: NATIVE[l] }))]} onChange={(e) => setForm({ ...form, language: e.target.value })} />
         {texts || form.channel !== "mail" ? <Choose<Channel> label={t("counter.new.how")} value={form.channel} onPick={(channel) => setForm({ ...form, channel })} list={[{ value: "mail", label: t("counter.mail") }, { value: "text", label: t("counter.text") }, { value: "both", label: t("counter.both") }]} /> : null}
         {texts ? null : <p className="sm mut">{t("counter.new.noTexts")}</p>}

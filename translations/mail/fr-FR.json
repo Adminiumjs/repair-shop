@@ -22,6 +22,7 @@
   "collected.heading": "Merci",
   "collected.preheader": "Votre garantie en un coup d’œil",
   "collected.subject": "Merci : {N} est retiré",
+  "credit_note.attached": "L’avoir est joint à ce mail.",
   "credit_note.body": "Bonjour {NAME}, nous avons déduit un montant de la facture {N}. Voici l’avoir correspondant.",
   "credit_note.heading": "Votre avoir",
   "credit_note.preheader": "Ce que nous avons déduit de votre facture",
@@ -32,6 +33,7 @@
   "day_moved.preheader": "Le jour promis a changé",
   "day_moved.subject": "Nouveau jour pour {N} : {DAY}",
   "day_moved_text.text": "{SHOP} : {N} devrait maintenant être prêt le {DAY}.",
+  "invoice_sent.attached": "La facture est jointe à ce mail.",
   "invoice_sent.body": "Bonjour {NAME}, voici la facture de votre réparation.",
   "invoice_sent.heading": "Votre facture",
   "invoice_sent.please": "Merci de payer {OPEN} au plus tard le {DUE} en indiquant le numéro {N}.",
@@ -144,5 +146,7 @@
   "waiting.heading": "Nous attendons une pièce",
   "waiting.preheader": "Nous continuons dès qu’elle est là",
   "waiting.subject": "{N} attend une pièce",
-  "waiting_text.text": "{SHOP} : {N} attend une pièce. Nous continuons dès qu’elle est là."
+  "waiting_text.text": "{SHOP} : {N} attend une pièce. Nous continuons dès qu’elle est là.",
+  "label.order": "Numéro de commande",
+  "label.reference": "Référence de l’acheteur"
 }

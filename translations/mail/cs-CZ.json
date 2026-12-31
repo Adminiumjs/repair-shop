@@ -22,6 +22,7 @@
   "collected.heading": "Děkujeme",
   "collected.preheader": "Vaše záruka v kostce",
   "collected.subject": "Děkujeme: {N} je vyzvednuto",
+  "credit_note.attached": "Dobropis je v příloze.",
   "credit_note.body": "Dobrý den, {NAME}, z faktury {N} jsme odečetli částku. Toto je dobropis k ní.",
   "credit_note.heading": "Váš dobropis",
   "credit_note.preheader": "Co jsme odečetli z vaší faktury",
@@ -32,6 +33,7 @@
   "day_moved.preheader": "Slíbený den se změnil",
   "day_moved.subject": "Nový den pro {N}: {DAY}",
   "day_moved_text.text": "{SHOP}: {N} by teď měla být hotová {DAY}.",
+  "invoice_sent.attached": "Faktura je v příloze.",
   "invoice_sent.body": "Dobrý den, {NAME}, toto je faktura za vaši opravu.",
   "invoice_sent.heading": "Vaše faktura",
   "invoice_sent.please": "Zaplaťte prosím {OPEN} do {DUE} a uveďte číslo {N}.",
@@ -144,5 +146,7 @@
   "waiting.heading": "Čekáme na díl",
   "waiting.preheader": "Jakmile bude tady, pokračujeme",
   "waiting.subject": "{N} čeká na díl",
-  "waiting_text.text": "{SHOP}: {N} čeká na díl. Jakmile bude tady, pokračujeme."
+  "waiting_text.text": "{SHOP}: {N} čeká na díl. Jakmile bude tady, pokračujeme.",
+  "label.order": "Číslo objednávky",
+  "label.reference": "Reference odběratele"
 }

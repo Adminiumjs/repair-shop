@@ -22,6 +22,7 @@
   "collected.heading": "Tak",
   "collected.preheader": "Din garanti kort fortalt",
   "collected.subject": "Tak: {N} er afhentet",
+  "credit_note.attached": "Kreditnotaen er vedhæftet.",
   "credit_note.body": "Hej {NAME}, vi har trukket et beløb fra faktura {N}. Her er kreditnotaen.",
   "credit_note.heading": "Din kreditnota",
   "credit_note.preheader": "Det har vi trukket fra din faktura",
@@ -32,6 +33,7 @@
   "day_moved.preheader": "Den lovede dag er ændret",
   "day_moved.subject": "Ny dag for {N}: {DAY}",
   "day_moved_text.text": "{SHOP}: {N} bliver nu efter planen klar {DAY}.",
+  "invoice_sent.attached": "Fakturaen er vedhæftet.",
   "invoice_sent.body": "Hej {NAME}, her er fakturaen for din reparation.",
   "invoice_sent.heading": "Din faktura",
   "invoice_sent.please": "Betal {OPEN} senest {DUE}, og oplys nummeret {N}.",
@@ -144,5 +146,7 @@
   "waiting.heading": "Vi venter på en del",
   "waiting.preheader": "Vi går videre, så snart den er her",
   "waiting.subject": "{N} venter på en del",
-  "waiting_text.text": "{SHOP}: {N} venter på en del. Vi går videre, så snart den er her."
+  "waiting_text.text": "{SHOP}: {N} venter på en del. Vi går videre, så snart den er her.",
+  "label.order": "Ordrenummer",
+  "label.reference": "Købers reference"
 }

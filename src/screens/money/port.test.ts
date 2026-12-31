@@ -7,7 +7,7 @@ import type { World } from "../../data/world.ts";
 import { refusalOf, type StaffPort } from "../../staff/port.ts";
 import {
   bookSlot, buyerOf, closeCase, deadlineOf, declineSlot, deskOf, findInvoices, giveBack, isVoid, letterOf, moneyTill, mostBack, newBack, newPress, openOf, owedOnShelf, payDesk, periodOf, readBilling, readFigures, readIssued, readLeft, readLoad, readReady, readShelf, referenceUsed,
-  partsOf, ratesLeft, roomOn, runsShop, saleDay, splitTown, standOf, stepOf, stillTied, takeBack, takeOff, takePayment, TestLink, tickedAtFirst, toGiveBack, undoPayment, writeNotice, type PayPlan,
+  partsOf, ratesLeft, roomOn, runsShop, saleDay, standOf, stepOf, stillTied, takeBack, takeOff, takePayment, TestLink, tickedAtFirst, toGiveBack, townOf, undoPayment, writeNotice, checkBill, type Buyer, type PayPlan,
 } from "../../staff/ports/money.ts";
 import { sampleStaff } from "../../staff/sample.ts";
 import { sampleDesk } from "./desk.sample.ts";
@@ -96,9 +96,40 @@ describe("an invoice", () => {
     expect(tickedAtFirst(inWork)).toEqual(b.jobs[0]!.lines.filter((l) => l.line!["type"] === "part").map((l) => l.id));
   });
   it("reads a buyer and a town the way they are written", () => {
-    expect([splitTown("04229 Leipzig"), splitTown(" Leipzig "), splitTown("SW1A 1AA London")]).toEqual([{ zip: "04229", city: "Leipzig" }, { zip: null, city: "Leipzig" }, { zip: "SW1A", city: "1AA London" }]);
+    expect([townOf({ zip: "04229", city: "Leipzig" }), townOf({ zip: "", city: " Leipzig " }), townOf({ zip: "SW1A 1AA", city: "London" })]).toEqual(["04229 Leipzig", "Leipzig", "SW1A 1AA London"]);
     const firm = { name: "Eva Brühl", company: "Muster GmbH", tax_id: "DE000", business: true, zip: "04229", city: "Leipzig" };
     expect([buyerOf(firm).name, buyerOf(firm).taxId, buyerOf(firm, false).name, buyerOf(firm, false).taxId, buyerOf(null).name]).toEqual(["Muster GmbH", "DE000", "Eva Brühl", "", ""]);
+    expect([buyerOf(firm, true, "DE").country, buyerOf({ ...firm, country: "AT" }, true, "DE").country]).toEqual(["DE", "AT"]);
+  });
+  const EVA: Buyer = { business: true, name: " Muster GmbH ", street: "Weg 1", zip: "04229", city: "Leipzig", country: "DE", taxId: "DE000", reference: "04011000-1234512345-06", order: "PO 7" };
+  const toBill = async (port: StaffPort, world: World) => {
+    const b = (await readBilling(port, String(jobOf(world, "R-1033")["id"])))!;
+    const mine = b.jobs.find((j) => j.job["number"] === "R-1033")!;
+    return { jobs: [mine.job], lines: mine.lines.flatMap((l) => (l.line === null ? [] : [l.line])), fees: new Map<string, number>(), feeTitle: "Check fee", drop: b.drop, person: b.person, buyer: EVA, notes: ["Not safe yet"] };
+  };
+  it("holds the buyer's address in its parts too, and a note has the rate of a line", async () => {
+    const { world, port } = at();
+    const one = await moneyTill.bill(port, { ...(await toBill(port, world)), key: "with-an-address-in-parts" });
+    expect(one).toMatchObject({ buyer_name: "Muster GmbH", buyer_address: "Weg 1, 04229 Leipzig", buyer_street: "Weg 1", buyer_postcode: "04229", buyer_city: "Leipzig", buyer_country: "DE", buyer_reference: "04011000-1234512345-06", order_number: "PO 7" });
+    const lines = (await readIssued(port, String(one["id"])))!.lines;
+    const note = lines.find((l) => l["kind"] === "note")!;
+    expect([num(note["tax_rate"]), num(note["gross"])]).toEqual([num(lines[0]!["tax_rate"]), 0]);
+  });
+  it("is checked before it is saved, only where the shop has the add-on that makes e-invoices", async () => {
+    const { world, port } = at();
+    const asked: unknown[] = [];
+    const lacks = { code: "customer-city", text: { "en-US": "The town is missing." } };
+    const check: StaffPort["check"] = async (...of) => (asked.push(of), { reasons: [lacks], hints: [] });
+    const what = await toBill(port, world);
+    expect(await checkBill({ ...port, check }, what)).toEqual({ reasons: [], hints: [] });
+    expect(asked).toEqual([]);
+    const having = { ...port, check, addOns: () => ["invoices"] };
+    expect((await checkBill(having, what)).reasons).toEqual([lacks]);
+    expect(asked).toEqual([["invoice", "invoices", expect.objectContaining({ buyer_city: "Leipzig", job_id: what.jobs[0]!["id"] }), { invoice_lines: expect.arrayContaining([expect.objectContaining({ kind: "note" })]) }]]);
+    // Refused is for the save to say; a broken line is not.
+    const refuses = (error: unknown): StaffPort => ({ ...having, check: async () => { throw error; } });
+    expect(await checkBill(refuses({ status: 422, code: "VALIDATION_FAILED" }), what)).toEqual({ reasons: [], hints: [] });
+    await expect(checkBill(refuses(new TypeError("Failed to fetch")), what)).rejects.toThrow("Failed to fetch");
   });
 });
 

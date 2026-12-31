@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 import { useI18n, type T } from "../i18n/index.tsx";
-import { refusalOf, type Refusal } from "../staff/port.ts";
+import { refusalOf, saidIn, type Refusal, type Said } from "../staff/port.ts";
 import { Btn, Icon, Say } from "./ui.tsx";
 
 export function Loading() {
@@ -26,6 +26,7 @@ export function Offline({ onRetry }: { onRetry?: () => void }) {
 export function wordsFor(t: T, r: Refusal): string {
   if (r.status === 401) return t("refused.signedOut");
   if (r.status === 404) return t("refused.gone");
+  if (r.code === "DOCUMENT_BEING_MADE") return t("refused.beingMade");
   if (r.code === "RECORD_LOCKED") return t("refused.locked");
   if (r.code.startsWith("CAPACITY")) return t("refused.full");
   if (r.code.startsWith("STATE_") && r.status !== 403) return t("refused.state");
@@ -35,11 +36,18 @@ export function wordsFor(t: T, r: Refusal): string {
   if (r.reason === "taken" || r.code === "UNIQUE_VIOLATION" || r.code === "CONFLICT") return t("refused.taken");
   return t(r.column !== null ? "refused.value" : "refused.other");
 }
+/** What the Invoices add-on says of an e-invoice, in the reader's language. */
+export function SaidList({ said }: { said: readonly Said[] }) {
+  const { locale } = useI18n();
+  return <ul className="said-list">{said.map((one, i) => <li key={`${one.code}${String(i)}`}>{saidIn(one, locale)}</li>)}</ul>;
+}
 /** A save that did not go through: refused by Adminium, or never answered. */
 export function Refused({ error, children, onRetry }: { error: unknown; children?: ReactNode; onRetry?: () => void }) {
   const { t } = useI18n();
   const r = refusalOf(error);
   if (r === null) return <Offline onRetry={onRetry} />;
+  const issued = r.code !== "DOCUMENT_HELD_BACK";
+  if (r.held.length > 0) return <Say tone="danger" icon="circle-x" title={t(issued ? "refused.notDrawn" : "refused.heldBack")}><SaidList said={r.held} />{issued ? null : t("refused.heldBackSub")}</Say>;
   return <Say tone="danger" icon="circle-x" title={children ?? wordsFor(t, r)} />;
 }
 export function NotRead({ error, onRetry }: { error: unknown; onRetry: () => void }) {

@@ -1,25 +1,26 @@
 /** An invoice from a job: what is billed, to whom, and the sum. Once it is out it is only looked at, paid, or taken back whole. */
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { StateChip, SumBox, Tag, type JobState } from "../../components/job.tsx";
 import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Loading, NotRead, Offline } from "../../components/States.tsx";
-import { Btn, Card, classes, Empty, Icon, IconBtn, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
+import { Loading, NotRead, Offline, SaidList } from "../../components/States.tsx";
+import { Btn, Card, classes, Empty, Icon, IconBtn, Mono, Pick, Say, SelectField, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { typed } from "../../i18n/format.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { NoTaxNumber } from "../../components/tax.tsx";
 import { Page } from "../../staff/Frame.tsx";
-import { newKey, refusalOf, type StaffPort } from "../../staff/port.ts";
+import { newKey, refusalOf, type Checked, type Said, type StaffPort } from "../../staff/port.ts";
 import { cents, priceIn } from "../../staff/ports/counter.ts";
-import { buyerOf, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTill, newPress, openOf, ratesLeft, readBilling, readIssued, stillTied, takeBack, takeOff, taxIn, tickedAtFirst, toGiveBack, tooManyRates, undoPayment, type BillLine, type Billing, type Buyer, type Issued, type Press } from "../../staff/ports/money.ts";
+import { buyerOf, checkBill, INVOICES, isVoid, keepBuyer, leftOf, mayTakeOff, moneyTill, newPress, openOf, ratesLeft, readBilling, readIssued, stillTied, takeBack, takeOff, taxIn, tickedAtFirst, toGiveBack, tooManyRates, townOf, undoPayment, type BillLine, type Billing, type Buyer, type Issued, type Press } from "../../staff/ports/money.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { useTheirWords } from "../estimates/shared.tsx";
+import { countriesIn } from "../setup/sections.ts";
 import { CreditPaper, Paper } from "./Paper.tsx";
 import { ForWhat, roomAt, WHOLE } from "./ForWhat.tsx";
 import { byRate, Line, lineIcon, Picture, rateOf, useHeld, wayIcon, wayOf } from "./parts.tsx";
@@ -43,17 +44,23 @@ function Drafted({ port, jobId }: { port: StaffPort; jobId: string }) {
 }
 
 const LONGEST = 280;
+const NOTHING: Checked = { reasons: [], hints: [] };
+const sameSaid = (a: Said, b: Said) => a.code === b.code && JSON.stringify(a.text) === JSON.stringify(b.text);
 /** Above so much, the buyer's address belongs on every invoice (euros, by the shop's country). */
 const ADDRESS_ABOVE: Record<string, number> = { DE: 250, AT: 400 };
 function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () => void }) {
-  const { t, rich, comma, list } = useI18n();
+  const { t, rich, comma, list, locale } = useI18n();
   const f = useFormat();
   const shop = useStaff((s) => s.shop);
+  const home = str(shop["country"]) ?? "";
+  const countries = useMemo(() => countriesIn(locale), [locale]);
   const several = b.jobs.length > 1;
   const [whole, setWhole] = useState(several);
   const [one, setOne] = useState(String(b.job["id"]));
   const [off, setOff] = useState<ReadonlySet<string>>(() => new Set(b.jobs.flatMap((j) => { const first = tickedAtFirst(j); return j.lines.filter((l) => !first.includes(l.id)).map((l) => l.id); })));
-  const [buyer, setBuyer] = useState<Buyer>(() => buyerOf(b.person));
+  const [buyer, setBuyer] = useState<Buyer>(() => buyerOf(b.person, undefined, home));
+  // What the Invoices add-on said of it: what it lacks stops it, what is worth a look only until it was shown.
+  const [said, setSaid] = useState<Checked>(NOTHING);
   const [editing, setEditing] = useState(false);
   const [keep, setKeep] = useState(false);
   const [why, setWhy] = useState("");
@@ -82,17 +89,20 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
   const who = str(b.person?.["name"]) ?? str(b.job["customer_short"]) ?? "";
   const first = who.split(" ")[0]!;
   const lacks = [
-    ...(lines.length === 0 ? [t("money.inv.lackLine")] : []), ...(buyer.name.trim() === "" ? [t("money.inv.lackName")] : []), ...(buyer.business && (buyer.street.trim() === "" || buyer.town.trim() === "") ? [t("money.inv.lackAddress")] : []), ...(rough.length > 0 && why.trim() === "" ? [t("money.inv.lackWhy")] : []),
+    ...(lines.length === 0 ? [t("money.inv.lackLine")] : []), ...(buyer.name.trim() === "" ? [t("money.inv.lackName")] : []), ...(buyer.business && (buyer.street.trim() === "" || townOf(buyer) === "") ? [t("money.inv.lackAddress")] : []), ...(rough.length > 0 && why.trim() === "" ? [t("money.inv.lackWhy")] : []),
   ];
   // Up to a sum an invoice may leave the buyer's address out.
-  const small = ADDRESS_ABOVE[str(shop["country"]) ?? ""];
-  const nameless = small !== undefined && total > small && !buyer.business && (buyer.street.trim() === "" || buyer.town.trim() === "");
+  const small = ADDRESS_ABOVE[home];
+  const nameless = small !== undefined && total > small && !buyer.business && (buyer.street.trim() === "" || townOf(buyer) === "");
   const locked = held.frozen || saving.busy;
 
   const go = () =>
     void held.run(
       () => ({ jobs: picked.map((j) => j.job), lines: real, fees, feeTitle: theirs.t("money.checkFee"), drop: b.drop, person: b.person, buyer, key: newKey(), notes: rough.length > 0 ? [why.trim()] : [] }),
       async (what) => {
+        const heard = await checkBill(port, what);
+        if (heard.reasons.length > 0 || !heard.hints.every((h) => said.hints.some((shown) => sameSaid(shown, h)))) return setSaid(heard);
+        setSaid(NOTHING);
         const made = await moneyTill.bill(port, what);
         // The invoice is out: whether the address is kept as well is no reason to say it failed.
         if (keep && b.person !== null && what.buyer !== undefined) await keepBuyer(port, b.person, what.buyer).catch(() => tell(t("money.inv.notKept")));
@@ -140,6 +150,8 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
       }
     >
       {held.frozen ? <Offline onRetry={go} /> : <Failed saving={saving}>{refusalOf(saving.error)?.reason === "may_be_made" ? t("money.inv.refusedOver") : refusalOf(saving.error)?.column === "job_line_id" || refusalOf(saving.error)?.column === "fee_job_id" ? t("money.inv.refusedTwice") : undefined}</Failed>}
+      {said.reasons.length > 0 ? <Say tone="danger" icon="circle-x" title={t("refused.heldBack")}><SaidList said={said.reasons} /></Say> : null}
+      {said.hints.length > 0 ? <Say tone="warn" icon="triangle-alert" title={t("money.inv.look")}><SaidList said={said.hints} />{said.reasons.length > 0 ? null : t("money.inv.lookSub")}</Say> : null}
       <NoTaxNumber port={port} />
       {over.map(({ job }) => (
         <Say key={String(job["id"])} tone="danger" icon="circle-x" title={rich("money.inv.overJob", { no: String(job["number"]), x: f.money(num(job["over"]) ?? 0) })} act={<Btn onClick={() => goStaff("job", String(job["id"]))}>{t("money.toJob")}</Btn>}>
@@ -172,21 +184,27 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
         <div className="col mo-side">
           <Card title={t("money.inv.buyer")}>
             <div className="mo-half" role="group" aria-label={t("money.inv.buyer")}>
-              <Pick on={!buyer.business} onPick={() => { if (!locked) setBuyer(buyerOf(b.person, false)); }}>{t("money.inv.private")}</Pick>
-              <Pick on={buyer.business} onPick={() => { if (!locked) setBuyer({ ...buyerOf(b.person, true), name: str(b.person?.["company"]) ?? "" }); }}>{t("money.inv.business")}</Pick>
+              <Pick on={!buyer.business} onPick={() => { if (!locked) setBuyer(buyerOf(b.person, false, home)); }}>{t("money.inv.private")}</Pick>
+              <Pick on={buyer.business} onPick={() => { if (!locked) setBuyer({ ...buyerOf(b.person, true, home), name: str(b.person?.["company"]) ?? "" }); }}>{t("money.inv.business")}</Pick>
             </div>
             {formOpen ? (
               <div className="col mo-form">
                 <TextField label={t(buyer.business ? "money.inv.company" : "money.inv.name")} maxLength={160} autoComplete="off" value={buyer.name} readOnly={locked} onChange={(e) => edit({ name: e.target.value })} />
                 <TextField label={t("money.inv.street")} maxLength={160} autoComplete="off" value={buyer.street} readOnly={locked} onChange={(e) => edit({ street: e.target.value })} />
-                <TextField label={t("money.inv.town")} maxLength={140} autoComplete="off" value={buyer.town} readOnly={locked} onChange={(e) => edit({ town: e.target.value })} />
+                <div className="mo-place">
+                  <TextField label={t("money.inv.zip")} maxLength={20} autoComplete="off" value={buyer.zip} readOnly={locked} onChange={(e) => edit({ zip: e.target.value })} />
+                  <TextField label={t("money.inv.city")} maxLength={120} autoComplete="off" value={buyer.city} readOnly={locked} onChange={(e) => edit({ city: e.target.value })} />
+                </div>
+                <SelectField label={t("money.inv.country")} value={buyer.country} disabled={locked} options={[...(buyer.country === "" ? [{ value: "", label: "–" }] : []), ...countries]} onChange={(e) => edit({ country: e.target.value })} />
                 {buyer.business ? <TextField mono label={t("money.inv.taxId")} hint={t("common.optional")} maxLength={40} autoComplete="off" value={buyer.taxId} readOnly={locked} onChange={(e) => edit({ taxId: e.target.value })} /> : null}
+                {buyer.business ? <TextField label={t("money.inv.order")} hint={t("common.optional")} maxLength={60} autoComplete="off" value={buyer.order} readOnly={locked} onChange={(e) => edit({ order: e.target.value })} /> : null}
+                {buyer.business ? <TextField label={t("money.inv.reference")} hint={t("money.inv.referenceHint")} maxLength={100} autoComplete="off" value={buyer.reference} readOnly={locked} onChange={(e) => edit({ reference: e.target.value })} /> : null}
                 {b.person !== null && port.me().can("people", "update") ? <Tick on={keep} disabled={locked} onChange={setKeep} label={t("money.inv.keep")} /> : null}
-                {buyer.business && (str(shop["country"]) ?? "DE") === "DE" ? <Say tone="warn" icon="file-text" title={t("money.inv.pdf")}>{t("money.inv.pdfSub")}</Say> : null}
+                {buyer.business && (home === "" || home === "DE") ? port.addOns().includes(INVOICES) ? <Say tone="n" icon="file-text" title={t("money.inv.byAddOn")} /> : <Say tone="warn" icon="file-text" title={t("money.inv.pdf")}>{t("money.inv.pdfSub")}</Say> : null}
               </div>
             ) : (
               <>
-                <address className="mo-address"><b><bdi>{buyer.name}</bdi></b>{buyer.street === "" ? null : <><br /><bdi>{buyer.street}</bdi></>}{buyer.town === "" ? null : <><br /><bdi>{buyer.town}</bdi></>}</address>
+                <address className="mo-address"><b><bdi>{buyer.name}</bdi></b>{buyer.street === "" ? null : <><br /><bdi>{buyer.street}</bdi></>}{townOf(buyer) === "" ? null : <><br /><bdi>{townOf(buyer)}</bdi></>}</address>
                 <Btn icon="pencil" onClick={() => setEditing(true)}>{t("money.change")}</Btn>
               </>
             )}
@@ -234,12 +252,23 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
   // What prints: the invoice, or one of its credit notes. It is on the page before the browser is asked.
   const words = useTheirWords(v.jobs[0] ?? null);
   const [note, setNote] = useState<Row | null>(null);
-  const print = (credit: Row | null) => {
-    flushSync(() => setNote(credit));
-    window.print?.();
-  };
   const { invoice } = v;
   const id = String(invoice["id"]);
+  const drawn = port.addOns().includes(INVOICES);
+  /** The original made as it was issued, where there is one; else the app's own paper says the same. */
+  const print = (kind: "invoice" | "credit-note", credit: Row | null) =>
+    void saving.run(async () => {
+      const original = !drawn ? null : credit === null ? await port.original(kind, "invoices", id) : await port.original(kind, "credits", String(credit["id"]));
+      if (original !== null) {
+        const page = window.open(original, "_blank");
+        // A browser that opens no new page shows it in this one.
+        if (page === null) window.location.assign(original);
+        else page.opener = null;
+        return;
+      }
+      flushSync(() => setNote(credit));
+      window.print?.();
+    });
   const no = String(invoice["number"]);
   const [open, back, gone] = [openOf(invoice), toGiveBack(invoice), isVoid(invoice)];
   const paid = cents(invoice["paid"]) - cents(invoice["refunded"]);
@@ -262,7 +291,8 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
         <>
           <b className="mo-big"><bdi>{f.money(gone ? 0 : open)}</bdi></b>
           <span className="grow mo-foot">{t(gone ? "money.out.nothing" : open > 0 ? "money.still" : "money.out.allPaid")}{due !== null && open > 0 ? <><br /><span className={late ? "mo-bad" : "mut"}>{rich(late ? "money.out.late" : "money.out.due", { d: <>{f.day(due)}</> })}</span></> : null}</span>
-          <Btn size="big" icon="printer" onClick={() => print(null)}>{t("money.print")}</Btn>
+          <Btn size="big" icon="printer" busy={saving.busy} onClick={() => print("invoice", null)}>{t("money.print")}</Btn>
+          {gone && drawn ? <Btn size="big" icon="ban" busy={saving.busy} onClick={() => print("credit-note", null)}>{t("money.out.printVoid")}</Btn> : null}
           {open > 0 && pays ? <Btn kind="main" size="big" className="mo-go" onClick={() => goStaff("payment", id)}>{t("money.payment.title")}</Btn> : null}
         </>
       }
@@ -316,7 +346,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
                   </li>
                 );
               })}
-              {v.credits.map((c) => <Line key={`c${String(c["id"])}`} icon="file-text" title={rich("money.out.credit", { n: String(c["number"]), d: <>{f.day(String(c["created_at"]))}</> })} sub={str(c["reason"])} amount={<span className="row"><Mono>{f.money(-(num(c["amount"]) ?? 0))}</Mono><IconBtn quiet icon="printer" label={t("money.out.printCredit", { n: String(c["number"]) })} onClick={() => print(c)} /></span>} />)}
+              {v.credits.map((c) => <Line key={`c${String(c["id"])}`} icon="file-text" title={rich("money.out.credit", { n: String(c["number"]), d: <>{f.day(String(c["created_at"]))}</> })} sub={str(c["reason"])} amount={<span className="row"><Mono>{f.money(-(num(c["amount"]) ?? 0))}</Mono><IconBtn quiet icon="printer" label={t("money.out.printCredit", { n: String(c["number"]) })} onClick={() => print("credit-note", c)} /></span>} />)}
             </ul>
           </Card>
         </div>

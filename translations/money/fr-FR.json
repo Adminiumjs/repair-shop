@@ -43,7 +43,6 @@
   "money.inv.name": "Nom",
   "money.inv.company": "Société",
   "money.inv.street": "Rue",
-  "money.inv.town": "Code postal et ville",
   "money.inv.taxId": "Numéro fiscal ou numéro de TVA",
   "money.inv.keep": "Garder cette adresse pour la prochaine fois",
   "money.inv.notKept": "La facture est créée. L’adresse n’a pas pu être gardée.",
@@ -551,5 +550,17 @@
   "money.inv.manyRatesSub": "Retirez des lignes et facturez-les sur une deuxième facture.",
   "money.inv.noAddress": "L’adresse de l’acheteur manque.",
   "money.inv.noAddressSub": "Dans votre pays, une facture de plus de {x} mentionne l’adresse de l’acheteur.",
-  "money.inv.addAddress": "Ajouter l’adresse"
+  "money.inv.addAddress": "Ajouter l’adresse",
+  "money.inv.zip": "Code postal",
+  "money.inv.city": "Ville",
+  "money.inv.country": "Pays",
+  "money.inv.order": "Numéro de commande",
+  "money.inv.reference": "Référence de l’acheteur",
+  "money.inv.referenceHint": "Seulement si l’acheteur vous en a donné une, par exemple un Leitweg-ID.",
+  "money.inv.look": "Regardez d’abord ceci.",
+  "money.inv.lookSub": "Si c’est juste, appuyez encore une fois sur le bouton.",
+  "money.out.printVoid": "Imprimer l’annulation",
+  "money.inv.byAddOn": "Ce sera une facture électronique seulement si l’option est activée dans l’extension « Invoices & Receipts ».",
+  "money.paper.order": "Numéro de commande : {n}",
+  "money.paper.reference": "Référence de l’acheteur : {n}"
 }
