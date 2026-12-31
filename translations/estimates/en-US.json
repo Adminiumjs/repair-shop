@@ -330,7 +330,7 @@
   "estimates.parts.toList": "Back to the list",
   "estimates.parts.which": "Which part?",
   "estimates.parts.whichMissing": "Write down which part.",
-  "estimates.parts.notApproved": "This was not approved.",
+  "estimates.parts.whoApproves": "Who approves it?",
   "estimates.parts.ask": "Ask the customer",
   "estimates.parts.limit": "Within the limit",
   "estimates.parts.limitOf": "Within the limit ({a} of {b})",

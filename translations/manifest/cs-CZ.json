@@ -812,5 +812,14 @@
   "To be asked for": "K vyžádání",
   "A part from the stock is asked for": "Díl ze skladu se vyžádá",
   "A part not asked for yet is asked for": "Díl, který ještě nebyl vyžádán, se vyžádá",
-  "Ask the stock for it": "Vyžádat ze skladu"
+  "Ask the stock for it": "Vyžádat ze skladu",
+  "Billed at that rate, with VAT": "Vyfakturováno v této sazbě, s DPH",
+  "Billed at the second rate, with VAT": "Vyfakturováno ve druhé sazbě, s DPH",
+  "Billed at the third rate, with VAT": "Vyfakturováno ve třetí sazbě, s DPH",
+  "Credited at that rate": "Dobropisováno v této sazbě",
+  "Credited at the second rate": "Dobropisováno ve druhé sazbě",
+  "Credited at the third rate": "Dobropisováno ve třetí sazbě",
+  "Left to credit at that rate": "Zbývá k dobropisu v této sazbě",
+  "Left to credit at the second rate": "Zbývá k dobropisu ve druhé sazbě",
+  "Left to credit at the third rate": "Zbývá k dobropisu ve třetí sazbě"
 }

@@ -812,5 +812,14 @@
   "To be asked for": "À demander",
   "A part from the stock is asked for": "Une pièce du stock est demandée",
   "A part not asked for yet is asked for": "Une pièce pas encore demandée est demandée",
-  "Ask the stock for it": "La demander au stock"
+  "Ask the stock for it": "La demander au stock",
+  "Billed at that rate, with VAT": "Facturé à ce taux, TTC",
+  "Billed at the second rate, with VAT": "Facturé au deuxième taux, TTC",
+  "Billed at the third rate, with VAT": "Facturé au troisième taux, TTC",
+  "Credited at that rate": "Crédité à ce taux",
+  "Credited at the second rate": "Crédité au deuxième taux",
+  "Credited at the third rate": "Crédité au troisième taux",
+  "Left to credit at that rate": "Reste à créditer à ce taux",
+  "Left to credit at the second rate": "Reste à créditer au deuxième taux",
+  "Left to credit at the third rate": "Reste à créditer au troisième taux"
 }

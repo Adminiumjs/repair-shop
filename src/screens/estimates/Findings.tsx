@@ -8,7 +8,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { Failed, useLast, useSaving } from "../../components/saving.tsx";
 import { Money, StateChip, SumBox, UrgencyChip, type JobState } from "../../components/job.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
-import { Btn, Card, classes, Empty, Icon, Say, SelectField, TextField, Tick } from "../../components/ui.tsx";
+import { Btn, Card, classes, Empty, Icon, Pieces, Say, SelectField, TextField, Tick } from "../../components/ui.tsx";
 import { num, shortName, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -104,7 +104,7 @@ export default function Findings({ port, rest }: ScreenProps) {
     <Page
       className="es-page es-findings"
       title={<JobTitle job={job}><span className="es-narrow">{t("estimates.findings.title")}</span><span className="es-wide">{t("estimates.findings.long")}</span></JobTitle>}
-      sub={<span className="es-wide">{itemOf(job)} · <bdi>{shortName(str(job["customer_short"]) ?? "")}</bdi> <StateChip state={job["state"] as JobState} /></span>}
+      sub={<span className="es-wide"><Pieces rows={[itemOf(job), shortName(str(job["customer_short"]) ?? "")]} /> <StateChip state={job["state"] as JobState} /></span>}
       onBack={toJob}
       act={
         over ? undefined : none ? (

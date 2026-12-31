@@ -330,7 +330,7 @@
   "estimates.parts.toList": "Retour à la liste",
   "estimates.parts.which": "Quelle pièce ?",
   "estimates.parts.whichMissing": "Notez de quelle pièce il s’agit.",
-  "estimates.parts.notApproved": "Ce n’était pas accepté.",
+  "estimates.parts.whoApproves": "Qui donne son accord ?",
   "estimates.parts.ask": "Demander au client",
   "estimates.parts.limit": "Dans la limite",
   "estimates.parts.limitOf": "Dans la limite ({a} sur {b})",

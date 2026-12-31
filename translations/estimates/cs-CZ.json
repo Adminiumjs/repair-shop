@@ -339,7 +339,7 @@
   "estimates.parts.toList": "Zpět na seznam",
   "estimates.parts.which": "Který díl?",
   "estimates.parts.whichMissing": "Napište, který díl to je.",
-  "estimates.parts.notApproved": "Tohle nebylo schváleno.",
+  "estimates.parts.whoApproves": "Kdo to schválí?",
   "estimates.parts.ask": "Zeptat se zákazníka",
   "estimates.parts.limit": "V rámci limitu",
   "estimates.parts.limitOf": "V rámci limitu ({a} z {b})",

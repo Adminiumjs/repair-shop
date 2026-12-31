@@ -9,7 +9,7 @@ import { Failed, useEvery, useLast, useSaving } from "../../components/saving.ts
 import { Money, StateChip, type JobState } from "../../components/job.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { StockPick } from "../../components/StockPick.tsx";
-import { Btn, Card, classes, Empty, Icon, Pick, Say, TextField, type IconName, type Tone } from "../../components/ui.tsx";
+import { Btn, Card, classes, Empty, Icon, Pick, Pieces, Say, TextField, type IconName, type Tone } from "../../components/ui.tsx";
 import { dueOf, num, shortName, str, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
@@ -52,7 +52,7 @@ export default function Parts({ port, rest }: ScreenProps) {
     <Page
       className={classes("es-page es-partspage", adding && "adding")}
       title={<JobTitle job={job}><span className="es-wide">{t("estimates.parts.ofJob")}</span><span className="es-narrow">{itemOf(job)}</span></JobTitle>}
-      sub={<span className="es-wide">{facts.join(" · ")}{promised === null ? null : <> · {rich("estimates.parts.promised", { day: <span className="d">{f.day(promised)}</span> })}</>} <StateChip state={job["state"] as JobState} /></span>}
+      sub={<span className="es-wide"><Pieces rows={facts} />{promised === null ? null : <> · {rich("estimates.parts.promised", { day: <span className="d">{f.day(promised)}</span> })}</>} <StateChip state={job["state"] as JobState} /></span>}
       onBack={adding ? () => setAdding(false) : () => goStaff("job", String(job["id"]))}
       act={over ? undefined : (
         <>
@@ -266,7 +266,7 @@ function Add({ port, read, onDone }: { port: StaffPort; read: PartsRead; onDone:
           <TextField label={t("estimates.quantity")} inputMode="decimal" mono value={qty} onChange={(e) => setQty(e.target.value)} error={tried && count <= 0 ? t("refused.value") : undefined} />
           <TextField label={t(withTax ? "estimates.priceWith" : "estimates.priceWithout")} inputMode="decimal" mono value={price} onChange={(e) => setPrice(e.target.value)} error={price.trim() !== "" && each === null ? t("refused.value") : undefined} />
         </div>
-        <p className="es-strong">{t("estimates.parts.notApproved")}</p>
+        <p className="es-strong">{t("estimates.parts.whoApproves")}</p>
         <div className="col stack es-ways">
           <Btn size="big" icon="send" disabled={saving.busy} onClick={ask}>{t("estimates.parts.ask")}</Btn>
           {read.prices && room === null ? null : (

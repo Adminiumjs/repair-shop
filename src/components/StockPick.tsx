@@ -38,7 +38,7 @@ export function StockPick({ port, text, itemId, onPick }: { port: StaffPort; tex
   return (
     <div className="col es-stock" role="group" aria-label={t("estimates.stock.from")}>
       <span className="lbl">{t("estimates.stock.from")}</span>
-      {found.map((item) => <Pick key={item.id} on={false} onPick={() => onPick(item)}>{item.name} <span className="mut">{free(item)}</span></Pick>)}
+      {found.map((item) => <Pick key={item.id} on={false} onPick={() => onPick(item)}><span>{item.name} <span className="mut">{free(item)}</span></span></Pick>)}
     </div>
   );
 }

@@ -812,5 +812,14 @@
   "To be asked for": "待请求",
   "A part from the stock is asked for": "向库存请求配件",
   "A part not asked for yet is asked for": "补请求尚未请求的配件",
-  "Ask the stock for it": "向库存请求"
+  "Ask the stock for it": "向库存请求",
+  "Billed at that rate, with VAT": "该税率已开票，含税",
+  "Billed at the second rate, with VAT": "第二税率已开票，含税",
+  "Billed at the third rate, with VAT": "第三税率已开票，含税",
+  "Credited at that rate": "该税率已减免",
+  "Credited at the second rate": "第二税率已减免",
+  "Credited at the third rate": "第三税率已减免",
+  "Left to credit at that rate": "该税率还可减免",
+  "Left to credit at the second rate": "第二税率还可减免",
+  "Left to credit at the third rate": "第三税率还可减免"
 }

@@ -358,7 +358,7 @@
   "estimates.parts.toList": "العودة إلى القائمة",
   "estimates.parts.which": "أي قطعة؟",
   "estimates.parts.whichMissing": "اكتب أي قطعة.",
-  "estimates.parts.notApproved": "لم تتم الموافقة على هذا.",
+  "estimates.parts.whoApproves": "من يوافق على هذا؟",
   "estimates.parts.ask": "سؤال العميل",
   "estimates.parts.limit": "ضمن الحد",
   "estimates.parts.limitOf": "ضمن الحد ({a} من {b})",

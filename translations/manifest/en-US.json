@@ -812,5 +812,14 @@
   "To be asked for": "To be asked for",
   "A part from the stock is asked for": "A part from the stock is asked for",
   "A part not asked for yet is asked for": "A part not asked for yet is asked for",
-  "Ask the stock for it": "Ask the stock for it"
+  "Ask the stock for it": "Ask the stock for it",
+  "Billed at that rate, with VAT": "Billed at that rate, with VAT",
+  "Billed at the second rate, with VAT": "Billed at the second rate, with VAT",
+  "Billed at the third rate, with VAT": "Billed at the third rate, with VAT",
+  "Credited at that rate": "Credited at that rate",
+  "Credited at the second rate": "Credited at the second rate",
+  "Credited at the third rate": "Credited at the third rate",
+  "Left to credit at that rate": "Left to credit at that rate",
+  "Left to credit at the second rate": "Left to credit at the second rate",
+  "Left to credit at the third rate": "Left to credit at the third rate"
 }

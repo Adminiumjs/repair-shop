@@ -330,7 +330,7 @@
   "estimates.parts.toList": "Tilbage til listen",
   "estimates.parts.which": "Hvilken del?",
   "estimates.parts.whichMissing": "Skriv, hvilken del det er.",
-  "estimates.parts.notApproved": "Det er ikke godkendt.",
+  "estimates.parts.whoApproves": "Hvem godkender det?",
   "estimates.parts.ask": "Spørg kunden",
   "estimates.parts.limit": "Inden for grænsen",
   "estimates.parts.limitOf": "Inden for grænsen ({a} af {b})",

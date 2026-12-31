@@ -62,6 +62,16 @@ export const INVOICES: Table = table(
     // Empty with one rate: then no sum over several is said beside it.
     int("more_rates", "Has more than one rate", { ...opt, rules: { formula: { div: [1, { if: [{ isNull: "rate_2" }, 0, 1] }] } } }),
     sum("credited", "Credited", "credits", "invoice_id", "amount"),
+    // All credit notes of an invoice together take off no more than was billed, at each of its rates: Adminium refuses the
+    // one that would, also of two written at once.
+    ...RATES.flatMap((n) => {
+      const at = ["at that rate", "at the second rate", "at the third rate"][n - 1]!;
+      return [
+        worked(`billed_${String(n)}`, `Billed ${at}, with VAT`, { add: [zero(`net_${String(n)}`), zero(`tax_${String(n)}`)] }),
+        sum(`credited_${String(n)}`, `Credited ${at}`, "credits", "invoice_id", `part_${String(n)}`, { cap: true, balance: { column: `creditable_${String(n)}`, of: `billed_${String(n)}` } }),
+        money(`creditable_${String(n)}`, `Left to credit ${at}`, { default: 0 }),
+      ];
+    }),
     sum("paid", "Paid", "payments", "invoice_id", "amount", { where: { column: "voided", eq: false } }),
     sum("refunded", "Refunded", "payments", "invoice_id", "given_back", { where: { column: "voided", eq: false } }),
     worked("balance", "Still to pay", { max: [0, { add: [{ sub: [zero("total"), zero("credited")] }, { sub: [zero("refunded"), zero("paid")] }] }] }),

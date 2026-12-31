@@ -21872,6 +21872,231 @@
             }
           },
           {
+            "ref": "billed_1",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Billed at that rate, with VAT",
+              "de-DE": "Zu diesem Satz berechnet, mit MwSt.",
+              "fr-FR": "Facturé à ce taux, TTC",
+              "da-DK": "Faktureret til den sats, med moms",
+              "cs-CZ": "Vyfakturováno v této sazbě, s DPH",
+              "ar-EG": "المفوتر بتلك النسبة، شامل الضريبة",
+              "zh-CN": "该税率已开票，含税",
+              "zh-TW": "該稅率已開票，含稅"
+            },
+            "rules": {
+              "formula": {
+                "add": [
+                  {
+                    "coalesce": [
+                      "net_1",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "tax_1",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "credited_1",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Credited at that rate",
+              "de-DE": "Zu diesem Satz gutgeschrieben",
+              "fr-FR": "Crédité à ce taux",
+              "da-DK": "Krediteret til den sats",
+              "cs-CZ": "Dobropisováno v této sazbě",
+              "ar-EG": "المخصوم بتلك النسبة",
+              "zh-CN": "该税率已减免",
+              "zh-TW": "該稅率已減免"
+            },
+            "rules": {
+              "rollup": {
+                "from": "credits",
+                "via": "invoice_id",
+                "sum": "part_1",
+                "cap": true,
+                "balance": {
+                  "column": "creditable_1",
+                  "of": "billed_1"
+                }
+              }
+            }
+          },
+          {
+            "ref": "creditable_1",
+            "type": "money",
+            "label": {
+              "en-US": "Left to credit at that rate",
+              "de-DE": "Noch gutzuschreiben zu diesem Satz",
+              "fr-FR": "Reste à créditer à ce taux",
+              "da-DK": "Kan stadig krediteres til den sats",
+              "cs-CZ": "Zbývá k dobropisu v této sazbě",
+              "ar-EG": "المتبقي للخصم بتلك النسبة",
+              "zh-CN": "该税率还可减免",
+              "zh-TW": "該稅率尚可減免"
+            },
+            "default": 0
+          },
+          {
+            "ref": "billed_2",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Billed at the second rate, with VAT",
+              "de-DE": "Zum zweiten Satz berechnet, mit MwSt.",
+              "fr-FR": "Facturé au deuxième taux, TTC",
+              "da-DK": "Faktureret til den anden sats, med moms",
+              "cs-CZ": "Vyfakturováno ve druhé sazbě, s DPH",
+              "ar-EG": "المفوتر بالنسبة الثانية، شامل الضريبة",
+              "zh-CN": "第二税率已开票，含税",
+              "zh-TW": "第二稅率已開票，含稅"
+            },
+            "rules": {
+              "formula": {
+                "add": [
+                  {
+                    "coalesce": [
+                      "net_2",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "tax_2",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "credited_2",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Credited at the second rate",
+              "de-DE": "Zum zweiten Satz gutgeschrieben",
+              "fr-FR": "Crédité au deuxième taux",
+              "da-DK": "Krediteret til den anden sats",
+              "cs-CZ": "Dobropisováno ve druhé sazbě",
+              "ar-EG": "المخصوم بالنسبة الثانية",
+              "zh-CN": "第二税率已减免",
+              "zh-TW": "第二稅率已減免"
+            },
+            "rules": {
+              "rollup": {
+                "from": "credits",
+                "via": "invoice_id",
+                "sum": "part_2",
+                "cap": true,
+                "balance": {
+                  "column": "creditable_2",
+                  "of": "billed_2"
+                }
+              }
+            }
+          },
+          {
+            "ref": "creditable_2",
+            "type": "money",
+            "label": {
+              "en-US": "Left to credit at the second rate",
+              "de-DE": "Noch gutzuschreiben zum zweiten Satz",
+              "fr-FR": "Reste à créditer au deuxième taux",
+              "da-DK": "Kan stadig krediteres til den anden sats",
+              "cs-CZ": "Zbývá k dobropisu ve druhé sazbě",
+              "ar-EG": "المتبقي للخصم بالنسبة الثانية",
+              "zh-CN": "第二税率还可减免",
+              "zh-TW": "第二稅率尚可減免"
+            },
+            "default": 0
+          },
+          {
+            "ref": "billed_3",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Billed at the third rate, with VAT",
+              "de-DE": "Zum dritten Satz berechnet, mit MwSt.",
+              "fr-FR": "Facturé au troisième taux, TTC",
+              "da-DK": "Faktureret til den tredje sats, med moms",
+              "cs-CZ": "Vyfakturováno ve třetí sazbě, s DPH",
+              "ar-EG": "المفوتر بالنسبة الثالثة، شامل الضريبة",
+              "zh-CN": "第三税率已开票，含税",
+              "zh-TW": "第三稅率已開票，含稅"
+            },
+            "rules": {
+              "formula": {
+                "add": [
+                  {
+                    "coalesce": [
+                      "net_3",
+                      0
+                    ]
+                  },
+                  {
+                    "coalesce": [
+                      "tax_3",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "credited_3",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Credited at the third rate",
+              "de-DE": "Zum dritten Satz gutgeschrieben",
+              "fr-FR": "Crédité au troisième taux",
+              "da-DK": "Krediteret til den tredje sats",
+              "cs-CZ": "Dobropisováno ve třetí sazbě",
+              "ar-EG": "المخصوم بالنسبة الثالثة",
+              "zh-CN": "第三税率已减免",
+              "zh-TW": "第三稅率已減免"
+            },
+            "rules": {
+              "rollup": {
+                "from": "credits",
+                "via": "invoice_id",
+                "sum": "part_3",
+                "cap": true,
+                "balance": {
+                  "column": "creditable_3",
+                  "of": "billed_3"
+                }
+              }
+            }
+          },
+          {
+            "ref": "creditable_3",
+            "type": "money",
+            "label": {
+              "en-US": "Left to credit at the third rate",
+              "de-DE": "Noch gutzuschreiben zum dritten Satz",
+              "fr-FR": "Reste à créditer au troisième taux",
+              "da-DK": "Kan stadig krediteres til den tredje sats",
+              "cs-CZ": "Zbývá k dobropisu ve třetí sazbě",
+              "ar-EG": "المتبقي للخصم بالنسبة الثالثة",
+              "zh-CN": "第三税率还可减免",
+              "zh-TW": "第三稅率尚可減免"
+            },
+            "default": 0
+          },
+          {
             "ref": "paid",
             "type": "money",
             "default": 0,

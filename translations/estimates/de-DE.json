@@ -330,7 +330,7 @@
   "estimates.parts.toList": "Zurück zur Liste",
   "estimates.parts.which": "Welches Teil?",
   "estimates.parts.whichMissing": "Schreib auf, welches Teil.",
-  "estimates.parts.notApproved": "Das wurde nicht freigegeben.",
+  "estimates.parts.whoApproves": "Wer gibt das frei?",
   "estimates.parts.ask": "Den Kunden fragen",
   "estimates.parts.limit": "Im Rahmen der Freigabe",
   "estimates.parts.limitOf": "Im Rahmen der Freigabe ({a} von {b})",

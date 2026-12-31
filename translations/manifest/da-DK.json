@@ -812,5 +812,14 @@
   "To be asked for": "Skal forespørges",
   "A part from the stock is asked for": "En del fra lageret bliver forespurgt",
   "A part not asked for yet is asked for": "En del, der ikke er forespurgt endnu, bliver forespurgt",
-  "Ask the stock for it": "Spørg lageret om den"
+  "Ask the stock for it": "Spørg lageret om den",
+  "Billed at that rate, with VAT": "Faktureret til den sats, med moms",
+  "Billed at the second rate, with VAT": "Faktureret til den anden sats, med moms",
+  "Billed at the third rate, with VAT": "Faktureret til den tredje sats, med moms",
+  "Credited at that rate": "Krediteret til den sats",
+  "Credited at the second rate": "Krediteret til den anden sats",
+  "Credited at the third rate": "Krediteret til den tredje sats",
+  "Left to credit at that rate": "Kan stadig krediteres til den sats",
+  "Left to credit at the second rate": "Kan stadig krediteres til den anden sats",
+  "Left to credit at the third rate": "Kan stadig krediteres til den tredje sats"
 }

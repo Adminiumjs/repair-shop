@@ -309,7 +309,7 @@
   "estimates.parts.toList": "返回列表",
   "estimates.parts.which": "哪个配件？",
   "estimates.parts.whichMissing": "请写下是哪个配件。",
-  "estimates.parts.notApproved": "这项没有得到同意。",
+  "estimates.parts.whoApproves": "由谁同意？",
   "estimates.parts.ask": "询问顾客",
   "estimates.parts.limit": "在限额内",
   "estimates.parts.limitOf": "在限额内（{a}/{b}）",

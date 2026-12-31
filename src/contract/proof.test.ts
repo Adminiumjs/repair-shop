@@ -170,6 +170,16 @@ describe.skipIf(why !== null)(`proof${why === null ? "" : `, skipped: ${why}`}`,
         // Nobody writes one whose parts are not its amount, or takes more off a rate than was billed at it.
         for (const values of [{ amount: 5 }, { amount: 5, amount_2: 4 }, { amount: 20, amount_2: 20 }]) expect((await shop.save(as("manager"), "credits", { invoice_id: id, reason: "x", ...values })).status, JSON.stringify(values)).toBeGreaterThanOrEqual(400);
         for (const change of [{ amount: 1 }, { reason: "y" }]) expect((await shop.change(as("manager"), "credits", note["id"], change)).status).toBeGreaterThanOrEqual(400);
+        // All of them together take off no more than was billed at a rate, though each alone is less; two at once neither.
+        const more = (values: Record<string, unknown>) => shop.save(as("manager"), "credits", { invoice_id: id, reason: "x", ...values });
+        expect((await more({ amount: 0.01, amount_2: 0.01 })).status).toBeGreaterThanOrEqual(400);
+        expect((await more({ amount: 105.11, amount_1: 105.11 })).status).toBeGreaterThanOrEqual(400);
+        const both = await Promise.all([more({ amount: 60, amount_1: 60 }), more({ amount: 60, amount_1: 60 })]);
+        expect(both.map((r) => r.status < 400).sort()).toEqual([false, true]);
+        ok(await more({ amount: 45.1, amount_1: 45.1 }), 201);
+        expect((await more({ amount: 0.01, amount_1: 0.01 })).status).toBeGreaterThanOrEqual(400);
+        const full = await shop.row("invoices", id);
+        expect([full["credited"], full["credited_1"], full["creditable_1"], full["credited_2"], full["creditable_2"]].map(n)).toEqual([127.7, 117, 0, 10.7, 0]);
       }, SLOW);
 
       it("money given back by hand is written to the customer, how much and by which way", async () => {

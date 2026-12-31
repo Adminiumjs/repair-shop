@@ -812,5 +812,14 @@
   "To be asked for": "待請求",
   "A part from the stock is asked for": "向庫存請求零件",
   "A part not asked for yet is asked for": "補請求尚未請求的零件",
-  "Ask the stock for it": "向庫存請求"
+  "Ask the stock for it": "向庫存請求",
+  "Billed at that rate, with VAT": "該稅率已開票，含稅",
+  "Billed at the second rate, with VAT": "第二稅率已開票，含稅",
+  "Billed at the third rate, with VAT": "第三稅率已開票，含稅",
+  "Credited at that rate": "該稅率已減免",
+  "Credited at the second rate": "第二稅率已減免",
+  "Credited at the third rate": "第三稅率已減免",
+  "Left to credit at that rate": "該稅率尚可減免",
+  "Left to credit at the second rate": "第二稅率尚可減免",
+  "Left to credit at the third rate": "第三稅率尚可減免"
 }

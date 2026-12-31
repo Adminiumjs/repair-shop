@@ -224,6 +224,16 @@ describe("money that goes back", () => {
     expect((await deskOf(port)!.look(invoiceId))!.back).toMatchObject([{ amount: 5, state: "done" }]);
     expect(num((await port.row("payments", String(payment["id"])))!["given_back"])).toBe(5);
   });
+  it("all credit notes together take off no more than was billed", async () => {
+    const { world, port } = at();
+    const id = String((await billed(port, world))["id"]);
+    await takeOff(port, id, 60, "The first", newPress());
+    // Each alone is less than the invoice; together they are more.
+    await expect(port.save("credits", { invoice_id: id, amount: 5, reason: "The second" })).rejects.toThrow();
+    await takeOff(port, id, 4, "What was left", newPress());
+    expect(await port.row("invoices", id)).toMatchObject({ total: 64, credited: 64, credited_1: 64, creditable_1: 0 });
+    await expect(port.save("credits", { invoice_id: id, amount: 0.01, reason: "A cent" })).rejects.toThrow();
+  });
   it("something taken off an open invoice needs no payment", async () => {
     const { world, port } = at();
     const id = String((await billed(port, world))["id"]);

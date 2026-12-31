@@ -371,6 +371,31 @@ describe("parts", () => {
     await press(control(page, "Under warranty"));
     expect(all(world, "job_lines").at(-1)!["inventory_item_id"] ?? null).toBeNull();
   });
+  it("asks who approves a part before anybody was asked, and never says that nobody did", async () => {
+    const { page } = await openStaff("parts", { as: "timo", rest: "R-1036" });
+    await type(field(page, "Which part?"), "Lamp");
+    expect(main()).toContain("Who approves it?");
+    expect(main()).not.toContain("not approved");
+  });
+  it("shows the name of a part and what is free of it as two words", async () => {
+    const { page } = await openStaff("parts", { as: "timo", rest: "R-1036", addOns: ["inventory"], beside: SHELF });
+    await type(field(page, "Which part?"), "b01");
+    await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
+    await settle();
+    // One child in the button: it sets its children side by side and drops the space between them.
+    const pick = control(page, /Brake pads B01S/);
+    const both = pick.querySelector(".mut")!.parentElement!;
+    expect([both === pick, textOf(both)]).toEqual([false, "Brake pads B01S 3.5 free"]);
+  });
+  it("and findings of a job without a customer's name have no dot with nothing behind it", async () => {
+    for (const view of ["parts", "findings"] as const) {
+      const { page } = await openStaff(view, { rest: "R-1036", prepare: (world) => void Object.assign(jobOf(world, "R-1036"), { customer_short: "", person_id: null }) });
+      const head = [...page.querySelectorAll("header, .page-head, .es-wide")].map(textOf).filter((x) => x !== "");
+      expect(head.length, view).toBeGreaterThan(0);
+      for (const line of head) expect(line, view).not.toMatch(/·\s*(·|$)|^\s*·/);
+      expect(main(), view).not.toMatch(/· (·|At the|In |Approved|Waiting|Ready)/);
+    }
+  });
   it("from the bench go on a job under warranty or within the limit, and over it the customer is asked", async () => {
     const { page, world } = await openStaff("parts", { as: "timo", rest: "R-1036" });
     const lines = all(world, "job_lines").length;

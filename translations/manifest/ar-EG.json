@@ -812,5 +812,14 @@
   "To be asked for": "بانتظار الطلب من المخزون",
   "A part from the stock is asked for": "تُطلب قطعة من المخزون",
   "A part not asked for yet is asked for": "تُطلب قطعة لم تُطلب بعد",
-  "Ask the stock for it": "اطلبها من المخزون"
+  "Ask the stock for it": "اطلبها من المخزون",
+  "Billed at that rate, with VAT": "المفوتر بتلك النسبة، شامل الضريبة",
+  "Billed at the second rate, with VAT": "المفوتر بالنسبة الثانية، شامل الضريبة",
+  "Billed at the third rate, with VAT": "المفوتر بالنسبة الثالثة، شامل الضريبة",
+  "Credited at that rate": "المخصوم بتلك النسبة",
+  "Credited at the second rate": "المخصوم بالنسبة الثانية",
+  "Credited at the third rate": "المخصوم بالنسبة الثالثة",
+  "Left to credit at that rate": "المتبقي للخصم بتلك النسبة",
+  "Left to credit at the second rate": "المتبقي للخصم بالنسبة الثانية",
+  "Left to credit at the third rate": "المتبقي للخصم بالنسبة الثالثة"
 }

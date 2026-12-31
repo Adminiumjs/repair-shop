@@ -812,5 +812,14 @@
   "To be asked for": "Noch anzufragen",
   "A part from the stock is asked for": "Ein Teil aus dem Bestand wird angefragt",
   "A part not asked for yet is asked for": "Ein noch nicht angefragtes Teil wird angefragt",
-  "Ask the stock for it": "Im Bestand anfragen"
+  "Ask the stock for it": "Im Bestand anfragen",
+  "Billed at that rate, with VAT": "Zu diesem Satz berechnet, mit MwSt.",
+  "Billed at the second rate, with VAT": "Zum zweiten Satz berechnet, mit MwSt.",
+  "Billed at the third rate, with VAT": "Zum dritten Satz berechnet, mit MwSt.",
+  "Credited at that rate": "Zu diesem Satz gutgeschrieben",
+  "Credited at the second rate": "Zum zweiten Satz gutgeschrieben",
+  "Credited at the third rate": "Zum dritten Satz gutgeschrieben",
+  "Left to credit at that rate": "Noch gutzuschreiben zu diesem Satz",
+  "Left to credit at the second rate": "Noch gutzuschreiben zum zweiten Satz",
+  "Left to credit at the third rate": "Noch gutzuschreiben zum dritten Satz"
 }
