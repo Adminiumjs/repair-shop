@@ -560,6 +560,7 @@
   "money.inv.look": "Look at this first.",
   "money.inv.lookSub": "If it is right, press the button once more.",
   "money.out.printVoid": "Print the cancellation",
+  "money.out.noVoidPaper": "No cancellation was made for this invoice, because e-invoices were off. Print the invoice: it says that it is void.",
   "money.inv.byAddOn": "This is an e-invoice only if e-invoices are switched on in the add-on “Invoices & Receipts”.",
   "money.paper.order": "Order number: {n}",
   "money.paper.reference": "Buyer reference: {n}"

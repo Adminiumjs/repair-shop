@@ -7,7 +7,7 @@
  */
 import { addDays, dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
 import { byId, groupBy, idOf, num, str, yes, type Row, namesOf } from "../../data/rows.ts";
-import { newKey, refusalOf, type Checked, type Condition, type StaffPort } from "../port.ts";
+import { newKey, type Checked, type Condition, type StaffPort } from "../port.ts";
 import { cents, nowIso, openOn, RUNNING, today, type Hours, type Till } from "./counter.ts";
 
 export type { StaffPort } from "../port.ts";
@@ -159,15 +159,12 @@ async function written(port: StaffPort, { jobs, lines, fees, feeTitle, drop, per
 }
 /**
  * What an e-invoice of this would lack, and what is worth a look first: asked of Adminium before anything is saved. Nothing
- * where the shop has no Invoices add-on. A check that is refused stops nobody: the save itself says what is wrong.
+ * where the shop has no Invoices add-on. A check that fails stops nobody: the save itself says what is wrong.
  */
 export async function checkBill(port: StaffPort, what: Omit<Billed, "key">): Promise<Checked> {
   if (!port.addOns().includes(INVOICES)) return { reasons: [], hints: [] };
   const { values, children } = await written(port, what);
-  return port.check("invoice", "invoices", values, children).catch((error: unknown) => {
-    if (refusalOf(error) === null) throw error;
-    return { reasons: [], hints: [] };
-  });
+  return port.check("invoice", "invoices", values, children).catch(() => ({ reasons: [], hints: [] }));
 }
 /**
  * Where an invoice is written and a payment is taken, for this part's own pages and for whoever hands over. The lines' words,

@@ -104,6 +104,8 @@ export interface StaffPort {
 /** Something that holds an e-invoice back, or is only worth a look: in every language the add-on speaks. */
 export interface Said {
   code: string;
+  /** Where it is put right: the customer's details, the invoice itself, or the add-on's settings. */
+  about?: string;
   text: Readonly<Record<string, string>>;
 }
 export interface Checked {

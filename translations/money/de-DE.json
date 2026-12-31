@@ -560,6 +560,7 @@
   "money.inv.look": "Schau dir das zuerst an.",
   "money.inv.lookSub": "Wenn es stimmt, drück den Knopf noch einmal.",
   "money.out.printVoid": "Storno drucken",
+  "money.out.noVoidPaper": "Zu dieser Rechnung gibt es kein Storno-Dokument, weil E-Rechnungen aus waren. Drucke die Rechnung: Darauf steht, dass sie storniert ist.",
   "money.inv.byAddOn": "Eine E-Rechnung wird das nur, wenn E-Rechnungen im Add-on „Invoices & Receipts“ eingeschaltet sind.",
   "money.paper.order": "Bestellnummer: {n}",
   "money.paper.reference": "Käuferreferenz: {n}"

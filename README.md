@@ -9,7 +9,7 @@ An app for [Adminium](https://adminium.dev) for shops that repair what a custome
 
 It needs no add-on. With one for payments (Stripe, PayPal or Square) an invoice can be paid online. Its invoices are its own, on paper and by mail.
 
-With the add-on Invoices & Receipts, the mail carries the invoice as a PDF. Switch e-invoices on there, with the day they start: from that day on an invoice whose details are complete is made as an e-invoice when it goes out, and stays as it went out. A credit note or a cancellation takes the form of its invoice. Where the law asks for an e-invoice and something is missing for one, such as a company's town, that is said before the invoice is saved. Invoices from before that day stay as they are. The seller's name, address and tax numbers on an e-invoice come from the add-on's settings, not from the shop's.
+With the add-on Invoices & Receipts, the mail carries the invoice as a PDF (in Arabic and Chinese as a page to open and print). Switch e-invoices on there, with the day they start: from that day on an invoice whose details are complete is made as an e-invoice when it goes out, and stays as it went out. A credit note or a cancellation takes the form of its invoice. Where the law asks for an e-invoice and something is missing for one, such as a company's town, that is said before the invoice is saved. Invoices from before that day stay as they are. The seller's details on these papers are those of the add-on's settings: type the shop's name, address and tax numbers there, and tick "small business" if you charge no VAT. Until a name is typed there, the PDF shows the shop's own name and address.
 
 ## Try it
 

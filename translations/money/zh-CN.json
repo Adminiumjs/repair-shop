@@ -497,6 +497,7 @@
   "money.inv.look": "请先看一下这里。",
   "money.inv.lookSub": "如果没有问题，请再按一次按钮。",
   "money.out.printVoid": "打印作废单",
+  "money.out.noVoidPaper": "此发票没有作废单据，因为当时未开启电子发票。请打印发票本身，上面注明已作废。",
   "money.inv.byAddOn": "只有在附加组件“Invoices & Receipts”中开启了电子发票，这才会是电子发票。",
   "money.paper.order": "订单号：{n}",
   "money.paper.reference": "购买方参考号：{n}"

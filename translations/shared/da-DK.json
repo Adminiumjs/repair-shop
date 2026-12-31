@@ -119,6 +119,7 @@
   "refused.stockAway": "Lageret kan ikke spørges lige nu. Prøv igen om et minut.",
   "refused.heldBack": "E-fakturaen er ikke fuldstændig endnu. Intet blev gemt.",
   "refused.heldBackSub": "Udfyld kundens oplysninger. En virksomheds faktura laves bedst fra opgavens side, hvor du kan skrive dem.",
+  "refused.heldBackSettings": "Det rettes i indstillingerne for tilføjelsen “Invoices & Receipts”: værkstedets adresse og skattenumre, og at en lille virksomhed ikke opkræver moms.",
   "refused.notDrawn": "Denne e-faktura kunne ikke laves endnu.",
   "refused.beingMade": "E-fakturaen er ved at blive lavet. Prøv igen om et øjeblik."
 }

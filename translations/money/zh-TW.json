@@ -497,6 +497,7 @@
   "money.inv.look": "請先看一下這裡。",
   "money.inv.lookSub": "如果沒有問題，請再按一次按鈕。",
   "money.out.printVoid": "列印作廢單",
+  "money.out.noVoidPaper": "此發票沒有作廢單據，因為當時未開啟電子發票。請列印發票本身，上面註明已作廢。",
   "money.inv.byAddOn": "只有在附加元件「Invoices & Receipts」中開啟了電子發票，這才會是電子發票。",
   "money.paper.order": "訂單號碼：{n}",
   "money.paper.reference": "購買方參考編號：{n}"

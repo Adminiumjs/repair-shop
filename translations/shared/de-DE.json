@@ -115,10 +115,11 @@
   "page.often": "Du hast heute 20 Links kopiert. Morgen geht es weiter.",
   "page.closed": "Diese Seite ist zu: Die Reparatur ist schon länger vorbei, oder Adminium hat keine Adresse im Internet.",
   "page.failed": "Keine Antwort von Adminium. Versuch es noch einmal.",
-  "refused.outOfStock": "Davon ist nichts mehr im Bestand, und dieser Artikel stoppt dann. Buchen Sie erst die Lieferung ein oder zählen Sie nach.",
-  "refused.stockAway": "Der Bestand ist gerade nicht erreichbar. Versuchen Sie es in einer Minute noch einmal.",
+  "refused.outOfStock": "Davon ist nichts mehr im Bestand, und dieser Artikel stoppt dann. Buche erst die Lieferung ein oder zähle nach.",
+  "refused.stockAway": "Der Bestand ist gerade nicht erreichbar. Versuche es in einer Minute noch einmal.",
   "refused.heldBack": "Die E-Rechnung ist noch nicht vollständig. Es wurde nichts gespeichert.",
   "refused.heldBackSub": "Ergänze die Angaben des Kunden. Die Rechnung für eine Firma erstellst du am besten von der Seite des Auftrags aus: Dort kannst du die Angaben eintragen.",
+  "refused.heldBackSettings": "Das stellst du in den Einstellungen des Add-ons „Invoices & Receipts“ ein: Anschrift und Steuernummern der Werkstatt, und dass du als Kleinunternehmer keine Umsatzsteuer berechnest.",
   "refused.notDrawn": "Diese E-Rechnung konnte noch nicht erstellt werden.",
   "refused.beingMade": "Die E-Rechnung wird noch erstellt. Versuch es gleich noch einmal."
 }

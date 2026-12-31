@@ -4,6 +4,7 @@ import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StaffApp } from "../../app/StaffApp.tsx";
+import { settingsLack } from "../../components/States.tsx";
 import { num, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import type { World } from "../../data/world.ts";
@@ -488,5 +489,13 @@ describe("who sees money", () => {
       expect(main().length).toBeGreaterThan(40);
       await clean();
     }
+  });
+});
+
+describe("what an e-invoice lacks", () => {
+  const said = (code: string, about: string) => ({ code, about, text: { "en-US": code } });
+  it("is put right on the customer, or in the add-on's settings", () => {
+    expect(settingsLack([said("customer-city", "customer"), said("service", "invoice")])).toBe(false);
+    for (const one of [said("seller-tax", "settings"), said("tax-reason", "invoice"), said("tax-small", "invoice")]) expect(settingsLack([said("customer-city", "customer"), one])).toBe(true);
   });
 });

@@ -47,7 +47,15 @@ function working(shop: Shop) {
     expect(reply.status, url).toBe(200);
     return reply.text();
   };
-  return { port, line, work, settings, text };
+  /** The mail to whom the work was for, with the papers on it. */
+  const mail = async (what: { person: Row | null }, subject: RegExp) => {
+    const to = String(what.person!["email"]).toLowerCase();
+    return shop.until(async () => {
+      const all = (await (await fetch(`${shop.server().sink}/messages`)).json()) as Row[];
+      return all.find((m) => JSON.stringify(m["to"]).toLowerCase().includes(to) && subject.test(String(m["subject"])));
+    }, `the mail ${String(subject)} to ${to}`, 150_000, 1_500);
+  };
+  return { port, line, work, settings, text, mail };
 }
 
 describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? "" : `, skipped: ${skipped}`}`, () => {
@@ -55,7 +63,7 @@ describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? ""
     describe.skipIf(!available)(`on ${engine}`, { timeout: 300_000 }, () => {
       describe("a shop that has the add-on", () => {
         const shop = shopOn(engine as Engine, "einv", PORT_BASE + 240 + i * 4, { addOns: ["invoices"] });
-        const { port, line, work, settings, text } = working(shop);
+        const { port, line, work, settings, text, mail } = working(shop);
         let counter: StaffPort;
         let manager: StaffPort;
         const count = async () => (await shop.rows("invoices")).length;
@@ -67,6 +75,33 @@ describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? ""
         beforeAll(async () => {
           [counter, manager] = [await port("counter"), await port("manager")];
         }, 120_000);
+
+        it("sends the invoice as a PDF that names the shop, before anybody typed a name in the add-on", async () => {
+          const what = await work(counter, FIRM);
+          const made = await moneyTill.bill(counter, what);
+          const got = await mail(what, new RegExp(String(made["number"])));
+          expect(got["attachments"], JSON.stringify(got)).toHaveLength(1);
+          expect(String(got["text"])).toContain("attached");
+          const drawn = ok(await shop.staff.counter.caller.post<{ printUrl: string }>("/api/v1/apps/repairs/documents/render", { kind: "invoice", ref: "invoices", pk: { id: made["id"] } }));
+          const page = await text(drawn.printUrl);
+          const own = shop.at.settings;
+          for (const part of [String(own["shop_name"]), String(own["street"])]) expect(page, part).toContain(part.replaceAll("&", "&amp;"));
+          expect(page).not.toMatch(/>\s*Adminium\s*</);
+        });
+
+        it("sends it at once and without a paper while the add-on is switched off for the shop", async () => {
+          await shop.addOn("invoices", false);
+          try {
+            const off = await port("counter");
+            expect(off.addOns()).not.toContain("invoices");
+            const what = await work(off, FIRM);
+            const made = await moneyTill.bill(off, what);
+            const got = await mail(what, new RegExp(String(made["number"])));
+            expect([got["attachments"] ?? [], String(got["text"]).match(/attached|being prepared/i)]).toEqual([[], null]);
+          } finally {
+            await shop.addOn("invoices", true);
+          }
+        });
 
         it("draws no original while e-invoices are off, and asks for nothing", async () => {
           expect(counter.addOns()).toContain("invoices");
@@ -122,6 +157,9 @@ describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? ""
           const note = await takeOff(manager, id, 20, "The bell was scratched", newPress());
           const page = await originalOf("credit-note", "credits", note["id"]);
           for (const part of [String(note["number"]), String(made["number"]), "The bell was scratched"]) expect(page, part).toContain(part);
+          // A part of it is taken back already: not the whole as well, whichever way it is asked for.
+          expect(refusalOf(await manager.update("invoices", id, { state: "void", void_reason: "Wrong" }).then(() => null, (error: unknown) => error))?.status).toBe(409);
+          expect((await shop.row("invoices", id))["state"]).toBe("sent");
 
           const wrong = await moneyTill.bill(counter, await work(counter, FIRM));
           await originalOf("invoice", "invoices", wrong["id"]);
@@ -149,7 +187,7 @@ describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? ""
 
       describe("a shop that updates from 0.1.1", () => {
         const shop = shopOn(engine as Engine, "einvup", PORT_BASE + 256 + i * 4, { app: () => releasedApp("0.1.1") });
-        const { port, work, settings } = working(shop);
+        const { port, work, settings, text } = working(shop);
 
         it("keeps what it billed before as it was, and makes originals of what it bills from the day on", async () => {
           const old = await port("counter");
@@ -171,7 +209,9 @@ describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? ""
           // Something taken off it, and one taken back: both still go. Those papers are of the day, and ordinary PDFs as their invoice is.
           const note = await takeOff(manager, String(first["id"]), 20, "The bell was scratched", newPress());
           expect(n((await readIssued(counter, String(first["id"])))!.invoice["balance"])).toBe(69);
-          expect(await counter.original("credit-note", "credits", String(note["id"]))).not.toBeNull();
+          const paper = await counter.original("credit-note", "credits", String(note["id"]));
+          expect(paper).not.toBeNull();
+          expect(await text(paper!)).toContain("Lindenhof 37, 04229 Leipzig");
           await takeBack(manager, String(second["id"]), "Wrong buyer");
           expect((await shop.row("invoices", second["id"]))["state"]).toBe("void");
           expect(await counter.original("credit-note", "invoices", String(second["id"]))).not.toBeNull();

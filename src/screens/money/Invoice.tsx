@@ -6,7 +6,7 @@ import type { ScreenProps } from "../../app/staffScreens.ts";
 import { StateChip, SumBox, Tag, type JobState } from "../../components/job.tsx";
 import { Failed, useEvery, useKept, useSaving } from "../../components/saving.tsx";
 import { Sheet } from "../../components/Sheet.tsx";
-import { Loading, NotRead, Offline, SaidList } from "../../components/States.tsx";
+import { Loading, NotRead, Offline, SaidList, settingsLack } from "../../components/States.tsx";
 import { Btn, Card, classes, Empty, Icon, IconBtn, Mono, Pick, Say, SelectField, TextArea, TextField, Tick } from "../../components/ui.tsx";
 import { num, str, yes, type Row } from "../../data/rows.ts";
 import { typed } from "../../i18n/format.ts";
@@ -150,7 +150,7 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
       }
     >
       {held.frozen ? <Offline onRetry={go} /> : <Failed saving={saving}>{refusalOf(saving.error)?.reason === "may_be_made" ? t("money.inv.refusedOver") : refusalOf(saving.error)?.column === "job_line_id" || refusalOf(saving.error)?.column === "fee_job_id" ? t("money.inv.refusedTwice") : undefined}</Failed>}
-      {said.reasons.length > 0 ? <Say tone="danger" icon="circle-x" title={t("refused.heldBack")}><SaidList said={said.reasons} /></Say> : null}
+      {said.reasons.length > 0 ? <Say tone="danger" icon="circle-x" title={t("refused.heldBack")}><SaidList said={said.reasons} />{settingsLack(said.reasons) ? t("refused.heldBackSettings") : null}</Say> : null}
       {said.hints.length > 0 ? <Say tone="warn" icon="triangle-alert" title={t("money.inv.look")}><SaidList said={said.hints} />{said.reasons.length > 0 ? null : t("money.inv.lookSub")}</Say> : null}
       <NoTaxNumber port={port} />
       {over.map(({ job }) => (
@@ -266,6 +266,8 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
         else page.opener = null;
         return;
       }
+      // Taken back while e-invoices were off: no cancellation was made of it, and the invoice itself says that it is void.
+      if (kind === "credit-note" && credit === null) return tell(t("money.out.noVoidPaper"));
       flushSync(() => setNote(credit));
       window.print?.();
     });

@@ -15,7 +15,7 @@ const its = (column: string) => ({ via: "invoice_id", column });
 /** Who buys, and for when: the same on all three, as the invoice holds it. */
 const buyer = (from: (column: string) => Record<string, string>) => ({
   customerName: from("buyer_name"),
-  customerLines: from("buyer_street"),
+  customerLines: from("buyer_lines"),
   customerPostcode: from("buyer_postcode"),
   customerCity: from("buyer_city"),
   customerCountry: from("buyer_country"),

@@ -126,10 +126,10 @@ describe("an invoice", () => {
     const having = { ...port, check, addOns: () => ["invoices"] };
     expect((await checkBill(having, what)).reasons).toEqual([lacks]);
     expect(asked).toEqual([["invoice", "invoices", expect.objectContaining({ buyer_city: "Leipzig", job_id: what.jobs[0]!["id"] }), { invoice_lines: expect.arrayContaining([expect.objectContaining({ kind: "note" })]) }]]);
-    // Refused is for the save to say; a broken line is not.
+    // Whatever stops the check is for the save to say.
     const refuses = (error: unknown): StaffPort => ({ ...having, check: async () => { throw error; } });
     expect(await checkBill(refuses({ status: 422, code: "VALIDATION_FAILED" }), what)).toEqual({ reasons: [], hints: [] });
-    await expect(checkBill(refuses(new TypeError("Failed to fetch")), what)).rejects.toThrow("Failed to fetch");
+    expect(await checkBill(refuses(new TypeError("Failed to fetch")), what)).toEqual({ reasons: [], hints: [] });
   });
 });
 

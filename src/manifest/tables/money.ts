@@ -40,6 +40,8 @@ export const INVOICES: Table = table(
     text("buyer_address", 400, "Buyer's address", { ...opt, rules: { personal: false } }),
     // The same address in its parts, as an e-invoice asks for it.
     text("buyer_street", 160, "Buyer's street", { ...opt, rules: { personal: false } }),
+    // What the PDF prints: the street, or the whole address of an invoice from before it was kept in parts.
+    text("buyer_lines", 400, "Buyer's address on the PDF", { ...opt, rules: { personal: false, formula: { if: [{ and: [{ isNull: "buyer_street" }, { isNull: "buyer_postcode" }, { isNull: "buyer_city" }] }, { join: ["buyer_address", " "] }, "buyer_street"] } } }),
     text("buyer_postcode", 20, "Buyer's postcode", { ...opt, rules: { personal: false } }),
     text("buyer_city", 120, "Buyer's town", { ...opt, rules: { personal: false } }),
     text("buyer_country", 2, "Buyer's country", { ...opt, rules: { personal: false } }),

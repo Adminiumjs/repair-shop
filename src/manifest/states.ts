@@ -103,7 +103,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
   invoices: states(
     "state",
     "sent",
-    { sent: [{ to: "void", roles: [MANAGER], ...where({ column: "paid", lte: 0 }) }], void: [] },
+    // One with a credit note on it is not taken back whole as well: a part of it would go back twice.
+    { sent: [{ to: "void", roles: [MANAGER], ...where({ column: "paid", lte: 0 }, { column: "credited", lte: 0 }) }], void: [] },
     {
       // Never above what was approved, where the price may not rise.
       create: where({ column: "may_be_made", eq: 1 }),

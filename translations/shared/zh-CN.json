@@ -119,6 +119,7 @@
   "refused.stockAway": "目前无法查询库存。请稍后再试。",
   "refused.heldBack": "电子发票的信息尚不完整。没有保存任何内容。",
   "refused.heldBackSub": "请补全客户信息。给公司开发票时，最好在维修单页面进行，可以在那里填写信息。",
+  "refused.heldBackSettings": "请在附加组件“Invoices & Receipts”的设置中更正：店铺自己的地址和税号，以及小型企业不收取增值税。",
   "refused.notDrawn": "这张电子发票暂时还无法生成。",
   "refused.beingMade": "电子发票仍在生成中，请稍后再试。"
 }

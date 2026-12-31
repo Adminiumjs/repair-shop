@@ -119,6 +119,7 @@
   "refused.stockAway": "目前無法查詢庫存。請稍後再試。",
   "refused.heldBack": "電子發票的資料尚不完整。沒有儲存任何內容。",
   "refused.heldBackSub": "請補齊客戶資料。為公司開立發票時，最好在維修單頁面進行，可以在那裡填寫資料。",
+  "refused.heldBackSettings": "請在附加元件「Invoices & Receipts」的設定中更正：店家自己的地址和稅號，以及小型企業不收取營業稅。",
   "refused.notDrawn": "這張電子發票暫時還無法產生。",
   "refused.beingMade": "電子發票仍在產生中，請稍後再試。"
 }

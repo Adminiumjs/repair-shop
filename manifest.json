@@ -21304,6 +21304,49 @@
             }
           },
           {
+            "ref": "buyer_lines",
+            "type": "text",
+            "maxLength": 400,
+            "label": {
+              "en-US": "Buyer's address on the PDF",
+              "de-DE": "Anschrift des Käufers auf dem PDF",
+              "fr-FR": "Adresse de l’acheteur sur le PDF",
+              "da-DK": "Købers adresse på PDF’en",
+              "cs-CZ": "Adresa kupujícího v PDF",
+              "ar-EG": "عنوان المشتري في ملف PDF",
+              "zh-CN": "PDF 上的买方地址",
+              "zh-TW": "PDF 上的買方地址"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "isNull": "buyer_street"
+                      },
+                      {
+                        "isNull": "buyer_postcode"
+                      },
+                      {
+                        "isNull": "buyer_city"
+                      }
+                    ]
+                  },
+                  {
+                    "join": [
+                      "buyer_address",
+                      " "
+                    ]
+                  },
+                  "buyer_street"
+                ]
+              }
+            }
+          },
+          {
             "ref": "buyer_postcode",
             "type": "text",
             "maxLength": 20,
@@ -22798,6 +22841,10 @@
                   "where": [
                     {
                       "column": "paid",
+                      "lte": 0
+                    },
+                    {
+                      "column": "credited",
                       "lte": 0
                     }
                   ]
@@ -34297,7 +34344,7 @@
           "column": "buyer_name"
         },
         "customerLines": {
-          "column": "buyer_street"
+          "column": "buyer_lines"
         },
         "customerPostcode": {
           "column": "buyer_postcode"
@@ -34424,7 +34471,7 @@
         },
         "customerLines": {
           "via": "invoice_id",
-          "column": "buyer_street"
+          "column": "buyer_lines"
         },
         "customerPostcode": {
           "via": "invoice_id",
@@ -34543,7 +34590,7 @@
           "column": "buyer_name"
         },
         "customerLines": {
-          "column": "buyer_street"
+          "column": "buyer_lines"
         },
         "customerPostcode": {
           "column": "buyer_postcode"

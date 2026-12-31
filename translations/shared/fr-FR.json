@@ -119,6 +119,7 @@
   "refused.stockAway": "Le stock n’est pas joignable pour le moment. Réessayez dans une minute.",
   "refused.heldBack": "La facture électronique n’est pas encore complète. Rien n’a été enregistré.",
   "refused.heldBackSub": "Complétez les coordonnées du client. Pour une entreprise, établissez plutôt la facture depuis la page du dossier : vous pouvez les y saisir.",
+  "refused.heldBackSettings": "Cela se règle dans les paramètres de l’extension « Invoices & Receipts » : l’adresse et les numéros fiscaux de l’atelier, et le fait qu’une petite entreprise ne facture pas de TVA.",
   "refused.notDrawn": "Cette facture électronique n’a pas encore pu être établie.",
   "refused.beingMade": "La facture électronique est en cours de préparation. Réessayez dans un instant."
 }
