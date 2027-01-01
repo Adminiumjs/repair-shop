@@ -19,7 +19,7 @@ const skipped = why ?? missingAddOns("invoices");
 describe.skipIf(skipped !== null)(`a shop that changes its currency${skipped === null ? "" : `, skipped: ${skipped}`}`, () => {
   ENGINES.forEach(([engine, available], i) => {
     describe.skipIf(!available)(`on ${engine}`, { timeout: 300_000 }, () => {
-      const shop = shopOn(engine as Engine, "cur", PORT_BASE + 288 + i * 4, { addOns: ["invoices"] });
+      const shop = shopOn(engine as Engine, "cur", PORT_BASE + 304 + i * 4, { addOns: ["invoices"] });
       const port = async (who: "counter" | "manager"): Promise<StaffPort> => {
         const { caller } = shop.staff[who];
         const load = async () => parseStaffConfig(ok(await caller.get("/apps/repairs/staff/surface-config.json")));
