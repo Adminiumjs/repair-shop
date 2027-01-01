@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
 
 env:
-  ADMINIUM_REF: v0.4.17
+  ADMINIUM_REF: v0.4.33
   # The add-ons the doors are walked with (`addOns` in `src/contract`).
-  ADD_ONS_REF: v1.0.63
+  ADD_ONS_REF: v1.0.70
 
 jobs:
   contract:
