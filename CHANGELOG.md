@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 (January 2027)
 
 Needs Adminium **0.4.34 or later**. It updates a shop on 0.1.2 in place and keeps every row. Invoices that are out keep
 their sums and words.
