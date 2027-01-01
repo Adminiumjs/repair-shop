@@ -35585,13 +35585,13 @@
         },
         "does": {
           "en-US": "The app notes what was paid at your own till or card terminal, with the number of the till's receipt. It is not a certified till, it signs nothing, and it reports nothing to the tax office.",
-          "de-DE": "Die App hält fest, was an deiner eigenen Kasse oder am Kartengerät bezahlt wurde, mit der Nummer des Kassenbons. Sie ist keine zertifizierte Kasse, sie signiert nichts und meldet nichts ans Finanzamt.",
+          "de-DE": "Die App hält fest, was an Ihrer eigenen Kasse oder am Kartengerät bezahlt wurde, mit der Nummer des Kassenbons. Sie ist keine zertifizierte Kasse, sie signiert nichts und meldet nichts ans Finanzamt.",
           "fr-FR": "L’application note ce qui a été payé à votre propre caisse ou au terminal de carte, avec le numéro du ticket. Ce n’est pas une caisse certifiée, elle ne signe rien et ne déclare rien aux impôts.",
           "da-DK": "Appen noterer, hvad der er betalt ved din egen kasse eller kortterminal, med bonens nummer. Den er ikke en certificeret kasse, den signerer intet, og den indberetter intet til skattemyndighederne.",
           "cs-CZ": "Aplikace zapisuje, co bylo zaplaceno na vaší vlastní pokladně nebo terminálu, s číslem účtenky. Není to certifikovaná pokladna, nic nepodepisuje a nic nehlásí finančnímu úřadu.",
           "ar-EG": "يدوّن التطبيق ما دُفع على صندوقك أو على جهاز البطاقات، مع رقم إيصال الصندوق. وهو ليس صندوق نقد معتمدًا، ولا يوقّع شيئًا، ولا يبلّغ مصلحة الضرائب بشيء.",
-          "zh-CN": "应用会记下在你自己的收银机或刷卡机上收到的款项，以及收银小票的号码。它不是经认证的收银机，不做任何签名，也不向税务机关申报。",
-          "zh-TW": "應用程式會記下在你自己的收銀機或刷卡機上收到的款項，以及收銀收據的號碼。它不是經認證的收銀機，不做任何簽章，也不向稅務機關申報。"
+          "zh-CN": "应用会记下在您自己的收银机或刷卡机上收到的款项，以及收银小票的号码。它不是经认证的收银机，不做任何签名，也不向税务机关申报。",
+          "zh-TW": "應用程式會記下在您自己的收銀機或刷卡機上收到的款項，以及收銀收據的號碼。它不是經認證的收銀機，不做任何簽章，也不向稅務機關申報。"
         },
         "why": {
           "en-US": "Germany and Austria ask for a security device that signs each sale. Italy wants a till that reports its sales and is linked to the card terminal. France wants proof from a certifier or the maker of the till, and Denmark a digital sales system in cafés and restaurants.",
@@ -35604,14 +35604,14 @@
           "zh-TW": "德國和奧地利要求使用為每筆銷售簽章的安全裝置。義大利要求收銀機申報銷售額，並與刷卡終端機連結。法國要求認證機構或軟體開發者出具證明，丹麥則要求咖啡館和餐廳使用數位銷售登記系統。"
         },
         "choice": {
-          "en-US": "We built no till, so take the money at yours. Ask whether a note like this one has duties of its own where you are. If in doubt, switch it off in Settings; transfers and payment links stay.",
-          "de-DE": "Wir haben keine Kasse gebaut: Nimm das Geld an deiner eigenen ein. Frag nach, ob so eine Notiz bei dir eigene Pflichten hat. Im Zweifel schalt sie in den Einstellungen aus; Überweisung und Zahlungslink bleiben.",
-          "fr-FR": "Nous n’avons pas construit de caisse : encaissez à la vôtre. Demandez si une telle note entraîne des obligations chez vous. En cas de doute, désactivez-la dans les Réglages ; les virements et les liens de paiement restent.",
-          "da-DK": "Vi har ikke bygget en kasse, så tag imod pengene ved din egen. Spørg, om sådan en note har sine egne pligter hos dig. Er du i tvivl, så slå den fra i Indstillinger; overførsler og betalingslinks bliver.",
-          "cs-CZ": "Pokladnu jsme nepostavili, peníze přijímejte na té své. Zeptejte se, zda má taková poznámka u vás vlastní povinnosti. Jste-li na pochybách, vypněte ji v Nastavení; převody a platební odkazy zůstanou.",
-          "ar-EG": "لم نبنِ صندوق نقد، فاستلم المال على صندوقك. واسأل هل لمثل هذا التدوين التزامات خاصة في بلدك. وعند الشك أوقفه في الإعدادات، وتبقى التحويلات وروابط الدفع.",
-          "zh-CN": "我们没有做收银机，请在你自己的收银机上收款。请问清楚，这样的记录在你那里是否另有义务。不确定时，请在设置中关闭它；转账和付款链接仍可使用。",
-          "zh-TW": "我們沒有做收銀機，請在你自己的收銀機上收款。請問清楚，這樣的紀錄在你那裡是否另有義務。不確定時，請在設定中關閉它；轉帳和付款連結仍可使用。"
+          "en-US": "We built no till, so take the money at yours. Ask whether a note like this one has duties of its own where you are. The switch in Settings turns off notes of the till alone: notes of the card terminal, transfers and payment links stay, so ask about the card notes too.",
+          "de-DE": "Wir haben keine Kasse gebaut: Nehmen Sie das Geld an Ihrer eigenen ein. Fragen Sie nach, ob so eine Notiz bei Ihnen eigene Pflichten hat. Der Schalter in den Einstellungen schaltet nur die Notizen zur Kasse aus: Notizen zum Kartengerät, Überweisung und Zahlungslink bleiben. Fragen Sie darum auch nach den Notizen zum Kartengerät.",
+          "fr-FR": "Nous n’avons pas construit de caisse : encaissez à la vôtre. Demandez si une telle note entraîne des obligations chez vous. Dans les Réglages, vous ne désactivez que les notes de la caisse : celles du terminal de carte, les virements et les liens de paiement restent. Demandez donc aussi ce qu’il en est des notes du terminal.",
+          "da-DK": "Vi har ikke bygget en kasse, så tag imod pengene ved din egen. Spørg, om sådan en note har sine egne pligter hos dig. I Indstillinger slår du kun noterne om kassen fra: noter om kortterminalen, overførsler og betalingslinks bliver. Spørg derfor også om noterne om kortterminalen.",
+          "cs-CZ": "Pokladnu jsme nepostavili, peníze přijímejte na té své. Zeptejte se, zda má taková poznámka u vás vlastní povinnosti. V Nastavení vypnete jen poznámky o pokladně: poznámky o platebním terminálu, převody a platební odkazy zůstanou. Zeptejte se proto i na poznámky o terminálu.",
+          "ar-EG": "لم نبنِ صندوق نقد، فاستلم المال على صندوقك. واسأل هل لمثل هذا التدوين التزامات خاصة في بلدك. ولا يوقف المفتاح في الإعدادات إلا تدوينات الصندوق، أما تدوينات جهاز البطاقات والتحويلات وروابط الدفع فتبقى. فاسأل عن تدوينات جهاز البطاقات أيضًا.",
+          "zh-CN": "我们没有做收银机，请在您自己的收银机上收款。请问清楚，这样的记录在您那里是否另有义务。设置中的开关只会关闭收银机的记录，刷卡机的记录、转账和付款链接仍然保留，所以也请问清刷卡机的记录。",
+          "zh-TW": "我們沒有做收銀機，請在您自己的收銀機上收款。請問清楚，這樣的紀錄在您那裡是否另有義務。設定中的開關只會關閉收銀機的紀錄，刷卡機的紀錄、轉帳和付款連結仍然保留，所以也請問清刷卡機的紀錄。"
         }
       },
       {
@@ -35658,13 +35658,13 @@
         },
         "choice": {
           "en-US": "We know no rates and fill none in. Set yours before the first price goes out. 0 is right only if your shop charges no VAT.",
-          "de-DE": "Wir kennen keine Sätze und tragen keine ein. Stell deinen ein, bevor der erste Preis hinausgeht. 0 ist nur richtig, wenn deine Werkstatt keine MwSt. berechnet.",
+          "de-DE": "Wir kennen keine Sätze und tragen keine ein. Stellen Sie Ihren ein, bevor der erste Preis hinausgeht. 0 ist nur richtig, wenn Ihre Werkstatt keine MwSt. berechnet.",
           "fr-FR": "Nous ne connaissons pas les taux et n’en remplissons aucun. Réglez le vôtre avant d’envoyer le premier prix. 0 n’est juste que si votre atelier ne facture pas de TVA.",
           "da-DK": "Vi kender ingen satser og udfylder ingen. Sæt din, før den første pris sendes ud. 0 er kun rigtigt, hvis dit værksted ikke opkræver moms.",
           "cs-CZ": "Sazby neznáme a žádnou nevyplňujeme. Nastavte tu svou, než odejde první cena. 0 je správně jen tehdy, když vaše opravna neúčtuje DPH.",
           "ar-EG": "لا نعرف النسب ولا نملأ أيًّا منها. حدّد نسبتك قبل أن يخرج أول سعر. ولا تصح القيمة 0 إلا إذا كان محلك لا يحصّل ضريبة القيمة المضافة.",
-          "zh-CN": "我们不了解各种税率，也不会替你填写。请在发出第一个价格之前设好。只有本店不收增值税时，0 才是对的。",
-          "zh-TW": "我們不了解各種稅率，也不會替你填寫。請在發出第一個價格之前設好。只有本店不收營業稅時，0 才是對的。"
+          "zh-CN": "我们不了解各种税率，也不会替您填写。请在发出第一个价格之前设好。只有本店不收增值税时，0 才是对的。",
+          "zh-TW": "我們不了解各種稅率，也不會替您填寫。請在發出第一個價格之前設好。只有本店不收營業稅時，0 才是對的。"
         }
       },
       {
@@ -35690,13 +35690,13 @@
         },
         "does": {
           "en-US": "You can bill a part before the work is done. That invoice shows the VAT of the part's line. The work gets an invoice of its own later.",
-          "de-DE": "Du kannst ein Teil berechnen, bevor die Arbeit getan ist. Diese Rechnung zeigt die MwSt. der Position. Die Arbeit bekommt später eine eigene Rechnung.",
+          "de-DE": "Sie können ein Teil berechnen, bevor die Arbeit getan ist. Diese Rechnung zeigt die MwSt. der Position. Die Arbeit bekommt später eine eigene Rechnung.",
           "fr-FR": "Vous pouvez facturer une pièce avant que le travail soit fait. Cette facture montre la TVA de la ligne. Le travail a plus tard sa propre facture.",
           "da-DK": "Du kan fakturere en del, før arbejdet er gjort. Den faktura viser momsen på delens linje. Arbejdet får senere sin egen faktura.",
           "cs-CZ": "Díl můžete vyúčtovat dřív, než je práce hotová. Tato faktura ukazuje DPH daného řádku. Práce dostane později vlastní fakturu.",
           "ar-EG": "يمكنك إصدار فاتورة لقطعة قبل إنجاز العمل. وتُظهر هذه الفاتورة ضريبة بند القطعة. ثم يحصل العمل على فاتورة خاصة به لاحقًا.",
-          "zh-CN": "你可以在维修完成前先为零件开票。这张发票显示该零件一行的增值税。维修工作之后另开发票。",
-          "zh-TW": "你可以在維修完成前先為零件開票。這張發票顯示該零件一行的營業稅。維修工作之後另開發票。"
+          "zh-CN": "您可以在维修完成前先为零件开票。这张发票显示该零件一行的增值税。维修工作之后另开发票。",
+          "zh-TW": "您可以在維修完成前先為零件開票。這張發票顯示該零件一行的營業稅。維修工作之後另開發票。"
         },
         "why": {
           "en-US": "In many countries the VAT on money paid beforehand is due when the money arrives, even if the repair ends in the next month. Some tax offices also see the part and the work as one service.",
@@ -35710,7 +35710,7 @@
         },
         "choice": {
           "en-US": "We put the VAT on the invoice the part stands on. Ask which rate counts if the work has another one, and show your tax adviser the repairs still open at the end of each tax period.",
-          "de-DE": "Wir setzen die MwSt. auf die Rechnung, auf der das Teil steht. Frag nach, welcher Satz gilt, wenn die Arbeit einen anderen hat, und zeig deinem Steuerberater am Ende jedes Zeitraums die noch offenen Reparaturen.",
+          "de-DE": "Wir setzen die MwSt. auf die Rechnung, auf der das Teil steht. Fragen Sie nach, welcher Satz gilt, wenn die Arbeit einen anderen hat, und zeigen Sie Ihrer Steuerberatung am Ende jedes Zeitraums die noch offenen Reparaturen.",
           "fr-FR": "Nous mettons la TVA sur la facture où figure la pièce. Demandez quel taux s’applique si le travail en a un autre, et montrez à votre conseiller fiscal les réparations encore ouvertes à la fin de chaque période.",
           "da-DK": "Vi sætter momsen på den faktura, hvor delen står. Spørg, hvilken sats der gælder, hvis arbejdet har en anden, og vis din skatterådgiver de reparationer, der stadig er åbne ved slutningen af hver periode.",
           "cs-CZ": "DPH dáváme na fakturu, na které díl je. Zeptejte se, která sazba platí, když má práce jinou, a ukažte daňovému poradci na konci každého období opravy, které ještě běží.",
@@ -35762,13 +35762,13 @@
         },
         "choice": {
           "en-US": "We built the app around one tax that fits most countries. Switch off “I type prices with VAT in them” if the tax is added to your prices, and set 0 where none is due. If your rate has three decimals or your invoice must say “sales tax”, make the invoice with your own tool.",
-          "de-DE": "Wir haben die App um eine Steuer herum gebaut, die in den meisten Ländern passt. Schalt „Ich tippe Preise mit MwSt. ein“ aus, wenn die Steuer auf deine Preise kommt, und setz 0, wo keine anfällt. Hat dein Satz drei Stellen oder muss „Sales Tax“ auf der Rechnung stehen, schreib sie mit deinem eigenen Werkzeug.",
+          "de-DE": "Wir haben die App um eine Steuer herum gebaut, die in den meisten Ländern passt. Schalten Sie „Ich tippe Preise mit MwSt. ein“ aus, wenn die Steuer auf Ihre Preise kommt, und setzen Sie 0, wo keine anfällt. Hat Ihr Satz drei Stellen oder muss „Sales Tax“ auf der Rechnung stehen, schreiben Sie sie mit Ihrem eigenen Werkzeug.",
           "fr-FR": "Nous avons construit l’application autour d’une taxe qui convient à la plupart des pays. Désactivez « Je saisis les prix TTC » si la taxe s’ajoute à vos prix, et mettez 0 là où il n’y en a pas. Si votre taux a trois décimales ou si la facture doit dire « sales tax », faites-la avec votre propre outil.",
           "da-DK": "Vi byggede appen om én afgift, som passer i de fleste lande. Slå “Jeg skriver priser med moms” fra, hvis afgiften lægges til dine priser, og sæt 0, hvor der ingen er. Har din sats tre decimaler, eller skal der stå “sales tax” på fakturaen, så lav den med dit eget værktøj.",
           "cs-CZ": "Aplikaci jsme postavili kolem jedné daně, která vyhovuje většině zemí. Pokud se daň k cenám přičítá, vypněte „Ceny zadávám s DPH“, a kde žádná není, dejte 0. Má-li vaše sazba tři desetinná místa nebo musí na faktuře stát „sales tax“, vystavte ji vlastním nástrojem.",
           "ar-EG": "بنينا التطبيق حول ضريبة واحدة تناسب معظم البلدان. أوقف «أكتب الأسعار شاملة الضريبة» إذا كانت الضريبة تُضاف إلى أسعارك، وضع 0 حيث لا تستحق. وإذا كانت نسبتك بثلاث منازل أو وجب أن تُكتب عبارة «sales tax» على الفاتورة، فأصدرها بأداتك الخاصة.",
-          "zh-CN": "应用围绕一种适合大多数国家的税来设计。如果税要加在价格之外，请关闭“我填写的是含税价”；不需缴税的地方填 0。如果税率有三位小数，或发票上必须写“sales tax”，请用你自己的工具开票。",
-          "zh-TW": "應用程式圍繞一種適合大多數國家的稅來設計。如果稅要加在價格之外，請關閉「我填寫的是含稅價」；不需繳稅的地方填 0。如果稅率有三位小數，或發票上必須寫「sales tax」，請用你自己的工具開票。"
+          "zh-CN": "应用围绕一种适合大多数国家的税来设计。如果税要加在价格之外，请关闭“我填写的是含税价”；不需缴税的地方填 0。如果税率有三位小数，或发票上必须写“sales tax”，请用您自己的工具开票。",
+          "zh-TW": "應用程式圍繞一種適合大多數國家的稅來設計。如果稅要加在價格之外，請關閉「我填寫的是含稅價」；不需繳稅的地方填 0。如果稅率有三位小數，或發票上必須寫「sales tax」，請用您自己的工具開票。"
         }
       },
       {
@@ -35794,13 +35794,13 @@
         },
         "does": {
           "en-US": "By itself the app makes no e-invoice. With the add-on Invoices & Receipts your invoices can be e-invoices (ZUGFeRD), from a day you pick in its settings. That is off at first.",
-          "de-DE": "Von sich aus macht die App keine E-Rechnung. Mit dem Add-on Invoices & Receipts können deine Rechnungen E-Rechnungen (ZUGFeRD) sein, ab einem Tag, den du in seinen Einstellungen wählst. Am Anfang ist das aus.",
+          "de-DE": "Von sich aus macht die App keine E-Rechnung. Mit dem Add-on Invoices & Receipts können Ihre Rechnungen E-Rechnungen (ZUGFeRD) sein, ab einem Tag, den Sie in seinen Einstellungen wählen. Am Anfang ist das aus.",
           "fr-FR": "Seule, l’application ne fait pas de facture électronique. Avec l’extension Invoices & Receipts, vos factures peuvent être électroniques (ZUGFeRD), à partir d’un jour choisi dans ses paramètres. C’est désactivé au départ.",
           "da-DK": "Alene laver appen ingen e-faktura. Med tilføjelsen Invoices & Receipts kan dine fakturaer være e-fakturaer (ZUGFeRD) fra en dag, du vælger i dens indstillinger. Det er slået fra i starten.",
           "cs-CZ": "Sama aplikace e-faktury nedělá. S doplňkem Invoices & Receipts mohou být vaše faktury e-faktury (ZUGFeRD), ode dne, který zvolíte v jeho nastavení. Na začátku je to vypnuté.",
           "ar-EG": "لا يصدر التطبيق وحده فاتورة إلكترونية. ومع إضافة Invoices & Receipts يمكن أن تكون فواتيرك إلكترونية (ZUGFeRD) من يوم تختاره في إعداداتها. وهذا متوقف في البداية.",
-          "zh-CN": "应用本身不生成电子发票。装上附加组件 Invoices & Receipts 后，发票可以是电子发票（ZUGFeRD），从你在其设置中选定的日期开始。初始为关闭。",
-          "zh-TW": "應用程式本身不產生電子發票。裝上附加元件 Invoices & Receipts 後，發票可以是電子發票（ZUGFeRD），從你在其設定中選定的日期開始。初始為關閉。"
+          "zh-CN": "应用本身不生成电子发票。装上附加组件 Invoices & Receipts 后，发票可以是电子发票（ZUGFeRD），从您在其设置中选定的日期开始。初始为关闭。",
+          "zh-TW": "應用程式本身不產生電子發票。裝上附加元件 Invoices & Receipts 後，發票可以是電子發票（ZUGFeRD），從您在其設定中選定的日期開始。初始為關閉。"
         },
         "why": {
           "en-US": "In Germany a business has to send another business there an e-invoice from 2027, or from 2028 with up to €800,000 of turnover a year. Small businesses under § 19 UStG and small amounts are exceptions.",
@@ -35814,13 +35814,13 @@
         },
         "choice": {
           "en-US": "Most repairs are for private customers, who need none, so we left it off. If you also repair for businesses, switch it on in time. An invoice that lacks something the law asks for is then held back and says what is missing.",
-          "de-DE": "Die meisten Reparaturen sind für Privatleute, die keine brauchen, darum ist sie aus. Reparierst du auch für Betriebe, schalt sie rechtzeitig ein. Eine Rechnung, der etwas vom Gesetz Verlangtes fehlt, wird dann zurückgehalten und sagt, was fehlt.",
+          "de-DE": "Die meisten Reparaturen sind für Privatleute, die keine brauchen, darum ist sie aus. Reparieren Sie auch für Betriebe, schalten Sie sie rechtzeitig ein. Eine Rechnung, der etwas vom Gesetz Verlangtes fehlt, wird dann zurückgehalten und sagt, was fehlt.",
           "fr-FR": "La plupart des réparations sont pour des particuliers, qui n’en ont pas besoin : nous l’avons laissée désactivée. Si vous réparez aussi pour des entreprises, activez-la à temps. Une facture à laquelle il manque un élément exigé par la loi est alors retenue et dit ce qui manque.",
           "da-DK": "De fleste reparationer er for private, som ikke har brug for det, så vi lod det være slået fra. Reparerer du også for virksomheder, så slå det til i tide. En faktura, der mangler noget, loven kræver, holdes så tilbage og siger, hvad der mangler.",
           "cs-CZ": "Většina oprav je pro soukromé zákazníky, kteří je nepotřebují, proto jsme to nechali vypnuté. Opravujete-li i pro firmy, zapněte to včas. Faktura, které chybí něco, co zákon žádá, se pak zadrží a řekne, co chybí.",
           "ar-EG": "معظم الإصلاحات لزبائن أفراد لا يحتاجون إليها، فتركناها متوقفة. وإن كنت تصلح لشركات أيضًا فشغّلها في الوقت المناسب. عندئذ تُحجز الفاتورة التي ينقصها شيء يطلبه القانون وتذكر ما ينقص.",
-          "zh-CN": "大多数维修是为个人顾客做的，他们不需要，所以我们让它保持关闭。如果你也为企业维修，请及时打开。之后，缺少法定内容的发票会被拦下，并说明缺什么。",
-          "zh-TW": "大多數維修是為個人顧客做的，他們不需要，所以我們讓它保持關閉。如果你也為企業維修，請及時打開。之後，缺少法定內容的發票會被攔下，並說明缺什麼。"
+          "zh-CN": "大多数维修是为个人顾客做的，他们不需要，所以我们让它保持关闭。如果您也为企业维修，请及时打开。之后，缺少法定内容的发票会被拦下，并说明缺什么。",
+          "zh-TW": "大多數維修是為個人顧客做的，他們不需要，所以我們讓它保持關閉。如果您也為企業維修，請及時打開。之後，缺少法定內容的發票會被攔下，並說明缺什麼。"
         }
       },
       {
@@ -35862,13 +35862,13 @@
         },
         "choice": {
           "en-US": "Only you know whether the customer has the invoice already, so telling them is up to you. Print the void invoice and hand it over, or the cancellation the add-on Invoices & Receipts makes.",
-          "de-DE": "Nur du weißt, ob der Kunde die Rechnung schon hat, darum sagst du es ihm. Druck die ungültige Rechnung aus und gib sie mit, oder die Stornorechnung, die das Add-on Invoices & Receipts macht.",
+          "de-DE": "Nur Sie wissen, ob der Kunde die Rechnung schon hat, darum sagen Sie es ihm. Drucken Sie die ungültige Rechnung aus und geben Sie sie mit, oder die Stornorechnung, die das Add-on Invoices & Receipts macht.",
           "fr-FR": "Vous seul savez si le client a déjà la facture ; c’est donc à vous de le prévenir. Imprimez la facture annulée et remettez-la, ou l’annulation que fait l’extension Invoices & Receipts.",
           "da-DK": "Kun du ved, om kunden allerede har fakturaen, så det er dig, der siger det. Print den ugyldige faktura og giv den med, eller annulleringen, som tilføjelsen Invoices & Receipts laver.",
           "cs-CZ": "Jen vy víte, zda zákazník fakturu už má, proto je na vás mu to říct. Vytiskněte neplatnou fakturu a předejte ji, nebo storno, které udělá doplněk Invoices & Receipts.",
           "ar-EG": "أنت وحدك تعرف هل الفاتورة عند الزبون، فإبلاغه يعود إليك. اطبع الفاتورة الملغاة وسلّمها له، أو مستند الإلغاء الذي تصدره إضافة Invoices & Receipts.",
-          "zh-CN": "只有你知道顾客是否已拿到发票，所以由你告诉对方。请打印作废的发票交给顾客，或使用附加组件 Invoices & Receipts 生成的冲销单。",
-          "zh-TW": "只有你知道顧客是否已拿到發票，所以由你告訴對方。請列印作廢的發票交給顧客，或使用附加元件 Invoices & Receipts 產生的沖銷單。"
+          "zh-CN": "只有您知道顾客是否已拿到发票，所以由您告诉对方。请打印作废的发票交给顾客，或使用附加组件 Invoices & Receipts 生成的冲销单。",
+          "zh-TW": "只有您知道顧客是否已拿到發票，所以由您告訴對方。請列印作廢的發票交給顧客，或使用附加元件 Invoices & Receipts 產生的沖銷單。"
         }
       },
       {
@@ -35910,7 +35910,7 @@
         },
         "choice": {
           "en-US": "We took periods that cover the eight years in Germany and a little more. You can change each one in Adminium. Keep your books outside the app, and name the periods on your privacy page.",
-          "de-DE": "Wir haben Zeiten gewählt, die die acht Jahre in Deutschland und etwas mehr abdecken. Du kannst jede in Adminium ändern. Führ deine Bücher außerhalb der App, und nenn die Zeiten in deiner Datenschutzerklärung.",
+          "de-DE": "Wir haben Zeiten gewählt, die die acht Jahre in Deutschland und etwas mehr abdecken. Sie können jede in Adminium ändern. Führen Sie Ihre Bücher außerhalb der App, und nennen Sie die Zeiten in Ihrer Datenschutzerklärung.",
           "fr-FR": "Nous avons pris des durées qui couvrent les huit ans de l’Allemagne et un peu plus. Vous pouvez changer chacune dans Adminium. Gardez vos livres hors de l’application et indiquez ces durées sur votre page de confidentialité.",
           "da-DK": "Vi valgte perioder, der dækker de otte år i Tyskland og lidt til. Du kan ændre hver af dem i Adminium. Før dit regnskab uden for appen, og nævn perioderne på din privatlivsside.",
           "cs-CZ": "Zvolili jsme doby, které pokryjí osm let v Německu a trochu víc. Každou můžete v Adminiu změnit. Účetní knihy veďte mimo aplikaci a doby uveďte na stránce o ochraně údajů.",
@@ -35939,33 +35939,33 @@
         },
         "does": {
           "en-US": "A rough estimate may be passed, and your team is warned from 10 % on. A fixed price is never passed without a new yes.",
-          "de-DE": "Ein ungefährer Preis darf überschritten werden; ab 10 % wird dein Team gewarnt. Ein Festpreis wird nie ohne ein neues Ja überschritten.",
+          "de-DE": "Ein ungefährer Preis darf überschritten werden; ab 10 % wird Ihr Team gewarnt. Ein Festpreis wird nie ohne ein neues Ja überschritten.",
           "fr-FR": "Un prix approximatif peut être dépassé ; votre équipe est prévenue à partir de 10 %. Un prix fixe n’est jamais dépassé sans un nouvel accord.",
           "da-DK": "Et løst overslag må overskrides, og dit team advares fra 10 %. En fast pris overskrides aldrig uden et nyt ja.",
           "cs-CZ": "Přibližnou cenu lze překročit; od 10 % je váš tým varován. Pevná cena se bez nového souhlasu nikdy nepřekročí.",
           "ar-EG": "يمكن تجاوز التقدير التقريبي، ويُنبَّه فريقك ابتداءً من 10 %. أما السعر الثابت فلا يُتجاوز أبدًا دون موافقة جديدة.",
-          "zh-CN": "粗略估价可以超出，从 10% 起会提醒你的团队。固定价格没有新的同意绝不会超出。",
-          "zh-TW": "粗略估價可以超出，從 10% 起會提醒你的團隊。固定價格沒有新的同意絕不會超出。"
+          "zh-CN": "粗略估价可以超出，从 10% 起会提醒您的团队。固定价格没有新的同意绝不会超出。",
+          "zh-TW": "粗略估價可以超出，從 10% 起會提醒您的團隊。固定價格沒有新的同意絕不會超出。"
         },
         "why": {
           "en-US": "In Germany you have to tell the customer at once when an estimate will be passed by much, and they may then stop the work. In the United Kingdom the extra has to be reasonable. California wants a new yes before anything is charged above a written estimate for a car or an appliance.",
-          "de-DE": "In Deutschland musst du dem Kunden sofort sagen, wenn ein Kostenvoranschlag wesentlich überschritten wird, und er darf die Arbeit dann beenden. Im Vereinigten Königreich muss das Mehr angemessen sein. Kalifornien will ein neues Ja, bevor für ein Auto oder ein Gerät mehr als im schriftlichen Kostenvoranschlag berechnet wird.",
+          "de-DE": "In Deutschland müssen Sie dem Kunden sofort sagen, wenn ein Kostenvoranschlag wesentlich überschritten wird, und er darf die Arbeit dann beenden. Im Vereinigten Königreich muss das Mehr angemessen sein. Kalifornien will ein neues Ja, bevor für ein Auto oder ein Gerät mehr als im schriftlichen Kostenvoranschlag berechnet wird.",
           "fr-FR": "En Allemagne, vous devez prévenir tout de suite le client quand un devis sera nettement dépassé, et il peut alors arrêter le travail. Au Royaume-Uni, le supplément doit être raisonnable. La Californie veut un nouvel accord avant de facturer plus que le devis écrit pour une voiture ou un appareil.",
           "da-DK": "I Tyskland skal du straks sige det til kunden, når et overslag vil blive overskredet væsentligt, og kunden må så stoppe arbejdet. I Storbritannien skal det ekstra være rimeligt. Californien vil have et nyt ja, før der opkræves mere end det skriftlige overslag for en bil eller et apparat.",
           "cs-CZ": "V Německu musíte zákazníkovi hned říct, když bude rozpočet výrazně překročen, a on pak může práci ukončit. Ve Spojeném království musí být navýšení přiměřené. Kalifornie chce nový souhlas, než se za auto nebo spotřebič účtuje víc než v písemném rozpočtu.",
           "ar-EG": "في ألمانيا عليك إبلاغ الزبون فورًا عندما يُتوقع تجاوز التقدير كثيرًا، ويحق له عندئذ إيقاف العمل. وفي المملكة المتحدة يجب أن تكون الزيادة معقولة. وتطلب كاليفورنيا موافقة جديدة قبل تحصيل ما يزيد على التقدير المكتوب لسيارة أو جهاز.",
-          "zh-CN": "在德国，估价将大幅超出时，你必须立即告诉顾客，顾客可以终止维修。在英国，多出的部分必须合理。加利福尼亚州要求，汽车或电器的收费超出书面报价前必须得到新的同意。",
-          "zh-TW": "在德國，估價將大幅超出時，你必須立即告訴顧客，顧客可以終止維修。在英國，多出的部分必須合理。加州要求，汽車或電器的收費超出書面估價前必須得到新的同意。"
+          "zh-CN": "在德国，估价将大幅超出时，您必须立即告诉顾客，顾客可以终止维修。在英国，多出的部分必须合理。加利福尼亚州要求，汽车或电器的收费超出书面报价前必须得到新的同意。",
+          "zh-TW": "在德國，估價將大幅超出時，您必須立即告訴顧客，顧客可以終止維修。在英國，多出的部分必須合理。加州要求，汽車或電器的收費超出書面估價前必須得到新的同意。"
         },
         "choice": {
           "en-US": "German law names no percentage, so 10 % is our careful guess, and you can change it. Where every extra sum needs a yes, use fixed prices.",
-          "de-DE": "Das deutsche Gesetz nennt keine Prozentzahl; 10 % sind unsere vorsichtige Schätzung, und du kannst sie ändern. Wo jeder Mehrbetrag ein Ja braucht, nimm Festpreise.",
+          "de-DE": "Das deutsche Gesetz nennt keine Prozentzahl; 10 % sind unsere vorsichtige Schätzung, und Sie können sie ändern. Wo jeder Mehrbetrag ein Ja braucht, nehmen Sie Festpreise.",
           "fr-FR": "La loi allemande ne donne pas de pourcentage ; 10 % est notre estimation prudente, et vous pouvez la changer. Là où tout supplément demande un accord, utilisez des prix fixes.",
           "da-DK": "Den tyske lov nævner ingen procent, så 10 % er vores forsigtige bud, og du kan ændre det. Hvor hvert ekstra beløb kræver et ja, så brug faste priser.",
           "cs-CZ": "Německý zákon žádné procento neuvádí, 10 % je náš opatrný odhad a můžete ho změnit. Kde každá částka navíc potřebuje souhlas, používejte pevné ceny.",
           "ar-EG": "لا يذكر القانون الألماني نسبة معينة، ولذلك فإن 10 % تقدير حذر منا ويمكنك تغييره. وحيث تحتاج كل زيادة إلى موافقة، استخدم الأسعار الثابتة.",
-          "zh-CN": "德国法律没有规定百分比，10% 是我们谨慎的估计，你可以更改。如果每一笔超出都需要同意，请使用固定价格。",
-          "zh-TW": "德國法律沒有規定百分比，10% 是我們謹慎的估計，你可以更改。如果每一筆超出都需要同意，請使用固定價格。"
+          "zh-CN": "德国法律没有规定百分比，10% 是我们谨慎的估计，您可以更改。如果每一笔超出都需要同意，请使用固定价格。",
+          "zh-TW": "德國法律沒有規定百分比，10% 是我們謹慎的估計，您可以更改。如果每一筆超出都需要同意，請使用固定價格。"
         }
       },
       {
@@ -35987,13 +35987,13 @@
         },
         "does": {
           "en-US": "You can set a check fee. It is owed only if its amount was agreed at the drop-off, and it stands on the slip.",
-          "de-DE": "Du kannst eine Prüfgebühr festlegen. Sie ist nur geschuldet, wenn der Betrag bei der Annahme vereinbart wurde, und steht auf dem Annahmeschein.",
+          "de-DE": "Sie können eine Prüfgebühr festlegen. Sie ist nur geschuldet, wenn der Betrag bei der Annahme vereinbart wurde, und steht auf dem Annahmeschein.",
           "fr-FR": "Vous pouvez fixer des frais d’examen. Ils ne sont dus que si leur montant a été convenu au dépôt, et ils figurent sur le bon.",
           "da-DK": "Du kan fastsætte et undersøgelsesgebyr. Det skyldes kun, hvis beløbet blev aftalt ved indleveringen, og det står på sedlen.",
           "cs-CZ": "Můžete nastavit poplatek za prohlídku. Dluží se jen tehdy, když byla částka dohodnutá při příjmu, a stojí na lístku.",
           "ar-EG": "يمكنك تحديد رسم للفحص. ولا يستحق إلا إذا اتُّفق على مبلغه عند التسليم، ويظهر على القسيمة.",
-          "zh-CN": "你可以设定检查费。只有在收件时约定了金额才需支付，并写在收件单上。",
-          "zh-TW": "你可以設定檢查費。只有在收件時約定了金額才需支付，並寫在收件單上。"
+          "zh-CN": "您可以设定检查费。只有在收件时约定了金额才需支付，并写在收件单上。",
+          "zh-TW": "您可以設定檢查費。只有在收件時約定了金額才需支付，並寫在收件單上。"
         },
         "why": {
           "en-US": "In Germany, if it isn't clear, an estimate costs nothing. Somebody who declines can only owe a fee that was agreed before.",
@@ -36007,13 +36007,13 @@
         },
         "choice": {
           "en-US": "We start with no fee and ask about it at the counter before anything is signed. Ask how high it may be where you are.",
-          "de-DE": "Wir fangen ohne Gebühr an und fragen am Tresen danach, bevor etwas unterschrieben wird. Frag nach, wie hoch sie bei dir sein darf.",
+          "de-DE": "Wir fangen ohne Gebühr an und fragen am Tresen danach, bevor etwas unterschrieben wird. Fragen Sie nach, wie hoch sie bei Ihnen sein darf.",
           "fr-FR": "Nous commençons sans frais et posons la question au comptoir avant toute signature. Demandez quel montant est permis chez vous.",
           "da-DK": "Vi begynder uden gebyr og spørger om det ved disken, før noget skrives under. Spørg, hvor højt det må være hos dig.",
           "cs-CZ": "Začínáme bez poplatku a na pultu se na něj ptáme, než se cokoli podepíše. Zeptejte se, jak vysoký u vás smí být.",
           "ar-EG": "نبدأ دون رسم ونسأل عنه عند المنضدة قبل أي توقيع. واسأل عن الحد المسموح به في بلدك.",
-          "zh-CN": "我们起初不收费，并在签字之前在柜台询问。请问清楚你那里最多可以收多少。",
-          "zh-TW": "我們起初不收費，並在簽字之前在櫃檯詢問。請問清楚你那裡最多可以收多少。"
+          "zh-CN": "我们起初不收费，并在签字之前在柜台询问。请问清楚您那里最多可以收多少。",
+          "zh-TW": "我們起初不收費，並在簽字之前在櫃檯詢問。請問清楚您那裡最多可以收多少。"
         }
       },
       {
@@ -36051,23 +36051,23 @@
         },
         "why": {
           "en-US": "When everything is agreed at a distance, a consumer usually has 14 days to withdraw. The association of German crafts sees no such contract if the customer has met you and talked the job over before, even when the yes comes by e-mail.",
-          "de-DE": "Wird alles aus der Ferne vereinbart, haben Verbraucher meist 14 Tage Widerrufsrecht. Der Zentralverband des Deutschen Handwerks sieht keinen solchen Vertrag, wenn der Kunde dich vorher getroffen und den Auftrag besprochen hat, auch wenn das Ja per E-Mail kommt.",
+          "de-DE": "Wird alles aus der Ferne vereinbart, haben Verbraucher meist 14 Tage Widerrufsrecht. Der Zentralverband des Deutschen Handwerks sieht keinen solchen Vertrag, wenn der Kunde Sie vorher getroffen und den Auftrag besprochen hat, auch wenn das Ja per E-Mail kommt.",
           "fr-FR": "Quand tout est convenu à distance, un consommateur a en général 14 jours pour se rétracter. La fédération allemande de l’artisanat n’y voit pas un tel contrat si le client vous a rencontré et a parlé du travail avant, même quand l’accord arrive par e-mail.",
           "da-DK": "Når alt aftales på afstand, har en forbruger som regel 14 dages fortrydelsesret. Den tyske håndværkerorganisation ser ingen sådan aftale, hvis kunden har mødt dig og talt opgaven igennem før, selv når jaet kommer på mail.",
           "cs-CZ": "Když se vše dohodne na dálku, má spotřebitel obvykle 14 dní na odstoupení. Německý svaz řemesel v tom takovou smlouvu nevidí, pokud se s vámi zákazník předtím setkal a zakázku probral, i když souhlas přijde e-mailem.",
           "ar-EG": "عندما يُتفق على كل شيء عن بعد يكون للمستهلك عادةً 14 يومًا للانسحاب. ولا يرى اتحاد الحرف الألماني عقدًا كهذا إذا كان الزبون قد قابلك وناقش العمل من قبل، حتى لو جاءت الموافقة بالبريد الإلكتروني.",
-          "zh-CN": "如果一切都在远程约定，消费者通常有 14 天的撤回期。德国手工业联合会认为，如果顾客此前见过你并谈过维修内容，就不属于这种合同，即使是通过邮件同意的。",
-          "zh-TW": "如果一切都在遠端約定，消費者通常有 14 天的撤回期。德國手工業聯合會認為，如果顧客此前見過你並談過維修內容，就不屬於這種合約，即使是透過郵件同意的。"
+          "zh-CN": "如果一切都在远程约定，消费者通常有 14 天的撤回期。德国手工业联合会认为，如果顾客此前见过您并谈过维修内容，就不属于这种合同，即使是通过邮件同意的。",
+          "zh-TW": "如果一切都在遠端約定，消費者通常有 14 天的撤回期。德國手工業聯合會認為，如果顧客此前見過您並談過維修內容，就不屬於這種合約，即使是透過郵件同意的。"
         },
         "choice": {
           "en-US": "We built the app for items handed over at your counter, where you talk about them first. If items reach you by post, or you agree everything by phone or link, ask what you have to tell the customer and whether you need a way to withdraw online.",
-          "de-DE": "Wir haben die App für Gegenstände gebaut, die an deinem Tresen abgegeben und dort besprochen werden. Kommen sie per Post oder vereinbarst du alles per Telefon oder Link, frag nach, was du dem Kunden sagen musst und ob du einen Widerruf online anbieten musst.",
+          "de-DE": "Wir haben die App für Gegenstände gebaut, die an Ihrem Tresen abgegeben und dort besprochen werden. Kommen sie per Post oder vereinbaren Sie alles per Telefon oder Link, fragen Sie nach, was Sie dem Kunden sagen müssen und ob Sie einen Widerruf online anbieten müssen.",
           "fr-FR": "Nous avons fait l’application pour des objets remis à votre comptoir, où vous en parlez d’abord. S’ils arrivent par la poste, ou si tout est convenu par téléphone ou par lien, demandez ce que vous devez dire au client et s’il vous faut un moyen de se rétracter en ligne.",
           "da-DK": "Vi byggede appen til ting, der afleveres ved din disk, hvor I taler om dem først. Kommer de med posten, eller aftaler I alt via telefon eller link, så spørg, hvad du skal fortælle kunden, og om du skal have en måde at fortryde på online.",
           "cs-CZ": "Aplikaci jsme udělali pro věci předané na vašem pultu, kde o nich nejdřív mluvíte. Přicházejí-li poštou nebo se vše domlouvá telefonem či odkazem, zeptejte se, co musíte zákazníkovi říct a zda potřebujete možnost odstoupit online.",
           "ar-EG": "صممنا التطبيق لأغراض تُسلَّم على منضدتك حيث تتحدثون عنها أولًا. فإن وصلت بالبريد أو اتفقتم على كل شيء بالهاتف أو الرابط، فاسأل عمّا يجب قوله للزبون وهل تحتاج إلى وسيلة للانسحاب عبر الإنترنت.",
-          "zh-CN": "应用是为在柜台交付、先当面商量的物品设计的。如果物品是邮寄来的，或一切都通过电话或链接约定，请问清楚你必须告诉顾客什么，以及是否需要提供在线撤回的方式。",
-          "zh-TW": "應用程式是為在櫃檯交付、先當面商量的物品設計的。如果物品是郵寄來的，或一切都透過電話或連結約定，請問清楚你必須告訴顧客什麼，以及是否需要提供線上撤回的方式。"
+          "zh-CN": "应用是为在柜台交付、先当面商量的物品设计的。如果物品是邮寄来的，或一切都通过电话或链接约定，请问清楚您必须告诉顾客什么，以及是否需要提供在线撤回的方式。",
+          "zh-TW": "應用程式是為在櫃檯交付、先當面商量的物品設計的。如果物品是郵寄來的，或一切都透過電話或連結約定，請問清楚您必須告訴顧客什麼，以及是否需要提供線上撤回的方式。"
         }
       },
       {
@@ -36091,13 +36091,13 @@
         },
         "does": {
           "en-US": "Every piece of work and every part has 24 months of warranty, used parts too, counted from the pickup. You can give more, never less.",
-          "de-DE": "Jede Arbeit und jedes Teil hat 24 Monate Gewährleistung, auch gebrauchte Teile, gerechnet ab der Abholung. Du kannst mehr geben, nie weniger.",
+          "de-DE": "Jede Arbeit und jedes Teil hat 24 Monate Gewährleistung, auch gebrauchte Teile, gerechnet ab der Abholung. Sie können mehr geben, nie weniger.",
           "fr-FR": "Chaque travail et chaque pièce a 24 mois de garantie, les pièces d’occasion aussi, à partir du retrait. Vous pouvez donner plus, jamais moins.",
           "da-DK": "Alt arbejde og alle dele har 24 måneders garanti, også brugte dele, regnet fra afhentningen. Du kan give mere, aldrig mindre.",
           "cs-CZ": "Každá práce a každý díl má záruku 24 měsíců, i použité díly, počítáno od vyzvednutí. Můžete dát víc, nikdy míň.",
           "ar-EG": "لكل عمل وكل قطعة ضمان 24 شهرًا، حتى القطع المستعملة، محسوبًا من الاستلام. ويمكنك منح أكثر لا أقل.",
-          "zh-CN": "每项维修和每个零件都有 24 个月质保，二手零件也一样，从取件之日算起。你可以给得更长，不能更短。",
-          "zh-TW": "每項維修和每個零件都有 24 個月保固，二手零件也一樣，從取件之日算起。你可以給得更長，不能更短。"
+          "zh-CN": "每项维修和每个零件都有 24 个月质保，二手零件也一样，从取件之日算起。您可以给得更长，不能更短。",
+          "zh-TW": "每項維修和每個零件都有 24 個月保固，二手零件也一樣，從取件之日算起。您可以給得更長，不能更短。"
         },
         "why": {
           "en-US": "In Germany, claims for faults in a repair run for two years from the day the customer accepts the work. Other countries count differently, and a promise of your own can go further than the law.",
@@ -36106,18 +36106,18 @@
           "da-DK": "I Tyskland løber krav på grund af fejl ved en reparation i to år fra den dag, kunden godkender arbejdet. Andre lande regner anderledes, og et løfte fra dig selv kan gå længere end loven.",
           "cs-CZ": "V Německu běží nároky z vad opravy dva roky ode dne, kdy zákazník práci převezme. Jiné země počítají jinak a váš vlastní slib může jít dál než zákon.",
           "ar-EG": "في ألمانيا تسري المطالبات بسبب عيوب الإصلاح سنتين من يوم قبول الزبون للعمل. وتحسب بلدان أخرى بطريقة مختلفة، وقد يذهب وعدك الخاص أبعد من القانون.",
-          "zh-CN": "在德国，维修瑕疵的请求权从顾客验收之日起为两年。其他国家算法不同，你自己的承诺也可能超出法律的要求。",
-          "zh-TW": "在德國，維修瑕疵的請求權從顧客驗收之日起為兩年。其他國家算法不同，你自己的承諾也可能超出法律的要求。"
+          "zh-CN": "在德国，维修瑕疵的请求权从顾客验收之日起为两年。其他国家算法不同，您自己的承诺也可能超出法律的要求。",
+          "zh-TW": "在德國，維修瑕疵的請求權從顧客驗收之日起為兩年。其他國家算法不同，您自己的承諾也可能超出法律的要求。"
         },
         "choice": {
           "en-US": "We took the longer time for everything, because it protects the customer. If your country asks for more, set it at your packages and lines, and say in your terms what the warranty covers.",
-          "de-DE": "Wir haben für alles die längere Zeit genommen, weil sie den Kunden schützt. Verlangt dein Land mehr, stell es bei Paketen und Positionen ein, und sag in deinen AGB, was die Gewährleistung umfasst.",
+          "de-DE": "Wir haben für alles die längere Zeit genommen, weil sie den Kunden schützt. Verlangt Ihr Land mehr, stellen Sie es bei Paketen und Positionen ein, und sagen Sie in Ihren AGB, was die Gewährleistung umfasst.",
           "fr-FR": "Nous avons pris la durée la plus longue pour tout, parce qu’elle protège le client. Si votre pays demande plus, réglez-le dans vos forfaits et vos lignes, et dites dans vos conditions ce que la garantie couvre.",
           "da-DK": "Vi tog den lange tid for alt, fordi den beskytter kunden. Kræver dit land mere, så sæt det ved dine pakker og linjer, og skriv i dine vilkår, hvad garantien dækker.",
           "cs-CZ": "Pro všechno jsme vzali delší dobu, protože chrání zákazníka. Žádá-li vaše země víc, nastavte to u balíčků a řádků a v podmínkách řekněte, co záruka kryje.",
           "ar-EG": "اخترنا المدة الأطول لكل شيء لأنها تحمي الزبون. وإن طلب بلدك أكثر فحدّده في الباقات والبنود، واذكر في شروطك ما يغطيه الضمان.",
-          "zh-CN": "我们对所有项目都取较长的期限，因为这更能保护顾客。如果你所在的国家要求更长，请在套餐和各行中设定，并在条款中说明质保范围。",
-          "zh-TW": "我們對所有項目都取較長的期限，因為這更能保護顧客。如果你所在的國家要求更長，請在套餐和各行中設定，並在條款中說明保固範圍。"
+          "zh-CN": "我们对所有项目都取较长的期限，因为这更能保护顾客。如果您所在的国家要求更长，请在套餐和各行中设定，并在条款中说明质保范围。",
+          "zh-TW": "我們對所有項目都取較長的期限，因為這更能保護顧客。如果您所在的國家要求更長，請在套餐和各行中設定，並在條款中說明保固範圍。"
         }
       },
       {
@@ -36143,7 +36143,7 @@
         },
         "does": {
           "en-US": "When an estimate has a part in it, its mail names the EU's own notice, with a link. That holds while your shop's country is in the EU or not set yet. The customer's page, which Adminium draws, doesn't show the notice.",
-          "de-DE": "Steht ein Teil im Kostenvoranschlag, nennt die E-Mail dazu den amtlichen Hinweis der EU, mit einem Link. Das gilt, solange das Land deiner Werkstatt in der EU liegt oder noch nicht eingetragen ist. Die Seite des Kunden, die Adminium zeichnet, zeigt den Hinweis nicht.",
+          "de-DE": "Steht ein Teil im Kostenvoranschlag, nennt die E-Mail dazu den amtlichen Hinweis der EU, mit einem Link. Das gilt, solange das Land Ihrer Werkstatt in der EU liegt oder noch nicht eingetragen ist. Die Seite des Kunden, die Adminium zeichnet, zeigt den Hinweis nicht.",
           "fr-FR": "Quand un devis contient une pièce, son e-mail cite l’avis officiel de l’UE, avec un lien. Cela vaut tant que le pays de votre atelier est dans l’UE ou n’est pas encore indiqué. La page du client, dessinée par Adminium, ne montre pas l’avis.",
           "da-DK": "Når et overslag indeholder en del, nævner mailen EU’s officielle meddelelse med et link. Det gælder, så længe dit værksteds land er i EU eller ikke er angivet endnu. Kundens side, som Adminium tegner, viser ikke meddelelsen.",
           "cs-CZ": "Je-li v rozpočtu díl, e-mail k němu uvádí oficiální oznámení EU s odkazem. Platí to, dokud je země vaší opravny v EU nebo ještě není zadaná. Stránka zákazníka, kterou kreslí Adminium, oznámení neukazuje.",
@@ -36163,13 +36163,13 @@
         },
         "choice": {
           "en-US": "The line in the mail doesn't replace the notice itself. Print it from the European Commission's website, unchanged and at least A4, and hang it up where customers hand in their items. Ask whether parts you fit count as goods you sell.",
-          "de-DE": "Die Zeile in der E-Mail ersetzt den Hinweis selbst nicht. Druck ihn von der Website der Europäischen Kommission aus, unverändert und mindestens in A4, und häng ihn dort auf, wo Kunden ihre Sachen abgeben. Frag nach, ob Teile, die du einbaust, als verkaufte Waren zählen.",
+          "de-DE": "Die Zeile in der E-Mail ersetzt den Hinweis selbst nicht. Drucken Sie ihn von der Website der Europäischen Kommission aus, unverändert und mindestens in A4, und hängen Sie ihn dort auf, wo Kunden ihre Sachen abgeben. Fragen Sie nach, ob Teile, die Sie einbauen, als verkaufte Waren zählen.",
           "fr-FR": "La ligne dans l’e-mail ne remplace pas l’avis lui-même. Imprimez-le depuis le site de la Commission européenne, sans le changer et au moins en A4, et affichez-le là où les clients déposent leurs objets. Demandez si les pièces que vous montez comptent comme des biens vendus.",
           "da-DK": "Linjen i mailen erstatter ikke selve meddelelsen. Print den fra Europa-Kommissionens hjemmeside, uændret og mindst i A4, og hæng den op, hvor kunderne afleverer deres ting. Spørg, om dele, du monterer, tæller som solgte varer.",
           "cs-CZ": "Řádek v e-mailu samotné oznámení nenahrazuje. Vytiskněte ho z webu Evropské komise, beze změny a aspoň v A4, a pověste ho tam, kde zákazníci věci odevzdávají. Zeptejte se, zda se díly, které namontujete, počítají jako prodané zboží.",
           "ar-EG": "السطر في الرسالة لا يغني عن الإشعار نفسه. اطبعه من موقع المفوضية الأوروبية دون تغيير وبحجم A4 على الأقل، وعلّقه حيث يسلّم الزبائن أغراضهم. واسأل هل تُعد القطع التي تركّبها سلعًا مبيعة.",
-          "zh-CN": "邮件中的那一行不能代替告知本身。请从欧盟委员会网站打印，不作改动，至少 A4 大小，挂在顾客交付物品的地方。请问清楚，你安装的零件是否算作售出的商品。",
-          "zh-TW": "郵件中的那一行不能代替告知本身。請從歐盟執行委員會網站列印，不作更動，至少 A4 大小，掛在顧客交付物品的地方。請問清楚，你安裝的零件是否算作售出的商品。"
+          "zh-CN": "邮件中的那一行不能代替告知本身。请从欧盟委员会网站打印，不作改动，至少 A4 大小，挂在顾客交付物品的地方。请问清楚，您安装的零件是否算作售出的商品。",
+          "zh-TW": "郵件中的那一行不能代替告知本身。請從歐盟執行委員會網站列印，不作更動，至少 A4 大小，掛在顧客交付物品的地方。請問清楚，您安裝的零件是否算作售出的商品。"
         }
       },
       {
@@ -36194,13 +36194,13 @@
         },
         "does": {
           "en-US": "The European Repair Information Form stands in the settings, but it can't be switched on yet. Customers get your estimate instead.",
-          "de-DE": "Das Europäische Formular für Reparaturinformationen steht in den Einstellungen, lässt sich aber noch nicht einschalten. Kunden bekommen stattdessen deinen Kostenvoranschlag.",
+          "de-DE": "Das Europäische Formular für Reparaturinformationen steht in den Einstellungen, lässt sich aber noch nicht einschalten. Kunden bekommen stattdessen Ihren Kostenvoranschlag.",
           "fr-FR": "Le formulaire européen d’information sur la réparation figure dans les Réglages, mais ne peut pas encore être activé. Les clients reçoivent votre devis à la place.",
           "da-DK": "Den europæiske formular med reparationsoplysninger står i Indstillinger, men kan ikke slås til endnu. Kunderne får dit overslag i stedet.",
           "cs-CZ": "Evropský formulář s informacemi o opravě je v Nastavení, ale zatím ho nelze zapnout. Zákazníci místo něj dostanou váš rozpočet.",
           "ar-EG": "يظهر النموذج الأوروبي لمعلومات الإصلاح في الإعدادات، لكن لا يمكن تشغيله بعد. ويحصل الزبائن على تقديرك بدلًا منه.",
-          "zh-CN": "设置中列有欧洲维修信息表，但目前还不能打开。顾客收到的是你的报价。",
-          "zh-TW": "設定中列有歐洲維修資訊表，但目前還不能打開。顧客收到的是你的估價單。"
+          "zh-CN": "设置中列有欧洲维修信息表，但目前还不能打开。顾客收到的是您的报价。",
+          "zh-TW": "設定中列有歐洲維修資訊表，但目前還不能打開。顧客收到的是您的估價單。"
         },
         "why": {
           "en-US": "Since 31 July 2026 repairers in the EU may hand out this form. Nobody has to, but whoever does is bound to its terms for 30 days.",
@@ -36214,7 +36214,7 @@
         },
         "choice": {
           "en-US": "We left it off until its official words in our eight languages are compared with the EU's. If you want to use the form now, take it from the EU's own pages and fill it in by hand.",
-          "de-DE": "Wir lassen es aus, bis die amtlichen Worte in unseren Sprachen mit denen der EU verglichen sind. Willst du das Formular jetzt nutzen, nimm es von den Seiten der EU und füll es von Hand aus.",
+          "de-DE": "Wir lassen es aus, bis die amtlichen Worte in unseren Sprachen mit denen der EU verglichen sind. Wollen Sie das Formular jetzt nutzen, nehmen Sie es von den Seiten der EU und füllen Sie es von Hand aus.",
           "fr-FR": "Nous l’avons laissé désactivé tant que ses mots officiels dans nos langues n’ont pas été comparés à ceux de l’UE. Pour l’utiliser dès maintenant, prenez-le sur les pages de l’UE et remplissez-le à la main.",
           "da-DK": "Vi lader den være slået fra, til de officielle ord på vores sprog er sammenlignet med EU’s. Vil du bruge formularen nu, så tag den fra EU’s egne sider og udfyld den i hånden.",
           "cs-CZ": "Necháváme ho vypnutý, dokud nebudou jeho oficiální slova v našich jazycích porovnaná se zněním EU. Chcete-li formulář používat už teď, vezměte si ho ze stránek EU a vyplňte ručně.",
@@ -36252,23 +36252,23 @@
         },
         "why": {
           "en-US": "In Germany you have a right to the item you repaired until the bill is paid, as long as it belongs to your customer. A leased or borrowed item is another matter. Other countries have rules of their own.",
-          "de-DE": "In Deutschland hast du ein Pfandrecht an dem reparierten Gegenstand, bis bezahlt ist, sofern er deinem Kunden gehört. Bei geleasten oder geliehenen Sachen ist das anders. Andere Länder haben eigene Regeln.",
+          "de-DE": "In Deutschland haben Sie ein Pfandrecht an dem reparierten Gegenstand, bis bezahlt ist, sofern er Ihrem Kunden gehört. Bei geleasten oder geliehenen Sachen ist das anders. Andere Länder haben eigene Regeln.",
           "fr-FR": "En Allemagne, vous avez un droit sur l’objet réparé jusqu’au paiement, s’il appartient à votre client. Un objet loué ou prêté, c’est autre chose. D’autres pays ont leurs propres règles.",
           "da-DK": "I Tyskland har du pant i den ting, du har repareret, til regningen er betalt, hvis den tilhører din kunde. En leaset eller lånt ting er noget andet. Andre lande har deres egne regler.",
           "cs-CZ": "V Německu máte k opravené věci zástavní právo, dokud není zaplaceno, pokud patří vašemu zákazníkovi. U věci na leasing nebo půjčené je to jinak. Jiné země mají vlastní pravidla.",
           "ar-EG": "في ألمانيا لك حق في الغرض الذي أصلحته حتى سداد الفاتورة، ما دام ملكًا لزبونك. أما الغرض المؤجَّر أو المستعار فأمره مختلف. وللبلدان الأخرى قواعدها.",
-          "zh-CN": "在德国，只要物品属于你的顾客，在付清账单之前你对所修物品享有留置性的权利。租赁或借来的物品则不同。其他国家有各自的规定。",
-          "zh-TW": "在德國，只要物品屬於你的顧客，在付清帳單之前你對所修物品享有留置性的權利。租賃或借來的物品則不同。其他國家有各自的規定。"
+          "zh-CN": "在德国，只要物品属于您的顾客，在付清账单之前您对所修物品享有留置性的权利。租赁或借来的物品则不同。其他国家有各自的规定。",
+          "zh-TW": "在德國，只要物品屬於您的顧客，在付清帳單之前您對所修物品享有留置性的權利。租賃或借來的物品則不同。其他國家有各自的規定。"
         },
         "choice": {
           "en-US": "We leave the choice to the person at the counter, because a mistake either way is hard to undo. Agree in your team what to do, and ask how it is where you are.",
-          "de-DE": "Wir überlassen die Wahl der Person am Tresen, weil ein Fehler in beide Richtungen schwer zurückzunehmen ist. Sprecht im Team ab, was ihr tut, und frag nach, was bei dir gilt.",
+          "de-DE": "Wir überlassen die Wahl der Person am Tresen, weil ein Fehler in beide Richtungen schwer zurückzunehmen ist. Sprechen Sie im Team ab, was Sie tun, und fragen Sie nach, was bei Ihnen gilt.",
           "fr-FR": "Nous laissons le choix à la personne au comptoir, car une erreur est difficile à réparer dans un sens comme dans l’autre. Décidez en équipe quoi faire et demandez ce qui vaut chez vous.",
           "da-DK": "Vi overlader valget til den, der står ved disken, fordi en fejl er svær at rette op på begge veje. Aftal i teamet, hvad I gør, og spørg, hvad der gælder hos dig.",
           "cs-CZ": "Volbu necháváme na tom, kdo stojí u pultu, protože chyba se v obou směrech napravuje těžko. Dohodněte se v týmu, co dělat, a zeptejte se, co platí u vás.",
           "ar-EG": "نترك القرار لمن يقف عند المنضدة، لأن الخطأ في أي من الاتجاهين يصعب إصلاحه. اتفقوا في الفريق على ما تفعلونه، واسأل عمّا يسري في بلدك.",
-          "zh-CN": "我们把选择留给柜台的人，因为无论哪种错误都难以挽回。请在团队里商定做法，并问清楚你那里的规定。",
-          "zh-TW": "我們把選擇留給櫃檯的人，因為無論哪種錯誤都難以挽回。請在團隊裡商定做法，並問清楚你那裡的規定。"
+          "zh-CN": "我们把选择留给柜台的人，因为无论哪种错误都难以挽回。请在团队里商定做法，并问清楚您那里的规定。",
+          "zh-TW": "我們把選擇留給櫃檯的人，因為無論哪種錯誤都難以挽回。請在團隊裡商定做法，並問清楚您那裡的規定。"
         }
       },
       {
@@ -36312,13 +36312,13 @@
         },
         "choice": {
           "en-US": "Our letters are samples, and we stop before anything that can't be undone. Ask before you sell or throw away an item, or charge for storing it, and write your country's steps into Settings for your team.",
-          "de-DE": "Unsere Briefe sind Muster, und wir hören vor allem auf, was sich nicht zurücknehmen lässt. Frag nach, bevor du etwas verkaufst, wegwirfst oder Lagerkosten verlangst, und schreib die Schritte deines Landes für dein Team in die Einstellungen.",
+          "de-DE": "Unsere Briefe sind Muster, und wir hören vor allem auf, was sich nicht zurücknehmen lässt. Fragen Sie nach, bevor Sie etwas verkaufen, wegwerfen oder Lagerkosten verlangen, und schreiben Sie die Schritte Ihres Landes für Ihr Team in die Einstellungen.",
           "fr-FR": "Nos lettres sont des modèles, et nous nous arrêtons avant tout ce qui ne peut pas être défait. Demandez conseil avant de vendre ou de jeter un objet, ou de facturer sa garde, et notez les étapes de votre pays dans les Réglages pour votre équipe.",
           "da-DK": "Vores breve er eksempler, og vi stopper før alt, der ikke kan gøres om. Spørg, før du sælger eller smider noget ud eller tager penge for opbevaring, og skriv dit lands trin i Indstillinger til dit team.",
           "cs-CZ": "Naše dopisy jsou vzory a končíme přede vším, co nejde vzít zpět. Zeptejte se, než něco prodáte, vyhodíte nebo si naúčtujete uskladnění, a kroky své země zapište pro tým do Nastavení.",
           "ar-EG": "رسائلنا نماذج، ونتوقف قبل كل ما لا يمكن التراجع عنه. اسأل قبل بيع غرض أو التخلص منه أو تحصيل رسم تخزين، واكتب خطوات بلدك في الإعدادات لفريقك.",
-          "zh-CN": "我们的信件是样本，在任何无法挽回的步骤之前我们都会停下。出售、丢弃物品或收取保管费之前请先咨询，并把你所在国家的步骤写进设置供团队查看。",
-          "zh-TW": "我們的信件是範本，在任何無法挽回的步驟之前我們都會停下。出售、丟棄物品或收取保管費之前請先諮詢，並把你所在國家的步驟寫進設定供團隊查看。"
+          "zh-CN": "我们的信件是样本，在任何无法挽回的步骤之前我们都会停下。出售、丢弃物品或收取保管费之前请先咨询，并把您所在国家的步骤写进设置供团队查看。",
+          "zh-TW": "我們的信件是範本，在任何無法挽回的步驟之前我們都會停下。出售、丟棄物品或收取保管費之前請先諮詢，並把您所在國家的步驟寫進設定供團隊查看。"
         }
       },
       {
@@ -36340,7 +36340,7 @@
         },
         "does": {
           "en-US": "The app keeps no unlock code and no password. It tells your team not to write one into a note, and asks customers not to write one on the page for drop-offs.",
-          "de-DE": "Die App bewahrt keinen Entsperrcode und kein Passwort auf. Sie sagt deinem Team, dass keines in eine Notiz gehört, und bittet Kunden, auf der Seite für die Abgabe keines hinzuschreiben.",
+          "de-DE": "Die App bewahrt keinen Entsperrcode und kein Passwort auf. Sie sagt Ihrem Team, dass keines in eine Notiz gehört, und bittet Kunden, auf der Seite für die Abgabe keines hinzuschreiben.",
           "fr-FR": "L’application ne garde ni code de déverrouillage ni mot de passe. Elle dit à votre équipe de n’en noter aucun et demande aux clients de ne pas en écrire sur la page de dépôt.",
           "da-DK": "Appen gemmer ingen oplåsningskode og ingen adgangskode. Den siger til dit team, at den ikke hører til i en note, og beder kunderne om ikke at skrive en på siden for indlevering.",
           "cs-CZ": "Aplikace neuchovává odemykací kód ani heslo. Týmu říká, aby je nepsal do poznámky, a zákazníky prosí, aby je nepsali na stránku pro odevzdání.",
@@ -36360,7 +36360,7 @@
         },
         "choice": {
           "en-US": "We keep no code, because a code that isn't there can't get lost. Let the customer unlock the item and test it together. Tell your team what they may open, and say in your terms who takes care of a backup.",
-          "de-DE": "Wir bewahren keinen Code auf, denn was nicht da ist, kann nicht verloren gehen. Lass den Kunden entsperren und testet zusammen. Sag deinem Team, was es öffnen darf, und in deinen AGB, wer sich um eine Sicherung kümmert.",
+          "de-DE": "Wir bewahren keinen Code auf, denn was nicht da ist, kann nicht verloren gehen. Lassen Sie den Kunden entsperren und testen Sie zusammen. Sagen Sie Ihrem Team, was es öffnen darf, und in Ihren AGB, wer sich um eine Sicherung kümmert.",
           "fr-FR": "Nous ne gardons aucun code : ce qui n’est pas là ne peut pas se perdre. Laissez le client déverrouiller l’objet et testez-le ensemble. Dites à votre équipe ce qu’elle peut ouvrir, et dans vos conditions qui s’occupe d’une sauvegarde.",
           "da-DK": "Vi gemmer ingen kode, for det, der ikke er der, kan ikke blive væk. Lad kunden låse op, og test sammen. Sig til dit team, hvad det må åbne, og skriv i dine vilkår, hvem der sørger for en sikkerhedskopi.",
           "cs-CZ": "Žádný kód neuchováváme, protože co není, to se nemůže ztratit. Nechte zákazníka věc odemknout a vyzkoušejte ji spolu. Řekněte týmu, co smí otevřít, a v podmínkách, kdo se postará o zálohu.",
@@ -36379,7 +36379,7 @@
         ],
         "title": {
           "en-US": "What the app knows about your team",
-          "de-DE": "Was die App über dein Team weiß",
+          "de-DE": "Was die App über Ihr Team weiß",
           "fr-FR": "Ce que l’application sait de votre équipe",
           "da-DK": "Hvad appen ved om dit team",
           "cs-CZ": "Co aplikace ví o vašem týmu",
@@ -36389,13 +36389,13 @@
         },
         "does": {
           "en-US": "Jobs, notes, invoices and payments carry the name of the person behind them. Working time on a job is measured from the start; you can switch it off. Figures by person are off until you switch them on. Nobody is ranked.",
-          "de-DE": "An Aufträgen, Notizen, Rechnungen und Zahlungen steht, von wem sie sind. Die Arbeitszeit an einem Auftrag wird von Anfang an gemessen; du kannst das ausschalten. Zahlen nach Person sind aus, bis du sie einschaltest. Niemand bekommt einen Rang.",
+          "de-DE": "An Aufträgen, Notizen, Rechnungen und Zahlungen steht, von wem sie sind. Die Arbeitszeit an einem Auftrag wird von Anfang an gemessen; Sie können das ausschalten. Zahlen nach Person sind aus, bis Sie sie einschalten. Niemand bekommt einen Rang.",
           "fr-FR": "Les réparations, notes, factures et paiements portent le nom de la personne concernée. Le temps passé sur une réparation est mesuré dès le départ ; vous pouvez l’arrêter. Les chiffres par personne sont désactivés jusqu’à ce que vous les activiez. Personne n’est classé.",
           "da-DK": "Opgaver, noter, fakturaer og betalinger bærer navnet på den, der står bag. Arbejdstiden på en opgave måles fra starten; du kan slå det fra. Tal pr. person er slået fra, til du slår dem til. Ingen bliver rangeret.",
           "cs-CZ": "Zakázky, poznámky, faktury a platby nesou jméno toho, kdo za nimi stojí. Čas práce na zakázce se měří od začátku; můžete to vypnout. Čísla podle osob jsou vypnutá, dokud je nezapnete. Nikdo se neřadí do pořadí.",
           "ar-EG": "تحمل الأعمال والملاحظات والفواتير والدفعات اسم من قام بها. ويُقاس وقت العمل من البداية ويمكنك إيقافه. أما الأرقام حسب الشخص فمتوقفة حتى تشغّلها. ولا يُرتَّب أحد.",
-          "zh-CN": "维修单、备注、发票和付款都带有经手人的姓名。维修用时从一开始就会计时，你可以关闭。按人统计的数字默认关闭，由你打开。不对任何人排名。",
-          "zh-TW": "維修單、備註、發票和付款都帶有經手人的姓名。維修用時從一開始就會計時，你可以關閉。按人統計的數字預設關閉，由你打開。不對任何人排名。"
+          "zh-CN": "维修单、备注、发票和付款都带有经手人的姓名。维修用时从一开始就会计时，您可以关闭。按人统计的数字默认关闭，由您打开。不对任何人排名。",
+          "zh-TW": "維修單、備註、發票和付款都帶有經手人的姓名。維修用時從一開始就會計時，您可以關閉。按人統計的數字預設關閉，由您打開。不對任何人排名。"
         },
         "why": {
           "en-US": "In the EU and the United Kingdom your team must know what is kept about them and why. In Germany a works council has a say when a device can watch what people do.",
@@ -36409,7 +36409,7 @@
         },
         "choice": {
           "en-US": "We measure time because it shows how long a repair really takes. Tell your team in writing what is kept and why before they start, and ask them before you switch on the figures by person.",
-          "de-DE": "Wir messen die Zeit, weil sie zeigt, wie lange eine Reparatur wirklich dauert. Sag deinem Team vor dem Start schriftlich, was aufgehoben wird und warum, und frag es, bevor du Zahlen nach Person einschaltest.",
+          "de-DE": "Wir messen die Zeit, weil sie zeigt, wie lange eine Reparatur wirklich dauert. Sagen Sie Ihrem Team vor dem Start schriftlich, was aufgehoben wird und warum, und fragen Sie es, bevor Sie Zahlen nach Person einschalten.",
           "fr-FR": "Nous mesurons le temps parce qu’il montre combien dure vraiment une réparation. Dites par écrit à votre équipe, avant qu’elle commence, ce qui est gardé et pourquoi, et demandez-lui avant d’activer les chiffres par personne.",
           "da-DK": "Vi måler tiden, fordi den viser, hvor længe en reparation virkelig tager. Fortæl dit team skriftligt, før det går i gang, hvad der gemmes og hvorfor, og spørg det, før du slår tal pr. person til.",
           "cs-CZ": "Čas měříme, protože ukazuje, jak dlouho oprava opravdu trvá. Než tým začne, řekněte mu písemně, co se uchovává a proč, a zeptejte se ho, než zapnete čísla podle osob.",
@@ -36438,13 +36438,13 @@
         },
         "does": {
           "en-US": "You write the terms. Customers sign for them at the drop-off, and the slip names the version. The page on which they agree to an estimate links to the address you set.",
-          "de-DE": "Die AGB schreibst du. Kunden unterschreiben bei der Annahme dafür, und der Annahmeschein nennt die Version. Die Seite, auf der sie einem Kostenvoranschlag zustimmen, verweist auf die Adresse, die du einträgst.",
+          "de-DE": "Die AGB schreiben Sie. Kunden unterschreiben bei der Annahme dafür, und der Annahmeschein nennt die Version. Die Seite, auf der sie einem Kostenvoranschlag zustimmen, verweist auf die Adresse, die Sie eintragen.",
           "fr-FR": "Vous écrivez les conditions. Les clients les signent au dépôt, et le bon indique la version. La page où ils acceptent un devis renvoie à l’adresse que vous indiquez.",
           "da-DK": "Du skriver vilkårene. Kunderne skriver under på dem ved indleveringen, og sedlen nævner versionen. Siden, hvor de siger ja til et overslag, henviser til den adresse, du angiver.",
           "cs-CZ": "Podmínky píšete vy. Zákazníci je podepisují při příjmu a lístek uvádí verzi. Stránka, kde souhlasí s rozpočtem, odkazuje na adresu, kterou zadáte.",
           "ar-EG": "أنت من يكتب الشروط. ويوقّع عليها الزبائن عند التسليم، وتذكر القسيمة رقم النسخة. أما الصفحة التي يوافقون فيها على التقدير فتشير إلى العنوان الذي تحدده.",
-          "zh-CN": "条款由你撰写。顾客在送修时签字确认，收件单写明版本。顾客同意报价的页面会链接到你填写的地址。",
-          "zh-TW": "條款由你撰寫。顧客在送修時簽字確認，收件單寫明版本。顧客同意估價的頁面會連結到你填寫的網址。"
+          "zh-CN": "条款由您撰写。顾客在送修时签字确认，收件单写明版本。顾客同意报价的页面会链接到您填写的地址。",
+          "zh-TW": "條款由您撰寫。顧客在送修時簽字確認，收件單寫明版本。顧客同意估價的頁面會連結到您填寫的網址。"
         },
         "why": {
           "en-US": "Courts judge standard terms clause by clause, and an invalid clause can fall away completely.",
@@ -36458,13 +36458,13 @@
         },
         "choice": {
           "en-US": "The app writes no terms for you. Publish them before the first drop-off, and think of estimates, fees, warranty, data on devices, old parts and items nobody collects. Keep the same text at the address in Settings.",
-          "de-DE": "Die App schreibt dir keine AGB. Veröffentliche sie vor der ersten Annahme, und denk an Kostenvoranschläge, Gebühren, Gewährleistung, Daten auf Geräten, alte Teile und Dinge, die niemand abholt. Unter der Adresse in den Einstellungen soll derselbe Text stehen.",
+          "de-DE": "Die App schreibt Ihnen keine AGB. Veröffentlichen Sie sie vor der ersten Annahme, und denken Sie an Kostenvoranschläge, Gebühren, Gewährleistung, Daten auf Geräten, alte Teile und Dinge, die niemand abholt. Unter der Adresse in den Einstellungen soll derselbe Text stehen.",
           "fr-FR": "L’application n’écrit pas de conditions pour vous. Publiez-les avant le premier dépôt et pensez aux devis, aux frais, à la garantie, aux données des appareils, aux anciennes pièces et aux objets non retirés. Gardez le même texte à l’adresse indiquée dans les Réglages.",
           "da-DK": "Appen skriver ingen vilkår for dig. Udgiv dem før den første indlevering, og tænk på overslag, gebyrer, garanti, data på enheder, gamle dele og ting, som ingen henter. Hav den samme tekst på adressen i Indstillinger.",
           "cs-CZ": "Podmínky za vás aplikace nepíše. Zveřejněte je před prvním příjmem a myslete na rozpočty, poplatky, záruku, data v zařízeních, staré díly a nevyzvednuté věci. Na adrese v Nastavení mějte stejný text.",
           "ar-EG": "لا يكتب التطبيق الشروط نيابة عنك. انشرها قبل أول تسليم، وفكّر في التقديرات والرسوم والضمان والبيانات على الأجهزة والقطع القديمة والأغراض غير المستلمة. واجعل النص نفسه في العنوان المحدد في الإعدادات.",
-          "zh-CN": "应用不会替你撰写条款。请在第一次收件之前发布，并考虑报价、费用、质保、设备上的数据、旧零件以及无人领取的物品。设置中填写的地址应显示同一份文本。",
-          "zh-TW": "應用程式不會替你撰寫條款。請在第一次收件之前發布，並考慮估價、費用、保固、裝置上的資料、舊零件以及無人領取的物品。設定中填寫的網址應顯示同一份文字。"
+          "zh-CN": "应用不会替您撰写条款。请在第一次收件之前发布，并考虑报价、费用、质保、设备上的数据、旧零件以及无人领取的物品。设置中填写的地址应显示同一份文本。",
+          "zh-TW": "應用程式不會替您撰寫條款。請在第一次收件之前發布，並考慮估價、費用、保固、裝置上的資料、舊零件以及無人領取的物品。設定中填寫的網址應顯示同一份文字。"
         }
       },
       {
@@ -36489,13 +36489,13 @@
         },
         "does": {
           "en-US": "You write it. The app's page for customers links to it.",
-          "de-DE": "Du schreibst es. Die Seite der App für Kunden verweist darauf.",
+          "de-DE": "Sie schreiben es. Die Seite der App für Kunden verweist darauf.",
           "fr-FR": "Vous l’écrivez. La page de l’application pour les clients y renvoie.",
           "da-DK": "Du skriver den. Appens side til kunder henviser til den.",
           "cs-CZ": "Píšete ho vy. Stránka aplikace pro zákazníky na něj odkazuje.",
           "ar-EG": "أنت من يكتبه. وتشير إليه صفحة الزبائن في التطبيق.",
-          "zh-CN": "由你撰写。应用的顾客页面会链接到它。",
-          "zh-TW": "由你撰寫。應用程式的顧客頁面會連結到它。"
+          "zh-CN": "由您撰写。应用的顾客页面会链接到它。",
+          "zh-TW": "由您撰寫。應用程式的顧客頁面會連結到它。"
         },
         "why": {
           "en-US": "What belongs in it depends on your legal form: who represents the company, its register number, its VAT ID, and a fast way to reach you.",
@@ -36509,13 +36509,13 @@
         },
         "choice": {
           "en-US": "The app fills in nothing for you. Your tax number (Steuernummer) belongs on invoices, where the app prints it, and not in this text.",
-          "de-DE": "Die App füllt nichts für dich aus. Deine Steuernummer gehört auf Rechnungen, wo die App sie druckt, und nicht in diesen Text.",
+          "de-DE": "Die App füllt nichts für Sie aus. Ihre Steuernummer gehört auf Rechnungen, wo die App sie druckt, und nicht in diesen Text.",
           "fr-FR": "L’application ne remplit rien pour vous. Votre numéro fiscal (Steuernummer) va sur les factures, où l’application l’imprime, et pas dans ce texte.",
           "da-DK": "Appen udfylder intet for dig. Dit skattenummer (Steuernummer) hører til på fakturaer, hvor appen skriver det, og ikke i denne tekst.",
           "cs-CZ": "Aplikace za vás nic nevyplní. Vaše daňové číslo (Steuernummer) patří na faktury, kam ho aplikace tiskne, a ne do tohoto textu.",
           "ar-EG": "لا يملأ التطبيق شيئًا نيابة عنك. ورقمك الضريبي (Steuernummer) مكانه الفواتير حيث يطبعه التطبيق، لا هذا النص.",
-          "zh-CN": "应用不会替你填写任何内容。你的税号（Steuernummer）应写在发票上，由应用打印，不要写进这份文本。",
-          "zh-TW": "應用程式不會替你填寫任何內容。你的稅號（Steuernummer）應寫在發票上，由應用程式列印，不要寫進這份文字。"
+          "zh-CN": "应用不会替您填写任何内容。您的税号（Steuernummer）应写在发票上，由应用打印，不要写进这份文本。",
+          "zh-TW": "應用程式不會替您填寫任何內容。您的稅號（Steuernummer）應寫在發票上，由應用程式列印，不要寫進這份文字。"
         }
       },
       {
@@ -36537,13 +36537,13 @@
         },
         "does": {
           "en-US": "You write it. The app stores customers' names, addresses, e-mails and phone numbers, their items with numbers and photos, signatures, estimates, answers, invoices, payments and messages.",
-          "de-DE": "Du schreibst sie. Die App speichert Namen, Anschriften, E-Mail-Adressen und Telefonnummern deiner Kunden, ihre Gegenstände mit Nummern und Fotos, Unterschriften, Kostenvoranschläge, Antworten, Rechnungen, Zahlungen und Nachrichten.",
+          "de-DE": "Sie schreiben sie. Die App speichert Namen, Anschriften, E-Mail-Adressen und Telefonnummern Ihrer Kunden, ihre Gegenstände mit Nummern und Fotos, Unterschriften, Kostenvoranschläge, Antworten, Rechnungen, Zahlungen und Nachrichten.",
           "fr-FR": "Vous l’écrivez. L’application enregistre les noms, adresses, e-mails et numéros de téléphone des clients, leurs objets avec numéros et photos, les signatures, devis, réponses, factures, paiements et messages.",
           "da-DK": "Du skriver den. Appen gemmer kundernes navne, adresser, e-mails og telefonnumre, deres ting med numre og billeder, underskrifter, overslag, svar, fakturaer, betalinger og beskeder.",
           "cs-CZ": "Píšete ji vy. Aplikace ukládá jména, adresy, e-maily a telefony zákazníků, jejich věci s čísly a fotkami, podpisy, rozpočty, odpovědi, faktury, platby a zprávy.",
           "ar-EG": "أنت من يكتبها. ويحفظ التطبيق أسماء الزبائن وعناوينهم وبريدهم وأرقام هواتفهم، وأغراضهم مع أرقامها وصورها، والتوقيعات والتقديرات والردود والفواتير والدفعات والرسائل.",
-          "zh-CN": "由你撰写。应用会保存顾客的姓名、地址、邮箱和电话，他们的物品及其编号和照片，以及签名、报价、答复、发票、付款和消息。",
-          "zh-TW": "由你撰寫。應用程式會保存顧客的姓名、地址、電子郵件和電話，他們的物品及其編號和照片，以及簽名、估價、答覆、發票、付款和訊息。"
+          "zh-CN": "由您撰写。应用会保存顾客的姓名、地址、邮箱和电话，他们的物品及其编号和照片，以及签名、报价、答复、发票、付款和消息。",
+          "zh-TW": "由您撰寫。應用程式會保存顧客的姓名、地址、電子郵件和電話，他們的物品及其編號和照片，以及簽名、估價、答覆、發票、付款和訊息。"
         },
         "why": {
           "en-US": "Only you know which hosting, e-mail, payment and parcel services you use, where they are, and what else you collect.",
@@ -36557,13 +36557,13 @@
         },
         "choice": {
           "en-US": "The app brings no finished text for your business. Name each service, what it gets and how long you keep things, and don't forget who sends your texts and who takes your payments online.",
-          "de-DE": "Die App bringt keinen fertigen Text für deinen Betrieb mit. Nenn jeden Dienst, was er bekommt und wie lange du etwas aufhebst, und vergiss nicht, wer deine SMS verschickt und wer Zahlungen online annimmt.",
+          "de-DE": "Die App bringt keinen fertigen Text für Ihren Betrieb mit. Nennen Sie jeden Dienst, was er bekommt und wie lange Sie etwas aufheben, und vergessen Sie nicht, wer Ihre SMS verschickt und wer Zahlungen online annimmt.",
           "fr-FR": "L’application n’apporte pas de texte prêt pour votre entreprise. Nommez chaque service, ce qu’il reçoit et combien de temps vous gardez les choses, sans oublier qui envoie vos SMS et qui encaisse vos paiements en ligne.",
           "da-DK": "Appen har ingen færdig tekst til din virksomhed. Nævn hver tjeneste, hvad den får, og hvor længe du gemmer ting, og glem ikke, hvem der sender dine sms’er, og hvem der tager imod betalinger online.",
           "cs-CZ": "Hotový text pro vaši firmu aplikace nemá. Uveďte každou službu, co dostává a jak dlouho co uchováváte, a nezapomeňte, kdo posílá vaše SMS a kdo přijímá platby online.",
           "ar-EG": "لا يأتي التطبيق بنص جاهز لمنشأتك. اذكر كل خدمة وما تحصل عليه ومدة الحفظ، ولا تنس من يرسل رسائلك النصية ومن يستلم مدفوعاتك عبر الإنترنت.",
-          "zh-CN": "应用不提供适用于你企业的现成文本。请写明每项服务、它得到什么以及你保存多久，别忘了谁替你发短信、谁在线收款。",
-          "zh-TW": "應用程式不提供適用於你企業的現成文字。請寫明每項服務、它得到什麼以及你保存多久，別忘了誰替你發簡訊、誰在線上收款。"
+          "zh-CN": "应用不提供适用于您企业的现成文本。请写明每项服务、它得到什么以及您保存多久，别忘了谁替您发短信、谁在线收款。",
+          "zh-TW": "應用程式不提供適用於您企業的現成文字。請寫明每項服務、它得到什麼以及您保存多久，別忘了誰替您發簡訊、誰在線上收款。"
         }
       },
       {
@@ -36578,23 +36578,23 @@
         ],
         "title": {
           "en-US": "Whether everybody can use your pages",
-          "de-DE": "Ob alle deine Seiten benutzen können",
+          "de-DE": "Ob alle Ihre Seiten benutzen können",
           "fr-FR": "Si tout le monde peut utiliser vos pages",
           "da-DK": "Om alle kan bruge dine sider",
           "cs-CZ": "Zda vaše stránky může používat každý",
           "ar-EG": "هل يستطيع الجميع استخدام صفحاتك",
-          "zh-CN": "是否人人都能使用你的页面",
-          "zh-TW": "是否人人都能使用你的頁面"
+          "zh-CN": "是否人人都能使用您的页面",
+          "zh-TW": "是否人人都能使用您的頁面"
         },
         "does": {
           "en-US": "Our tests check the page for drop-offs for common barriers. Your own statement about it has a place among the legal texts.",
-          "de-DE": "Unsere Tests prüfen die Seite für die Abgabe auf häufige Barrieren. Deine eigene Erklärung dazu hat einen Platz bei den Rechtstexten.",
+          "de-DE": "Unsere Tests prüfen die Seite für die Abgabe auf häufige Barrieren. Ihre eigene Erklärung dazu hat einen Platz bei den Rechtstexten.",
           "fr-FR": "Nos tests vérifient les obstacles courants sur la page de dépôt. Votre propre déclaration a sa place parmi les textes légaux.",
           "da-DK": "Vores test undersøger siden for indlevering for almindelige barrierer. Din egen erklæring har en plads blandt de juridiske tekster.",
           "cs-CZ": "Naše testy kontrolují běžné překážky na stránce pro odevzdání. Vaše vlastní prohlášení má místo mezi právními texty.",
           "ar-EG": "تفحص اختباراتنا صفحة التسليم بحثًا عن العوائق الشائعة. ولبيانك الخاص مكان بين النصوص القانونية.",
-          "zh-CN": "我们的测试会检查送修页面上常见的障碍。你自己的声明可以放在法律文本中。",
-          "zh-TW": "我們的測試會檢查送修頁面上常見的障礙。你自己的聲明可以放在法律文字中。"
+          "zh-CN": "我们的测试会检查送修页面上常见的障碍。您自己的声明可以放在法律文本中。",
+          "zh-TW": "我們的測試會檢查送修頁面上常見的障礙。您自己的聲明可以放在法律文字中。"
         },
         "why": {
           "en-US": "The EU's rules hold for selling online, but not for services of the smallest businesses: fewer than ten people and at most two million euros a year.",
@@ -36608,13 +36608,13 @@
         },
         "choice": {
           "en-US": "We publish no statement for you, because we don't know what you add. If the rules hold for you, write one. Your own pictures and texts count too.",
-          "de-DE": "Wir veröffentlichen keine Erklärung für dich, weil wir nicht wissen, was du ergänzt. Gelten die Regeln für dich, schreib eine. Auch deine eigenen Bilder und Texte zählen.",
+          "de-DE": "Wir veröffentlichen keine Erklärung für Sie, weil wir nicht wissen, was Sie ergänzen. Gelten die Regeln für Sie, schreiben Sie eine. Auch Ihre eigenen Bilder und Texte zählen.",
           "fr-FR": "Nous ne publions pas de déclaration pour vous, car nous ne savons pas ce que vous ajoutez. Si les règles valent pour vous, écrivez-en une. Vos images et vos textes comptent aussi.",
           "da-DK": "Vi udgiver ingen erklæring for dig, fordi vi ikke ved, hvad du tilføjer. Gælder reglerne for dig, så skriv en. Dine egne billeder og tekster tæller også.",
           "cs-CZ": "Žádné prohlášení za vás nezveřejňujeme, protože nevíme, co přidáte. Platí-li pro vás pravidla, napište ho. Počítají se i vaše obrázky a texty.",
           "ar-EG": "لا ننشر بيانًا نيابة عنك لأننا لا نعرف ما تضيفه. وإن كانت القواعد تسري عليك فاكتب بيانًا. وصورك ونصوصك محسوبة أيضًا.",
-          "zh-CN": "我们不替你发布声明，因为不知道你会添加什么。如果这些规定适用于你，请自行撰写。你自己的图片和文字也算在内。",
-          "zh-TW": "我們不替你發布聲明，因為不知道你會加入什麼。如果這些規定適用於你，請自行撰寫。你自己的圖片和文字也算在內。"
+          "zh-CN": "我们不替您发布声明，因为不知道您会添加什么。如果这些规定适用于您，请自行撰写。您自己的图片和文字也算在内。",
+          "zh-TW": "我們不替您發布聲明，因為不知道您會加入什麼。如果這些規定適用於您，請自行撰寫。您自己的圖片和文字也算在內。"
         }
       },
       {
