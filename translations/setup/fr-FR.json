@@ -440,7 +440,7 @@
   "setup.points.title": "Points que personne n’a vérifiés pour vous",
   "setup.points.short": "Certains points de fiscalité et de droit sont ouverts. L’application choisit chaque fois la voie prudente.",
   "setup.points.read": "Les lire",
-  "setup.points.sub": "Ni avocat ni conseiller fiscal n’a confirmé ces points. L’application se comporte ainsi jusqu’à ce que vous en sachiez plus pour votre atelier. Si l’un d’eux compte pour vous, demandez à votre propre conseiller.",
+  "setup.points.sub": "Ni avocat ni conseiller fiscal n’a confirmé ces points. L’application se comporte ainsi jusqu’à ce que vous en sachiez plus pour votre atelier. Si l’un d’eux compte pour vous, demandez à votre propre conseiller. Adminium en donne d’autres, avec les raisons, dans le Studio sous « Points à vérifier ».",
   "setup.points.texts": "Tous les textes sont des projets",
   "setup.points.texts.sub": "Les textes des e-mails, des devis et des courriers sont des suggestions. Vos conditions générales et votre politique de confidentialité, c’est à vous de les écrire.",
   "setup.points.till": "Paiements à votre caisse",

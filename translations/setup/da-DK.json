@@ -440,7 +440,7 @@
   "setup.points.title": "Punkter, som ingen har tjekket for dig",
   "setup.points.short": "Nogle punkter om skat og jura er åbne. Appen vælger den forsigtige vej i dem alle.",
   "setup.points.read": "Læs dem",
-  "setup.points.sub": "Ingen advokat og ingen skatterådgiver har bekræftet disse punkter. Sådan gør appen, indtil du ved bedre for dit værksted. Hvis et af dem er vigtigt for dig, så spørg din egen rådgiver.",
+  "setup.points.sub": "Ingen advokat og ingen skatterådgiver har bekræftet disse punkter. Sådan gør appen, indtil du ved bedre for dit værksted. Hvis et af dem er vigtigt for dig, så spørg din egen rådgiver. Adminium viser flere af dem, med begrundelser, i Studio under “Punkter at få tjekket”.",
   "setup.points.texts": "Alle tekster er udkast",
   "setup.points.texts.sub": "Ordene i mails, på overslag og i breve er forslag. Dine vilkår og din privatlivspolitik skriver du selv.",
   "setup.points.till": "Betalinger ved jeres kasse",

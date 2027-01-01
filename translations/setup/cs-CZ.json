@@ -454,7 +454,7 @@
   "setup.points.title": "Body, které za vás nikdo nezkontroloval",
   "setup.points.short": "Některé daňové a právní body jsou otevřené. Aplikace jde vždy opatrnější cestou.",
   "setup.points.read": "Přečíst",
-  "setup.points.sub": "Tyto body nepotvrdil žádný právník ani daňový poradce. Aplikace se takto chová, dokud pro svou opravnu nebudete vědět víc. Je-li pro vás některý důležitý, zeptejte se svého poradce.",
+  "setup.points.sub": "Tyto body nepotvrdil žádný právník ani daňový poradce. Aplikace se takto chová, dokud pro svou opravnu nebudete vědět víc. Je-li pro vás některý důležitý, zeptejte se svého poradce. Další, i s důvody, najdete v Adminiu ve Studiu pod „Body ke kontrole“.",
   "setup.points.texts": "Všechny texty jsou návrhy",
   "setup.points.texts.sub": "Slova v e-mailech, kalkulacích a dopisech jsou návrhy. Obchodní podmínky a zásady ochrany osobních údajů píšete sami.",
   "setup.points.till": "Platby na vaší pokladně",

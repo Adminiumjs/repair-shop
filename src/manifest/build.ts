@@ -4,6 +4,7 @@
  */
 import { SAMPLE_FILE } from "../data/sample/file.ts";
 import { TEAM } from "../data/sample/team.ts";
+import { POINTS_TO_CHECK } from "../legal/points-to-check.ts";
 import { emailTemplates } from "../manifest-words/emails.ts";
 import { textTemplates } from "../manifest-words/texts.ts";
 import { ADD_ONS } from "./add-ons.ts";
@@ -70,6 +71,7 @@ export function buildManifest(): Record<string, unknown> {
     books: BOOKS,
     issues: ISSUES,
     legal: LEGAL,
+    points: POINTS_TO_CHECK,
     statusPages: STATUS_PAGES,
     outbox: OUTBOX,
     emailTemplates: emailTemplates(l),

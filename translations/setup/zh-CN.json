@@ -398,7 +398,7 @@
   "setup.points.title": "没有人替你核实过的事项",
   "setup.points.short": "有些税务和法律问题尚无定论。应用在每一项上都采取谨慎的做法。",
   "setup.points.read": "去看看",
-  "setup.points.sub": "没有律师或税务顾问确认过这些事项。在你了解适合自己店铺的做法之前，应用就这样处理。如果某一项对你很重要，请咨询你自己的顾问。",
+  "setup.points.sub": "没有律师或税务顾问确认过这些事项。在你了解适合自己店铺的做法之前，应用就这样处理。如果某一项对你很重要，请咨询你自己的顾问。更多事项及其原因，见 Adminium 的 Studio 中的“待核对事项”。",
   "setup.points.texts": "所有文字都是草稿",
   "setup.points.texts.sub": "邮件、报价单和信件中的文字只是建议。条款和隐私声明要由你自己写。",
   "setup.points.till": "收银台的付款",
