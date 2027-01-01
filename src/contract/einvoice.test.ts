@@ -33,8 +33,8 @@ function working(shop: Shop) {
   };
   const line = (title: string, price: number, more: Row = {}) => ({ type: "work", title, quantity: 1, price, source: "package", ...more });
   /** A drop-off that is done, and what its invoice is asked for. */
-  const work = async (counter: StaffPort, buyer: Buyer | null, lines: readonly Row[] = [line("Large service", 89)]) => {
-    const taken = await shop.dropOff(null, [{ price_type: "list", children: { job_lines: lines as never } }]);
+  const work = async (counter: StaffPort, buyer: Buyer | null, lines: readonly Row[] = [line("Large service", 89)], who: Row | null = null) => {
+    const taken = await shop.dropOff(who, [{ price_type: "list", children: { job_lines: lines as never } }]);
     await shop.set("jobs", taken.jobs[0]!["id"], { state: "ready", outcome: "repaired" }, shop.staff.bench.caller);
     const b = (await readBilling(counter, String(taken.jobs[0]!["id"])))!;
     const ticked = b.jobs.flatMap((j) => j.lines.filter((l) => tickedAtFirst(j).includes(l.id)).map((l) => l.line!));
@@ -47,6 +47,8 @@ function working(shop: Shop) {
     expect(reply.status, url).toBe(200);
     return reply.text();
   };
+  /** Somebody who can be written to: Adminium sends nothing to example.com. This goes no further than the test's own mail sink. */
+  const mailed = (name: string) => shop.person(undefined, { name, email: `${name.toLowerCase().replaceAll(" ", ".")}@customers.local` });
   /** The mail to whom the work was for, with the papers on it. */
   const mail = async (what: { person: Row | null }, subject: RegExp) => {
     const to = String(what.person!["email"]).toLowerCase();
@@ -55,7 +57,7 @@ function working(shop: Shop) {
       return all.find((m) => JSON.stringify(m["to"]).toLowerCase().includes(to) && subject.test(String(m["subject"])));
     }, `the mail ${String(subject)} to ${to}`, 150_000, 1_500);
   };
-  return { port, line, work, settings, text, mail };
+  return { port, line, work, settings, text, mail, mailed };
 }
 
 describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? "" : `, skipped: ${skipped}`}`, () => {
@@ -63,7 +65,7 @@ describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? ""
     describe.skipIf(!available)(`on ${engine}`, { timeout: 300_000 }, () => {
       describe("a shop that has the add-on", () => {
         const shop = shopOn(engine as Engine, "einv", PORT_BASE + 240 + i * 4, { addOns: ["invoices"] });
-        const { port, line, work, settings, text, mail } = working(shop);
+        const { port, line, work, settings, text, mail, mailed } = working(shop);
         let counter: StaffPort;
         let manager: StaffPort;
         const count = async () => (await shop.rows("invoices")).length;
@@ -77,7 +79,7 @@ describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? ""
         }, 120_000);
 
         it("sends the invoice as a PDF that names the shop, before anybody typed a name in the add-on", async () => {
-          const what = await work(counter, FIRM);
+          const what = await work(counter, FIRM, undefined, await mailed("Pia Paper"));
           const made = await moneyTill.bill(counter, what);
           const got = await mail(what, new RegExp(String(made["number"])));
           expect(got["attachments"], JSON.stringify(got)).toHaveLength(1);
@@ -87,6 +89,11 @@ describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? ""
           const own = shop.at.settings;
           for (const part of [String(own["shop_name"]), String(own["street"])]) expect(page, part).toContain(part.replaceAll("&", "&amp;"));
           expect(page).not.toMatch(/>\s*Adminium\s*</);
+          // And its credit note the same way.
+          const note = await takeOff(manager, String(made["id"]), 20, "The bell was scratched", newPress());
+          const told = await mail(what, new RegExp(String(note["number"])));
+          expect(told["attachments"], JSON.stringify(told)).toHaveLength(1);
+          expect(String(told["text"])).toContain("The credit note is attached.");
         });
 
         it("sends it at once and without a paper while the add-on is switched off for the shop", async () => {
@@ -94,7 +101,7 @@ describe.skipIf(skipped !== null)(`invoices as e-invoices${skipped === null ? ""
           try {
             const off = await port("counter");
             expect(off.addOns()).not.toContain("invoices");
-            const what = await work(off, FIRM);
+            const what = await work(off, FIRM, undefined, await mailed("Nora Nopaper"));
             const made = await moneyTill.bill(off, what);
             const got = await mail(what, new RegExp(String(made["number"])));
             expect([got["attachments"] ?? [], String(got["text"]).match(/attached|being prepared/i)]).toEqual([[], null]);
