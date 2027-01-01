@@ -552,5 +552,6 @@
   "setup.set.bad.url": "请输入完整网址，例如 https://www.example.com/terms",
   "setup.answers.offline": "顾客还不能在线回复",
   "setup.answers.offlineSub": "Adminium 没有公网地址。在此之前，邮件和短信会请顾客打电话。",
-  "setup.answers.terms": "使用顾客页面上的条款"
+  "setup.answers.terms": "使用顾客页面上的条款",
+  "setup.set.letters": "发票和贷记单以相同的字母开头，两份单据可能会有相同的编号。请为发票选择其他字母。"
 }

@@ -553,6 +553,16 @@ describe("the settings", () => {
     expect(readAll({ invoice_prefix: "" }, { invoice_prefix: "RE-" }, "en-US").faults).toEqual({});
     expect(readAll({}, null, "en-US")).toEqual({ patch: {}, faults: {} });
   });
+  it("tells a shop whose invoices and credit notes have the same letters already", async () => {
+    const said = "Invoices and credit notes begin with the same letters";
+    const world = await open("settings", { rest: "invoices" });
+    expect(textOf(page())).not.toContain(said);
+    clean();
+    const settings = world.rows.get("settings")![0]!;
+    settings["credit_prefix"] = settings["invoice_prefix"];
+    await open("settings", { rest: "invoices", world });
+    expect(textOf(page())).toContain(said);
+  });
   it("somebody new stands in the team once, after a lost answer too", async () => {
     const world = await open("settings");
     await press(control(page(), "Team"));

@@ -842,5 +842,7 @@
   "Parts": "القطع",
   "Has parts": "يتضمن قطعًا",
   "Currency of its own invoice": "عملة فاتورتها الخاصة",
-  "Currency of the drop-off": "عملة التسليم"
+  "Currency of the drop-off": "عملة التسليم",
+  "Invoices and credit notes begin alike": "تبدأ الفواتير والإشعارات الدائنة بالحروف نفسها",
+  "Different letters for invoices and credit notes": "حروف مختلفة للفواتير والإشعارات الدائنة"
 }

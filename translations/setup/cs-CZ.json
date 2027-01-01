@@ -608,5 +608,6 @@
   "setup.set.bad.url": "Zadejte celou adresu, například https://www.example.com/terms",
   "setup.answers.offline": "Zákazníci zatím nemohou odpovědět online",
   "setup.answers.offlineSub": "Adminium nemá adresu na internetu. Do té doby e-maily a SMS prosí zákazníky, aby zavolali.",
-  "setup.answers.terms": "Převzít z vaší stránky"
+  "setup.answers.terms": "Převzít z vaší stránky",
+  "setup.set.letters": "Faktury a dobropisy začínají stejnými písmeny, takže dva doklady mohou mít stejné číslo. Zvolte pro faktury jiná písmena."
 }

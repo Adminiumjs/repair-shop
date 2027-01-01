@@ -594,5 +594,6 @@
   "setup.set.bad.url": "Skriv en hel adresse, for eksempel https://www.example.com/terms",
   "setup.answers.offline": "Kunder kan ikke svare online endnu",
   "setup.answers.offlineSub": "Adminium har ingen adresse på internettet. Indtil da beder mails og sms’er dine kunder om at ringe.",
-  "setup.answers.terms": "Tag vilkårene fra din side til kunder"
+  "setup.answers.terms": "Tag vilkårene fra din side til kunder",
+  "setup.set.letters": "Fakturaer og kreditnotaer begynder med de samme bogstaver, så to papirer kan få samme nummer. Vælg andre bogstaver til dine fakturaer."
 }

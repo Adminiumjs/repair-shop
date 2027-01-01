@@ -62,6 +62,8 @@ export function holds(condition: Record<string, unknown>, row: Row): boolean {
     case "gte": return compare((a, b) => a >= b);
     case "lt": return compare((a, b) => a < b);
     case "lte": return compare((a, b) => a <= b);
+    // Two columns with the same value, both filled.
+    case "same": return row[raw[0]] != null && same(row[raw[0]], row[raw[1]]);
     case "isNull": return (row[raw] ?? null) === null;
     case "and": return (raw as Record<string, unknown>[]).every((c) => holds(c, row));
     case "or": return (raw as Record<string, unknown>[]).some((c) => holds(c, row));

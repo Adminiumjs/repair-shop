@@ -73,6 +73,12 @@ const FORMS: Record<string, Record<"transfer_account" | "transfer_bank_code", (n
   GB: { transfer_account: (n) => /^\d{8}$/.test(n), transfer_bank_code: (n) => /^\d{6}$/.test(n) },
 };
 
+/** Whether both begin with the same letters, or both with none. What a role may not read counts as it was from the start. */
+export function lettersAlike(shop: Row): boolean {
+  const of = (c: string, start: string) => (c in shop ? str(shop[c]) ?? "" : start).toLowerCase();
+  return of("invoice_prefix", "RE-") === of("credit_prefix", "CN-");
+}
+
 export type Typed = Partial<Record<SettingColumn, string | boolean>>;
 /** A setting as the page shows it before anybody typed. */
 export function shownOf(i: Item, shop: Row | null, locale: string): string | boolean {
@@ -129,7 +135,7 @@ export function readAll(typedIn: Typed, shop: Row | null, locale: string): { pat
     if (touched && days(n) <= days((n - 1) as 1 | 2)) faults[`collect_after_days_${n}`] = "order";
   }
   // Invoices and credit notes are counted apart: with the same letters two papers would have one number.
-  if (str(patch["invoice_prefix"])?.toLowerCase() === (str(shop?.["credit_prefix"]) ?? "CN-").toLowerCase()) faults.invoice_prefix = "same";
+  if ("invoice_prefix" in patch && lettersAlike({ ...shop, ...patch })) faults.invoice_prefix = "same";
   // Half an account helps nobody: whoever begins one is asked for the rest.
   if (Object.keys(patch).some((c) => isBank(c as SettingColumn))) {
     const of = (c: Bank) => str(c in patch ? patch[c] : shop?.[c]);

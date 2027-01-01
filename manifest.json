@@ -2745,6 +2745,84 @@
             "default": "CN-"
           },
           {
+            "ref": "letters_same",
+            "type": "int",
+            "label": {
+              "en-US": "Invoices and credit notes begin alike",
+              "de-DE": "Rechnungen und Rechnungskorrekturen beginnen gleich",
+              "fr-FR": "Factures et avoirs commencent par les mêmes lettres",
+              "da-DK": "Fakturaer og kreditnotaer begynder ens",
+              "cs-CZ": "Faktury a dobropisy začínají stejně",
+              "ar-EG": "تبدأ الفواتير والإشعارات الدائنة بالحروف نفسها",
+              "zh-CN": "发票和贷记单的开头相同",
+              "zh-TW": "發票和貸記單的開頭相同"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "same": [
+                          "invoice_prefix",
+                          "credit_prefix"
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "isNull": "invoice_prefix"
+                          },
+                          {
+                            "isNull": "credit_prefix"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
+            "ref": "letters_apart",
+            "type": "text",
+            "maxLength": 1,
+            "label": {
+              "en-US": "Different letters for invoices and credit notes",
+              "de-DE": "Verschiedene Buchstaben für Rechnungen und Rechnungskorrekturen",
+              "fr-FR": "Des lettres différentes pour les factures et les avoirs",
+              "da-DK": "Forskellige bogstaver til fakturaer og kreditnotaer",
+              "cs-CZ": "Různá písmena pro faktury a dobropisy",
+              "ar-EG": "حروف مختلفة للفواتير والإشعارات الدائنة",
+              "zh-CN": "发票和贷记单使用不同的字母",
+              "zh-TW": "發票和貸記單使用不同的字母"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "requiredWhen": {
+                "column": "letters_same",
+                "in": [
+                  1
+                ]
+              },
+              "changes": [
+                {
+                  "while": {
+                    "column": "letters_same",
+                    "in": [
+                      9
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
             "ref": "invoice_first_number",
             "type": "int",
             "label": {
@@ -31496,6 +31574,8 @@
             "answer_reminder_hours",
             "terms_url",
             "eu_form_on",
+            "letters_same",
+            "letters_apart",
             "invoice_due_days",
             "till_receipts_on",
             "collect_after_days_1",
@@ -32190,6 +32270,8 @@
             "answer_reminder_hours",
             "terms_url",
             "eu_form_on",
+            "letters_same",
+            "letters_apart",
             "invoice_due_days",
             "till_receipts_on",
             "collect_after_days_1",
@@ -32829,6 +32911,7 @@
             "terms_url",
             "invoice_prefix",
             "credit_prefix",
+            "letters_apart",
             "invoice_first_number",
             "invoice_due_days",
             "till_receipts_on",
@@ -32892,6 +32975,7 @@
             "terms_url",
             "invoice_prefix",
             "credit_prefix",
+            "letters_apart",
             "invoice_first_number",
             "invoice_due_days",
             "till_receipts_on",
@@ -33966,6 +34050,7 @@
             "terms_url",
             "invoice_prefix",
             "credit_prefix",
+            "letters_apart",
             "invoice_first_number",
             "invoice_due_days",
             "till_receipts_on",
@@ -34029,6 +34114,7 @@
             "terms_url",
             "invoice_prefix",
             "credit_prefix",
+            "letters_apart",
             "invoice_first_number",
             "invoice_due_days",
             "till_receipts_on",

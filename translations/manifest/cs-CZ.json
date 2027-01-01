@@ -842,5 +842,7 @@
   "Parts": "Díly",
   "Has parts": "Obsahuje díly",
   "Currency of its own invoice": "Měna vlastní faktury",
-  "Currency of the drop-off": "Měna příjmu"
+  "Currency of the drop-off": "Měna příjmu",
+  "Invoices and credit notes begin alike": "Faktury a dobropisy začínají stejně",
+  "Different letters for invoices and credit notes": "Různá písmena pro faktury a dobropisy"
 }

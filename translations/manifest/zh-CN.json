@@ -842,5 +842,7 @@
   "Parts": "零件",
   "Has parts": "含零件",
   "Currency of its own invoice": "自有发票的币种",
-  "Currency of the drop-off": "送修单的币种"
+  "Currency of the drop-off": "送修单的币种",
+  "Invoices and credit notes begin alike": "发票和贷记单的开头相同",
+  "Different letters for invoices and credit notes": "发票和贷记单使用不同的字母"
 }

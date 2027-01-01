@@ -552,5 +552,6 @@
   "setup.set.bad.url": "請輸入完整網址，例如 https://www.example.com/terms",
   "setup.answers.offline": "顧客還不能線上回覆",
   "setup.answers.offlineSub": "Adminium 沒有對外網址。在此之前，電子郵件和簡訊會請顧客來電。",
-  "setup.answers.terms": "使用顧客頁面上的條款"
+  "setup.answers.terms": "使用顧客頁面上的條款",
+  "setup.set.letters": "發票和貸記單以相同的字母開頭，兩份單據可能會有相同的編號。請為發票選擇其他字母。"
 }

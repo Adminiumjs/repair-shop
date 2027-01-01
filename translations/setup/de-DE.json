@@ -594,5 +594,6 @@
   "setup.set.bad.url": "Bitte eine ganze Adresse, wie https://www.example.com/agb",
   "setup.answers.offline": "Kunden können noch nicht online antworten",
   "setup.answers.offlineSub": "Adminium hat keine Adresse im Internet. Bis dahin bitten E-Mails und SMS deine Kunden, anzurufen.",
-  "setup.answers.terms": "Die AGB deiner Kundenseite nehmen"
+  "setup.answers.terms": "Die AGB deiner Kundenseite nehmen",
+  "setup.set.letters": "Rechnungen und Rechnungskorrekturen beginnen mit denselben Buchstaben. So können zwei Papiere dieselbe Nummer haben. Wähl andere Buchstaben für deine Rechnungen."
 }

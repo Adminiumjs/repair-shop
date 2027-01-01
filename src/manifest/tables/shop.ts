@@ -81,6 +81,10 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   // Invoices
   text("invoice_prefix", 12, "Invoice prefix", { ...opt, default: "RE-" }),
   text("credit_prefix", 12, "Credit note prefix", { ...opt, default: "CN-" }),
+  // Invoices and credit notes are counted apart: with the same letters two papers would have one number. Whoever gives them
+  // the same, on whatever page, is asked for what nobody can fill; a shop that has had them since before saves the rest.
+  int("letters_same", "Invoices and credit notes begin alike", { default: 0, rules: { formula: { if: [{ or: [{ same: ["invoice_prefix", "credit_prefix"] }, { and: [{ isNull: "invoice_prefix" }, { isNull: "credit_prefix" }] }] }, 1, 0] } } }),
+  text("letters_apart", 1, "Different letters for invoices and credit notes", { ...opt, rules: { personal: false, requiredWhen: { column: "letters_same", in: [1] }, changes: [{ while: { column: "letters_same", in: [9] } }] } }),
   int("invoice_first_number", "First invoice number", { default: 1, rules: { validation: { min: 1 } } }),
   int("invoice_due_days", "Invoices are due after (days)", { default: 14, rules: { validation: { min: 0, max: 90 } } }),
   bool("till_receipts_on", "Payments at the shop's own till may be noted", true),

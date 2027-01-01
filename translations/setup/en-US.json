@@ -594,5 +594,6 @@
   "setup.set.bad.url": "Type a whole address, like https://www.example.com/terms",
   "setup.answers.offline": "Customers cannot answer online yet",
   "setup.answers.offlineSub": "Adminium has no address on the internet. Until it has one, mails and texts ask your customers to call.",
-  "setup.answers.terms": "Take the terms from your page for customers"
+  "setup.answers.terms": "Take the terms from your page for customers",
+  "setup.set.letters": "Invoices and credit notes begin with the same letters, so two papers can have the same number. Choose other letters for your invoices."
 }

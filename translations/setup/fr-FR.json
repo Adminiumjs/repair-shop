@@ -594,5 +594,6 @@
   "setup.set.bad.url": "Saisissez une adresse complète, par exemple https://www.example.com/terms",
   "setup.answers.offline": "Les clients ne peuvent pas encore répondre en ligne",
   "setup.answers.offlineSub": "Adminium n’a pas d’adresse sur Internet. D’ici là, les e-mails et les SMS demandent à vos clients d’appeler.",
-  "setup.answers.terms": "Reprendre celles de votre page"
+  "setup.answers.terms": "Reprendre celles de votre page",
+  "setup.set.letters": "Les factures et les avoirs commencent par les mêmes lettres : deux documents peuvent donc avoir le même numéro. Choisissez d’autres lettres pour vos factures."
 }

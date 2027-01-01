@@ -23,7 +23,7 @@ import { ADMINIUM, isAtHome, PageSays } from "./CustomerPage.tsx";
 import { keepTyped, typedBefore } from "./kept.ts";
 import { MemberSheet } from "./Member.tsx";
 import { onEnter, refresh, toFault, useShop, Wrong } from "./parts.tsx";
-import { bankFields, isBank, ITEMS, readAll, SECTIONS, sectionOf, type Item, type Section, type SettingColumn, type Typed } from "./sections.ts";
+import { bankFields, isBank, type Item, ITEMS, lettersAlike, readAll, type Section, sectionOf, SECTIONS, type SettingColumn, type Typed } from "./sections.ts";
 import { faultWords, Setting, type Draft } from "./Setting.tsx";
 import { TeamWishes, ThisIsMe } from "./SignIn.tsx";
 
@@ -159,6 +159,7 @@ export default function Settings({ port, rest }: ScreenProps) {
               </div>
             </Card>
           )}
+          {section === "invoices" && shop !== null && lettersAlike(shop) ? <Say tone="warn" icon="circle-alert">{t("setup.set.letters")}</Say> : null}
           {section === "prices" && online === false ? <Say tone="warn" icon="link" title={t("setup.answers.offline")} act={money.mayChange ? <a className="btn" href={ADMINIUM.page} target="_top">{t("setup.page.do")}</a> : undefined}>{t("setup.answers.offlineSub")}</Say> : null}
           {section === "prices" ? <Say tone={money.currency === null ? "warn" : "n"} icon="wallet" act={<Btn onClick={() => goStaff("setup", "country")}>{t("setup.miss.currency.do")}</Btn>}>{money.currency === null ? t("setup.miss.currency") : t("setup.country.is", { c: money.currency })}</Say> : null}
           {section === "shop" ? <Say tone="n" icon="clock" act={<Btn onClick={() => goStaff("hours")}>{t("nav.hours")}</Btn>}>{t("setup.set.hours")}</Say> : null}
