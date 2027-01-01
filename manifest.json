@@ -32428,6 +32428,16 @@
             "state",
             "void_reason"
           ],
+          "writableValues": {
+            "state": [
+              "void"
+            ]
+          },
+          "writableFrom": {
+            "state": [
+              "sent"
+            ]
+          },
           "creatable": [
             "client_key",
             "drop_off_id",

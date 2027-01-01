@@ -23,7 +23,7 @@ export interface Who {
   /** The app's roles by their keys (`counter`); none for whoever owns the whole Adminium. */
   roles: readonly string[];
 }
-type Limit = { rows?: { read?: { reach: string }; delete?: { reach: string } }; readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]> };
+type Limit = { rows?: { read?: { reach: string }; delete?: { reach: string } }; readable?: string[]; creatable?: string[]; writable?: string[]; creatableValues?: Record<string, unknown[]>; writableValues?: Record<string, unknown[]>; writableFrom?: Record<string, unknown[]> };
 type Where = { column: string; eq?: unknown; in?: unknown[]; isNull?: boolean; gte?: number; lte?: number; gt?: number };
 interface Linked { via: string; where: Where[] }
 interface Move { to: string; roles?: string[]; undo?: true; requires?: { where?: Where[]; linked?: Linked[] } }
@@ -91,7 +91,7 @@ export class World {
     const lists = held.map((r) => (r.limits as Record<string, Limit> | undefined)?.[ref]?.[what] as string[] | undefined);
     return lists.some((l) => l === undefined) ? null : new Set(lists.flatMap((l) => l!));
   }
-  private values(who: Who, ref: string, what: "creatableValues" | "writableValues"): Record<string, unknown[]> {
+  private values(who: Who, ref: string, what: "creatableValues" | "writableValues" | "writableFrom"): Record<string, unknown[]> {
     const held = ROLES.filter((r) => who.roles.includes(r.key) && r.permissions.includes(`table:@${ref}:${what === "creatableValues" ? "create" : "update"}`));
     const each = held.map((r) => (r.limits as Record<string, Limit> | undefined)?.[ref]?.[what] ?? {});
     const columns = Object.keys(each[0] ?? {}).filter((c) => each.every((v) => v[c] !== undefined));
@@ -161,7 +161,7 @@ export class World {
   /** `seen` is what the screen showed of the row: moved on since, the change is refused. */
   update(who: Who, ref: string, id: string, patch: Row, from?: Row, seen?: Row): Row {
     this.need(who, ref, "update");
-    this.mayWrite(who, ref, "writable", patch);
+    this.mayWrite(who, ref, "writable", patch, this.one(ref, id));
     const kept = this.copy();
     try {
       const row = this.one(ref, id);
@@ -284,13 +284,18 @@ export class World {
   private one(ref: string, id: string): Row {
     return this.rows.get(ref)?.find((r) => String(r["id"]) === id) ?? refuse(404, "NOT_FOUND", "There is no such row.", { table: ref, id });
   }
-  private mayWrite(who: Who, ref: string, what: "creatable" | "writable", values: Row): void {
+  private mayWrite(who: Who, ref: string, what: "creatable" | "writable", values: Row, before?: Row): void {
     const allowed = this.limited(who, ref, what === "creatable" ? "create" : "update", what);
     for (const [column, v] of Object.entries(values)) {
       if (!table(ref).columns.some((c) => c.ref === column)) refuse(422, "UNKNOWN_IDENTIFIER", `Unknown column "${column}" on ${ref}.`, { table: ref, column });
       if (allowed !== null && !allowed.has(column) && !empty(v)) refuse(403, "COLUMN_FORBIDDEN", `Your role may not write ${column}.`, { table: ref, column });
       const only = this.values(who, ref, what === "creatable" ? "creatableValues" : "writableValues")[column];
       if (only !== undefined && !empty(v) && !only.includes(v)) refuse(403, "COLUMN_FORBIDDEN", `Your role may not write ${column} so.`, { table: ref, column });
+    }
+    // A limit on where a row may start from holds for the whole save.
+    if (before === undefined) return;
+    for (const [column, from] of Object.entries(this.values(who, ref, "writableFrom"))) {
+      if (!from.includes(before[column])) refuse(403, "COLUMN_FORBIDDEN", `Your role may not change a row whose ${column} is ${String(before[column])}.`, { table: ref, column });
     }
   }
   private insert(who: Who, ref: string, values: Row, children: Children, stood: Rows, system = false): Row {

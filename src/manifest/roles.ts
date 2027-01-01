@@ -196,7 +196,8 @@ const MANAGER_LIMITS: Record<string, Limit> = {
   job_lines: LINES_BY_HAND,
   messages: CALLED,
   payments: { ...PAID_BY_HAND, writable: ["voided", "void_reason", "refunded", "back_amount", "back_way"] },
-  invoices: { writable: ["state", "void_reason"] },
+  // Taken back once, with its reason: neither is changed afterwards.
+  invoices: { writable: ["state", "void_reason"], writableValues: { state: ["void"] }, writableFrom: { state: ["sent"] } },
   invoice_lines: { writable: ["job_line_id", "fee_job_id"] },
   times: { writable: ["started_at", "stopped_at", "corrected_by"] },
 };
