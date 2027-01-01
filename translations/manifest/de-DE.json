@@ -153,9 +153,9 @@
   "Covered by an answer or the limit": "Durch Antwort oder Limit gedeckt",
   "Crack": "Riss",
   "Created": "Angelegt",
-  "Credit note": "Gutschrift",
-  "Credit note prefix": "Buchstaben vor der Gutschriftnummer",
-  "Credit notes": "Gutschriften",
+  "Credit note": "Rechnungskorrektur",
+  "Credit note prefix": "Buchstaben vor der Nummer einer Rechnungskorrektur",
+  "Credit notes": "Rechnungskorrekturen",
   "Credited": "Gutgeschrieben",
   "Currency": "Währung",
   "Customer": "Kunde",
@@ -831,7 +831,7 @@
   "Buyer's order number": "Bestellnummer des Käufers",
   "Private customer": "Privatkunde",
   "Exact price of one without VAT": "Genauer Einzelpreis ohne MwSt.",
-  "Date of the credit note": "Datum der Gutschrift",
+  "Date of the credit note": "Datum der Rechnungskorrektur",
   "Cancellation": "Stornorechnung",
   "Invoices as a PDF, and e-invoices": "Rechnungen als PDF, und E-Rechnungen"
 }

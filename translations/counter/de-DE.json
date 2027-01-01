@@ -575,7 +575,7 @@
   "counter.msg.left_notice": "Mitteilung, vom Team geschrieben",
   "counter.msg.invoice_sent": "Rechnung",
   "counter.msg.payment_receipt": "Zahlung eingegangen",
-  "counter.msg.credit_note": "Gutschrift",
+  "counter.msg.credit_note": "Rechnungskorrektur",
   "counter.msg.refund": "Geld zurück",
   "counter.msg.shop_writes": "Nachricht der Werkstatt",
   "counter.msg.collected": "Abgeholt",

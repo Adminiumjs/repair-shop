@@ -2516,13 +2516,13 @@
             "maxLength": 12,
             "label": {
               "en-US": "Credit note prefix",
-              "de-DE": "Buchstaben vor der Gutschriftnummer",
+              "de-DE": "Buchstaben vor der Nummer einer Rechnungskorrektur",
               "fr-FR": "Préfixe des avoirs",
               "da-DK": "Bogstaver før kreditnotaens nummer",
               "cs-CZ": "Předpona dobropisů",
               "ar-EG": "بادئة الإشعارات الدائنة",
               "zh-CN": "贷记单前缀",
-              "zh-TW": "折讓單前綴"
+              "zh-TW": "貸記單前綴"
             },
             "nullable": true,
             "default": "CN-"
@@ -24802,23 +24802,23 @@
         "ref": "credits",
         "label": {
           "en-US": "Credit note",
-          "de-DE": "Gutschrift",
+          "de-DE": "Rechnungskorrektur",
           "fr-FR": "Avoir",
           "da-DK": "Kreditnota",
           "cs-CZ": "Dobropis",
           "ar-EG": "إشعار دائن",
           "zh-CN": "贷记单",
-          "zh-TW": "折讓單"
+          "zh-TW": "貸記單"
         },
         "labelPlural": {
           "en-US": "Credit notes",
-          "de-DE": "Gutschriften",
+          "de-DE": "Rechnungskorrekturen",
           "fr-FR": "Avoirs",
           "da-DK": "Kreditnotaer",
           "cs-CZ": "Dobropisy",
           "ar-EG": "الإشعارات الدائنة",
           "zh-CN": "贷记单",
-          "zh-TW": "折讓單"
+          "zh-TW": "貸記單"
         },
         "columns": [
           {
@@ -24976,13 +24976,13 @@
             "type": "date",
             "label": {
               "en-US": "Date of the credit note",
-              "de-DE": "Datum der Gutschrift",
+              "de-DE": "Datum der Rechnungskorrektur",
               "fr-FR": "Date de l’avoir",
               "da-DK": "Dato for kreditnotaen",
               "cs-CZ": "Datum dobropisu",
               "ar-EG": "تاريخ الإشعار الدائن",
               "zh-CN": "贷记单日期",
-              "zh-TW": "折讓單日期"
+              "zh-TW": "貸記單日期"
             },
             "nullable": true,
             "rules": {
@@ -27752,13 +27752,13 @@
                   },
                   "credit_note": {
                     "en-US": "Credit note",
-                    "de-DE": "Gutschrift",
+                    "de-DE": "Rechnungskorrektur",
                     "fr-FR": "Avoir",
                     "da-DK": "Kreditnota",
                     "cs-CZ": "Dobropis",
                     "ar-EG": "إشعار دائن",
                     "zh-CN": "贷记单",
-                    "zh-TW": "折讓單"
+                    "zh-TW": "貸記單"
                   },
                   "refund": {
                     "en-US": "Money back",
@@ -28137,13 +28137,13 @@
             "references": "credits",
             "label": {
               "en-US": "Credit note",
-              "de-DE": "Gutschrift",
+              "de-DE": "Rechnungskorrektur",
               "fr-FR": "Avoir",
               "da-DK": "Kreditnota",
               "cs-CZ": "Dobropis",
               "ar-EG": "إشعار دائن",
               "zh-CN": "贷记单",
-              "zh-TW": "折讓單"
+              "zh-TW": "貸記單"
             },
             "nullable": true
           },
@@ -29238,13 +29238,13 @@
         "fallback": "Credit notes"
       },
       "titles": {
-        "de-DE": "Gutschriften",
+        "de-DE": "Rechnungskorrekturen",
         "fr-FR": "Avoirs",
         "da-DK": "Kreditnotaer",
         "cs-CZ": "Dobropisy",
         "ar-EG": "الإشعارات الدائنة",
         "zh-CN": "贷记单",
-        "zh-TW": "折讓單"
+        "zh-TW": "貸記單"
       },
       "nav": {
         "group": "money",
@@ -34466,13 +34466,13 @@
       "table": "credits",
       "name": {
         "en-US": "Credit note",
-        "de-DE": "Gutschrift",
+        "de-DE": "Rechnungskorrektur",
         "fr-FR": "Avoir",
         "da-DK": "Kreditnota",
         "cs-CZ": "Dobropis",
         "ar-EG": "إشعار دائن",
         "zh-CN": "贷记单",
-        "zh-TW": "折讓單"
+        "zh-TW": "貸記單"
       },
       "mapping": {
         "customerName": {
@@ -47530,13 +47530,13 @@
       "key": "repairs-credit-note",
       "name": {
         "en-US": "Credit note",
-        "de-DE": "Gutschrift",
+        "de-DE": "Rechnungskorrektur",
         "fr-FR": "Avoir",
         "da-DK": "Kreditnota",
         "cs-CZ": "Dobropis",
         "ar-EG": "إشعار دائن",
         "zh-CN": "贷记单",
-        "zh-TW": "折讓單"
+        "zh-TW": "貸記單"
       },
       "attach": {
         "kind": "credit-note",
@@ -47766,14 +47766,14 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "de-DE": {
-          "subject": "Gutschrift {{credit.number}} zu Rechnung {{invoice.number}}",
+          "subject": "Rechnungskorrektur {{credit.number}} zu Rechnung {{invoice.number}}",
           "preheader": "Was wir von Ihrer Rechnung abgezogen haben",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "Ihre Gutschrift"
+                "text": "Ihre Rechnungskorrektur"
               }
             },
             {
@@ -47781,7 +47781,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Guten Tag {{recipient.name}}, wir haben einen Betrag von der Rechnung {{invoice.number}} abgezogen. Das ist die Gutschrift dazu."
+                  "Guten Tag {{recipient.name}}, wir haben einen Betrag von der Rechnung {{invoice.number}} abgezogen. Das ist die Rechnungskorrektur dazu."
                 ]
               }
             },
@@ -47791,7 +47791,7 @@
               "data": {
                 "lines": [
                   {
-                    "label": "Gutschrift",
+                    "label": "Rechnungskorrektur",
                     "amount": "{{credit.number}}"
                   },
                   {
@@ -47978,7 +47978,7 @@
               "id": "attached",
               "data": {
                 "paras": [
-                  "Die Gutschrift hängt an dieser Mail."
+                  "Die Rechnungskorrektur hängt an dieser Mail."
                 ],
                 "withAttachment": true
               }
@@ -49092,14 +49092,14 @@
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
         },
         "zh-TW": {
-          "subject": "發票 {{invoice.number}} 的折讓單 {{credit.number}}",
+          "subject": "發票 {{invoice.number}} 的貸記單 {{credit.number}}",
           "preheader": "發票上減免的金額",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "您的折讓單"
+                "text": "您的貸記單"
               }
             },
             {
@@ -49107,7 +49107,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{recipient.name}} 您好，我們減免了發票 {{invoice.number}} 上的一筆金額。這是相應的折讓單。"
+                  "{{recipient.name}} 您好，我們減免了發票 {{invoice.number}} 上的一筆金額。這是相應的貸記單。"
                 ]
               }
             },
@@ -49117,7 +49117,7 @@
               "data": {
                 "lines": [
                   {
-                    "label": "折讓單",
+                    "label": "貸記單",
                     "amount": "{{credit.number}}"
                   },
                   {
@@ -49304,7 +49304,7 @@
               "id": "attached",
               "data": {
                 "paras": [
-                  "折讓單請見附件。"
+                  "貸記單請見附件。"
                 ],
                 "withAttachment": true
               }

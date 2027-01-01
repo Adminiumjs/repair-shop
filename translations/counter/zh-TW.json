@@ -530,7 +530,7 @@
   "counter.msg.left_notice": "店員撰寫的通知",
   "counter.msg.invoice_sent": "發票",
   "counter.msg.payment_receipt": "已收到付款",
-  "counter.msg.credit_note": "折讓單",
+  "counter.msg.credit_note": "貸記單",
   "counter.msg.refund": "退款",
   "counter.msg.shop_writes": "本店訊息",
   "counter.msg.collected": "已取件",

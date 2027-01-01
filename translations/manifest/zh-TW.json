@@ -152,9 +152,9 @@
   "Covered by an answer or the limit": "有回覆或上限作依據",
   "Crack": "裂痕",
   "Created": "建立時間",
-  "Credit note": "折讓單",
-  "Credit note prefix": "折讓單前綴",
-  "Credit notes": "折讓單",
+  "Credit note": "貸記單",
+  "Credit note prefix": "貸記單前綴",
+  "Credit notes": "貸記單",
   "Credited": "已減免",
   "Currency": "貨幣",
   "Customer": "顧客",
@@ -831,7 +831,7 @@
   "Buyer's order number": "買方訂單編號",
   "Private customer": "個人客戶",
   "Exact price of one without VAT": "未稅精確單價",
-  "Date of the credit note": "折讓單日期",
+  "Date of the credit note": "貸記單日期",
   "Cancellation": "作廢單",
   "Invoices as a PDF, and e-invoices": "PDF 發票和電子發票"
 }
