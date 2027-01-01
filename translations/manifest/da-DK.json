@@ -837,5 +837,8 @@
   "Exact price of one without VAT": "Præcis stykpris uden moms",
   "Date of the credit note": "Dato for kreditnotaen",
   "Cancellation": "Annullering",
-  "Invoices as a PDF, and e-invoices": "Fakturaer som PDF, og e-fakturaer"
+  "Invoices as a PDF, and e-invoices": "Fakturaer som PDF, og e-fakturaer",
+  "In the EU": "I EU",
+  "Parts": "Dele",
+  "Has parts": "Har dele"
 }

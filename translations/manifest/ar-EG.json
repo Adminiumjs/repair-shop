@@ -837,5 +837,8 @@
   "Exact price of one without VAT": "السعر الدقيق للوحدة بدون الضريبة",
   "Date of the credit note": "تاريخ الإشعار الدائن",
   "Cancellation": "إلغاء",
-  "Invoices as a PDF, and e-invoices": "الفواتير بصيغة PDF والفواتير الإلكترونية"
+  "Invoices as a PDF, and e-invoices": "الفواتير بصيغة PDF والفواتير الإلكترونية",
+  "In the EU": "داخل الاتحاد الأوروبي",
+  "Parts": "القطع",
+  "Has parts": "يتضمن قطعًا"
 }

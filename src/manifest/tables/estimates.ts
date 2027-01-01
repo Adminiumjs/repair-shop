@@ -54,6 +54,9 @@ export const ESTIMATES: Table = table(
     count("lines_count", "Lines", "estimate_lines", "estimate_id"),
     // Written on the bench by somebody who sees no prices, or from a package the shop has not priced: the counter fills it in first.
     count("unpriced", "Lines without a price", "estimate_lines", "estimate_id", { where: { column: "no_price", eq: 1 } }),
+    // A part is goods sold: in the EU its buyer is shown the notice on the legal guarantee before saying yes.
+    count("parts_count", "Parts", "estimate_lines", "estimate_id", { where: { column: "type", eq: "part" } }),
+    int("has_parts", "Has parts", { ...opt, rules: { formula: { div: [1, { if: [{ gt: ["parts_count", 0] }, 1, 0] }] } } }),
     sum("net", "Net", "estimate_lines", "estimate_id", "net"),
     sum("tax", "VAT", "estimate_lines", "estimate_id", "tax"),
     sum("total", "Total", "estimate_lines", "estimate_id", "gross"),

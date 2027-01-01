@@ -5,6 +5,8 @@
  * filled from the row the mail is about, so a translator never types a variable. No mail carries the customer's own words,
  * photos, an identifier, another person's name or an internal note.
  */
+import { GUARANTEE_NOTICE, noticeLanguageOf, noticeLink } from "@adminiumjs/legal-kit";
+
 import { LOCALES, type Labels, type Tag } from "../manifest/labels.ts";
 import { LEADS, MAIL_KINDS, templateKey } from "../manifest/message-kinds.ts";
 import { MAIL_WORDS } from "./words.ts";
@@ -14,6 +16,7 @@ type Marks = Record<string, string>;
 type Fact = [label: string, value: string];
 /** A mail's words in one language: a label, or a sentence with its marks filled. */
 interface Words {
+  tag: Tag;
   label: (key: string) => string;
   say: (part: string) => string;
 }
@@ -97,10 +100,13 @@ const openIn = ({ label }: Words): Block[] => [facts("open", [[label("open"), `{
 /** The hours in words, where the shop wrote any. */
 const hoursIn = ({ label }: Words): Block[] => [facts("hours", [[label("hours"), "{{practice.hours_text}}"]], only("practice.hours_text"))];
 
+/** The EU's notice on the legal guarantee, by its name and its address: where the shop is in the EU and the estimate has a part in it. */
+const guaranteeIn = ({ tag }: Words): Block[] => [text("guarantee", `${GUARANTEE_NOTICE[tag].name}: ${noticeLink(noticeLanguageOf(tag))}`, only("practice.in_eu"), "estimate.has_parts")];
+
 const COMMON: Marks = { "{SHOP}": "{{appName}}", "{NAME}": "{{recipient.name}}", "{PHONE}": "{{practice.phone|}}" };
 const SLOT: Layout = { marks: { "{DAY}": "{{drop_off.slot_at.date}}" } };
 const JOB: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{DAY}": "{{job.promised_at.date}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"]] };
-const ESTIMATE: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{TOTAL}": "{{estimate.total.money}}", "{UNTIL}": "{{estimate.valid_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["total", "{TOTAL}"], ["valid", "{UNTIL}"]], rows: { link: "estimate", table: "estimate_lines", via: "estimate_id", title: "{{row.title}}", meta: "{{row.note|}}", amount: "{{row.gross.money}}", orderBy: "position" } };
+const ESTIMATE: Layout = { marks: { "{N}": "{{job.number}}", "{ITEM}": "{{job.title_theirs}}", "{TOTAL}": "{{estimate.total.money}}", "{UNTIL}": "{{estimate.valid_until}}" }, facts: [["job", "{N}"], ["item", "{ITEM}"], ["total", "{TOTAL}"], ["valid", "{UNTIL}"]], rows: { link: "estimate", table: "estimate_lines", via: "estimate_id", title: "{{row.title}}", meta: "{{row.note|}}", amount: "{{row.gross.money}}", orderBy: "position" }, more: guaranteeIn };
 
 export const LAYOUTS: Record<string, Layout> = {
   slot_requested: SLOT,
@@ -157,7 +163,7 @@ function letter(kind: string, tag: Tag) {
     if (kind.startsWith("approve")) for (const [key, when] of [["online", "onlyWith"], ["call", "onlyWithout"]] as const) if (w[`page.${key}`] !== undefined) blocks.push(text(key, fill(w[`page.${key}`]!, layout.marks, tag), { [when]: LINK }));
     blocks.push({ block: "email.button", id: "page", data: { label: label(kind.startsWith("approve") ? "answer" : "page"), url: `{{${LINK}}}` }, showWhen: { var: LINK } });
   }
-  if (layout.more !== undefined) blocks.push(...layout.more({ label, say }));
+  if (layout.more !== undefined) blocks.push(...layout.more({ tag, label, say }));
   if (layout.paper !== undefined) blocks.push(text("attached", say("attached"), { withAttachment: true }));
   if (layout.pay === true) blocks.push({ block: "email.button", id: "pay", data: { label: label("payNow"), url: "{{pay_url}}" }, showWhen: { var: "pay_url" } });
   return {

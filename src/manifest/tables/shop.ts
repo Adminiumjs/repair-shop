@@ -1,5 +1,7 @@
 /** The shop itself: its one row of settings, its people at work, its days. */
 
+import { EU_COUNTRIES } from "@adminiumjs/legal-kit";
+
 import { IBAN_COUNTRIES } from "../../data/banks.ts";
 import { addOnLink, at, bool, choice, count, createdAt, date, decimal, eq, fk, hhmm, id, int, longText, money, opt, personal, photo, stampNow, staffUser, sum, table, text, WEEKDAYS, words, type Table } from "../columns.ts";
 import { clientKey, warranty } from "./shared.ts";
@@ -33,6 +35,9 @@ const positive = { rules: { validation: { min: 0 } } };
 const oneOf = (list: readonly unknown[]): unknown => (list.length <= 8 ? { or: list } : oneOf(Array.from({ length: Math.ceil(list.length / 8) }, (_, i) => ({ or: list.slice(i * 8, i * 8 + 8) }))));
 const GOES_BY_IBAN = oneOf(IBAN_COUNTRIES.map((c) => eq("country", c)));
 
+/** On until the shop names its country, so no shop in the EU loses a line it owes its customers. */
+const IN_THE_EU = { or: [{ isNull: "country" }, oneOf(EU_COUNTRIES.map((c) => eq("country", c)))] };
+
 const bank = (ref: string, label: string, needs: string, where: Record<string, unknown>) => int(ref, label, { ...opt, rules: { formula: { div: [1, { if: [{ isNull: needs }, 0, { if: [where, 1, 0] }] }] } } });
 
 export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings", [
@@ -60,6 +65,7 @@ export const SETTINGS: Table = table("settings", "Shop settings", "Shop settings
   bank("by_bic", "Has a BIC", "transfer_bic", { or: [{ isNull: "country" }, GOES_BY_IBAN] }),
   int("numbered", "Its country goes by account numbers", { default: 0, rules: { formula: { if: [{ or: [{ isNull: "country" }, GOES_BY_IBAN] }, 0, 1] } } }),
   bank("by_number", "Paid to an account number", "transfer_account", { or: [{ isNull: "country" }, { gt: ["numbered", 0] }] }),
+  int("in_eu", "In the EU", { ...opt, rules: { formula: { div: [1, { if: [IN_THE_EU, 1, 0] }] } } }),
   // Prices and estimates
   decimal("tax_rate", "VAT rate (%)", 2, { default: 0, ...positive }),
   bool("prices_with_tax", "Prices include VAT", true),

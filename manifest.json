@@ -2260,6 +2260,223 @@
             }
           },
           {
+            "ref": "in_eu",
+            "type": "int",
+            "label": {
+              "en-US": "In the EU",
+              "de-DE": "In der EU",
+              "fr-FR": "Dans l’UE",
+              "da-DK": "I EU",
+              "cs-CZ": "V EU",
+              "ar-EG": "داخل الاتحاد الأوروبي",
+              "zh-CN": "在欧盟境内",
+              "zh-TW": "在歐盟境內"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "or": [
+                          {
+                            "isNull": "country"
+                          },
+                          {
+                            "or": [
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "AT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "BE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "BG"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "HR"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "CY"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "CZ"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "DK"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "EE"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "FI"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "FR"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "DE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "GR"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "HU"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "IE"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "IT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "LV"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "LT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "LU"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "MT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "NL"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "PL"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "PT"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "RO"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "SK"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "or": [
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "SI"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "ES"
+                                    ]
+                                  },
+                                  {
+                                    "eq": [
+                                      "country",
+                                      "SE"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "tax_rate",
             "type": "decimal",
             "scale": 2,
@@ -15712,6 +15929,66 @@
                   "column": "no_price",
                   "eq": 1
                 }
+              }
+            }
+          },
+          {
+            "ref": "parts_count",
+            "type": "int",
+            "default": 0,
+            "label": {
+              "en-US": "Parts",
+              "de-DE": "Teile",
+              "fr-FR": "Pièces",
+              "da-DK": "Dele",
+              "cs-CZ": "Díly",
+              "ar-EG": "القطع",
+              "zh-CN": "零件",
+              "zh-TW": "零件"
+            },
+            "rules": {
+              "rollup": {
+                "from": "estimate_lines",
+                "via": "estimate_id",
+                "count": true,
+                "where": {
+                  "column": "type",
+                  "eq": "part"
+                }
+              }
+            }
+          },
+          {
+            "ref": "has_parts",
+            "type": "int",
+            "label": {
+              "en-US": "Has parts",
+              "de-DE": "Enthält Teile",
+              "fr-FR": "Contient des pièces",
+              "da-DK": "Har dele",
+              "cs-CZ": "Obsahuje díly",
+              "ar-EG": "يتضمن قطعًا",
+              "zh-CN": "含零件",
+              "zh-TW": "含零件"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          "parts_count",
+                          0
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -31038,6 +31315,7 @@
             "by_bic",
             "numbered",
             "by_number",
+            "in_eu",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -31130,6 +31408,8 @@
             "is_warranty",
             "lines_count",
             "unpriced",
+            "parts_count",
+            "has_parts",
             "may_be_sent",
             "channel",
             "sent_at",
@@ -31728,6 +32008,7 @@
             "by_bic",
             "numbered",
             "by_number",
+            "in_eu",
             "tax_rate",
             "prices_with_tax",
             "price_type_default",
@@ -38739,6 +39020,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -38834,6 +39128,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "EU-Hinweis zur gesetzlichen Gewährleistung: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -38931,6 +39238,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "Avis de l’UE sur la garantie légale: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -39026,6 +39346,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "EU’s meddelelse om den retlige garanti: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_da.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -39123,6 +39456,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "Oznámení EU o zákonné záruce: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_cs.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -39218,6 +39564,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "إشعار الاتحاد الأوروبي بشأن الضمان القانوني: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -39315,6 +39674,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -39410,6 +39782,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -39522,6 +39907,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -39617,6 +40015,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "EU-Hinweis zur gesetzlichen Gewährleistung: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -39714,6 +40125,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "Avis de l’UE sur la garantie légale: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -39809,6 +40233,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "EU’s meddelelse om den retlige garanti: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_da.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -39906,6 +40343,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "Oznámení EU o zákonné záruce: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_cs.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -40001,6 +40451,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "إشعار الاتحاد الأوروبي بشأن الضمان القانوني: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -40098,6 +40561,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -40193,6 +40669,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -40305,6 +40794,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "The EU's notice on the legal guarantee: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -40400,6 +40902,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "EU-Hinweis zur gesetzlichen Gewährleistung: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_de.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -40497,6 +41012,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "Avis de l’UE sur la garantie légale: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_fr.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -40592,6 +41120,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "EU’s meddelelse om den retlige garanti: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_da.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -40689,6 +41230,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "Oznámení EU o zákonné záruce: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees-returns/index_cs.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -40784,6 +41338,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "إشعار الاتحاد الأوروبي بشأن الضمان القانوني: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],
@@ -40881,6 +41448,19 @@
               "showWhen": {
                 "var": "status_link"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "欧盟关于法定保证的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
+              }
             }
           ],
           "footer": "{{appName}} · {{practice.street|}} · {{practice.city|}} · {{practice.phone|}}"
@@ -40976,6 +41556,19 @@
               },
               "showWhen": {
                 "var": "status_link"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "guarantee",
+              "data": {
+                "paras": [
+                  "歐盟關於法定保固的告知: https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_en.htm"
+                ],
+                "onlyWith": "practice.in_eu"
+              },
+              "showWhen": {
+                "var": "estimate.has_parts"
               }
             }
           ],

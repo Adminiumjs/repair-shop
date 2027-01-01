@@ -837,5 +837,8 @@
   "Exact price of one without VAT": "Přesná cena za kus bez DPH",
   "Date of the credit note": "Datum dobropisu",
   "Cancellation": "Storno",
-  "Invoices as a PDF, and e-invoices": "Faktury v PDF a elektronické faktury"
+  "Invoices as a PDF, and e-invoices": "Faktury v PDF a elektronické faktury",
+  "In the EU": "V EU",
+  "Parts": "Díly",
+  "Has parts": "Obsahuje díly"
 }

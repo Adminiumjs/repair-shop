@@ -837,5 +837,8 @@
   "Exact price of one without VAT": "Prix unitaire exact HT",
   "Date of the credit note": "Date de l’avoir",
   "Cancellation": "Annulation",
-  "Invoices as a PDF, and e-invoices": "Factures en PDF, et factures électroniques"
+  "Invoices as a PDF, and e-invoices": "Factures en PDF, et factures électroniques",
+  "In the EU": "Dans l’UE",
+  "Parts": "Pièces",
+  "Has parts": "Contient des pièces"
 }

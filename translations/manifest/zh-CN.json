@@ -837,5 +837,8 @@
   "Exact price of one without VAT": "不含税精确单价",
   "Date of the credit note": "贷记单日期",
   "Cancellation": "作废单",
-  "Invoices as a PDF, and e-invoices": "PDF 发票和电子发票"
+  "Invoices as a PDF, and e-invoices": "PDF 发票和电子发票",
+  "In the EU": "在欧盟境内",
+  "Parts": "零件",
+  "Has parts": "含零件"
 }
