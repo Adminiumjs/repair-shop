@@ -840,5 +840,7 @@
   "Invoices as a PDF, and e-invoices": "الفواتير بصيغة PDF والفواتير الإلكترونية",
   "In the EU": "داخل الاتحاد الأوروبي",
   "Parts": "القطع",
-  "Has parts": "يتضمن قطعًا"
+  "Has parts": "يتضمن قطعًا",
+  "Currency of its own invoice": "عملة فاتورتها الخاصة",
+  "Currency of the drop-off": "عملة التسليم"
 }

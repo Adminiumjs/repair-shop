@@ -7455,6 +7455,37 @@
             }
           },
           {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "貨幣"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "rollup": {
+                "from": "invoices",
+                "via": "drop_off_id",
+                "latest": {
+                  "of": "currency",
+                  "by": "number_seq"
+                },
+                "where": {
+                  "column": "state",
+                  "eq": "sent"
+                }
+              }
+            }
+          },
+          {
             "ref": "credited_shown",
             "type": "money",
             "default": 0,
@@ -9079,6 +9110,95 @@
                 "column": "state",
                 "in": [
                   "voided"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "own_currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency of its own invoice",
+              "de-DE": "Währung der eigenen Rechnung",
+              "fr-FR": "Devise de sa propre facture",
+              "da-DK": "Valuta på dens egen faktura",
+              "cs-CZ": "Měna vlastní faktury",
+              "ar-EG": "عملة فاتورتها الخاصة",
+              "zh-CN": "自有发票的币种",
+              "zh-TW": "自有發票的幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "rollup": {
+                "from": "invoices",
+                "via": "job_id",
+                "latest": {
+                  "of": "currency",
+                  "by": "number_seq"
+                },
+                "where": {
+                  "column": "state",
+                  "eq": "sent"
+                }
+              }
+            }
+          },
+          {
+            "ref": "drop_off_currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency of the drop-off",
+              "de-DE": "Währung der Annahme",
+              "fr-FR": "Devise du dépôt",
+              "da-DK": "Indleveringens valuta",
+              "cs-CZ": "Měna příjmu",
+              "ar-EG": "عملة التسليم",
+              "zh-CN": "送修单的币种",
+              "zh-TW": "送修單的幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "drop_off_id",
+                "from": "currency",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "貨幣"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "own_currency"
+                  },
+                  {
+                    "join": [
+                      "drop_off_currency",
+                      " "
+                    ]
+                  },
+                  "own_currency"
                 ]
               }
             }
@@ -23510,6 +23630,30 @@
             }
           },
           {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "貨幣"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "invoice_id",
+                "from": "currency",
+                "mode": "always"
+              }
+            }
+          },
+          {
             "ref": "kind",
             "type": "enum",
             "enum": [
@@ -25058,7 +25202,8 @@
             "rules": {
               "copy": {
                 "via": "invoice_id",
-                "from": "currency"
+                "from": "currency",
+                "mode": "always"
               }
             }
           },
@@ -25428,6 +25573,30 @@
                   "column": "credit_prefix"
                 },
                 "pad": 4
+              }
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "貨幣"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "copy": {
+                "via": "invoice_id",
+                "from": "currency",
+                "mode": "always"
               }
             }
           },
@@ -30540,7 +30709,6 @@
             "till_receipt_no",
             "reference",
             "transfer_reference",
-            "currency",
             "paid_at"
           ],
           "creatableValues": {
@@ -31155,6 +31323,7 @@
             "open_jobs",
             "jobs_over_fixed",
             "all_over",
+            "currency",
             "closed_at",
             "keep_from"
           ]
@@ -31213,6 +31382,9 @@
             "channel",
             "link_again_at",
             "void_reason",
+            "own_currency",
+            "drop_off_currency",
+            "currency",
             "drop_off_state",
             "start_ok",
             "ended",
@@ -31971,6 +32143,7 @@
             "open_jobs",
             "jobs_over_fixed",
             "all_over",
+            "currency",
             "closed_at",
             "keep_from"
           ]
@@ -32869,7 +33042,6 @@
             "till_receipt_no",
             "reference",
             "transfer_reference",
-            "currency",
             "paid_at"
           ],
           "creatableValues": {

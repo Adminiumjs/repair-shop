@@ -2,11 +2,11 @@
 import { useState } from "react";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
-import { Tag } from "../../components/job.tsx";
+import { Money, Tag } from "../../components/job.tsx";
 import { useEvery, useKept } from "../../components/saving.tsx";
 import { Loading, NotRead } from "../../components/States.tsx";
 import { Btn, Card, Chip, Empty, Go, Icon, Mono, TextField } from "../../components/ui.tsx";
-import { byId, num, str, type Row } from "../../data/rows.ts";
+import { byId, str, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import { Page } from "../../staff/Frame.tsx";
@@ -16,7 +16,7 @@ import { findInvoices, isVoid, openOf, readReady, toGiveBack } from "../../staff
 import { goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { daysSince } from "../counter/parts.tsx";
-import { Picture } from "./parts.tsx";
+import { InIts, Picture } from "./parts.tsx";
 
 export default function Ready({ port }: ScreenProps) {
   const { t, rich, comma } = useI18n();
@@ -50,7 +50,7 @@ export default function Ready({ port }: ScreenProps) {
                 </div>
                 <div className="mo-owed">
                   {r.toBill > 0 ? <><span className="sm sub">{t("money.ready.toBill")}</span><Mono>{f.money(r.toBill)}</Mono></> : null}
-                  {r.open > 0 ? <><span className="sm sub">{t("money.still")}</span><Mono>{f.money(r.open)}</Mono></> : null}
+                  {r.open > 0 ? <><span className="sm sub">{t("money.still")}</span><InIts invoice={r.invoice ?? {}}><Money of={r.open} /></InIts></> : null}
                   {r.toBill <= 0 && r.open <= 0 ? <span className="sub">{t("money.ready.nothing")}</span> : null}
                 </div>
                 <div className="row wrap mo-doing">
@@ -84,7 +84,7 @@ function Bill({ i, day }: { i: Row; day: string }) {
     <li>
       <Go className="row mo-bill" href={`invoice/${id}`} onGo={() => goStaff("invoice", id)}>
         <span className="grow"><Mono>{String(i["number"])}</Mono> <bdi>{str(i["buyer_name"]) ?? t("money.ready.noName")}</bdi><span className={late ? "sm mo-under mo-bad" : "sm sub mo-under"}>{isVoid(i) ? t("money.ready.void") : open > 0 ? (due === null ? null : rich(late ? "money.out.late" : "money.out.due", { d: <>{f.day(due)}</> })) : t(back > 0 ? "money.ready.goesBack" : "money.out.paid")}</span></span>
-        <Mono>{f.money(open > 0 ? open : back > 0 ? back : (num(i["total"]) ?? 0))}</Mono>
+        <InIts invoice={i}><Money of={open > 0 ? open : back > 0 ? back : i["total"]} /></InIts>
         <Icon name="chevron-right" />
       </Go>
     </li>

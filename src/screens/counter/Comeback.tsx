@@ -1,10 +1,10 @@
 /** It is back: what was done then, what is wrong again, and who pays. The old job stays as it is. */
 import { useRef, useState } from "react";
 
-import { StateChip, Tag, type JobState } from "../../components/job.tsx";
+import { Money, StateChip, Tag, type JobState } from "../../components/job.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, Card, Choose, Empty, Mono, Pick, Say, TextArea, TextField, Tick } from "../../components/ui.tsx";
-import { byId, num, str } from "../../data/rows.ts";
+import { byId, str } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
@@ -13,6 +13,7 @@ import { refusalOf } from "../../staff/port.ts";
 import { cents, emptyItem, monthsOf, newDraft, personOf, readKinds, readPast, saveDropOff, sumOf, today, warrantyEnd, type Kind, type Past, type StaffPort } from "../../staff/ports/counter.ts";
 import { changed, goStaff, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
+import { InIts } from "../money/parts.tsx";
 import { Failed, ItemPicture, paintIn, saveWordsFor, shortMonth, useSaving } from "./parts.tsx";
 import { again as typed, begin } from "./start.ts";
 
@@ -88,7 +89,7 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
     >
       {offline ? <Offline onRetry={take} /> : <Failed saving={saving} />}
       {known === null ? <Say tone="info" icon="info" title={t("counter.back.noName")}>{t("counter.back.noNameSub")} <button type="button" className="c-link" onClick={() => goStaff("dropoff")}>{t("counter.today.newDropOff")}</button></Say> : null}
-      {open ? <Say tone="warn" icon="receipt" title={rich("counter.back.unpaid", { n: String(invoice!["number"]), s: f.money(num(invoice!["balance"]) ?? 0) })}>{t("counter.back.unpaidSub")}</Say> : null}
+      {open ? <Say tone="warn" icon="receipt" title={rich("counter.back.unpaid", { n: String(invoice!["number"]), s: <InIts invoice={invoice!}><Money of={invoice!["balance"]} /></InIts> })}>{t("counter.back.unpaidSub")}</Say> : null}
       <div className="c-turned">
         <div className="col">
           <Card title={month === "" ? t("counter.back.then") : t("counter.back.thenIn", { m: month })} sub={t("counter.back.tick")}>
@@ -106,14 +107,14 @@ function Back({ port, past, kinds, icon }: { port: StaffPort; past: Past; kinds:
                         sub={<span className={end !== null && end < day ? "c-warn" : undefined}>{end === null ? t("counter.back.noWarrantyLine") : t(end < day ? "counter.back.endedOn" : "counter.back.until", { d: f.date(end) })}</span>}
                       />
                     </div>
-                    <Mono>{f.money(num(l["gross"]) ?? 0)}</Mono>
+                    <InIts invoice={invoice ?? {}}><Money of={l["gross"]} /></InIts>
                   </li>
                 );
               })}
             </ul>
             <div className="c-total">
               <span className="grow mut">{invoice === null ? t("counter.back.noInvoice") : rich(open ? "counter.back.invoiceOpen" : "counter.back.invoicePaid", { n: String(invoice["number"]) })}</span>
-              <Mono>{f.money(sumOf(lines, "gross"))}</Mono>
+              <InIts invoice={invoice ?? {}}><Money of={sumOf(lines, "gross")} /></InIts>
             </div>
           </Card>
         </div>

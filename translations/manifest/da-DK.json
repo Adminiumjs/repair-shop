@@ -840,5 +840,7 @@
   "Invoices as a PDF, and e-invoices": "Fakturaer som PDF, og e-fakturaer",
   "In the EU": "I EU",
   "Parts": "Dele",
-  "Has parts": "Har dele"
+  "Has parts": "Har dele",
+  "Currency of its own invoice": "Valuta på dens egen faktura",
+  "Currency of the drop-off": "Indleveringens valuta"
 }

@@ -840,5 +840,7 @@
   "Invoices as a PDF, and e-invoices": "Factures en PDF, et factures électroniques",
   "In the EU": "Dans l’UE",
   "Parts": "Pièces",
-  "Has parts": "Contient des pièces"
+  "Has parts": "Contient des pièces",
+  "Currency of its own invoice": "Devise de sa propre facture",
+  "Currency of the drop-off": "Devise du dépôt"
 }

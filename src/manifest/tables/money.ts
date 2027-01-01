@@ -113,6 +113,8 @@ export const INVOICES: Table = table(
 const NO_MORE = (what: unknown, most: unknown) => ({ lte: [{ sub: [what, most] }, 0.005] });
 /** The rate of a line is one of its invoice's. */
 const SAME_RATE = (n: number) => ({ and: [{ gte: ["tax_rate", `rate_${String(n)}`] }, { lte: ["tax_rate", `rate_${String(n)}`] }] });
+/** What the amounts are in: the invoice's own, also after the shop has changed its currency. Papers and mails read it on the row itself. */
+const ITS_CURRENCY = text("currency", 3, "Currency", { ...opt, rules: { personal: false, ...always("invoice_id", "currency") } });
 const ofInvoice = (link: Partial<Column>, ...columns: Column[]): Column[] => [
   id,
   createdAt,
@@ -134,6 +136,7 @@ export const INVOICE_LINES: Table = table(
     int("position", "Position", { default: 0 }),
     // Named as the line is written, or never: afterwards the invoice has lines and work not billed has none.
     fk("job_line_id", "job_lines", "Job line", true, { unique: true, rules: { linkable: { same: [{ column: "billed", as: "invoice_id.lines_count" }, { column: "work_of", as: "invoice_id.work_of" }] } } }),
+    ITS_CURRENCY,
     choice("kind", "Kind", { line: "Line", check_fee: "Check fee", credit: "Deducted", note: "Note" }, { default: "line" }),
     text("title", 300, "Text", { ...opt, rules: copied("job_line_id", "title") }),
     { ...quantity, ...opt, default: undefined as never, rules: { ...quantity.rules, ...copied("job_line_id", "quantity") } },
@@ -203,7 +206,7 @@ export const PAYMENTS_TABLE: Table = table(
     text("approval_code", 40, "Approval code", { ...opt, rules: { personal: false } }),
     text("last4", 4, "Last four digits", { ...opt, rules: { personal: false } }),
     // Paid in what the invoice asks for, also after the shop has changed its currency.
-    text("currency", 3, "Currency", { ...opt, rules: copied("invoice_id", "currency") }),
+    text("currency", 3, "Currency", { ...opt, rules: always("invoice_id", "currency") }),
     at("paid_at", "Paid on"),
     money("refunded", "Refunded", opt),
     worked("given_back", "Given back", zero("refunded")),
@@ -228,6 +231,7 @@ export const CREDITS: Table = table(
     clientKey,
     int("number_seq", "Running number", { ...opt, rules: { sequence: { gapless: true, start: 1 } } }),
     text("number", 24, "Number", { ...opt, unique: true, rules: { personal: false, format: { from: "number_seq", prefixSetting: setting("credit_prefix"), pad: 4 } } }),
+    ITS_CURRENCY,
     // `issued_on` is its invoice's day, this one its own.
     date("credited_on", "Date of the credit note", { ...opt, rules: { stamp: { set: "today", on: "create" } } }),
     money("amount", "Amount", { rules: { validation: { min: 0 } } }),

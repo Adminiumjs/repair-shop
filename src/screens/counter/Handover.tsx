@@ -1,12 +1,13 @@
 /** Handing over: what goes back, who takes it, how it is paid. Three questions side by side, and one button. */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-import { Faces, StateChip, Tag, type JobState } from "../../components/job.tsx";
+import { Faces, Money, StateChip, Tag, type JobState } from "../../components/job.tsx";
 import { ScanField } from "../../components/Scan.tsx";
 import { Loading, NotRead, Offline } from "../../components/States.tsx";
 import { Btn, classes, Empty, Icon, Mono, Pick, Say, TextArea, TextField, Tick, type IconName } from "../../components/ui.tsx";
 import { idOf, byId, num, str, wordsIn, yes, type Row } from "../../data/rows.ts";
 import { useI18n } from "../../i18n/index.tsx";
+import { formatFor } from "../../i18n/format.ts";
 import { useFormat } from "../../i18n/useFormat.tsx";
 import type { ScreenProps } from "../../app/staffScreens.ts";
 import { NoTaxNumber } from "../../components/tax.tsx";
@@ -19,6 +20,7 @@ import { useAsync } from "../../state/useAsync.ts";
 import { useTheirWords } from "../estimates/shared.tsx";
 import { Marks } from "../workshop/AsTaken.tsx";
 import { LaterList } from "../workshop/Later.tsx";
+import { InIts } from "../money/parts.tsx";
 import { Strip } from "../workshop/parts.tsx";
 import { Failed, ItemPicture, paintIn, scanned, SignaturePad, useSaving, type Written } from "./parts.tsx";
 
@@ -155,6 +157,9 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
   const declined = jobs.length > 0 && jobs.every((j) => j["outcome"] === "declined" || j["outcome"] === "returned_as_is" || j["outcome"] === "not_repairable");
   const nothing = total <= 0;
   const paid = nothing && h.paid !== null && h.invoices.length > 0;
+  // With nothing new to bill, what is open or paid is in the currency its invoice was made in.
+  const itsCurrency = lines.length + fees.length > 0 ? null : str((already[0] ?? h.invoices[0])?.["currency"]);
+  const due = itsCurrency === null ? f : formatFor(locale, f.zone, itsCurrency);
   const buyer = str(h.person?.["name"]) ?? str(h.job["customer_short"]) ?? "";
   const email = str(h.person?.["email"]);
   const all = jobs.flatMap((j) => (h.stays.get(String(j["id"])) ?? []).filter((a) => str(a["given_back_at"]) === null));
@@ -288,12 +293,12 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
           </li>
         ))}
         {fees.map((s, i) => <li key={i} className="row c-line"><span className="grow">{t("counter.hand.checkFee")}</span><Mono>{f.money(s)}</Mono></li>)}
-        {already.map((i) => <li key={String(i["id"])} className="row c-line"><button type="button" className="c-link grow" onClick={() => goStaff("invoice", String(i["id"]))}>{rich("counter.hand.openInvoice", { n: String(i["number"]) })}</button><Mono>{f.money(num(i["balance"]) ?? 0)}</Mono></li>)}
-        {paid ? jobs.flatMap((j) => (h.lines.get(String(j["id"])) ?? []).filter((l) => yes(l["billed"])).map((l) => <li key={String(l["id"])} className="row c-line"><span className="grow">{str(l["title"])}</span><Mono>{f.money(num(l["gross"]) ?? 0)}</Mono></li>)) : null}
+        {already.map((i) => <li key={String(i["id"])} className="row c-line"><button type="button" className="c-link grow" onClick={() => goStaff("invoice", String(i["id"]))}>{rich("counter.hand.openInvoice", { n: String(i["number"]) })}</button><InIts invoice={i}><Money of={i["balance"]} /></InIts></li>)}
+        {paid ? jobs.flatMap((j) => (h.lines.get(String(j["id"])) ?? []).filter((l) => yes(l["billed"])).map((l) => <li key={String(l["id"])} className="row c-line"><span className="grow">{str(l["title"])}</span><Mono>{due.money(num(l["gross"]) ?? 0)}</Mono></li>)) : null}
       </ul>
       <div className="c-total">
-        <span className="grow mut sm">{tax > 0 ? rich("counter.vatIn", { v: f.money(tax) }) : null}</span>
-        <span className="c-sum"><bdi>{f.money(paid ? (num(h.invoices[0]!["total"]) ?? 0) : total)}</bdi></span>
+        <span className="grow mut sm">{tax > 0 ? rich("counter.vatIn", { v: due.money(tax) }) : null}</span>
+        <span className="c-sum"><bdi>{due.money(paid ? (num(h.invoices[0]!["total"]) ?? 0) : total)}</bdi></span>
       </div>
     </>
   );
@@ -345,7 +350,7 @@ function Hand({ port, h, kinds, onDone }: { port: StaffPort; h: Handing; kinds: 
               <>
                 <b><bdi>{other ? name : buyer}</bdi></b>
                 <br />
-                {[jobs.length > 1 ? t("counter.intake.items", { n: jobs.length }) : list([str(jobs[0]?.["public_title"]), ...loose.map((a) => str(a["what"]))].filter((x): x is string => x !== null)), nothing ? null : f.money(total), wayWords].filter((x) => x !== null && x !== "").join(" · ")}
+                {[jobs.length > 1 ? t("counter.intake.items", { n: jobs.length }) : list([str(jobs[0]?.["public_title"]), ...loose.map((a) => str(a["what"]))].filter((x): x is string => x !== null)), nothing ? null : due.money(total), wayWords].filter((x) => x !== null && x !== "").join(" · ")}
               </>
             )}
           </span>

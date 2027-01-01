@@ -1,6 +1,6 @@
 /** The drop-off, the job, and everything written about it at the counter and on the bench. */
 import {
-  among, at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, heard, id, int, KEPT_FOR_CONTRACT, longText, money, opt, personal, personalFlag, personVia, photo, photos, setting, signature, staffUser, stampNow, stampWho,
+  among, at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, followed, heard, id, int, KEPT_FOR_CONTRACT, longText, money, opt, personal, personalFlag, personVia, photo, photos, setting, signature, staffUser, stampNow, stampWho,
   sum, table, text, worked, zero, type Table,
 } from "../columns.ts";
 import { aboutJob, always, by, CHANNELS, clientKey, DROP_OFF_STATES, ENDED, JOB_CHANNEL, JOB_STATES, JOB_TONES, PRICE_TYPES, RELATIONS, URGENCY, URGENCY_TONES } from "./shared.ts";
@@ -54,6 +54,8 @@ export const DROP_OFFS: Table = table(
     ...(["total", "credited", "paid", "refunded", "balance", "to_give_back"] as const).map((column) =>
       sum(column === "total" ? "billed" : column, { total: "Billed", credited: "Credited", paid: "Paid", refunded: "Refunded", balance: "Still to pay", to_give_back: "To give back" }[column], "invoices", "drop_off_id", column, { where: { column: "state", eq: "sent" } }),
     ),
+    // What its invoices are in: empty until there is one, and then what Adminium itself goes by counts.
+    text("currency", 3, "Currency", { ...opt, rules: { personal: false, rollup: { from: "invoices", via: "drop_off_id", latest: { of: "currency", by: "number_seq" }, where: { column: "state", eq: "sent" } } } }),
     // On the customer's page, and only where something was taken off an invoice again: each job keeps the price it came to.
     worked("credited_shown", "Taken off afterwards", { div: ["credited", { if: [{ gt: ["credited", 0] }, 1, 0] }] }, opt),
     at("closed_at", "Closed on", { ...opt, rules: stampNow("state", ["closed"]) }),
@@ -167,6 +169,10 @@ export const JOBS: Table = table(
     at("link_again_at", "Link sent again", opt),
     text("void_reason", 300, "Why it is void", { ...opt, rules: { requiredWhen: { column: "state", in: ["voided"] } } }),
     // ── worked out by Adminium ──
+    // Its price, in its mails and on the customer's page, is in what it was billed in: on its own, or with its drop-off.
+    text("own_currency", 3, "Currency of its own invoice", { ...opt, rules: { personal: false, rollup: { from: "invoices", via: "job_id", latest: { of: "currency", by: "number_seq" }, where: { column: "state", eq: "sent" } } } }),
+    text("drop_off_currency", 3, "Currency of the drop-off", { ...opt, rules: { personal: false, ...followed("drop_off_id", "currency") } }),
+    text("currency", 3, "Currency", { ...opt, rules: { personal: false, formula: { if: [{ isNull: "own_currency" }, { join: ["drop_off_currency", " "] }, "own_currency"] } } }),
     choice("drop_off_state", "State of the drop-off", DROP_OFF_STATES, { ...opt, rules: always("drop_off_id", "state") }),
     flag("start_ok", "May be made", { or: [{ and: [eq("state", "received"), eq("drop_off_state", "arrived")] }, { and: [eq("state", "ready"), eq("quick", true)] }] }),
     flag("ended", "Is over", among("state", ...ENDED)),

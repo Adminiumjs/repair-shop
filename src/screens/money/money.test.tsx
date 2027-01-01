@@ -516,6 +516,24 @@ describe("an invoice from before the shop changed its currency", () => {
       expect(document.body.textContent, view).not.toContain("€");
     }
   });
+  it("is listed in it beside the others, at the handover too, and when the item comes back", async () => {
+    const world = sampleWorld();
+    const invoices = world.rows.get("invoices")!.filter((i) => i["state"] === "sent" && i["job_id"] !== null);
+    const stateOf = (i: Row) => world.rows.get("jobs")!.find((j) => String(j["id"]) === String(i["job_id"]))!["state"];
+    const unpaid = invoices.find((i) => num(i["balance"])! > 0 && stateOf(i) === "collected")!;
+    const waits = invoices.find((i) => num(i["balance"]) === 0 && stateOf(i) === "ready")!;
+    for (const one of [unpaid, waits]) one["currency"] = "GBP";
+    const sum = (i: Row) => `£${num(i["total"])!.toFixed(2)}`;
+    await open("ready", { world });
+    expect(document.body.textContent).toContain(sum(unpaid));
+    expect(document.body.textContent).toContain("€");
+    await clean();
+    await open("handover", { rest: String(waits["job_id"]), world });
+    expect(document.body.textContent).toContain(sum(waits));
+    await clean();
+    await open("comeback", { rest: String(unpaid["job_id"]), world });
+    expect(document.body.textContent).toContain(sum(unpaid));
+  });
 });
 
 describe("what an e-invoice lacks", () => {

@@ -840,5 +840,7 @@
   "Invoices as a PDF, and e-invoices": "PDF 發票和電子發票",
   "In the EU": "在歐盟境內",
   "Parts": "零件",
-  "Has parts": "含零件"
+  "Has parts": "含零件",
+  "Currency of its own invoice": "自有發票的幣別",
+  "Currency of the drop-off": "送修單的幣別"
 }
