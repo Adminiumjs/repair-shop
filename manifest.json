@@ -7554,7 +7554,7 @@
                 "via": "drop_off_id",
                 "latest": {
                   "of": "currency",
-                  "by": "number_seq"
+                  "by": "created_at"
                 },
                 "where": {
                   "column": "state",
@@ -9214,7 +9214,7 @@
                 "via": "job_id",
                 "latest": {
                   "of": "currency",
-                  "by": "number_seq"
+                  "by": "created_at"
                 },
                 "where": {
                   "column": "state",

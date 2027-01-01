@@ -55,7 +55,7 @@ export const DROP_OFFS: Table = table(
       sum(column === "total" ? "billed" : column, { total: "Billed", credited: "Credited", paid: "Paid", refunded: "Refunded", balance: "Still to pay", to_give_back: "To give back" }[column], "invoices", "drop_off_id", column, { where: { column: "state", eq: "sent" } }),
     ),
     // What its invoices are in: empty until there is one, and then what Adminium itself goes by counts.
-    text("currency", 3, "Currency", { ...opt, rules: { personal: false, rollup: { from: "invoices", via: "drop_off_id", latest: { of: "currency", by: "number_seq" }, where: { column: "state", eq: "sent" } } } }),
+    text("currency", 3, "Currency", { ...opt, rules: { personal: false, rollup: { from: "invoices", via: "drop_off_id", latest: { of: "currency", by: "created_at" }, where: { column: "state", eq: "sent" } } } }),
     // On the customer's page, and only where something was taken off an invoice again: each job keeps the price it came to.
     worked("credited_shown", "Taken off afterwards", { div: ["credited", { if: [{ gt: ["credited", 0] }, 1, 0] }] }, opt),
     at("closed_at", "Closed on", { ...opt, rules: stampNow("state", ["closed"]) }),
@@ -170,7 +170,7 @@ export const JOBS: Table = table(
     text("void_reason", 300, "Why it is void", { ...opt, rules: { requiredWhen: { column: "state", in: ["voided"] } } }),
     // ── worked out by Adminium ──
     // Its price, in its mails and on the customer's page, is in what it was billed in: on its own, or with its drop-off.
-    text("own_currency", 3, "Currency of its own invoice", { ...opt, rules: { personal: false, rollup: { from: "invoices", via: "job_id", latest: { of: "currency", by: "number_seq" }, where: { column: "state", eq: "sent" } } } }),
+    text("own_currency", 3, "Currency of its own invoice", { ...opt, rules: { personal: false, rollup: { from: "invoices", via: "job_id", latest: { of: "currency", by: "created_at" }, where: { column: "state", eq: "sent" } } } }),
     text("drop_off_currency", 3, "Currency of the drop-off", { ...opt, rules: { personal: false, ...followed("drop_off_id", "currency") } }),
     text("currency", 3, "Currency", { ...opt, rules: { personal: false, formula: { if: [{ isNull: "own_currency" }, { join: ["drop_off_currency", " "] }, "own_currency"] } } }),
     choice("drop_off_state", "State of the drop-off", DROP_OFF_STATES, { ...opt, rules: always("drop_off_id", "state") }),
