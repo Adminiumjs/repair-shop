@@ -12,6 +12,12 @@
       "version": "0.1.1",
       "integrity": "sha512-Z9qkftrjWyN72rapksXpTCAX6pkW7zDdjR1I8gq6GwZHcH4lvuNeEzH3A1Y2JMB2dfTOeq/g6jqY9nbQlLL3kQ==",
       "publishedAt": "2026-12-28T21:19:02.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-repairs",
+      "version": "0.1.2",
+      "integrity": "sha512-bwGkvc/gtLg8+7K+RJ5D2j+hnX+ubelptI+RcMIiyA+Ft8wAK9Cx/fFeXLyGU0Qm6AiRcOxl2EUxolOKm8I1TQ==",
+      "publishedAt": "2027-01-01T06:54:29.000Z"
     }
   ]
 }
