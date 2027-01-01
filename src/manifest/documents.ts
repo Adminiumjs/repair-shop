@@ -58,6 +58,7 @@ export const DOCUMENTS = [
       credited: col("credited"),
       balance: col("balance"),
       items: LINES,
+      payments: { collection: { table: "payments", via: "invoice_id", orderBy: "id", columns: { number: "number", paidOn: "paid_at", method: "way_printed", amount: "amount" }, unless: "voided" } },
       credits: { collection: { table: "credits", via: "invoice_id", orderBy: "number_seq", columns: { number: "number", issuedOn: "credited_on", amount: "amount", reason: "reason" } } },
     },
   },

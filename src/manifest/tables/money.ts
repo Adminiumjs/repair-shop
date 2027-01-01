@@ -1,6 +1,6 @@
 /** What the customer owes and pays: always to the shop's own account. */
 import {
-  at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, id, int, KEPT_FOR_TAX, longText, money, opt, personal, personVia, setting, stampNow, sum, table, text, worked, zero, type Column, type Table,
+  among, at, bool, choice, copied, count, createdAt, date, decimal, eq, fk, flag, id, int, KEPT_FOR_TAX, longText, money, opt, personal, personVia, setting, stampNow, sum, table, text, worked, zero, type Column, type Table,
 } from "../columns.ts";
 import { LINE_MONEY, quantity, taxRate } from "./estimates.ts";
 import { always, by, CHANNELS, clientKey, PART_STATES, WORK_NUMBERS } from "./shared.ts";
@@ -194,6 +194,8 @@ export const PAYMENTS_TABLE: Table = table(
     money("amount", "Amount", { rules: { validation: { min: 0 } } }),
     choice("way", "Paid by", WAYS, { default: "bank_transfer" }),
     text("till_receipt_no", 40, "Till receipt number", { ...opt, unique: true, rules: { personal: false, requiredWhen: { column: "way", in: ["till_receipt"] } } }),
+    // What the PDF prints beside the sum: a way its maker has words for, or the till receipt's own number.
+    text("way_printed", 40, "How, on the PDF", { ...opt, rules: { personal: false, formula: { if: [among("way", "card", "bank_transfer"), { join: ["way", " "] }, { join: ["till_receipt_no", " "] }] } } }),
     text("reference", 120, "Reference", { ...opt, unique: true, rules: { personal: false } }),
     // `reference` is Adminium's own, for what is paid online.
     text("transfer_reference", 120, "Reference on the transfer", { ...opt, unique: true, rules: { personal: false } }),

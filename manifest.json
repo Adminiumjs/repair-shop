@@ -24619,6 +24619,57 @@
             }
           },
           {
+            "ref": "way_printed",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "How, on the PDF",
+              "de-DE": "Zahlart auf dem PDF",
+              "fr-FR": "Moyen de paiement sur le PDF",
+              "da-DK": "Betalingsmåde på PDF’en",
+              "cs-CZ": "Způsob platby v PDF",
+              "ar-EG": "طريقة الدفع في ملف PDF",
+              "zh-CN": "PDF 上的付款方式",
+              "zh-TW": "PDF 上的付款方式"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "way",
+                          "card"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "way",
+                          "bank_transfer"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "join": [
+                      "way",
+                      " "
+                    ]
+                  },
+                  {
+                    "join": [
+                      "till_receipt_no",
+                      " "
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "reference",
             "type": "text",
             "maxLength": 120,
@@ -34571,6 +34622,20 @@
               "taxRate": "tax_rate",
               "tax": "tax"
             }
+          }
+        },
+        "payments": {
+          "collection": {
+            "table": "payments",
+            "via": "invoice_id",
+            "orderBy": "id",
+            "columns": {
+              "number": "number",
+              "paidOn": "paid_at",
+              "method": "way_printed",
+              "amount": "amount"
+            },
+            "unless": "voided"
           }
         },
         "credits": {
