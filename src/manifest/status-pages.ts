@@ -15,7 +15,7 @@ export const STATUS_PAGES = [
     id: STATUS_PAGE,
     table: "drop_offs",
     title: l("Your repair"),
-    show: [show("number", "Drop-off")],
+    show: [show("number", "Drop-off"), show("credited_shown", "Taken off afterwards")],
     lines: {
       table: "jobs",
       via: "drop_off_id",

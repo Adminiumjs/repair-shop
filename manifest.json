@@ -7238,6 +7238,41 @@
             }
           },
           {
+            "ref": "credited_shown",
+            "type": "money",
+            "default": 0,
+            "label": {
+              "en-US": "Taken off afterwards",
+              "de-DE": "Nachträglich abgezogen",
+              "fr-FR": "Déduit après coup",
+              "da-DK": "Trukket fra bagefter",
+              "cs-CZ": "Dodatečně odečteno",
+              "ar-EG": "خُصم لاحقًا",
+              "zh-CN": "事后减免",
+              "zh-TW": "事後減免"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  "credited",
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          "credited",
+                          0
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "closed_at",
             "type": "timestamptz",
             "label": {
@@ -34943,6 +34978,19 @@
             "ar-EG": "استقبال",
             "zh-CN": "接件",
             "zh-TW": "收件"
+          }
+        },
+        {
+          "column": "credited_shown",
+          "label": {
+            "en-US": "Taken off afterwards",
+            "de-DE": "Nachträglich abgezogen",
+            "fr-FR": "Déduit après coup",
+            "da-DK": "Trukket fra bagefter",
+            "cs-CZ": "Dodatečně odečteno",
+            "ar-EG": "خُصم لاحقًا",
+            "zh-CN": "事后减免",
+            "zh-TW": "事後減免"
           }
         }
       ],

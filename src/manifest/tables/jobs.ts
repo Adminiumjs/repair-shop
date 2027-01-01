@@ -54,6 +54,8 @@ export const DROP_OFFS: Table = table(
     ...(["total", "credited", "paid", "refunded", "balance", "to_give_back"] as const).map((column) =>
       sum(column === "total" ? "billed" : column, { total: "Billed", credited: "Credited", paid: "Paid", refunded: "Refunded", balance: "Still to pay", to_give_back: "To give back" }[column], "invoices", "drop_off_id", column, { where: { column: "state", eq: "sent" } }),
     ),
+    // On the customer's page, and only where something was taken off an invoice again: each job keeps the price it came to.
+    worked("credited_shown", "Taken off afterwards", { div: ["credited", { if: [{ gt: ["credited", 0] }, 1, 0] }] }, opt),
     at("closed_at", "Closed on", { ...opt, rules: stampNow("state", ["closed"]) }),
     // What a keeping period counts from. A visit that never happened is forgotten soon, a real one after the warranty and the usual time to complain.
     date("keep_from", "Personal data kept from", {

@@ -88,7 +88,7 @@ const JOB_LINE_MONEY = [...LINE_MONEY, "approved_gross", "live_gross", "agreed_g
 const ESTIMATE_MONEY = ["price_type", "max_price", "loan_cost", "fee_agreed", "check_fee", "with_tax", "net", "tax", "total"];
 const APPROVAL_MONEY = ["net", "tax", "gross"];
 const HANDOVER_MONEY = ["owed_job", "owed_drop_off", "open_amount", "unpaid", "unpaid_reason"];
-const DROP_OFF_MONEY = ["billed", "credited", "paid", "refunded", "balance", "to_give_back"];
+const DROP_OFF_MONEY = ["billed", "credited", "credited_shown", "paid", "refunded", "balance", "to_give_back"];
 const DROP_OFF_CONTACT = ["person_id", "new_name", "new_email", "new_phone", "needs_mail", "reach_phone", "reach_email", "owner_name"];
 /** What a technician changes of a job. How it ended goes with Ready; void and left behind are the manager's. */
 const BENCH_JOB: Limit = {
