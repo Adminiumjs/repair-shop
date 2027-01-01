@@ -202,7 +202,8 @@ export const PAYMENTS_TABLE: Table = table(
     text("provider", 40, "Payment service", opt),
     text("approval_code", 40, "Approval code", { ...opt, rules: { personal: false } }),
     text("last4", 4, "Last four digits", { ...opt, rules: { personal: false } }),
-    text("currency", 3, "Currency", { ...opt, rules: { default: { from: "connection.currency" } } }),
+    // Paid in what the invoice asks for, also after the shop has changed its currency.
+    text("currency", 3, "Currency", { ...opt, rules: copied("invoice_id", "currency") }),
     at("paid_at", "Paid on"),
     money("refunded", "Refunded", opt),
     worked("given_back", "Given back", zero("refunded")),

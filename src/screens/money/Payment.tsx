@@ -18,7 +18,7 @@ import { transferTo } from "../../staff/ports/setup.ts";
 import { changed, goStaff, tell, useStaff } from "../../staff/state.ts";
 import { useAsync } from "../../state/useAsync.ts";
 import { ForWhat, roomAt, WHOLE } from "./ForWhat.tsx";
-import { Line, lineIcon, useHeld, wayIcon, wayOf, Which } from "./parts.tsx";
+import { InIts, Line, lineIcon, useHeld, wayIcon, wayOf, Which } from "./parts.tsx";
 
 export default function Payment({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -51,7 +51,7 @@ function Read({ port, id, back, paymentId }: { port: StaffPort; id: string; back
   const { v, now } = read.value;
   if (v === null) return <Page title={title}><Empty>{t("refused.gone")}</Empty></Page>;
   const view: View = { port, v, desk, now, onBack };
-  return back ? <Back {...view} paymentId={paymentId} /> : <Take {...view} />;
+  return <InIts invoice={v.invoice}>{back ? <Back {...view} paymentId={paymentId} /> : <Take {...view} />}</InIts>;
 }
 
 /** No payments through Adminium: nothing is under way, and no link can be made. */

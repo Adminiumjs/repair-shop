@@ -23,7 +23,7 @@ import { useTheirWords } from "../estimates/shared.tsx";
 import { countriesIn } from "../setup/sections.ts";
 import { CreditPaper, Paper } from "./Paper.tsx";
 import { ForWhat, roomAt, WHOLE } from "./ForWhat.tsx";
-import { byRate, Line, lineIcon, Picture, rateOf, useHeld, wayIcon, wayOf } from "./parts.tsx";
+import { byRate, InIts, Line, lineIcon, Picture, rateOf, useHeld, wayIcon, wayOf } from "./parts.tsx";
 
 export default function Invoice({ port, rest }: ScreenProps) {
   const { t } = useI18n();
@@ -234,7 +234,9 @@ function Out({ port, id }: { port: StaffPort; id: string }) {
   const back = () => goStaff("ready");
   if (read.status === "error") return <Page title={t("money.invoice.title")} onBack={back}><NotRead error={read.error} onRetry={read.reload} /></Page>;
   if (read.status === "loading") return <Page title={t("money.invoice.title")} onBack={back}><Loading /></Page>;
-  return read.value === null ? <Page title={t("money.invoice.title")} onBack={back}><Empty>{t("refused.gone")}</Empty></Page> : <There port={port} v={read.value} onBack={back} />;
+  return read.value === null ? <Page title={t("money.invoice.title")} onBack={back}><Empty>{t("refused.gone")}</Empty></Page> : (
+    <InIts invoice={read.value.invoice}><There port={port} v={read.value} onBack={back} /></InIts>
+  );
 }
 
 /** Whether the customer has it: "sent" stands here only once it is. */

@@ -9,6 +9,7 @@ import { Icon, type IconName } from "../../components/ui.tsx";
 import { num, str, type Row } from "../../data/rows.ts";
 import { translator, useI18n, type T } from "../../i18n/index.tsx";
 import { matchLanguage } from "../../i18n/locale.ts";
+import { FormatProvider, useFormat } from "../../i18n/useFormat.tsx";
 import { refusalOf } from "../../staff/port.ts";
 import { cents } from "../../staff/ports/counter.ts";
 import type { StaffPort } from "../../staff/ports/money.ts";
@@ -18,6 +19,13 @@ const WAYS = { online: "send", card: "credit-card", bank_transfer: "landmark", t
 export type PaidWay = keyof typeof WAYS;
 export const wayOf = (payment: Row): PaidWay => (str(payment["way"]) ?? "bank_transfer") in WAYS ? (payment["way"] as PaidWay) : "bank_transfer";
 export const wayIcon = (way: PaidWay): IconName => WAYS[way];
+
+/** An invoice's amounts are in the currency it was made in, also after the shop has changed its own. */
+export function InIts({ invoice, children }: { invoice: Row; children: ReactNode }) {
+  const { zone } = useFormat();
+  const currency = str(invoice["currency"]);
+  return currency === null ? <>{children}</> : <FormatProvider zone={zone} currency={currency}>{children}</FormatProvider>;
+}
 
 export const lineIcon = (type: unknown): IconName => (type === "part" ? "package" : type === "check" ? "search" : "wrench");
 

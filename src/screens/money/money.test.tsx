@@ -505,6 +505,19 @@ describe("who sees money", () => {
   });
 });
 
+describe("an invoice from before the shop changed its currency", () => {
+  it("is shown, and paid, in the currency it was made in", async () => {
+    const world = sampleWorld();
+    const one = world.rows.get("invoices")!.find((r) => r["state"] === "sent" && num(r["balance"])! > 0)!;
+    one["currency"] = "GBP";
+    for (const view of ["invoice", "payment"] as const) {
+      await open(view, { rest: String(one["id"]), world });
+      expect(document.body.textContent, view).toContain("£");
+      expect(document.body.textContent, view).not.toContain("€");
+    }
+  });
+});
+
 describe("what an e-invoice lacks", () => {
   const said = (code: string, about: string) => ({ code, about, text: { "en-US": code } });
   it("is put right on the customer, or in the add-on's settings", () => {

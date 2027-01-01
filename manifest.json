@@ -24779,8 +24779,9 @@
             },
             "nullable": true,
             "rules": {
-              "default": {
-                "from": "connection.currency"
+              "copy": {
+                "via": "invoice_id",
+                "from": "currency"
               }
             }
           },
