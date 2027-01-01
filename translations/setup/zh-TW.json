@@ -301,6 +301,7 @@
   "setup.set.bad.time": "請輸入時間，例如 20:00",
   "setup.set.bad.email": "這不是電子郵件地址。",
   "setup.set.bad.order": "必須晚於前一項。",
+  "setup.set.bad.same": "貸記單已經使用這些字母。請換一組，否則兩份單據會有相同的編號。",
   "setup.set.shop_name": "店鋪名稱",
   "setup.set.shop_name.sub": "用在收件單、電子郵件和發票上。發票需要你營業單位的全名。",
   "setup.set.street": "街道與門牌號碼",

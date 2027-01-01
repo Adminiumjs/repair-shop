@@ -357,6 +357,7 @@
   "setup.set.bad.time": "Zadejte čas, například 20:00",
   "setup.set.bad.email": "Tohle není e-mailová adresa.",
   "setup.set.bad.order": "Musí být později než předchozí.",
+  "setup.set.bad.same": "Tato písmena už mají dobropisy. Zvolte jiná, jinak budou mít dva doklady stejné číslo.",
   "setup.set.shop_name": "Název opravny",
   "setup.set.shop_name.sub": "Na zakázkových listech, v e-mailech a na fakturách. Na fakturách musí být celý název firmy.",
   "setup.set.street": "Ulice a číslo",

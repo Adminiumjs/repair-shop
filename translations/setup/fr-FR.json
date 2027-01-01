@@ -343,6 +343,7 @@
   "setup.set.bad.time": "Saisissez une heure, par exemple 20:00",
   "setup.set.bad.email": "Ce n’est pas une adresse e-mail.",
   "setup.set.bad.order": "Doit être plus tard que le précédent.",
+  "setup.set.bad.same": "Les avoirs ont déjà ces lettres. Choisissez-en d’autres, sinon deux documents auront le même numéro.",
   "setup.set.shop_name": "Nom de l’atelier",
   "setup.set.shop_name.sub": "Sur les bons, les e-mails et les factures. Les factures demandent le nom complet de votre entreprise.",
   "setup.set.street": "Rue et numéro",

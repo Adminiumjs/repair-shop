@@ -546,6 +546,11 @@ describe("the settings", () => {
       if (i.as === "whole" && rule?.max !== undefined) expect([i.min, i.max], i.column).toEqual([rule.min, rule.max]);
     }
     expect(SECTIONS.every((s) => ITEMS[s] !== undefined)).toBe(true);
+    // Two papers with the same letters would have the same number.
+    for (const letters of ["CN-", "cn-"]) expect(readAll({ invoice_prefix: letters }, {}, "en-US").faults).toEqual({ invoice_prefix: "same" });
+    expect(readAll({ invoice_prefix: "K-" }, { credit_prefix: "K-" }, "en-US").faults).toEqual({ invoice_prefix: "same" });
+    expect(readAll({ invoice_prefix: "CN-" }, { credit_prefix: "K-" }, "en-US")).toEqual({ patch: { invoice_prefix: "CN-" }, faults: {} });
+    expect(readAll({ invoice_prefix: "" }, { invoice_prefix: "RE-" }, "en-US").faults).toEqual({});
     expect(readAll({}, null, "en-US")).toEqual({ patch: {}, faults: {} });
   });
   it("somebody new stands in the team once, after a lost answer too", async () => {

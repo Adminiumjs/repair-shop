@@ -343,6 +343,7 @@
   "setup.set.bad.time": "Skriv et klokkeslæt, for eksempel 20:00",
   "setup.set.bad.email": "Det er ikke en mailadresse.",
   "setup.set.bad.order": "Skal ligge senere end den foregående.",
+  "setup.set.bad.same": "Kreditnotaer har allerede disse bogstaver. Vælg andre, ellers får to papirer samme nummer.",
   "setup.set.shop_name": "Værkstedets navn",
   "setup.set.shop_name.sub": "På sedler, mails og fakturaer. Fakturaer skal have virksomhedens fulde navn.",
   "setup.set.street": "Gade og nummer",

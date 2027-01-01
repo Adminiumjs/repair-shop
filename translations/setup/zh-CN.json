@@ -301,6 +301,7 @@
   "setup.set.bad.time": "请输入时间，例如 20:00",
   "setup.set.bad.email": "这不是邮箱地址。",
   "setup.set.bad.order": "必须晚于前一项。",
+  "setup.set.bad.same": "贷记单已经使用这些字母。请换一组，否则两份单据会有相同的编号。",
   "setup.set.shop_name": "店铺名称",
   "setup.set.shop_name.sub": "用在接件单、邮件和发票上。发票需要你企业的全称。",
   "setup.set.street": "街道和门牌号",

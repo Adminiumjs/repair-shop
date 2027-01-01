@@ -84,7 +84,7 @@ export function shownOf(i: Item, shop: Row | null, locale: string): string | boo
   if (i.as === "iban") return (str(v) ?? "").replace(/(.{4})(?=.)/g, "$1 ");
   return i.as === "whole" ? String(num(v) ?? "") : (str(v) ?? "");
 }
-export type Fault = "required" | "price" | "percent" | "whole" | "time" | "email" | "order" | "iban" | "bic" | "account" | "bankCode" | "url";
+export type Fault = "required" | "price" | "percent" | "whole" | "time" | "email" | "order" | "iban" | "bic" | "account" | "bankCode" | "url" | "same";
 export function readOne(i: Item, said: string | boolean): { value: string | number | boolean | null } | { fault: Fault } {
   if (typeof said === "boolean") return { value: said };
   const text = said.trim();
@@ -128,6 +128,8 @@ export function readAll(typedIn: Typed, shop: Row | null, locale: string): { pat
     const touched = `collect_after_days_${n}` in patch || `collect_after_days_${n - 1}` in patch;
     if (touched && days(n) <= days((n - 1) as 1 | 2)) faults[`collect_after_days_${n}`] = "order";
   }
+  // Invoices and credit notes are counted apart: with the same letters two papers would have one number.
+  if (str(patch["invoice_prefix"])?.toLowerCase() === (str(shop?.["credit_prefix"]) ?? "CN-").toLowerCase()) faults.invoice_prefix = "same";
   // Half an account helps nobody: whoever begins one is asked for the rest.
   if (Object.keys(patch).some((c) => isBank(c as SettingColumn))) {
     const of = (c: Bank) => str(c in patch ? patch[c] : shop?.[c]);

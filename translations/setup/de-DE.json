@@ -343,6 +343,7 @@
   "setup.set.bad.time": "Bitte eine Uhrzeit, wie 20:00",
   "setup.set.bad.email": "Das ist keine E-Mail-Adresse.",
   "setup.set.bad.order": "Muss später sein als die davor.",
+  "setup.set.bad.same": "Diese Buchstaben haben schon die Rechnungskorrekturen. Nimm andere, sonst haben zwei Papiere dieselbe Nummer.",
   "setup.set.shop_name": "Name der Werkstatt",
   "setup.set.shop_name.sub": "Auf Annahmescheinen, E-Mails und Rechnungen. Rechnungen brauchen den vollen Namen deines Betriebs.",
   "setup.set.street": "Straße und Hausnummer",

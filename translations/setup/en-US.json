@@ -343,6 +343,7 @@
   "setup.set.bad.time": "Type a time, like 20:00",
   "setup.set.bad.email": "That is not an e-mail address.",
   "setup.set.bad.order": "Has to be later than the one before.",
+  "setup.set.bad.same": "Credit notes already have these letters. Choose others, or two papers get the same number.",
   "setup.set.shop_name": "Name of the shop",
   "setup.set.shop_name.sub": "On slips, mails and invoices. Invoices need the full name of your business.",
   "setup.set.street": "Street and number",
