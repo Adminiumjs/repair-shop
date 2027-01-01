@@ -560,7 +560,7 @@
   "money.inv.look": "Se på dette først.",
   "money.inv.lookSub": "Hvis det er rigtigt, så tryk på knappen en gang til.",
   "money.out.printVoid": "Udskriv annulleringen",
-  "money.out.noVoidPaper": "Der blev ikke lavet en annullering af denne faktura, fordi e-fakturaer var slået fra. Print fakturaen: Den viser, at den er annulleret.",
+  "money.out.noVoidPaper": "Der er ingen annullering af denne faktura. Print fakturaen: Den viser, at den er annulleret.",
   "money.inv.byAddOn": "Det bliver kun en e-faktura, hvis e-fakturaer er slået til i tilføjelsen “Invoices & Receipts”.",
   "money.paper.order": "Ordrenummer: {n}",
   "money.paper.reference": "Købers reference: {n}"

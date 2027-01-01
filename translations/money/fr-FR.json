@@ -560,7 +560,7 @@
   "money.inv.look": "Regardez d’abord ceci.",
   "money.inv.lookSub": "Si c’est juste, appuyez encore une fois sur le bouton.",
   "money.out.printVoid": "Imprimer l’annulation",
-  "money.out.noVoidPaper": "Aucun document d’annulation n’a été établi pour cette facture, car les factures électroniques étaient désactivées. Imprimez la facture : elle indique qu’elle est annulée.",
+  "money.out.noVoidPaper": "Il n’y a pas de document d’annulation pour cette facture. Imprimez la facture : elle indique qu’elle est annulée.",
   "money.inv.byAddOn": "Ce sera une facture électronique seulement si l’option est activée dans l’extension « Invoices & Receipts ».",
   "money.paper.order": "Numéro de commande : {n}",
   "money.paper.reference": "Référence de l’acheteur : {n}"

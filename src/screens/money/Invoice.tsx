@@ -1,5 +1,5 @@
 /** An invoice from a job: what is billed, to whom, and the sum. Once it is out it is only looked at, paid, or taken back whole. */
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import type { ScreenProps } from "../../app/staffScreens.ts";
@@ -66,6 +66,11 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
   const [why, setWhy] = useState("");
   const saving = useSaving();
   const held = useHeld<Parameters<typeof moneyTill.bill>[1]>(saving);
+  // It is pressed at the foot of the page, and what stops it is said at the top: on a phone that is out of sight.
+  const stopped = said.reasons.length + said.hints.length > 0 || saving.error !== null;
+  useEffect(() => {
+    if (stopped) window.scrollTo?.(0, 0);
+  }, [stopped, said, saving.error]);
 
   const shown = whole ? b.jobs : b.jobs.filter((j) => String(j.job["id"]) === one);
   const picked = shown.map((j) => ({ ...j, lines: j.lines.filter((l) => l.on === null && !off.has(l.id)) })).filter((j) => j.lines.length > 0);
@@ -150,7 +155,7 @@ function Draft({ port, b, onBack }: { port: StaffPort; b: Billing; onBack: () =>
       }
     >
       {held.frozen ? <Offline onRetry={go} /> : <Failed saving={saving}>{refusalOf(saving.error)?.reason === "may_be_made" ? t("money.inv.refusedOver") : refusalOf(saving.error)?.column === "job_line_id" || refusalOf(saving.error)?.column === "fee_job_id" ? t("money.inv.refusedTwice") : undefined}</Failed>}
-      {said.reasons.length > 0 ? <Say tone="danger" icon="circle-x" title={t("refused.heldBack")}><SaidList said={said.reasons} />{settingsLack(said.reasons) ? t("refused.heldBackSettings") : null}</Say> : null}
+      {said.reasons.length > 0 ? <Say tone="danger" icon="circle-x" title={t("refused.heldBack")}><SaidList said={said.reasons} />{settingsLack(said.reasons, shop) ? t("refused.heldBackSettings") : null}</Say> : null}
       {said.hints.length > 0 ? <Say tone="warn" icon="triangle-alert" title={t("money.inv.look")}><SaidList said={said.hints} />{said.reasons.length > 0 ? null : t("money.inv.lookSub")}</Say> : null}
       <NoTaxNumber port={port} />
       {over.map(({ job }) => (
@@ -266,7 +271,7 @@ function There({ port, v, onBack }: { port: StaffPort; v: Issued; onBack: () => 
         else page.opener = null;
         return;
       }
-      // Taken back while e-invoices were off: no cancellation was made of it, and the invoice itself says that it is void.
+      // No cancellation was made of it, as where e-invoices were off: the invoice itself says that it is void.
       if (kind === "credit-note" && credit === null) return tell(t("money.out.noVoidPaper"));
       flushSync(() => setNote(credit));
       window.print?.();

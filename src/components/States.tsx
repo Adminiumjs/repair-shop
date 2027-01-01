@@ -1,8 +1,10 @@
 /** The honest states, drawn once: on its way, no connection, refused, could not be read. */
 import type { ReactNode } from "react";
 
+import { num, type Row } from "../data/rows.ts";
 import { useI18n, type T } from "../i18n/index.tsx";
 import { refusalOf, saidIn, type Refusal, type Said } from "../staff/port.ts";
+import { useStaff } from "../staff/state.ts";
 import { Btn, Icon, Say } from "./ui.tsx";
 
 export function Loading() {
@@ -41,15 +43,16 @@ export function SaidList({ said }: { said: readonly Said[] }) {
   const { locale } = useI18n();
   return <ul className="said-list">{said.map((one, i) => <li key={`${one.code}${String(i)}`}>{saidIn(one, locale)}</li>)}</ul>;
 }
-/** Where what is lacking is put right, unless it is the customer's details: the shop's own are settings of the add-on. */
-export const settingsLack = (held: readonly Said[]): boolean => held.some((one) => one.about === "settings" || one.code === "tax-reason" || one.code === "tax-small");
+/** Where what is lacking is put right, unless it is the customer's details: the shop's own are settings of the add-on. That no VAT is charged is the shop's own only where it charges none at all. */
+export const settingsLack = (held: readonly Said[], shop: Row): boolean => held.some((one) => one.about === "settings" || one.code === "tax-small" || (one.code === "tax-reason" && (num(shop["tax_rate"]) ?? 0) === 0));
 /** A save that did not go through: refused by Adminium, or never answered. */
 export function Refused({ error, children, onRetry }: { error: unknown; children?: ReactNode; onRetry?: () => void }) {
   const { t } = useI18n();
+  const shop = useStaff((s) => s.shop);
   const r = refusalOf(error);
   if (r === null) return <Offline onRetry={onRetry} />;
   const issued = r.code !== "DOCUMENT_HELD_BACK";
-  if (r.held.length > 0) return <Say tone="danger" icon="circle-x" title={t(issued ? "refused.notDrawn" : "refused.heldBack")}><SaidList said={r.held} />{issued ? null : t(settingsLack(r.held) ? "refused.heldBackSettings" : "refused.heldBackSub")}</Say>;
+  if (r.held.length > 0) return <Say tone="danger" icon="circle-x" title={t(issued ? "refused.notDrawn" : "refused.heldBack")}><SaidList said={r.held} />{issued ? null : t(settingsLack(r.held, shop) ? "refused.heldBackSettings" : "refused.heldBackSub")}</Say>;
   return <Say tone="danger" icon="circle-x" title={children ?? wordsFor(t, r)} />;
 }
 export function NotRead({ error, onRetry }: { error: unknown; onRetry: () => void }) {

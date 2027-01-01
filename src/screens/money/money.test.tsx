@@ -107,6 +107,15 @@ describe("the invoice's page", () => {
     await type(field(document, "Street"), "Lindenhof 37");
     expect((control(document, "Make the invoice and mail it") as HTMLButtonElement).disabled).toBe(false);
   });
+  it("says that the shop's tax number is missing, and where a PDF takes it from", async () => {
+    await open("invoice", { rest: "job-75", prepare: (world) => Object.assign(all(world, "settings")[0]!, { tax_number: null, vat_id: null }) });
+    expect(main()).toContain("The invoice has no tax number");
+    await act(async () => staff.set({ port: { ...staff.get().port!, addOns: () => ["invoices"] } }));
+    await settle();
+    expect(main()).not.toContain("The invoice has no tax number");
+    expect(main()).toContain("The shop's tax number is not in Settings");
+    expect(main()).toContain("A PDF takes it from the settings of the add-on “Invoices & Receipts”. Tell whoever runs the shop.");
+  });
   it("says what an e-invoice lacks before anything is saved, and a hint once", async () => {
     const world = await open("invoice", { rest: "job-75" });
     const before = all(world, "invoices").length;
@@ -114,7 +123,11 @@ describe("the invoice's page", () => {
     let answer = { reasons: [say("customer-city", "The customer's town is missing.")], hints: [say("customer-order", "There is no order number.")] };
     await act(async () => staff.set({ port: { ...staff.get().port!, addOns: () => ["invoices"], check: async () => answer, original: async () => null } }));
     await settle();
+    const scrolled = vi.spyOn(window, "scrollTo").mockImplementation(() => undefined);
     await press(control(document, "Make the invoice and mail it"));
+    // Pressed at the foot of a phone's page: what stops it is brought into sight.
+    expect(scrolled).toHaveBeenCalledWith(0, 0);
+    scrolled.mockRestore();
     expect(main()).toContain("The e-invoice is not complete yet. Nothing was saved.");
     expect(main()).toContain("The customer's town is missing.");
     expect(main()).toContain("There is no order number.");
@@ -495,7 +508,9 @@ describe("who sees money", () => {
 describe("what an e-invoice lacks", () => {
   const said = (code: string, about: string) => ({ code, about, text: { "en-US": code } });
   it("is put right on the customer, or in the add-on's settings", () => {
-    expect(settingsLack([said("customer-city", "customer"), said("service", "invoice")])).toBe(false);
-    for (const one of [said("seller-tax", "settings"), said("tax-reason", "invoice"), said("tax-small", "invoice")]) expect(settingsLack([said("customer-city", "customer"), one])).toBe(true);
+    expect(settingsLack([said("customer-city", "customer"), said("service", "invoice")], { tax_rate: 0 })).toBe(false);
+    for (const one of [said("seller-tax", "settings"), said("tax-reason", "invoice"), said("tax-small", "invoice")]) expect(settingsLack([said("customer-city", "customer"), one], { tax_rate: 0 })).toBe(true);
+    // A shop that charges VAT has one line without a rate: nothing in the settings helps it.
+    expect(settingsLack([said("tax-reason", "invoice")], { tax_rate: 19 })).toBe(false);
   });
 });

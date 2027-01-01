@@ -103,10 +103,13 @@
   "fields.change": "Ändern",
   "fields.none": "Noch nichts eingetragen.",
   "fields.saved": "Gespeichert",
-  "tax.none": "Auf der Rechnung fehlt die Steuernummer",
+  "tax.none": "Auf der Rechnung fehlt die Steuernummer.",
   "tax.type": "Eintragen",
   "tax.noneYou": "Auf eine Rechnung gehört deine Steuernummer oder deine USt-IdNr. In den Einstellungen steht noch keine von beiden.",
   "tax.noneThey": "Auf eine Rechnung gehört die Steuernummer oder die USt-IdNr. der Werkstatt. In den Einstellungen steht noch keine von beiden: Sag es der Werkstattleitung.",
+  "tax.noneHere": "Die Steuernummer der Werkstatt steht nicht in den Einstellungen.",
+  "tax.noneHereYou": "Auf der Rechnung, die diese App druckt, fehlt sie. Ein PDF nimmt sie aus den Einstellungen des Add-ons „Invoices & Receipts“.",
+  "tax.noneHereThey": "Auf der Rechnung, die diese App druckt, fehlt sie. Ein PDF nimmt sie aus den Einstellungen des Add-ons „Invoices & Receipts“. Sag es der Werkstattleitung.",
   "money.taxOn": "MwSt. {rate} % auf {x}",
   "page.copy": "Link für den Kunden kopieren",
   "page.copySub": "Die Seite zeigt, wie weit die Reparatur ist. Wer den Link hat, kann auch Ja zu einem Kostenvoranschlag sagen.",
@@ -119,7 +122,7 @@
   "refused.stockAway": "Der Bestand ist gerade nicht erreichbar. Versuche es in einer Minute noch einmal.",
   "refused.heldBack": "Die E-Rechnung ist noch nicht vollständig. Es wurde nichts gespeichert.",
   "refused.heldBackSub": "Ergänze die Angaben des Kunden. Die Rechnung für eine Firma erstellst du am besten von der Seite des Auftrags aus: Dort kannst du die Angaben eintragen.",
-  "refused.heldBackSettings": "Das stellst du in den Einstellungen des Add-ons „Invoices & Receipts“ ein: Anschrift und Steuernummern der Werkstatt, und dass du als Kleinunternehmer keine Umsatzsteuer berechnest.",
+  "refused.heldBackSettings": "Das wird in den Einstellungen des Add-ons „Invoices & Receipts“ ergänzt. Dort stehen Anschrift und Steuernummern der Werkstatt, und ob sie als Kleinunternehmen keine Umsatzsteuer berechnet.",
   "refused.notDrawn": "Diese E-Rechnung konnte noch nicht erstellt werden.",
   "refused.beingMade": "Die E-Rechnung wird noch erstellt. Versuch es gleich noch einmal."
 }

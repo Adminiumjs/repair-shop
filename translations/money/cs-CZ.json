@@ -585,7 +585,7 @@
   "money.inv.look": "Nejprve se podívejte na toto.",
   "money.inv.lookSub": "Pokud je to správně, stiskněte tlačítko ještě jednou.",
   "money.out.printVoid": "Vytisknout storno",
-  "money.out.noVoidPaper": "K této faktuře nevzniklo storno, protože elektronické faktury byly vypnuté. Vytiskněte fakturu: je na ní uvedeno, že je stornovaná.",
+  "money.out.noVoidPaper": "K této faktuře není storno. Vytiskněte fakturu: je na ní uvedeno, že je stornovaná.",
   "money.inv.byAddOn": "Elektronická faktura to bude, jen když jsou elektronické faktury zapnuté v doplňku „Invoices & Receipts“.",
   "money.paper.order": "Číslo objednávky: {n}",
   "money.paper.reference": "Reference odběratele: {n}"

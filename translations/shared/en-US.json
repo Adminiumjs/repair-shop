@@ -103,10 +103,13 @@
   "fields.change": "Change",
   "fields.none": "Nothing written down yet.",
   "fields.saved": "Saved",
-  "tax.none": "The invoice has no tax number",
+  "tax.none": "The invoice has no tax number.",
   "tax.type": "Type it",
   "tax.noneYou": "An invoice names your tax number or your VAT number. Neither is in Settings yet.",
   "tax.noneThey": "An invoice names the shop's tax number or VAT number. Neither is in Settings yet: tell whoever runs the shop.",
+  "tax.noneHere": "The shop's tax number is not in Settings.",
+  "tax.noneHereYou": "The invoice this app prints goes without it. A PDF takes it from the settings of the add-on “Invoices & Receipts”.",
+  "tax.noneHereThey": "The invoice this app prints goes without it. A PDF takes it from the settings of the add-on “Invoices & Receipts”. Tell whoever runs the shop.",
   "money.taxOn": "VAT {rate}% on {x}",
   "page.copy": "Copy the customer’s link",
   "page.copySub": "Their page shows how far the repair is. Whoever has the link can also say yes to an estimate.",
@@ -119,7 +122,7 @@
   "refused.stockAway": "The stock cannot be asked right now. Try again in a minute.",
   "refused.heldBack": "The e-invoice is not complete yet. Nothing was saved.",
   "refused.heldBackSub": "Complete the customer's details. A company's invoice is best made from the job's page, where you can type them.",
-  "refused.heldBackSettings": "This is put right in the settings of the add-on “Invoices & Receipts”: the shop's own address and tax numbers, and that a small business charges no VAT.",
+  "refused.heldBackSettings": "This is put right in the settings of the add-on “Invoices & Receipts”. The shop's own address and tax numbers are there, and whether it is a small business that charges no VAT.",
   "refused.notDrawn": "This e-invoice could not be made yet.",
   "refused.beingMade": "The e-invoice is still being made. Try again in a moment."
 }

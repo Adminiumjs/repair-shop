@@ -103,10 +103,13 @@
   "fields.change": "修改",
   "fields.none": "还没有填写。",
   "fields.saved": "已保存",
-  "tax.none": "发票上没有税号",
+  "tax.none": "发票上没有税号。",
   "tax.type": "去填写",
   "tax.noneYou": "发票上要写明你的税号或增值税号。设置里目前两个都没有。",
   "tax.noneThey": "发票上要写明本店的税号或增值税号。设置里目前两个都没有，请告诉店铺负责人。",
+  "tax.noneHere": "设置中没有本店的税号。",
+  "tax.noneHereYou": "此应用打印的发票上会缺少税号。PDF 使用附加组件“Invoices & Receipts”设置中的税号。",
+  "tax.noneHereThey": "此应用打印的发票上会缺少税号。PDF 使用附加组件“Invoices & Receipts”设置中的税号。请告诉店铺负责人。",
   "money.taxOn": "{x} 的增值税 {rate}%",
   "page.copy": "复制顾客的链接",
   "page.copySub": "顾客的页面显示维修进度。拿到链接的人也能同意报价。",
@@ -119,7 +122,7 @@
   "refused.stockAway": "目前无法查询库存。请稍后再试。",
   "refused.heldBack": "电子发票的信息尚不完整。没有保存任何内容。",
   "refused.heldBackSub": "请补全客户信息。给公司开发票时，最好在维修单页面进行，可以在那里填写信息。",
-  "refused.heldBackSettings": "请在附加组件“Invoices & Receipts”的设置中更正：店铺自己的地址和税号，以及小型企业不收取增值税。",
+  "refused.heldBackSettings": "请在附加组件“Invoices & Receipts”的设置中补充。本店的地址、税号，以及是否为不收取增值税的小型企业，都在那里填写。",
   "refused.notDrawn": "这张电子发票暂时还无法生成。",
   "refused.beingMade": "电子发票仍在生成中，请稍后再试。"
 }

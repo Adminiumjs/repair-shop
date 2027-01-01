@@ -103,10 +103,13 @@
   "fields.change": "Upravit",
   "fields.none": "Zatím tu nic není.",
   "fields.saved": "Uloženo",
-  "tax.none": "Na faktuře chybí daňové číslo",
+  "tax.none": "Na faktuře chybí daňové číslo.",
   "tax.type": "Doplnit",
   "tax.noneYou": "Na fakturu patří vaše daňové číslo nebo DIČ. V Nastavení zatím není ani jedno.",
   "tax.noneThey": "Na fakturu patří daňové číslo nebo DIČ opravny. V Nastavení zatím není ani jedno: řekněte to vedení opravny.",
+  "tax.noneHere": "Daňové číslo opravny není v Nastavení.",
+  "tax.noneHereYou": "Na faktuře, kterou tiskne tato aplikace, chybí. PDF ho bere z nastavení doplňku „Invoices & Receipts“.",
+  "tax.noneHereThey": "Na faktuře, kterou tiskne tato aplikace, chybí. PDF ho bere z nastavení doplňku „Invoices & Receipts“. Řekněte to vedení opravny.",
   "money.taxOn": "DPH {rate} % z {x}",
   "page.copy": "Kopírovat odkaz pro zákazníka",
   "page.copySub": "Stránka ukazuje, jak je oprava daleko. Kdo má odkaz, může také schválit kalkulaci.",
@@ -119,7 +122,7 @@
   "refused.stockAway": "Skladu se teď nelze zeptat. Zkuste to za minutu znovu.",
   "refused.heldBack": "Elektronická faktura ještě není úplná. Nic se neuložilo.",
   "refused.heldBackSub": "Doplňte údaje zákazníka. Fakturu pro firmu vystavte raději ze stránky zakázky, kde je můžete zadat.",
-  "refused.heldBackSettings": "To se nastavuje v doplňku „Invoices & Receipts“: adresa a daňová čísla dílny a to, že malý podnik neúčtuje DPH.",
+  "refused.heldBackSettings": "To se doplňuje v nastavení doplňku „Invoices & Receipts“. Je tam adresa a daňová čísla opravny a také to, zda jde o malý podnik, který neúčtuje DPH.",
   "refused.notDrawn": "Tuto elektronickou fakturu zatím nešlo vytvořit.",
   "refused.beingMade": "Elektronická faktura se ještě připravuje. Zkuste to za chvíli znovu."
 }

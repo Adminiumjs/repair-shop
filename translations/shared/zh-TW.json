@@ -103,10 +103,13 @@
   "fields.change": "修改",
   "fields.none": "還沒有填寫。",
   "fields.saved": "已儲存",
-  "tax.none": "發票上沒有統一編號",
+  "tax.none": "發票上沒有統一編號。",
   "tax.type": "前往填寫",
   "tax.noneYou": "發票上要載明你的統一編號或營業稅號。設定裡目前兩個都沒有。",
   "tax.noneThey": "發票上要載明本店的統一編號或營業稅號。設定裡目前兩個都沒有，請告訴店鋪負責人。",
+  "tax.noneHere": "設定中沒有本店的統一編號。",
+  "tax.noneHereYou": "此應用程式列印的發票上會缺少統一編號。PDF 使用附加元件「Invoices & Receipts」設定中的統一編號。",
+  "tax.noneHereThey": "此應用程式列印的發票上會缺少統一編號。PDF 使用附加元件「Invoices & Receipts」設定中的統一編號。請告訴店鋪負責人。",
   "money.taxOn": "{x} 的營業稅 {rate}%",
   "page.copy": "複製顧客的連結",
   "page.copySub": "顧客的頁面會顯示維修進度。拿到連結的人也能同意報價。",
@@ -119,7 +122,7 @@
   "refused.stockAway": "目前無法查詢庫存。請稍後再試。",
   "refused.heldBack": "電子發票的資料尚不完整。沒有儲存任何內容。",
   "refused.heldBackSub": "請補齊客戶資料。為公司開立發票時，最好在維修單頁面進行，可以在那裡填寫資料。",
-  "refused.heldBackSettings": "請在附加元件「Invoices & Receipts」的設定中更正：店家自己的地址和稅號，以及小型企業不收取營業稅。",
+  "refused.heldBackSettings": "請在附加元件「Invoices & Receipts」的設定中補充。本店的地址、統一編號，以及是否為不收取營業稅的小型企業，都在那裡填寫。",
   "refused.notDrawn": "這張電子發票暫時還無法產生。",
   "refused.beingMade": "電子發票仍在產生中，請稍後再試。"
 }
