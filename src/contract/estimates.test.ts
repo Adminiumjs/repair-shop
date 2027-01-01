@@ -214,6 +214,30 @@ describe.skipIf(why !== null)(`estimates${why === null ? "" : `, skipped: ${why}
         });
       });
 
+      it("names the EU's notice on the legal guarantee in its mail: where a part is sold, by a shop in the EU", async () => {
+        const settings = (values: Row) => shop.set("settings", shop.at.settings["id"], values, as("manager"));
+        const mailTo = async (name: string, lines: readonly NewLine[], language = "en-US") => {
+          const person = await shop.person(undefined, { name, email: `${name}.${engine}@customers.local`, language });
+          const id = (await shop.dropOff(person)).jobs[0]!["id"];
+          await beginDraft(ports.counter, await read(id), lines, newKey());
+          await send(id);
+          await shop.later(shop.now() + 60_000);
+          const number = String((await shop.row("jobs", id))["number"]);
+          const all = async () => ((await (await fetch(`${shop.server().sink}/messages`)).json()) as Row[]).filter((m) => JSON.stringify(m["to"]).toLowerCase().includes(`${name}.${engine}@`) && String(m["subject"]).includes(number));
+          return String((await shop.until(async () => (await all())[0], `the estimate to ${name}`, 150_000, 1_500))!["text"]);
+        };
+        const work = THREE.slice(1);
+        const country = (await shop.row("settings", shop.at.settings["id"]))["country"];
+        try {
+          expect(await mailTo("pia", THREE)).toMatch(/notice on the legal guarantee: ?\S*https:\/\/europa\.eu\//);
+          expect(await mailTo("wim", work)).not.toMatch(/legal guarantee|europa\.eu/);
+          await settings({ country: "CH" });
+          expect(await mailTo("urs", THREE)).not.toMatch(/legal guarantee|europa\.eu/);
+        } finally {
+          await settings({ country });
+        }
+      }, 400_000);
+
       describe("an answer", () => {
         it("of some yes makes work of those lines alone, with their sum, and stays as it was said", async () => {
           const { id, shown } = await out();
