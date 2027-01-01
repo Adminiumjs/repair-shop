@@ -13,11 +13,15 @@ their sums and words.
 - **Your tax number and VAT number on PDFs.** With the add-on Invoices & Receipts, a PDF and an e-invoice take the two
   numbers from the app's Settings. Numbers typed in the add-on stand instead.
 - **The PDF of an invoice lists what was paid so far,** without payments that were written down by mistake.
-- **A payment keeps its invoice's currency.** After a change of currency in Adminium, a payment on an older invoice was
-  noted in the new currency. It now follows the invoice, and the pages show that invoice in its own currency.
+- **An invoice keeps its currency in everything that belongs to it.** After a change of currency in Adminium, a payment
+  on an older invoice was noted in the new one, and mails, the customer's page and some lists named the new one too. Its
+  payments, lines and credit notes now follow the invoice, on paper, in mails, on the customer's page and in the app.
+- **The update puts right which currency old payments are in.** Each gets the one of its invoice. No amount changes:
+  Adminium takes no payment for an invoice in another currency, so only the name of the currency was wrong.
 - **The reason for a taken-back invoice stays as it is.** It could be written over later.
 - **The customer's page says what was taken off afterwards,** when a credit note lowered what they owe.
 - **Work done on one day names that day once** on the invoice and in its mail, not from a day to the same day.
-- **Invoices and credit notes can no longer get the same letters** before their numbers.
+- **Invoices and credit notes can no longer get the same letters** before their numbers, in the app or in Adminium. A
+  shop that has the same letters already goes on working, and its Settings say so under Invoices and paying.
 - **When a line has no VAT rate an e-invoice can use,** the page says how to put it right.
 - In German and Traditional Chinese a credit note is called the same in the app and on paper.
