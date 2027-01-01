@@ -22,5 +22,6 @@ Each file opens a shop of its own with `shopOn(engine, name, port)` from `src/te
 | `parts.test.ts` | + 224 |
 | `einvoice.test.ts` | + 240 |
 | `update.test.ts` | + 272 |
+| `currency.test.ts` | + 288 |
 
 `CONTRACT_ENGINES=sqlite` runs one database only, and `CONTRACT_DB_SUFFIX` keeps two runs on one machine apart.

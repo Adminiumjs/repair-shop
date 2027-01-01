@@ -49,7 +49,9 @@ describe.skipIf(skipped !== null)(`a shop that updates from ${BEFORE}${skipped =
         return page.text();
       };
 
-      const old = {} as Record<"part" | "back" | "gone" | "first" | "second" | "oneDay" | "moreDays" | "withPart" | "workOnly", string>;
+      const currencies = async (table: string, invoice: string) => (await shop.rows(table)).filter((r) => String(r["invoice_id"]) === invoice).map((r) => r["currency"]);
+
+      const old = {} as Record<"part" | "back" | "gone" | "first" | "second" | "oneDay" | "moreDays" | "withPart" | "workOnly" | "euro", string>;
       const was = new Map<string, Row>();
       let pair: Row;
       let [counter, manager] = [] as unknown as [StaffPort, StaffPort];
@@ -88,6 +90,15 @@ describe.skipIf(skipped !== null)(`a shop that updates from ${BEFORE}${skipped =
         old.withPart = await asked([{ type: "part", part_state: "new", title: "Brake disc", price: 36 }, { title: "Fit it", price: 20 }]);
         old.workOnly = await asked([{ title: "Clean the chain", price: 20 }]);
 
+        // Billed in euros, and paid after the shop has changed its currency: the version before noted that payment in the new one.
+        old.euro = await bill(counter, (await done(["Old light"])).jobs[0]!["id"]);
+        ok(await shop.owner.patch(`/api/v1/connections/${shop.connection()}`, { currency: "USD" }));
+        await takePayment(counter, old.euro, pay(50, { way: "card" }), newPress());
+        ok(await shop.owner.patch(`/api/v1/connections/${shop.connection()}`, { currency: "EUR" }));
+        expect(await currencies("payments", old.euro)).toEqual(["USD"]);
+        // And its letters are the same, which that version took from whoever set them outside the app's own page.
+        await shop.set("settings", shop.at.settings["id"], { credit_prefix: "SP-" });
+
         for (const table of ["invoices", "invoice_lines", "payments", "credits", "drop_offs"]) for (const r of await shop.rows(table)) was.set(`${table}/${String(r["id"])}`, r);
         expect(await shop.update()).toMatchObject({ from: BEFORE });
         [counter, manager] = [await port("counter"), await port("manager")];
@@ -97,7 +108,7 @@ describe.skipIf(skipped !== null)(`a shop that updates from ${BEFORE}${skipped =
         for (const [key, before] of was) {
           const [table, id] = key.split("/") as [string, string];
           const now = await shop.row(table, id);
-          for (const [column, value] of Object.entries(before)) if (column !== "updated_at") expect([key, column, now[column]]).toEqual([key, column, value]);
+          for (const [column, value] of Object.entries(before)) if (column !== "updated_at" && !(table === "payments" && column === "currency")) expect([key, column, now[column]]).toEqual([key, column, value]);
         }
         const standing = async (id: string) => { const r = await shop.row("invoices", id); return [r["state"], n(r["total"]), n(r["paid"]), n(r["refunded"]), n(r["credited"]), n(r["balance"]), n(r["to_give_back"])]; };
         expect(await Promise.all([old.part, old.back, old.gone, old.first, old.second].map(standing))).toEqual([["sent", 89, 55, 0, 0, 34, 0], ["sent", 89, 89, 10, 10, 0, 0], ["void", 89, 0, 0, 0, 89, 0], ["sent", 89, 0, 0, 9, 80, 0], ["sent", 89, 0, 0, 0, 89, 0]]);
@@ -114,6 +125,26 @@ describe.skipIf(skipped !== null)(`a shop that updates from ${BEFORE}${skipped =
         expect(plain["credited_shown"]).toBeNull();
         expect([(await shop.row("estimates", old.withPart))["has_parts"], (await shop.row("estimates", old.workOnly))["has_parts"]].map((x) => (x === null ? null : n(x)))).toEqual([1, null]);
         expect(n((await shop.row("settings", shop.at.settings["id"]))["in_eu"])).toBe(1);
+      });
+
+      it("puts the invoice's currency on its old payments, lines and credit notes, also where a payment was noted in another", async () => {
+        for (const id of [old.part, old.back, old.first, old.euro]) {
+          for (const table of ["payments", "invoice_lines", "credits"]) for (const c of await currencies(table, id)) expect([table, id, c]).toEqual([table, id, "EUR"]);
+        }
+        expect([(await currencies("payments", old.euro)).length, (await currencies("credits", old.back)).length]).toEqual([1, 1]);
+        const euro = await shop.row("invoices", old.euro);
+        expect([euro["currency"], n(euro["paid"]), n(euro["balance"])]).toEqual(["EUR", 50, 39]);
+        expect([(await shop.row("drop_offs", pair["id"]))["currency"], (await shop.row("jobs", euro["job_id"]))["currency"]]).toEqual(["EUR", "EUR"]);
+      });
+
+      it("knows that its invoices and credit notes begin alike, saves the rest all the same, and takes other letters once", async () => {
+        const id = shop.at.settings["id"];
+        const { caller } = shop.staff.manager;
+        expect(n((await shop.row("settings", id))["letters_same"])).toBe(1);
+        ok(await shop.change(caller, "settings", id, { invoice_due_days: 21 }));
+        ok(await shop.change(caller, "settings", id, { credit_prefix: "CN-" }));
+        expect(n((await shop.row("settings", id))["letters_same"])).toBe(0);
+        expect((await shop.change(caller, "settings", id, { credit_prefix: "SP-" })).status).toBeGreaterThanOrEqual(400);
       });
 
       it("names the shop's own numbers on a PDF, as long as the add-on was told none", async () => {
