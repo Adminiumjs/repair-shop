@@ -107,14 +107,14 @@ describe("the invoice's page", () => {
     await type(field(document, "Street"), "Lindenhof 37");
     expect((control(document, "Make the invoice and mail it") as HTMLButtonElement).disabled).toBe(false);
   });
-  it("says that the shop's tax number is missing, and where a PDF takes it from", async () => {
+  it("says that the shop's tax number is missing, and who can type it", async () => {
     await open("invoice", { rest: "job-75", prepare: (world) => Object.assign(all(world, "settings")[0]!, { tax_number: null, vat_id: null }) });
     expect(main()).toContain("The invoice has no tax number");
     await act(async () => staff.set({ port: { ...staff.get().port!, addOns: () => ["invoices"] } }));
     await settle();
     expect(main()).not.toContain("The invoice has no tax number");
     expect(main()).toContain("The shop's tax number is not in Settings");
-    expect(main()).toContain("A PDF takes it from the settings of the add-on “Invoices & Receipts”. Tell whoever runs the shop.");
+    expect(main()).toContain("Whoever runs the shop can type it there.");
   });
   it("says what an e-invoice lacks before anything is saved, and a hint once", async () => {
     const world = await open("invoice", { rest: "job-75" });

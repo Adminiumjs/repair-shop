@@ -19,7 +19,7 @@
     "commerce"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.33",
+    "minAdminiumVersion": "0.4.34",
     "engines": [
       "sqlite",
       "postgres",
@@ -35015,7 +35015,9 @@
         "city"
       ],
       "email": "reply_to",
-      "phone": "phone"
+      "phone": "phone",
+      "taxNumber": "tax_number",
+      "vatId": "vat_id"
     }
   },
   "statusPages": [

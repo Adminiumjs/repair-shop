@@ -24,13 +24,13 @@ import { TABLES } from "./tables.ts";
 export const KEY = "repairs";
 export const VERSION = "0.1.2";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
-export const MIN_ADMINIUM = "0.4.33";
+export const MIN_ADMINIUM = "0.4.34";
 /** What a shop's own skin package is written for: `public/skin-contract.json`, served beside the slot page. */
 export const SKIN_CONTRACT = "1.0";
 
 const LEGAL = {
   kinds: ["legal_notice", "privacy", "terms", "accessibility"],
-  identity: { table: "settings", name: "shop_name", address: ["street", "city"], email: "reply_to", phone: "phone" },
+  identity: { table: "settings", name: "shop_name", address: ["street", "city"], email: "reply_to", phone: "phone", taxNumber: "tax_number", vatId: "vat_id" },
 };
 const ENV = {
   VITE_ADMINIUM_API_BASE_URL: { required: false, example: "https://admin.example.com" },

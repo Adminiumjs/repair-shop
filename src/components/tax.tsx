@@ -11,7 +11,7 @@ export function NoTaxNumber({ port }: { port: StaffPort }) {
   const { t } = useI18n();
   const shop = useStaff((s) => s.shop);
   if (hasTaxNumber(shop)) return null;
-  // The Invoices add-on prints its own settings' number: only what the app prints itself lacks one.
+  // With the Invoices add-on a number may be typed there as well, and then its PDF names that one.
   const pdfs = port.addOns().includes(INVOICES);
   const may = mayOpen(port.me(), "settings");
   return (
