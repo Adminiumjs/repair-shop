@@ -21,8 +21,9 @@ If you hand an item over unpaid, write down why. In Germany you may usually keep
   The first number counts only until your first invoice is made. After that the numbers run on without a gap.
 - A private customer needs a name. A business also needs its address.
 - An invoice can carry at most three VAT rates.
-- It is sent by mail and can be printed. **It is no e-invoice.** If your country asks for one, make it in your bookkeeping
-  software.
+- It is sent by mail and can be printed. **By itself it is no e-invoice.** If your country asks for one, add Invoices & Receipts and
+  switch e-invoices on in its settings, or make them in your bookkeeping software.
+- The PDF of that add-on lists what was paid so far.
 - You can bill parts ahead, before the work is done. The work then gets an invoice of its own.
 
 ## Paying online

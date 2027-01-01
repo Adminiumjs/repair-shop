@@ -7,9 +7,13 @@ An app for [Adminium](https://adminium.dev) for shops that repair what a custome
 - **On the bench:** my jobs, a board, a checklist, working time and the parts a job waits for. A technician sees no price and no customer's address unless the shop says so.
 - **At the end:** handover, invoices without gaps in their numbers, payments, and what nobody came for.
 
-It needs no add-on. With one for payments (Stripe, PayPal or Square) an invoice can be paid online. Its invoices are its own, on paper and by mail.
+**Not a certified till.** The app notes what was paid at your own till or card terminal. It signs nothing and reports nothing to a tax office. Several countries, among them Germany, Austria, France and Italy, have rules for tills: take the money at one that fits yours. **Points to check** in Adminium Studio says what we know and whom to ask.
 
-With the add-on Invoices & Receipts, the mail carries the invoice as a PDF (in Arabic and Chinese as a page to open and print). Switch e-invoices on there, with the day they start: from that day on an invoice whose details are complete is made as an e-invoice when it goes out, and stays as it went out. A credit note or a cancellation takes the form of its invoice. Where the law asks for an e-invoice and something is missing for one, such as a company's town, that is said before the invoice is saved. Invoices from before that day stay as they are. The seller's details on these papers are those of the add-on's settings: type the shop's name, address and tax numbers there, and tick "small business" if you charge no VAT. Until a name is typed there, the PDF shows the shop's own name and address.
+It needs Adminium 0.4.34 or later, and no add-on. With one for payments (Stripe, PayPal or Square) an invoice can be paid online. Its invoices are its own, on paper and by mail.
+
+With the add-on Invoices & Receipts, the mail carries the invoice as a PDF (in Arabic and Chinese as a page to open and print). Switch e-invoices on there, with the day they start: from that day on an invoice whose details are complete is made as an e-invoice when it goes out, and stays as it went out. A credit note or a cancellation takes the form of its invoice. Where the law asks for an e-invoice and something is missing for one, such as a company's town, that is said before the invoice is saved. Invoices from before that day stay as they are. A PDF names the shop as the app's Settings do: its name, address, tax number and VAT number. What you type in the add-on's own settings stands instead, and a number of the app's is never put beside another business's name. An e-invoice needs the address in its parts (street, postcode, town, country), so type that one in the add-on, and tick "small business" there if you charge no VAT.
+
+**Points to check.** Adminium lists, in Studio beside your legal texts, 22 matters where the law or the tax office may ask something of a repair shop: what the app does, why it can matter, and what we chose. They are product research, not legal advice, and no lawyer or tax adviser has read them.
 
 ## Try it
 

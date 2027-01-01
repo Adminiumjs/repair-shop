@@ -1,6 +1,6 @@
 # The first day
 
-You need Adminium 0.4.17 or later, and about half an hour. You can stop at any point; what you saved stays.
+You need Adminium 0.4.34 or later, and about half an hour. You can stop at any point; what you saved stays.
 
 ## 1. Three things in Adminium itself
 
@@ -20,7 +20,8 @@ Open **Set-up** and follow the five steps: your country and currency, what you r
 
 - **What you repair.** Choose one or more kinds: bikes, phones and electronics, household appliances and tools, a small car
   workshop, tailor and shoes. Each brings its questions at the drop-off, its checks and a price list without prices.
-- **Your currency** cannot change once there is an invoice.
+- **Your currency** cannot be changed in the app once there is an invoice. If somebody changes it in Adminium itself, the invoices there
+  are keep theirs, and a payment on one is noted in the invoice's currency.
 - **Your VAT rate** starts at 0. That is right only if your shop charges no VAT, so set it before the first price goes out.
 - **How customers pay.** You can note payments at your till, at your card terminal and by bank transfer. A transfer is only offered
   once your bank account is filled in.
