@@ -175,6 +175,9 @@ describe.skipIf(why !== null)(`money${why === null ? "" : `, skipped: ${why}`}`,
           await takeBack(ports.manager, String(one["id"]), "Wrong buyer");
           const v = await issued(one["id"]);
           expect([v.invoice["state"], v.invoice["number"], v.invoice["void_reason"], openOf(v.invoice), stillTied(v)]).toEqual(["void", one["number"], "Wrong buyer", 0, false]);
+          // Once, with its reason: another is not written over it.
+          expect(await status(ports.manager.update("invoices", String(one["id"]), { void_reason: "Something else" }))).toBeGreaterThanOrEqual(400);
+          expect((await issued(one["id"])).invoice["void_reason"]).toBe("Wrong buyer");
           const two = await bill(id);
           expect(two["number"]).not.toBe(one["number"]);
           await refused(takePayment(ports.counter, String(one["id"]), plan(1), { key: newKey(), tried: true }));
