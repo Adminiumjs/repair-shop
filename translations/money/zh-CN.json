@@ -209,6 +209,7 @@
   "money.paper.title": "发票 {n}",
   "money.paper.void": "发票 {n}，已作废",
   "money.paper.dates": "日期：{d}。服务期间：{a} 至 {b}。",
+  "money.paper.day": "日期：{d}。服务日期：{a}。",
   "money.paper.taxNumber": "税号：{n}",
   "money.paper.vatId": "增值税号：{n}",
   "money.paper.what": "内容",

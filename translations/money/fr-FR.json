@@ -212,6 +212,7 @@
   "money.paper.title": "Facture {n}",
   "money.paper.void": "Facture {n}, annulée",
   "money.paper.dates": "Date : {d}. Travail effectué du {a} au {b}.",
+  "money.paper.day": "Date : {d}. Travail effectué le {a}.",
   "money.paper.taxNumber": "Numéro fiscal : {n}",
   "money.paper.vatId": "Numéro de TVA : {n}",
   "money.paper.what": "Désignation",

@@ -28,7 +28,7 @@ export function Paper({ v, shop, words: { t, locale } }: { v: Issued; shop: Row;
     <div className="mo-print" aria-hidden="true" {...inTheirs(locale)}>
       <Head invoice={invoice} shop={shop} t={t} />
       <h2>{t(isVoid(invoice) ? "money.paper.void" : "money.paper.title", { n: String(invoice["number"]) })}</h2>
-      <p>{t("money.paper.dates", { d: day(invoice["issued_on"]), a: day(invoice["service_from"]), b: day(invoice["service_to"]) })}{v.jobs.length > 0 ? <><br />{listText(locale, v.jobs.map((j) => `${String(j["number"])} ${theirTitle(j) ?? ""}`))}</> : null}</p>
+      <p>{t(invoice["service_from"] === invoice["service_to"] ? "money.paper.day" : "money.paper.dates", { d: day(invoice["issued_on"]), a: day(invoice["service_from"]), b: day(invoice["service_to"]) })}{v.jobs.length > 0 ? <><br />{listText(locale, v.jobs.map((j) => `${String(j["number"])} ${theirTitle(j) ?? ""}`))}</> : null}</p>
       <table>
         <thead><tr><th>{t("money.paper.what")}</th><th>{t("money.paper.quantity")}</th><th>{t("money.net")}</th><th>{t("money.taxAll")}</th><th>{t("money.total")}</th></tr></thead>
         <tbody>

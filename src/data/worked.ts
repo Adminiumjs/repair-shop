@@ -39,6 +39,10 @@ export function value(expr: Expr, row: Row): Cell {
       const [from, to] = (raw as [string, string]).map((c) => row[c]);
       return typeof from !== "string" || typeof to !== "string" ? null : near((Date.parse(to) - Date.parse(from)) / 3_600_000);
     }
+    case "daysBetween": {
+      const [from, to] = (raw as [string, string]).map((c) => row[c]);
+      return typeof from !== "string" || typeof to !== "string" ? null : Math.round((Date.parse(to.slice(0, 10)) - Date.parse(from.slice(0, 10))) / 86_400_000);
+    }
     // Columns by their names, and the text between them; empty where the columns are.
     case "join": return (raw as string[]).map((part) => (/^[a-z][a-z0-9_]*$/.test(part) ? String(row[part] ?? "") : part)).join("").trim() || null;
     default: throw new Error(`the sample does not work out "${op}"`);

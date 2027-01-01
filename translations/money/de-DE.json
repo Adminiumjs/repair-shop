@@ -212,6 +212,7 @@
   "money.paper.title": "Rechnung {n}",
   "money.paper.void": "Rechnung {n}, storniert",
   "money.paper.dates": "Datum: {d}. Leistung vom {a} bis {b}.",
+  "money.paper.day": "Datum: {d}. Leistung am {a}.",
   "money.paper.taxNumber": "Steuernummer: {n}",
   "money.paper.vatId": "USt-IdNr.: {n}",
   "money.paper.what": "Was",

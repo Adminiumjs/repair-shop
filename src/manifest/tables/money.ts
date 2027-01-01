@@ -8,6 +8,8 @@ import { always, by, CHANNELS, clientKey, PART_STATES, WORK_NUMBERS } from "./sh
 const SENT = "sent";
 /** An invoice says its VAT for each rate it holds; the shop's own rate is the first. */
 const RATES = [1, 2, 3] as const;
+/** From the first day of the work to its last. */
+const DAYS = { coalesce: [{ daysBetween: ["service_from", "service_to"] }, 0] };
 
 export const INVOICES: Table = table(
   "invoices",
@@ -34,6 +36,9 @@ export const INVOICES: Table = table(
     date("due_on", "Due", { ...opt, rules: { stamp: { set: { addDays: { date: "created_at", days: "due_days" } }, on: "create" } } }),
     date("service_from", "Work from", opt),
     date("service_to", "Work to", opt),
+    // One of the two holds something: a mail names the one day, or from when to when. Both are empty with no day at all.
+    int("one_day", "Work on one day", { ...opt, rules: { formula: { div: [1, { if: [{ isNull: "service_to" }, 0, { if: [{ gt: [DAYS, 0] }, 0, 1] }] }] } } }),
+    int("more_days", "Work on more than one day", { ...opt, rules: { formula: { div: [1, { if: [{ gt: [DAYS, 0] }, 1, 0] }] } } }),
     // The buyer as they stood on that day: the law keeps the invoice, not the customer's record. No role but those who read
     // customers reads an invoice, and its mail has to name them, which it may not do with a column marked personal.
     text("buyer_name", 160, "Buyer", { ...opt, rules: { personal: false } }),

@@ -21247,6 +21247,102 @@
             "nullable": true
           },
           {
+            "ref": "one_day",
+            "type": "int",
+            "label": {
+              "en-US": "Work on one day",
+              "de-DE": "Leistung an einem Tag",
+              "fr-FR": "Travail en un jour",
+              "da-DK": "Arbejde på én dag",
+              "cs-CZ": "Práce v jednom dni",
+              "ar-EG": "عمل في يوم واحد",
+              "zh-CN": "服务在一日内",
+              "zh-TW": "服務在一日內"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "isNull": "service_to"
+                      },
+                      0,
+                      {
+                        "if": [
+                          {
+                            "gt": [
+                              {
+                                "coalesce": [
+                                  {
+                                    "daysBetween": [
+                                      "service_from",
+                                      "service_to"
+                                    ]
+                                  },
+                                  0
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          0,
+                          1
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "more_days",
+            "type": "int",
+            "label": {
+              "en-US": "Work on more than one day",
+              "de-DE": "Leistung an mehreren Tagen",
+              "fr-FR": "Travail sur plusieurs jours",
+              "da-DK": "Arbejde over flere dage",
+              "cs-CZ": "Práce ve více dnech",
+              "ar-EG": "عمل على مدى أكثر من يوم",
+              "zh-CN": "服务跨多日",
+              "zh-TW": "服務跨多日"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "div": [
+                  1,
+                  {
+                    "if": [
+                      {
+                        "gt": [
+                          {
+                            "coalesce": [
+                              {
+                                "daysBetween": [
+                                  "service_from",
+                                  "service_to"
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          0
+                        ]
+                      },
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "buyer_name",
             "type": "text",
             "maxLength": 160,
@@ -44533,12 +44629,34 @@
                   {
                     "label": "Date",
                     "amount": "{{invoice.issued_on}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-days",
+              "data": {
+                "lines": [
                   {
                     "label": "Work done",
                     "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
-                ]
+                ],
+                "onlyWith": "invoice.more_days"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Work done",
+                    "amount": "{{invoice.service_to|}}"
+                  }
+                ],
+                "onlyWith": "invoice.one_day"
               }
             },
             {
@@ -44853,12 +44971,34 @@
                   {
                     "label": "Datum",
                     "amount": "{{invoice.issued_on}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-days",
+              "data": {
+                "lines": [
                   {
                     "label": "Leistung",
                     "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
-                ]
+                ],
+                "onlyWith": "invoice.more_days"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Leistung",
+                    "amount": "{{invoice.service_to|}}"
+                  }
+                ],
+                "onlyWith": "invoice.one_day"
               }
             },
             {
@@ -45173,12 +45313,34 @@
                   {
                     "label": "Date",
                     "amount": "{{invoice.issued_on}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-days",
+              "data": {
+                "lines": [
                   {
                     "label": "Travail effectué",
                     "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
-                ]
+                ],
+                "onlyWith": "invoice.more_days"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Travail effectué",
+                    "amount": "{{invoice.service_to|}}"
+                  }
+                ],
+                "onlyWith": "invoice.one_day"
               }
             },
             {
@@ -45493,12 +45655,34 @@
                   {
                     "label": "Dato",
                     "amount": "{{invoice.issued_on}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-days",
+              "data": {
+                "lines": [
                   {
                     "label": "Arbejde udført",
                     "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
-                ]
+                ],
+                "onlyWith": "invoice.more_days"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Arbejde udført",
+                    "amount": "{{invoice.service_to|}}"
+                  }
+                ],
+                "onlyWith": "invoice.one_day"
               }
             },
             {
@@ -45813,12 +45997,34 @@
                   {
                     "label": "Datum",
                     "amount": "{{invoice.issued_on}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-days",
+              "data": {
+                "lines": [
                   {
                     "label": "Provedení práce",
                     "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
-                ]
+                ],
+                "onlyWith": "invoice.more_days"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "Provedení práce",
+                    "amount": "{{invoice.service_to|}}"
+                  }
+                ],
+                "onlyWith": "invoice.one_day"
               }
             },
             {
@@ -46133,12 +46339,34 @@
                   {
                     "label": "التاريخ",
                     "amount": "{{invoice.issued_on}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-days",
+              "data": {
+                "lines": [
                   {
                     "label": "فترة تنفيذ العمل",
                     "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
-                ]
+                ],
+                "onlyWith": "invoice.more_days"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "فترة تنفيذ العمل",
+                    "amount": "{{invoice.service_to|}}"
+                  }
+                ],
+                "onlyWith": "invoice.one_day"
               }
             },
             {
@@ -46453,12 +46681,34 @@
                   {
                     "label": "日期",
                     "amount": "{{invoice.issued_on}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-days",
+              "data": {
+                "lines": [
                   {
                     "label": "服务期间",
                     "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
-                ]
+                ],
+                "onlyWith": "invoice.more_days"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "服务期间",
+                    "amount": "{{invoice.service_to|}}"
+                  }
+                ],
+                "onlyWith": "invoice.one_day"
               }
             },
             {
@@ -46773,12 +47023,34 @@
                   {
                     "label": "日期",
                     "amount": "{{invoice.issued_on}}"
-                  },
+                  }
+                ]
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-days",
+              "data": {
+                "lines": [
                   {
                     "label": "服務期間",
                     "amount": "{{invoice.service_from|}} – {{invoice.service_to|}}"
                   }
-                ]
+                ],
+                "onlyWith": "invoice.more_days"
+              }
+            },
+            {
+              "block": "email.tax-breakdown",
+              "id": "service-day",
+              "data": {
+                "lines": [
+                  {
+                    "label": "服務期間",
+                    "amount": "{{invoice.service_to|}}"
+                  }
+                ],
+                "onlyWith": "invoice.one_day"
               }
             },
             {

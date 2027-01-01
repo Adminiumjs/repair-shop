@@ -212,6 +212,7 @@
   "money.paper.title": "Faktura {n}",
   "money.paper.void": "Faktura {n}, annulleret",
   "money.paper.dates": "Dato: {d}. Arbejdet udført fra {a} til {b}.",
+  "money.paper.day": "Dato: {d}. Arbejdet udført den {a}.",
   "money.paper.taxNumber": "Skattenummer: {n}",
   "money.paper.vatId": "Momsnummer: {n}",
   "money.paper.what": "Hvad",

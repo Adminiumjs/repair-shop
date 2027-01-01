@@ -216,6 +216,7 @@
   "money.paper.title": "الفاتورة {n}",
   "money.paper.void": "الفاتورة {n}، ملغاة",
   "money.paper.dates": "التاريخ: {d}. نُفّذ العمل من {a} إلى {b}.",
+  "money.paper.day": "التاريخ: {d}. نُفّذ العمل في {a}.",
   "money.paper.taxNumber": "الرقم الضريبي: {n}",
   "money.paper.vatId": "رقم ضريبة القيمة المضافة: {n}",
   "money.paper.what": "البيان",

@@ -213,6 +213,7 @@
   "money.paper.title": "Faktura {n}",
   "money.paper.void": "Faktura {n}, stornováno",
   "money.paper.dates": "Datum: {d}. Práce provedeny od {a} do {b}.",
+  "money.paper.day": "Datum: {d}. Práce provedeny dne {a}.",
   "money.paper.taxNumber": "Daňové číslo: {n}",
   "money.paper.vatId": "DIČ: {n}",
   "money.paper.what": "Popis",

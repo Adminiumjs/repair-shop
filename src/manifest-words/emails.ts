@@ -60,6 +60,8 @@ const ratesIn = ({ label }: Words, table: "invoice" | "credit", holds: (n: numbe
 const invoiceIn = (words: Words): Block[] => {
   const { label, say } = words;
   return [
+  facts("service-days", [[label("service"), "{{invoice.service_from|}} – {{invoice.service_to|}}"]], only("invoice.more_days")),
+  facts("service-day", [[label("service"), "{{invoice.service_to|}}"]], only("invoice.one_day")),
   ...sellerIn(words),
   { block: "email.rows", id: "lines", data: { from: { link: "invoice", table: "invoice_lines", via: "invoice_id", orderBy: "position", limit: 50, where: { column: "kind", in: ["line", "check_fee", "credit"] } }, row: { title: "{{row.title|}}", meta: `{{row.quantity.number}} × {{row.price.money}} · ${label("tax")} {{row.tax_rate.percent}} · ${label("net")} {{row.net.money}}`, amount: "{{row.gross.money}}" } } },
   { block: "email.rows", id: "notes", data: { from: { link: "invoice", table: "invoice_lines", via: "invoice_id", orderBy: "position", limit: 10, where: { column: "kind", in: ["note"] } }, row: { title: "{{row.title|}}" } } },
@@ -121,7 +123,7 @@ export const LAYOUTS: Record<string, Layout> = {
   left_2: JOB,
   left_3: JOB,
   left_notice: { ...JOB, body: "{{notice.body}}" },
-  invoice_sent: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{invoice.total.money}}", "{DUE}": "{{invoice.due_on}}", "{OPEN}": "{{invoice.to_pay.money}}" }, facts: [["invoice", "{N}"], ["date", "{{invoice.issued_on}}"], ["service", "{{invoice.service_from|}} – {{invoice.service_to|}}"]], more: invoiceIn, pay: true, paper: { kind: "invoice", link: "invoice" } },
+  invoice_sent: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{invoice.total.money}}", "{DUE}": "{{invoice.due_on}}", "{OPEN}": "{{invoice.to_pay.money}}" }, facts: [["invoice", "{N}"], ["date", "{{invoice.issued_on}}"]], more: invoiceIn, pay: true, paper: { kind: "invoice", link: "invoice" } },
   payment_receipt: { marks: { "{N}": "{{invoice.number}}", "{TOTAL}": "{{payment.amount.money}}", "{HOW}": "{{payment.way.label}}" }, facts: [["invoice", "{N}"], ["paid", "{TOTAL}"], ["how", "{HOW}"]], more: openIn },
   refund: { marks: { "{N}": "{{invoice.number}}" }, facts: [["invoice", "{N}"]], more: backIn },
   credit_note: { marks: { "{N}": "{{invoice.number}}", "{NOTE}": "{{credit.number}}" }, facts: [["credit", "{NOTE}"], ["date", "{{credit.created_at.date}}"], ["invoice", "{N}"], ["why", "{{credit.reason}}"]], more: creditIn, paper: { kind: "credit-note", link: "credit" } },
