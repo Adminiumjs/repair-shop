@@ -51,7 +51,10 @@ describe.skipIf(why !== null)(`the base${why === null ? "" : `, skipped: ${why}`
           expect((await shop.change(as("counter"), "invoices", invoice["id"], { state: "void", void_reason: "Wrong buyer" })).status).toBe(403);
           expect((await shop.save(as("counter"), "credits", { invoice_id: invoice["id"], amount: 5, reason: "Late" })).status).toBe(403);
           ok(await shop.save(as("manager"), "credits", { invoice_id: invoice["id"], amount: 5, reason: "Late" }), 201);
-          ok(await shop.change(as("manager"), "invoices", invoice["id"], { state: "void", void_reason: "Wrong buyer" }));
+          // One with a credit note on it is not taken back whole as well, by nobody: a part of it would go back twice.
+          expect((await shop.change(as("manager"), "invoices", invoice["id"], { state: "void", void_reason: "Wrong buyer" })).status).toBe(409);
+          const other = await shop.make("invoices", { person_id: person["id"], buyer_name: "A" }, { invoice_lines: [{ title: "Check", quantity: 1, price: 20, tax_rate: 19, with_tax: true }] }, as("counter"));
+          ok(await shop.change(as("manager"), "invoices", other["id"], { state: "void", void_reason: "Wrong buyer" }));
           expect((await shop.change(as("counter"), "jobs", jobs[0]!["id"], { state: "voided" })).status).toBe(403);
         });
       });
