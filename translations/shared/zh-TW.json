@@ -123,6 +123,7 @@
   "refused.heldBack": "電子發票的資料尚不完整。沒有儲存任何內容。",
   "refused.heldBackSub": "請補齊客戶資料。為公司開立發票時，最好在維修單頁面進行，可以在那裡填寫資料。",
   "refused.heldBackSettings": "請在附加元件「Invoices & Receipts」的設定中補充。本店的地址、統一編號，以及是否為不收取營業稅的小型企業，都在那裡填寫。",
+  "refused.heldBackRate": "每個項目會保留輸入時設定中的稅率。請從維修單中刪除該項目並重新加入，它就會使用現在的稅率。",
   "refused.notDrawn": "這張電子發票暫時還無法產生。",
   "refused.beingMade": "電子發票仍在產生中，請稍後再試。"
 }

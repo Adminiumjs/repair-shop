@@ -123,6 +123,7 @@
   "refused.heldBack": "The e-invoice is not complete yet. Nothing was saved.",
   "refused.heldBackSub": "Complete the customer's details. A company's invoice is best made from the job's page, where you can type them.",
   "refused.heldBackSettings": "This is put right in the settings of the add-on “Invoices & Receipts”. The shop's own address and tax numbers are there, and whether it is a small business that charges no VAT.",
+  "refused.heldBackRate": "A line keeps the VAT rate that stood in Settings when it was written. Take the line off the job and add it again: it then has today's rate.",
   "refused.notDrawn": "This e-invoice could not be made yet.",
   "refused.beingMade": "The e-invoice is still being made. Try again in a moment."
 }

@@ -4,7 +4,7 @@ import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { StaffApp } from "../../app/StaffApp.tsx";
-import { settingsLack } from "../../components/States.tsx";
+import { mendOf, settingsLack } from "../../components/States.tsx";
 import { num, type Row } from "../../data/rows.ts";
 import { SAMPLE_PEOPLE, sampleWorld } from "../../data/sample/index.ts";
 import type { World } from "../../data/world.ts";
@@ -512,5 +512,12 @@ describe("what an e-invoice lacks", () => {
     for (const one of [said("seller-tax", "settings"), said("tax-reason", "invoice"), said("tax-small", "invoice")]) expect(settingsLack([said("customer-city", "customer"), one], { tax_rate: 0 })).toBe(true);
     // A shop that charges VAT has one line without a rate: nothing in the settings helps it.
     expect(settingsLack([said("tax-reason", "invoice")], { tax_rate: 19 })).toBe(false);
+  });
+  it("sends nobody to the customer's details while a line has no rate", () => {
+    const at19 = { tax_rate: 19 };
+    for (const code of ["line-tax", "tax-reason"]) expect(mendOf([said(code, "invoice")], at19)).toBe("refused.heldBackRate");
+    expect(mendOf([said("customer-city", "customer"), said("line-tax", "invoice")], at19)).toBe("refused.heldBackSub");
+    expect(mendOf([said("seller-tax", "settings")], at19)).toBe("refused.heldBackSettings");
+    expect(mendOf([said("service", "invoice")], at19)).toBeNull();
   });
 });

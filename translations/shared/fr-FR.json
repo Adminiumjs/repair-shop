@@ -123,6 +123,7 @@
   "refused.heldBack": "La facture électronique n’est pas encore complète. Rien n’a été enregistré.",
   "refused.heldBackSub": "Complétez les coordonnées du client. Pour une entreprise, établissez plutôt la facture depuis la page du dossier : vous pouvez les y saisir.",
   "refused.heldBackSettings": "Cela se règle dans les paramètres de l’extension « Invoices & Receipts ». L’adresse et les numéros fiscaux de l’atelier s’y trouvent, ainsi que le choix « petite entreprise sans TVA ».",
+  "refused.heldBackRate": "Une ligne garde le taux de TVA qui figurait dans les réglages quand elle a été saisie. Retirez-la du dossier et ajoutez-la de nouveau : elle prendra le taux d’aujourd’hui.",
   "refused.notDrawn": "Cette facture électronique n’a pas encore pu être établie.",
   "refused.beingMade": "La facture électronique est en cours de préparation. Réessayez dans un instant."
 }

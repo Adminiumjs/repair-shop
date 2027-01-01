@@ -123,6 +123,7 @@
   "refused.heldBack": "电子发票的信息尚不完整。没有保存任何内容。",
   "refused.heldBackSub": "请补全客户信息。给公司开发票时，最好在维修单页面进行，可以在那里填写信息。",
   "refused.heldBackSettings": "请在附加组件“Invoices & Receipts”的设置中补充。本店的地址、税号，以及是否为不收取增值税的小型企业，都在那里填写。",
+  "refused.heldBackRate": "每个项目保留录入时设置中的税率。请从维修单中删除该项目并重新添加，它就会使用现在的税率。",
   "refused.notDrawn": "这张电子发票暂时还无法生成。",
   "refused.beingMade": "电子发票仍在生成中，请稍后再试。"
 }
